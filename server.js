@@ -200,7 +200,8 @@ const IMG = path.join(require('os').tmpdir(), 'bot-img');
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
 const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปกล่องจาก imgs_boxes.zip แยกโฟลเดอร์ ไม่ให้ไฟล์อื่นทับ
 // ชื่อไฟล์รูปที่ผิดรูปแบบ → แก้ให้ตรง: ID.webp.png / ID.png.webp → ID.png / ID.webp, นามสกุลตัวใหญ่ (.PNG/.WEBP) → ตัวเล็ก
-const normImg = n => String(n).replace(/\.(webp|png)\.(webp|png)$/i, '.$2').replace(/\.(webp|png)$/i, m => m.toLowerCase());
+const normImg = n => String(n).replace(/\.(webp|png)\.(webp|png)$/i, '.$2').replace(/\.(webp|png)$/i, m => m.toLowerCase())
+  .replace(/^([A-Za-z]{2,5}\d{0,2})-(\d+[A-Za-z]?)(?:-([A-Za-z]+))?(?=\.(?:webp|png)$)/, (m, a, b, c) => a.toUpperCase() + '-' + b.toUpperCase() + (c ? '-' + c.toUpperCase() : ''));   // ชื่อไฟล์การ์ด: id/ระดับเป็นตัวใหญ่เสมอ (cc02-061-pr → CC02-061-PR)
 (function unzipImgs() {
   try {
     fs.mkdirSync(IMG, { recursive: true }); fs.mkdirSync(BOXDIR, { recursive: true });
@@ -232,6 +233,13 @@ const srv = http.createServer((q, r) => {
     if (u0 === '/boxinfo.json') { const o = {}; for (const [n, v] of Object.entries(BOXSRC)) { let live = null; try { live = fs.statSync(path.join(fs.existsSync(path.join(BOXDIR, n)) ? BOXDIR : IMG, n)).size; } catch (e) { } o[n] = { ...v, live }; } r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' }); return r.end(JSON.stringify(o, null, 1)); }   // ไว้เช็กว่าเซิร์ฟเวอร์ถือรูปกล่องไฟล์ไหนอยู่
     if (u0 === '/boxes.json') { let l = []; try { l = [...new Set([...fs.readdirSync(BOXDIR), ...fs.readdirSync(IMG)].filter(n => BOX_RE.test(n)))].sort(); } catch (e) { } r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(l)); }   // รายชื่อรูปกล่องที่มี
     if (u0 === '/tokens.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(Object.values(B).filter(c => c.t === 'Token').map(c => ({ id: c.id, n: c.n, t: 'Token', c: c.c, g: c.g, p: c.p, s: c.s, col: c.col, e: c.e || '', v: c.v || ['C'] })))); }   // รายการ Token ทั้งหมด (ไว้ใส่ติดเด็ค)
+    if (u0 === '/artcheck.json') {   // ตรวจรูปการ์ด: การ์ดที่ไม่มีไฟล์รูป + ไฟล์รูปที่ชื่อไม่ตรงการ์ดใด
+      const miss = CARDS.filter(c => !ART_BYID[c.id] || !ART_BYID[c.id].size).map(c => c.id + ' ' + c.n + ' [' + (c.v || []).join(',') + ']');
+      const odd = [], all = new Set();
+      for (const dir of [IMG, __dirname]) { let fl = []; try { fl = fs.readdirSync(dir); } catch (e) { continue; } for (const f of fl) { if (!/\.(webp|png)$/i.test(f) || all.has(f)) continue; all.add(f); const m = ART_RE.exec(f); if (BOX_RE.test(f)) continue; if (!m || !B[m[1]]) odd.push(f); } }
+      r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' });
+      return r.end(JSON.stringify({ cards: CARDS.length, missing: miss.length, ไม่มีรูป: miss, ไฟล์ชื่อไม่ตรงการ์ด: odd.filter(f => !/^(back|playmat|bd_|sl_|bg_|th_)/i.test(f)).slice(0, 400) }, null, 1));
+    }
     if (u0 === '/artmap.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(Object.keys(ART_FILES).map(nm => /\.webp$/i.test(ART_FILES[nm]) ? nm : ART_FILES[nm]))); }   // รายชื่อไฟล์รูปทั้งหมด (png ใส่นามสกุลต่อท้าย)
     if (u0 === '/cards.json') { try { const a = JSON.parse(fs.readFileSync([__dirname, IMG].map(d => path.join(d, 'cards.json')).find(f => fs.existsSync(f)), 'utf8'));
       a.forEach(c => { applyArtV(c); patchGem(c); if (CEDIT[c.id]) Object.assign(c, CEDIT[c.id]); if (FORCE_ONLY1.includes(c.id)) c.o = 'Only #1'; if (FORCE_LIM[c.id]) c.lim = FORCE_LIM[c.id]; });
