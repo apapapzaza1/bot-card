@@ -151,7 +151,9 @@ function scanArt() {
   ART_FILES = {}; for (const k in ART_BYID) delete ART_BYID[k];
   for (const dir of [IMG, __dirname]) {
     let fl = []; try { fl = fs.readdirSync(dir); } catch (e) { continue; }
-    for (const f of fl) {
+    for (const f0 of fl) {
+      const f = normImg(f0);
+      if (f !== f0 && /\.(webp|png)$/i.test(f0)) { try { const dst = path.join(IMG, f); if (!fs.existsSync(dst)) fs.copyFileSync(path.join(dir, f0), dst); } catch (e) { } }   // ไฟล์ชื่อผิดรูปแบบ → คัดลอกเป็นชื่อที่ถูกไว้ใน IMG
       const m = ART_RE.exec(f); if (!m || BOX_RE.test(f)) continue;   // รูปกล่อง (BT01.webp ฯลฯ) ไม่นับเป็นรูปการ์ด
       const nm = f.replace(/\.(webp|png)$/i, ''), have = ART_FILES[nm];
       if (have && /\.webp$/i.test(have)) continue;   // มีทั้ง webp และ png → ใช้ webp
@@ -197,6 +199,8 @@ const MT={'.json':'application/json','.html':'text/html;charset=utf-8','.mp4':'v
 const IMG = path.join(require('os').tmpdir(), 'bot-img');
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
 const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปกล่องจาก imgs_boxes.zip แยกโฟลเดอร์ ไม่ให้ไฟล์อื่นทับ
+// ชื่อไฟล์รูปที่ผิดรูปแบบ → แก้ให้ตรง: ID.webp.png / ID.png.webp → ID.png / ID.webp, นามสกุลตัวใหญ่ (.PNG/.WEBP) → ตัวเล็ก
+const normImg = n => String(n).replace(/\.(webp|png)\.(webp|png)$/i, '.$2').replace(/\.(webp|png)$/i, m => m.toLowerCase());
 (function unzipImgs() {
   try {
     fs.mkdirSync(IMG, { recursive: true }); fs.mkdirSync(BOXDIR, { recursive: true });
@@ -207,7 +211,7 @@ const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปก�
       let n = b.readUInt16LE(e + 10), p = b.readUInt32LE(e + 16), ok = 0;
       while (n-- > 0 && b.readUInt32LE(p) === 0x02014b50) {
         const m = b.readUInt16LE(p + 10), cs = b.readUInt32LE(p + 20), nl = b.readUInt16LE(p + 28), xl = b.readUInt16LE(p + 30), cl = b.readUInt16LE(p + 32), lo = b.readUInt32LE(p + 42);
-        const name = path.basename(b.toString('utf8', p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+        const name = normImg(path.basename(b.toString('utf8', p + 46, p + 46 + nl))); p += 46 + nl + xl + cl;
         if (!/\.(webp|json|png)$/i.test(name)) continue;
         const d = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28), raw = b.subarray(d, d + cs);
         const out = m === 8 ? require('zlib').inflateRawSync(raw) : raw; fs.writeFileSync(path.join(/^imgs_boxes/i.test(zf) ? BOXDIR : IMG, name), out); ok++;
