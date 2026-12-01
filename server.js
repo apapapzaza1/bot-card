@@ -255,6 +255,7 @@ CARDS.forEach(patchGem);
 
 const MT={'.json':'application/json','.html':'text/html;charset=utf-8','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg'};
 const IMG = path.join(require('os').tmpdir(), 'bot-img');
+const ART_VER = Date.now().toString(36);   // เปลี่ยนทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต/deploy → ไคลเอนต์ต่อท้าย ?v= กันเบราว์เซอร์ค้างรูปการ์ดเก่า
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
 const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปกล่องจาก imgs_boxes.zip แยกโฟลเดอร์ ไม่ให้ไฟล์อื่นทับ
 (function unzipImgs() {
@@ -288,7 +289,7 @@ const srv = http.createServer((q, r) => {
     if (u0 === '/boxinfo.json') { const o = {}; for (const [n, v] of Object.entries(BOXSRC)) { let live = null; try { live = fs.statSync(path.join(fs.existsSync(path.join(BOXDIR, n)) ? BOXDIR : IMG, n)).size; } catch (e) { } o[n] = { ...v, live }; } r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' }); return r.end(JSON.stringify(o, null, 1)); }   // ไว้เช็กว่าเซิร์ฟเวอร์ถือรูปกล่องไฟล์ไหนอยู่
     if (u0 === '/boxes.json') { let l = []; try { l = [...new Set([...fs.readdirSync(BOXDIR), ...fs.readdirSync(IMG)].filter(n => BOX_RE.test(n)))].sort(); } catch (e) { } r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(l)); }   // รายชื่อรูปกล่องที่มี
     if (u0 === '/tokens.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(Object.values(B).filter(c => c.t === 'Token').map(c => ({ id: c.id, n: c.n, t: 'Token', c: c.c, g: c.g, p: c.p, s: c.s, col: c.col, e: c.e || '', v: c.v || ['C'] })))); }   // รายการ Token ทั้งหมด (ไว้ใส่ติดเด็ค)
-    if (u0 === '/artmap.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(Object.keys(ART_FILES).map(nm => /\.webp$/i.test(ART_FILES[nm]) ? nm : ART_FILES[nm]))); }   // รายชื่อไฟล์รูปทั้งหมด (png ใส่นามสกุลต่อท้าย)
+    if (u0 === '/artmap.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache', 'X-Art-Ver': ART_VER, 'Access-Control-Expose-Headers': 'X-Art-Ver' }); return r.end(JSON.stringify(Object.keys(ART_FILES).map(nm => /\.webp$/i.test(ART_FILES[nm]) ? nm : ART_FILES[nm]))); }   // รายชื่อไฟล์รูปทั้งหมด (png ใส่นามสกุลต่อท้าย)
     if (u0 === '/starters.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(ST)); }   // รวม KT01 ที่ใส่จากโค้ด
     if (u0 === '/cards.json') { try { const a = JSON.parse(fs.readFileSync([__dirname, IMG].map(d => path.join(d, 'cards.json')).find(f => fs.existsSync(f)), 'utf8'));
       a.forEach(c => { applyArtV(c); patchGem(c); if (CEDIT[c.id]) Object.assign(c, CEDIT[c.id]); if (FORCE_ONLY1.includes(c.id)) c.o = 'Only #1'; if (FORCE_LIM[c.id]) c.lim = FORCE_LIM[c.id]; });
