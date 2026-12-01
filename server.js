@@ -10,7 +10,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.14.0';
+const VERSION = process.env.APP_VERSION || 'v1.14.1';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +84,11 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.14.1', d: '2026-12-01', items: [
+    'เพิ่มกล่องพิเศษใหม่ 6 กล่อง: B2SA / B2SB / STOR / RM01 / KD00 / APFD (รวมกล่องพิเศษ 12 กล่อง) — เปิดได้จากรางวัลเล่นจบ / เควส / จดหมาย / ของรางวัลอีเวนต์',
+    'กล่องใหม่ทั้ง 6 เข้าไปอยู่ใน "สุ่มทุกกล่อง" แล้ว ดูเรทได้ที่หน้า กล่องพิเศษ (แอดมิน)',
+    'เพิ่มสกิลการ์ดชุดใหม่ครบทั้ง 84 ใบ: พิมพ์ซ้ำ 72 ใบใช้สกิลใบเดิม (RM01 ทั้งชุด / B2SB / APFD ฯลฯ) · ใหม่ 12 ใบ: น้อง Passion + ระเบิดความรู้ / ปึ้งไอเดีย / คทารูปไฟฟ้า / เจ้าของร้านหนังสือฯ (B2SA), อิศวร ประทานพร (B2SB), วีรบุรุษปากซอย (STOR), KD00 อะไรวะ ! / เบียดเบียนผู้อื่น / โอน้อยออกแห่งโชคชะตา / ขอมือเธอหน่อย~'
+  ] },
   { v: 'v1.14.0', d: '2026-12-01', items: [
     'เลือกการ์ดโชว์ประจำเด็คได้ (เมนู ⋯ ในหน้าสร้างเด็ค → การ์ดโชว์เด็ค) · แสดงในหน้าเลือกเด็ค/ห้องแข่ง',
     'Event: แอดมินตั้งรางวัลอันดับ 1-3 เป็น Gem / ผง / การ์ดอาร์ทสุ่ม / การ์ดระบุใบ / กล่อง ได้ · ส่งเข้ากล่องจดหมาย',
@@ -262,7 +267,7 @@ const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปก�
       let n = b.readUInt16LE(e + 10), p = b.readUInt32LE(e + 16), ok = 0;
       while (n-- > 0 && b.readUInt32LE(p) === 0x02014b50) {
         const m = b.readUInt16LE(p + 10), cs = b.readUInt32LE(p + 20), nl = b.readUInt16LE(p + 28), xl = b.readUInt16LE(p + 30), cl = b.readUInt16LE(p + 32), lo = b.readUInt32LE(p + 42);
-        const name = path.basename(b.toString('utf8', p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+        const name = path.basename(b.toString('utf8', p + 46, p + 46 + nl)).replace(/-C(\.(?:webp|png))$/i, '$1').replace(/-SCR(\.(?:webp|png))$/i, '-SEC$1'); p += 46 + nl + xl + cl;   // ชุดใหม่ใช้ -C = ระดับ C (ไม่มีคำต่อท้าย) และ -SCR = SEC
         if (!/\.(webp|json|png)$/i.test(name)) continue;
         const d = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28), raw = b.subarray(d, d + cs);
         const out = m === 8 ? require('zlib').inflateRawSync(raw) : raw; fs.writeFileSync(path.join(/^imgs_boxes/i.test(zf) ? BOXDIR : IMG, name), out); ok++;
@@ -723,9 +728,9 @@ function pack(set, gar, K) {
 }
 /* ===== EVENT BOX (หลังบ้าน): ซองละ 5 ใบ · ช่อง 1-3 = ช่องพื้นฐาน, ช่อง 4 = ช่องกลาง, ช่อง 5 = ช่องลุ้น · เรทเน้นให้ได้ยากไว้ก่อน (ยากกว่าตู้ BT ปกติ)
    ไม่อยู่ในร้านค้า — แจกเป็นรางวัลเควส (ฟิลด์ eb ของเควส → qGive) · ใช้จาก: evPack(set) / grantEventBox(d, set, n) (ให้การ์ดเข้าบัญชีผู้เล่น สำหรับรางวัลอีเวนต์) / แอดมินส่ง {t:'evbox', set, n} เพื่อดูเรท+จำลองเปิด (ไม่บันทึก) */
-const EVENT_BOX_SETS = ['ODY1', 'PRMO', 'PRE0', 'FPRO', 'SL01', 'SL02'];
-// "สุ่มทุกกล่อง" (เควส / จดหมาย EV): น้ำหนักต่อกล่อง ODY1 (ได้ง่ายสุด) > SL01 > SL02 > PRMO > PRE0 > FPRO (ยากสุด) (รวม 100) — ปรับตัวเลขตรงนี้ที่เดียว
-const EV_ANY_W = { ODY1: 28, SL01: 24, SL02: 20, PRMO: 14, PRE0: 9, FPRO: 5 };
+const EVENT_BOX_SETS = ['ODY1', 'PRMO', 'PRE0', 'FPRO', 'SL01', 'SL02', 'B2SA', 'B2SB', 'STOR', 'RM01', 'KD00', 'APFD'];   // กล่องพิเศษ 12 กล่อง (6 ชุดหลัง = ชุดใหม่ v1.14.1)
+// "สุ่มทุกกล่อง" (เควส / จดหมาย EV / เล่นจบ): น้ำหนักต่อกล่อง ODY1 (ได้ง่ายสุด) → APFD (ยากสุด) (รวม 100)
+const EV_ANY_W = { ODY1: 22, SL01: 18, SL02: 15, PRMO: 12, B2SA: 8, RM01: 7, B2SB: 5, PRE0: 4, FPRO: 3, KD00: 3, STOR: 2, APFD: 1 };   // รวม 100 · ชุดใหม่ (B2SA/B2SB/STOR/RM01/KD00/APFD) อยู่ในการสุ่มทุกกล่องด้วย — ปรับตัวเลขตรงนี้ที่เดียว
 function evAnyPick(list) {
   const L = (list && list.length ? list : EVENT_BOX_SETS).filter(s => EV_ANY_W[s] > 0), tot = L.reduce((a, s) => a + EV_ANY_W[s], 0);
   if (!tot) return pick(list && list.length ? list : EVENT_BOX_SETS);
@@ -1146,6 +1151,7 @@ function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) ret
   if (def.react === 'cast') return !!(p.ev && p.ev.k === 'cast');
   if (def.react === 'use') return !!(p.ev && p.ev.k === 'use');
   if (def.react === 'mill') return !!(p.ev && p.ev.k === 'mill');   // CC03-045
+  if (def.react === 'leave') return !!(p.ev && p.ev.k === 'leave');   // KD00-00A
   if (def.react === 'atk') return p.k === 'atk';
   if (def.react === 'atkav') return p.k === 'atk' && p.tk === 'av';
   if (def.react === 'tako') return p.k === 'atk' && p.tk === 'av' && r.p[i].av.some(a => a.u === p.tg && !a.tk && /ทาโกะ/.test(B[a.id].n));   // ODY1-064
@@ -1740,6 +1746,7 @@ const sumV = V => V.slice(0, 3).join(' · ') + (V.length > 3 ? ' (+' + (V.length
 function deckViol(main, life) {
   const V = [], cnt = countNames(main), seen = new Set();
   if (main.length !== 50) V.push('Main ต้อง 50 ใบ (มี ' + main.length + ')');
+  { const np = [...new Set(main.concat(life).filter(i => B[i] && B[i].np).map(i => B[i].n))]; if (np.length) V.push('การ์ดยังไม่เปิดให้ใช้ในเด็ค (รอใส่สกิล): ' + np.slice(0, 3).join(', ')); }
   if (life.length !== 5 || new Set(life.map(i => nk(B[i].n))).size !== life.length) V.push('LIFE ต้อง 5 ใบ ชื่อไม่ซ้ำ');
   main.forEach(i => namesOf(B[i]).forEach((n, k) => { if (seen.has(n)) return; const l = k ? (LIMNAME[n] || 4) : limOf(B[i]); if (cnt[n] > l) { seen.add(n); V.push('ซ้ำเกิน ' + l + ' ใบ: ' + n + (k || cnt[n] !== main.filter(x => nk(B[x].n) === n).length ? ' (นับรวมชื่อหลักที่ 2 = ' + cnt[n] + ')' : '')); } }));
   const o1 = main.filter(i => B[i].o === 'Only #1' && !(B[i].lim > 1)).length + (main.some(i => ONE_SLOT.includes(i)) ? 1 : 0), f = main[0], all50 = main.length === 50 && main.every(i => nk(B[i].n) === nk(B[f].n)) && limOf(B[f]) === 50;   // การ์ดที่ใส่ได้ 50 ใบ เลือกไม่ใส่ Only#1 ได้
@@ -1902,6 +1909,7 @@ const kill = (r, i, u, ns) => {
   }
   const f = take(r, u); fx({ k: 'die', u, id: f.c.tk ? null : (f.c.kd || f.c.id), ar: f.c.tk ? null : f.c.ar, nm: f.c.tk ? f.c.tk.n : null }); if (!f.c.tk) { const rp = bt6Rep(r, f); if (rp === 'bot') r.p[f.i].deck.unshift(f.c); else if (rp === 'deck') { r.p[f.i].deck.push(f.c); shuf(r.p[f.i].deck); } else r.p[f.i].hell.push(f.c); }
   deathFx(r, f, nf0);
+  if (f.z === 'av' && !r.g.over && r.p[f.i].hand.some(c => c.id === 'KD00-00A') && !(r.g.used && r.g.used[f.i] && r.g.used[f.i].React) && !(r.g.noReact && r.g.noReact.who === f.i)) r.g.q.push(() => { if (!r.g.pend && !r.g.over && r.p[f.i].hand.some(c => c.id === 'KD00-00A')) open(r, { who: f.i, k: 'ev', ev: { k: 'leave', i: f.i } }); });   // KD00-00A อะไรวะ ! (React: เมื่อ Avatar ฝ่ายเราออกจาก Avatar Zone)
 };
 function payOK(c, pay, me) {
   if (!c.c) { if (pay.length) E('Cost 0 ไม่ต้องจ่าย'); return; }
@@ -2932,7 +2940,7 @@ wss.on('connection', ws => {
       if (m.t === 'craft') {   // คราฟการ์ด: มีแล้ว = 1000 ผง / ยังไม่มี = 2500 Gem + 1500 ผง
         const d = await dbGet(ws.user), id = String(m.id), r = String(m.r), k = id + '|' + r;
         if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด');
-        if (/^(PRMO|FPRO|ODY1|CC0)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
+        if (/^(PRMO|FPRO|ODY1|CC0|B2SA|B2SB|STOR|RM01|KD00|APFD)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
         if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
         const own = ((d.cards && d.cards[k]) || 0) > 0, gem = own ? 0 : CRAFT_NEW_GEM, du = own ? CRAFT_OWN : CRAFT_NEW_DUST;
         if ((d.dust || 0) < du) E('ผงไม่พอ (ต้องใช้ ' + du + ')'); if (d.gems < gem) E('Gem ไม่พอ (ต้องใช้ ' + gem + ')');
@@ -2947,7 +2955,7 @@ wss.on('connection', ws => {
           const id = String(x.id), r = String(x.r), n = Math.max(0, Math.min(60, x.n | 0)), k = id + '|' + r; if (!n) continue;
           if (seen[k]) E('รายการซ้ำ'); seen[k] = 1;
           if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด');
-          if (/^(PRMO|FPRO|ODY1|CC0)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
+          if (/^(PRMO|FPRO|ODY1|CC0|B2SA|B2SB|STOR|RM01|KD00|APFD)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
           if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
           if ((d.cards[k] || 0) > 0) du += n * CRAFT_OWN; else { gem += CRAFT_NEW_GEM; du += CRAFT_NEW_DUST + (n - 1) * CRAFT_OWN; }
           tot += n;
@@ -3250,6 +3258,7 @@ function mod05(r, x, f) {
   if (B[x.id].n.includes('วานร') && r.p[f.i].av.some(a => a.id === 'BT05-034' && a.u !== x.u && !noFx(r, a))) v += r.p[f.i].av.filter(a => a.id === 'BT05-034' && a.u !== x.u && !noFx(r, a)).length;   // BT05-034
   v -= r.p[opp(r, f.i)].av.filter(a => a.id === 'BT05-039' && !noFx(r, a)).length;   // BT05-039 Avatar ฝ่ายตรงข้ามทุกใบ -1
   v += r.p.reduce((n, q) => n + q.mg.filter(m => m.at === x.u && m.id === 'BT05-064').length, 0);   // BT05-064
+  v += r.p.reduce((n, q) => n + q.mg.filter(m => m.at === x.u && m.id === 'B2SA-005').length, 0);   // B2SA-005 คทารูปไฟฟ้า +1
   if (x.id === 'BT05-002' && !noFx(r, x)) v += r.p.flatMap(q => q.av).filter(a => a.u !== x.u && B[a.id].n.includes('แมลงปอ')).length;   // BT05-002
   if ((x.wr || []).some(w => w.id === 'BT05-007')) v += 1;   // BT05-007 ผู้สวมใส่ +1
   if (x.id === 'BT05-006' && x.tired && !noFx(r, x)) v += r.p[f.i].av.filter(a => a.u !== x.u && isPet(a)).length;   // BT05-006 ตราบเท่าที่นอน +1 ต่อ หมา/แมว {สัตว์} ใบอื่น
@@ -7110,6 +7119,67 @@ Object.assign(SUM, {
   },
 });
 SUM['CC01-001'] = (r, i) => ccDestroyField(r, i, 'พระอิศวร');
+// ===== กล่องพิเศษ STOR / APFD =====
+Object.assign(CANON, { 'APFD-001': 'BT01-038', 'APFD-002': 'BT01-041' });   // APFD = พิมพ์ซ้ำ ความเจริญ (จั่ว 2) / ชายจากอนาคต (ยกเลิก Magic)
+SUM['STOR-001'] = (r, i) => { const me = r.p[i], nz = n => String(n).replace(/[\u0e48\u0e4a]/g, ''), got = [];   // วีรบุรุษปากซอย (STOR): กุ๊ย/ฮอล/นาย อย่างละ 1 ใบ จากนรกขึ้นมือ
+  TRIO.forEach(nm => { const k = me.hell.findIndex(c => isAv(c) && nz(B[c.id].n) === nz(nm)); if (k >= 0) { got.push(B[me.hell[k].id].n); me.hand.push(...me.hell.splice(k, 1)); } });
+  log(r, got.length ? '✨ ' + me.name + ': นำ ' + got.join(', ') + ' จากนรกขึ้นมือ' : 'ไม่มี กุ่ย/ฮอล/นาย ในนรก'); };
+// ===== กล่องพิเศษ RM01 / B2SB / B2SA / KD00 =====
+// (1) การ์ดพิมพ์ซ้ำ 70 ใบ → ใช้สกิลของใบต้นฉบับ (ต้นฉบับที่เป็นพิมพ์ซ้ำอีกที ตามไปถึงใบจริง)
+{ const NC = {'B2SA-006': 'BT07-029', 'B2SA-007': 'BT08-037', 'B2SA-008': 'BT01-038', 'B2SA-009': 'BT04-050', 'B2SA-010': 'CC02-049', 'B2SB-002': 'CC01-004', 'B2SB-003': 'KD01-006', 'B2SB-005': 'SD09-003', 'B2SB-006': 'BT03-035', 'B2SB-007': 'BT08-038', 'RM01-001': 'BT05-001', 'RM01-002': 'BT05-003', 'RM01-003': 'BT06-001', 'RM01-004': 'BT06-002', 'RM01-005': 'BT06-003', 'RM01-006': 'BT06-006', 'RM01-007': 'BT06-007', 'RM01-008': 'BT07-001', 'RM01-009': 'BT07-002', 'RM01-010': 'BT07-003', 'RM01-011': 'BT08-001', 'RM01-012': 'BT05-013', 'RM01-013': 'BT05-014', 'RM01-014': 'BT05-015', 'RM01-015': 'BT05-017', 'RM01-016': 'BT05-018', 'RM01-017': 'BT06-011', 'RM01-018': 'BT06-014', 'RM01-019': 'BT06-015', 'RM01-020': 'BT06-016', 'RM01-021': 'BT06-018', 'RM01-022': 'BT08-014', 'RM01-023': 'BT05-023', 'RM01-024': 'BT05-026', 'RM01-025': 'BT05-028', 'RM01-026': 'BT05-032', 'RM01-027': 'BT06-027', 'RM01-028': 'BT06-028', 'RM01-029': 'BT06-029', 'RM01-030': 'BT06-030', 'RM01-031': 'BT07-031', 'RM01-032': 'BT05-035', 'RM01-033': 'BT05-036', 'RM01-034': 'BT05-037', 'RM01-035': 'BT05-038', 'RM01-036': 'BT05-048', 'RM01-037': 'BT06-037', 'RM01-038': 'BT07-036', 'RM01-039': 'BT07-037', 'RM01-040': 'BT07-039', 'RM01-041': 'BT05-050', 'RM01-042': 'BT05-054', 'RM01-043': 'BT07-053', 'RM01-044': 'BT08-049', 'RM01-045': 'BT05-058', 'RM01-046': 'BT06-052', 'RM01-047': 'BT08-054', 'RM01-048': 'BT08-056', 'RM01-049': 'BT08-057', 'RM01-050': 'BT08-058', 'RM01-051': 'BT05-064', 'RM01-052': 'BT05-065', 'RM01-053': 'BT05-066', 'RM01-054': 'BT06-054', 'RM01-055': 'BT06-058', 'RM01-056': 'BT07-065', 'RM01-057': 'BT08-059', 'RM01-058': 'BT06-062', 'RM01-059': 'BT08-063', 'RM01-060': 'BT06-066'};
+  for (const k in NC) CANON[k] = CANON[NC[k]] || NC[k]; }
+// (2) น้อง Passion ชุด B2SA
+const isPass = c => isAv(c) && B[c.id].n === 'น้อง Passion', nIs = (c, n) => B[c.id].n === n;
+const b2Exile = (r, p, c) => { p.dk.push(c); fx({ k: 'exile', u: c.u, id: c.kd || c.id, ar: c.ar }); };
+BT4A['B2SA-001'] = (r, i, a) => {   // เทิร์นละครั้ง เมื่อโจมตี: ทิ้ง ระเบิดความรู้ (≥1) → ทำลาย Avatar Cost ≤3 (+1 ถ้าสวม คทารูปไฟฟ้า)
+  if (a.ou === r.g.n || noFx(r, a)) return; const me = r.p[i], bombs = me.hand.filter(c => nIs(c, 'ระเบิดความรู้')).map(c => c.u); if (!bombs.length) return;
+  const lim = 3 + (hasEq(r, a, 'B2SA-005') ? 1 : 0), T = () => r.p[opp(r, i)].av.filter(x => isAv(x) && (B[x.id].c || 0) <= lim && !protectedFrom(r, i, x, 1)).map(x => x.u); if (!T().length) return;
+  ask(r, i, { text: 'น้อง Passion: ทิ้ง ระเบิดความรู้ กี่ใบก็ได้ (อย่างน้อย 1 ใบ) เพื่อทำลาย Avatar Cost ' + lim + ' หรือต่ำกว่า (ยกเลิก = ไม่ใช้)', opts: bombs, n: bombs.length, min: 1, cancel: true, cb: us => {
+    if (!us.length || a.ou === r.g.n) return; a.ou = r.g.n; us.forEach(u => sendHell(r, u)); fx({ k: 'say', id: a.id, t: 'ทิ้ง ระเบิดความรู้ ×' + us.length });
+    let k = us.length; const fin = () => { const L = T(); if (!L.length) return; ask(r, i, { text: 'น้อง Passion: เลือก Avatar Cost ' + lim + ' หรือต่ำกว่า ฝ่ายตรงข้าม 1 ใบ เพื่อทำลาย', opts: L, cb: u => { const t = find(r, u[0]); if (t) { log(r, '💥 น้อง Passion ทำลาย ' + nmOf(t.c)); destroyAv(r, t.c.u); } } }); };
+    const bump = () => { if (k-- <= 0) return fin(); const L = me.av.filter(isPass); if (!L.length) return fin(); const hit = x => { addTp(x, 1); vfx(x.u, 'aura', 'POWER +1', '#f97316'); log(r, '🔥 ระเบิดความรู้ → ' + nmOf(x) + ' POWER +1 จนจบเทิร์น'); };
+      if (L.length === 1) { hit(L[0]); return bump(); } ask(r, i, { text: 'ระเบิดความรู้: เลือก น้อง Passion 1 ใบ POWER +1 จนจบเทิร์น', opts: L.map(x => x.u), cb: u => { const t = find(r, u[0]); if (t) hit(t.c); bump(); } }); };
+    bump(); } }); };
+{ const oEnd = bt4End; bt4End = (r, prev) => { oEnd(r, prev); const me = r.p[prev];   // End Phase: เนรเทศ ปึ้งไอเดีย (นรก) → นำ ระเบิดความรู้ (นรก) ขึ้นมือ
+    me.av.filter(a => isPass(a) && !noFx(r, a)).forEach(a => r.g.q.push(() => {
+      if (!me.hell.some(c => nIs(c, 'ปึ้งไอเดีย')) || !me.hell.some(c => nIs(c, 'ระเบิดความรู้'))) return;
+      ask(r, prev, { yn: true, text: 'น้อง Passion: เนรเทศ ปึ้งไอเดีย 1 ใบ จากนรก เพื่อนำ ระเบิดความรู้ 1 ใบ จากนรก ขึ้นมือ ไหม?', cb: y => { if (!y) return; const o = me.hell.findIndex(c => nIs(c, 'ปึ้งไอเดีย')); if (o < 0) return; b2Exile(r, me, me.hell.splice(o, 1)[0]); const b = me.hell.findIndex(c => nIs(c, 'ระเบิดความรู้')); if (b >= 0) me.hand.push(...me.hell.splice(b, 1)); vfx(a.u, 'aura', 'ระเบิดความรู้ ขึ้นมือ', '#f97316'); log(r, '🌀 น้อง Passion: เนรเทศ ปึ้งไอเดีย → นำ ระเบิดความรู้ ขึ้นมือ'); } }); })); }; }
+SUM['B2SA-002'] = (r, i) => { const me = r.p[i]; if (!me.dk.some(c => nIs(c, 'ปึ้งไอเดีย'))) return;   // จุติ: คืน ปึ้งไอเดีย จากมิติมืดเข้า Deck แล้วสับ : จั่ว 1
+  ask(r, i, { yn: true, text: 'จุติ: นำ ปึ้งไอเดีย 1 ใบ จากมิติมืด กลับเข้า Deck แล้วสับ เพื่อจั่วการ์ด 1 ใบ ไหม?', cb: y => { if (!y) return; const k = me.dk.findIndex(c => nIs(c, 'ปึ้งไอเดีย')); if (k < 0) return; me.deck.push(...me.dk.splice(k, 1)); shuf(me.deck); draw(r, me, 1); log(r, '📚 ' + me.name + ': คืน ปึ้งไอเดีย เข้า Deck แล้วจั่ว 1 ใบ'); } }); };
+SUM['B2SB-001'] = (r, i) => { ask(r, i, { text: 'อิศวร ประทานพร จุติ: เลือก Avatar 1 ใบ POWER +1 จนจบเทิร์น', opts: myAvs(r, i), cb: us => { const t = find(r, us[0]); if (t) { addTp(t.c, 1); vfx(t.c.u, 'aura', 'POWER +1', '#facc15'); log(r, '✨ ' + nmOf(t.c) + ' POWER +1 จนจบเทิร์น'); } } }); };
+const b2Fetch = (r, i, name, done) => { const me = r.p[i], inH = me.hell.some(c => nIs(c, name)), inD = me.deck.some(c => nIs(c, name));
+  const go = src => { if (src === 'hell') { const k = me.hell.findIndex(c => nIs(c, name)); if (k >= 0) me.hand.push(...me.hell.splice(k, 1)); } else { const k = me.deck.findIndex(c => nIs(c, name)); if (k >= 0) me.hand.push(...me.deck.splice(k, 1)); shuf(me.deck); } log(r, '📥 ' + me.name + ': นำ ' + name + ' จาก' + (src === 'hell' ? 'นรก' : ' Deck') + ' ขึ้นมือ'); };
+  if (inH && inD) return ask(r, i, { text: 'นำ ' + name + ' จากที่ไหน?', choices: ['1) นรก', '2) Deck (แล้วสับ)'], cb: k => go(k ? 'deck' : 'hell') }); go(inH ? 'hell' : 'deck'); };
+// (3) Magic ใหม่: ระเบิดความรู้ / ปึ้งไอเดีย / คทารูปไฟฟ้า / KD00 ทั้ง 4
+const alive0 = r => r.p.map((p, k) => k).filter(k => !r.p[k].out);
+Object.assign(MG, {
+  'B2SA-003': { cond: (r, i) => r.p[i].av.some(isPass), run: (r, i) => { draw(r, r.p[i], 1); log(r, '✨ ' + r.p[i].name + ': ระเบิดความรู้ จั่ว 1 ใบ'); } },
+  'B2SA-004': { cond: (r, i) => ['ระเบิดความรู้', 'น้อง Passion'].some(n => r.p[i].hell.some(c => nIs(c, n)) || r.p[i].deck.some(c => nIs(c, n))),
+    run: (r, i) => { const me = r.p[i], O = ['ระเบิดความรู้', 'น้อง Passion'].filter(n => me.hell.some(c => nIs(c, n)) || me.deck.some(c => nIs(c, n))); if (!O.length) return;
+      if (O.length === 1) return b2Fetch(r, i, O[0]); ask(r, i, { text: 'ปึ้งไอเดีย: เลือกปฏิบัติ', choices: O.map((n, k) => (k + 1) + ') นำ ' + n + ' จาก Deck หรือ นรก ขึ้นมือ'), cb: k => b2Fetch(r, i, O[k]) }); } },
+  'B2SA-005': { mod: 1, steps: [{ key: 'tg', text: 'คทารูปไฟฟ้า: เลือก Avatar ที่จะสวมใส่', opts: (r, i) => r.p[i].av.filter(isAv).map(a => a.u) }] },
+  'KD00-00A': { react: 'leave', run: (r, i) => { const A = alive0(r); A.forEach(k => { const p = r.p[k]; p.deck.push(...p.hand.splice(0)); shuf(p.deck); }); log(r, '🔄 อะไรวะ !: ทุกคนนำการ์ดบนมือเข้า Deck แล้วสับ'); A.forEach(k => draw(r, r.p[k], 4));
+      if (r.g.over) return; const cnt = A.map(k => [k, r.p[k].hand.filter(isAv).length]); log(r, '🃏 แสดง Avatar บนมือ: ' + cnt.map(x => r.p[x[0]].name + ' ' + x[1] + ' ใบ').join(', '));
+      const mn = Math.min(...cnt.map(x => x[1])); cnt.filter(x => x[1] === mn).forEach(x => { lifeDown(r, x[0]); lifeDown(r, x[0]); log(r, '💔 ' + r.p[x[0]].name + ' มี Avatar น้อยสุด: LIFE โดนทำความเสียหาย 2 ครั้ง'); }); } },
+  'KD00-00B': { run: (r, i) => { const A = alive0(r), pk = {}, nm = k => r.p[k].name;
+      A.forEach(k => { const from = nextAlive(r, k); if (from === k || !r.p[from].hand.length) return; const h = r.p[from].hand, c = rnd(h); h.splice(h.indexOf(c), 1); pk[k] = { from, c }; });
+      const shown = A.filter(k => pk[k]); log(r, '🃏 เบียดเบียนผู้อื่น: ' + shown.map(k => nm(k) + ' หยิบ ' + B[pk[k].c.id].n + ' (Cost ' + (B[pk[k].c.id].c || 0) + ')').join(', '));
+      const tasks = [], cost = k => B[pk[k].c.id].c || 0;
+      if (shown.length) { const lo = Math.min(...shown.map(cost)), hi = Math.max(...shown.map(cost));
+        shown.filter(k => cost(k) === lo).forEach(k => tasks.push(nx => { const p = r.p[k]; if (!p.hand.length) return nx(); ask(r, k, { text: 'เบียดเบียนผู้อื่น: เลือก เนรเทศการ์ดบนมือตนเอง 1 ใบ', opts: p.hand.map(c => c.u), cb: us => { const q = p.hand.findIndex(c => c.u === us[0]); if (q >= 0) { b2Exile(r, p, p.hand.splice(q, 1)[0]); log(r, '🌀 ' + p.name + ' เนรเทศการ์ดบนมือ 1 ใบ'); } nx(); } }); }));
+        shown.filter(k => cost(k) === hi).forEach(k => tasks.push(nx => { const p = r.p[k]; if (!p.dk.length) return nx(); ask(r, k, { text: 'เบียดเบียนผู้อื่น: เลือกการ์ดจากมิติมืด 1 ใบ กลับเข้าใต้ Deck', opts: p.dk.map(c => c.u), cb: us => { const q = p.dk.findIndex(c => c.u === us[0]); if (q >= 0) { p.deck.unshift(p.dk.splice(q, 1)[0]); log(r, '🌀 ' + p.name + ' นำการ์ดจากมิติมืดกลับเข้าใต้ Deck'); } nx(); } }); })); }
+      A.filter(k => !pk[k]).forEach(k => tasks.push(nx => { const p = r.p[k], n = Math.min(2, p.hand.length); if (!n) return nx(); ask(r, k, { text: 'เบียดเบียนผู้อื่น: แสดงการ์ดไม่ได้ — ทิ้งการ์ดจากบนมือเพิ่ม ' + n + ' ใบ', opts: p.hand.map(c => c.u), n, min: n, cb: us => { us.forEach(u => sendHell(r, u)); nx(); } }); }));
+      const fin = () => { for (const k in pk) r.p[pk[k].from].hand.push(pk[k].c); log(r, '↩ คืนการ์ดที่หยิบมาให้เจ้าของเดิม'); }, go = () => { const t = tasks.shift(); if (!t) return fin(); t(go); }; go(); } },
+  'KD00-00C': { run: (r, i) => { const A = alive0(r); if (A.length < 2) return; shuf(A); const two = A.slice(0, 2); log(r, '🎲 โอน้อยออก: เหลือผู้เล่น ' + r.p[two[0]].name + ' กับ ' + r.p[two[1]].name);
+      if (r.p.length > 2) (r.g.tg = r.g.tg || {})[two[0]] = two[1];
+      rpsDuel(r, two[0], w => { const l = w === two[0] ? two[1] : two[0]; log(r, '💔 ' + r.p[l].name + ' แพ้เป่ายิงฉุบ');
+        if (isCrit(r, l)) elim(r, l, r.p[l].name + ' แพ้ — โอน้อยออกแห่งโชคชะตา ขณะสถานะสาหัส'); else lifeDown(r, l); }); } },
+  'KD00-00D': { run: (r, i) => { const A = alive0(r), mx = () => Math.max(...A.map(k => r.p[k].hand.length)), tops = A.filter(k => r.p[k].hand.length === mx());
+      const fin = () => { const n = mx(); log(r, '🖐 ขอมือเธอหน่อย~: ทุกคนจั่ว ' + n + ' ใบ (เท่ากับมือที่มากที่สุด)'); A.forEach(k => { if (!r.g.over) draw(r, r.p[k], n); }); };
+      const step = j => { if (j >= tops.length) return fin(); const k = tops[j], p = r.p[k]; if (p.hand.length <= 2) { p.hand.slice().forEach(c => sendHell(r, c.u)); return step(j + 1); }
+        ask(r, k, { text: 'ขอมือเธอหน่อย~: คุณมีการ์ดบนมือมากที่สุด ทิ้งการ์ดบนมือ 2 ใบ', opts: p.hand.map(c => c.u), n: 2, min: 2, cb: us => { us.forEach(u => sendHell(r, u)); step(j + 1); } }); }; step(0); } }
+});
+
 Object.assign(ABIL, {
   'CC01-001': { zone: 'av', once: 1, label: 'ทำลายการ์ดบนสนาม 1 ใบ', cond: (r, i) => ccFieldOpts(r, i).length > 0, run: (r, i) => ccDestroyField(r, i, 'พระอิศวร') },
   'CC01-019': { zone: 'av', once: 1, label: 'นอน Avatar ฝ่ายตรงข้าม + ล็อกไม่ให้ตื่น', cond: (r, i) => r.p[opp(r, i)].av.some(a => !protectedFrom(r, i, a, 1)),
