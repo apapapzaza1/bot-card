@@ -1644,7 +1644,7 @@ const gvF=(c,d)=>(c.n&&d.n&&c.n.trim()=='อนันต์ ราชาแห�
 const rkNm=n=>String(n||'').normalize('NFC').replace(/[\u0e48-\u0e4b]/g,'').includes('ริกกี'),rkBlue=(c,d)=>!!c&&!!d&&rkNm(d.n)&&String(d.gc||'').split('/').includes('ฟ้า')&&String(c.n||'').includes('แมลงปอ');
 const bkOK=(c,d)=>c.id=='BT11-045'||rkBlue(c,d)||(d.t=='Avatar'&&(d.n||'').includes('แบงค์')&&!!S&&S.me.av.some(a=>a.id=='BT11-045'));
 const gcOK=(c,d)=>!(d.gc&&c.col&&!String(d.gc).split('/').includes(c.col)&&!bkOK(c,d))&&!(d.id=='BT11-019'&&!/ไอ้นัท|เซอร์นัท|อัศวินตลิ่งชัน/.test(c.n||''));
-const gemSum=f=>{const c=info(f.x);return S.me.hand.reduce((a,y)=>{if(y.u==f.x.u)return a;const d=info(y),gv=gvF(c,d);return a+(gv?gv:((d.g&&gcOK(c,d))?d.g:0))},0)};
+const gemSum=f=>{const c=info(f.x);return (S.me.hg|0)+S.me.hand.reduce((a,y)=>{if(y.u==f.x.u)return a;const d=info(y),gv=gvF(c,d);return a+(gv?gv:((d.g&&gcOK(c,d))?d.g:0))},0)};
 const gemMsg=f=>'Gem ในมือไม่พอ ('+gemSum(f)+'/'+info(f.x).c+')';
 const supOK=x=>!x.tired&&!x.tk&&(/สามัคคี/.test(info(x).e||'')||x.sg)&&x.u!=atk;
 const can=(x,z,o)=>(S.ask&&S.ask.mine&&!S.ask.rx&&S.ask.opts.includes(x.u))||(mode=='atk'&&o&&(z=='av'||z=='co'))||(mode=='atk'&&!o&&z=='av'&&supOK(x))||(mode=='pay'&&z=='hand'&&x.u!=sel);
