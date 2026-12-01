@@ -378,8 +378,8 @@ function pfGain(d, win, bot, opName) {
 }
 const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, pf: pfView(d), gems: d.gems, dust: d.dust || 0, cards: d.cards, admin: n === ADMIN, decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })() });
 const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'utf8'));
-// KT01 เกือบแท้ 01: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
-if (!ST.KT01) ST.KT01 = { name: 'เกือบแท้ 01', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
+// KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
+if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
 const giveSt = (d, k) => ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) add(d, { id, r }); });
 const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
 // BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 20 ซอง)
@@ -2851,7 +2851,7 @@ wss.on('connection', ws => {
         const rollUR = id => { const cd = CARDS.find(x => x.id === id), have = new Set(((cd && cd.v) || ['UR']).map(t => LEGR[t] || t)); have.add('UR'); const tiers = ['UR', 'SEC', 'PR', 'CBR'].filter(t => have.has(t));
           const tot = tiers.reduce((p, t) => p + WUR[t], 0); let x = Math.random() * tot; for (const t of tiers) if ((x -= WUR[t]) < 0) return t; return 'UR'; };
         const all = [];   // การ์ดทุกใบในกล่อง (แสดงครบทุกใบ ไม่ใช่แค่ UR+)
-        ST[m.set].main.concat(ST[m.set].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const rr = r === 'UR' ? rollUR(id) : (r || ((B[id] && B[id].v) || ['C'])[0]); if (r === 'UR') got.push({ id, r: rr }); all.push({ id, r: rr }); add(d, { id, r: rr }); } });
+        ST[m.set].main.concat(ST[m.set].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const roll = r === 'UR' && !/^KT/.test(id), rr = roll ? rollUR(id) : (r || ((B[id] && B[id].v) || ['C'])[0]); if (roll) got.push({ id, r: rr }); all.push({ id, r: rr }); add(d, { id, r: rr }); } });
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · UR+ ที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
