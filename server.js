@@ -9329,20 +9329,32 @@ function ktHiu(r, i, x) {
     const cs = B[top.id].c || 0, even = cs % 2 === 0, ok = (k === 0) === even;
     log(r, '🎰 เฮียตือ: ประกาศ ' + (k === 0 ? 'สูง' : 'ต่ำ') + ' · เปิด ' + B[top.id].n + ' (Cost ' + cs + ' = ' + (even ? 'คู่/สูง' : 'คี่/ต่ำ') + ') → ' + (ok ? 'ทายถูก!' : 'ทายผิด'));
     if (!ok) return vfx(x.u, 'aura', '❌ ทายผิด', '#94a3b8');
-    p.deck.pop(); p.hand.push(top); vfx(top.u, 'rise', '↑ ขึ้นมือ', '#ef4444');
-    const a = find(r, x.u); if (a && a.z === 'av') { addTp(a.c, 2); a.c.dbl = r.g.n; vfx(a.c.u, 'burst', '💰 +2 POW · โจมตี 2 ครั้ง', '#fbbf24'); log(r, '💰 เฮียตือ: ' + 'ทายถูก ได้ [+2 POW] และ [โจมตี 2 ครั้ง] จนจบเทิร์น'); }
+    const a = find(r, x.u); if (a && a.z === 'av') { addPw(a.c, 2); a.c.dbl = 'p'; vfx(a.c.u, 'burst', '💰 +2 POW ถาวร · โจมตี 2 ครั้ง', '#fbbf24'); log(r, '💰 เฮียตือ: ทายถูก ได้ [+2 POW] และ [โจมตี 2 ครั้ง] ถาวร'); }
   } });
 }
+// เฮียตือ: ความสามารถสั่งใช้ 2 อย่าง (เทิร์นละครั้งต่ออย่าง) → 1 = เป่ายิงฉุบ (1 เจม) · 2 = อัญเชิญจากนรก (5 เจม)
+function ktHiuOpts(r, i, x) { const p = r.p[i], g = r.g, o = []; if (!p || !g) return o;
+  if (x.kt1 !== g.n && (p.hg | 0) >= 1) o.push(1);
+  if (x.kt2 !== g.n && (p.hg | 0) >= 5 && p.hell.some(h => !h.tk && isAv(h) && !h.h40)) o.push(2);
+  return o; }
 // ---------- Avatar สั่งใช้ ----------
 Object.assign(AB, {
-  'KT01-001': { z: 'av', can: (r, i) => (r.p[i].hg | 0) >= 1 && r.p[i].hand.length >= 1,
-    steps: [{ key: 'd', pay: 1, text: 'เฮียตือ: ทิ้งการ์ดบนมือ 1 ใบ (และจ่าย 1 เจมบนมือ)', opts: (r, i) => r.p[i].hand.map(c => c.u) }],
-    run: (r, i, cx) => { const x = cx.card; if (!ktSpend(r, i, 1)) return log(r, '🎰 เฮียตือ: เจมบนมือไม่พอ'); vfx(x.u, 'ring', '🎲 เป่ายิงฉุบ!', '#fbbf24'); log(r, '🎰 เฮียตือ: จ่าย 1 เจมบนมือ + ทิ้งการ์ด 1 ใบ — เป่ายิงฉุบ');
-      rpsDuel(r, i, w => { const o = opp(r, i);
-        if (w === i) { const L = r.p[o].av.filter(a => !protectedFrom(r, i, a, 0)).map(a => a.u); if (!L.length) return log(r, '🎰 เฮียตือ: ชนะ แต่ไม่มี Avatar ฝ่ายตรงข้ามให้ทำลาย');
-          ask(r, i, { text: 'เฮียตือ ชนะเป่ายิงฉุบ: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ทำลาย', opts: L, cb: us => { vfx(us[0], 'slash', '💥 เฮียตือ!', '#ef4444'); destroyAv(r, us[0]); } }); }
-        else { if (!r.p[i].hand.length) return log(r, '🎰 เฮียตือ: แพ้ แต่ไม่มีการ์ดบนมือให้ทิ้ง');
-          ask(r, i, { text: 'เฮียตือ แพ้เป่ายิงฉุบ: ทิ้งการ์ดบนมือเพิ่ม 1 ใบ', opts: r.p[i].hand.map(c => c.u), cb: us => sendHell(r, us[0]) }); } }); } },
+  'KT01-001': { z: 'av', can: (r, i, x) => ktHiuOpts(r, i, x || {}).length > 0, steps: [],
+    run: (r, i, cx) => { const x = cx.card, g = r.g; x.us = 0;
+      const o = ktHiuOpts(r, i, x); if (!o.length) return log(r, '🎰 เฮียตือ: ไม่มีความสามารถที่ใช้ได้ตอนนี้');
+      const fin = () => { if (!ktHiuOpts(r, i, x).length) x.us = g.n; };
+      const go = k => { const id = o[k];
+        if (id === 1) { if (!ktSpend(r, i, 1)) return; x.kt1 = g.n; fin(); vfx(x.u, 'ring', '🎲 เป่ายิงฉุบ!', '#fbbf24'); log(r, '🎰 เฮียตือ: จ่าย 1 เจมบนมือ — เป่ายิงฉุบ');
+          rpsDuel(r, i, w => { const op = opp(r, i);
+            if (w === i) { const L = r.p[op].av.filter(a => !protectedFrom(r, i, a, 0)).map(a => a.u); if (!L.length) return log(r, '🎰 เฮียตือ: ชนะ แต่ไม่มี Avatar ฝ่ายตรงข้ามให้ทำลาย');
+              ask(r, i, { text: 'เฮียตือ ชนะเป่ายิงฉุบ: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ทำลาย', opts: L, cb: us => { vfx(us[0], 'slash', '💥 เฮียตือ!', '#ef4444'); destroyAv(r, us[0]); } }); }
+            else { if (!r.p[i].hand.length) return log(r, '🎰 เฮียตือ: แพ้ แต่ไม่มีการ์ดบนมือให้ทิ้ง');
+              ask(r, i, { text: 'เฮียตือ แพ้เป่ายิงฉุบ: ทิ้งการ์ดบนมือ 1 ใบ', opts: r.p[i].hand.map(c => c.u), cb: us => sendHell(r, us[0]) }); } }); }
+        else { if (!ktSpend(r, i, 5)) return; x.kt2 = g.n; fin(); vfx(x.u, 'ring', '⚰ อัญเชิญจากนรก', '#a855f7'); log(r, '🎰 เฮียตือ: จ่าย 5 เจมบนมือ — อัญเชิญ Avatar จากนรก ไม่เกิน 2 ใบ');
+          const L = r.p[i].hell.filter(h => !h.tk && isAv(h) && !h.h40).map(h => h.u); if (!L.length) return;
+          ask(r, i, { text: 'เฮียตือ: เลือก Avatar จากนรก อัญเชิญลงสนาม (ไม่เกิน 2 ใบ)', opts: L, n: 2, min: 1, cb: us => us.forEach(u => { if (summonAny(r, i, u, 'hell')) { vfx(u, 'burst', '⚰ คืนชีพ!', '#a855f7'); } }) }); } };
+      if (o.length === 1) return go(0);
+      ask(r, i, { text: 'เฮียตือ: เลือกความสามารถ', choices: o.map(id => id === 1 ? '🎲 จ่าย 1 เจม เป่ายิงฉุบ ทำลาย Avatar' : '⚰ จ่าย 5 เจม อัญเชิญจากนรก ≤2'), cancel: true, cb: go }); } },
   'KT01-002': { z: 'av', can: () => true, steps: [],
     run: (r, i, cx) => { const x = cx.card, d = ktDie(r, i);
       if (d <= 3) { draw(r, r.p[i], 1); vfx(x.u, 'rise', '🎲 ' + d + ' จั่ว 1', '#38bdf8'); log(r, '🎲 เจ๊เหมียว: ทอยได้ ' + d + ' (1-3) — ' + r.p[i].name + ' จั่ว 1 ใบ'); }
@@ -9398,14 +9410,24 @@ Object.assign(MG, {
           ask(r, i, { text: 'ป๊อกเก้าเด้ง: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ทำลายทันที', opts: L, cb: us => { vfx(us[0], 'slash', '💥 ป๊อก!', '#ef4444'); destroyAv(r, us[0]); } }); }); }
       else { cs.forEach(c => { const k = p.deck.indexOf(c); if (k >= 0) { p.deck.splice(k, 1); p.hell.push(c); } }); log(r, '🂡 ไม่เข้าเงื่อนไข — ส่งการ์ดทั้ง 2 ใบลงนรก'); } } },
   'KT01-009': { react: 'atk',
-    run: (r, i, cx) => { ask(r, i, { text: 'เจ้ามือรวบกิน: ทายเหรียญ หัว หรือ ก้อย', choices: ['🪙 หัว', '🪙 ก้อย'], cb: k => {
-      const h = Math.random() < .5; fx({ k: 'coin', h: h ? 1 : 0 }); const ok = (k === 0) === h; log(r, '🪙 เจ้ามือรวบกิน: ทาย ' + (k === 0 ? 'หัว' : 'ก้อย') + ' · เหรียญออก ' + (h ? 'หัว' : 'ก้อย') + ' → ' + (ok ? 'ทายถูก!' : 'ทายผิด'));
-      if (!ok) return; if (cx.pend) cx.pend.cancel = 1;
-      const g = r.g, o = opp(r, i), foes = r.p[o].av.slice(), lf = r.p[i].life.filter(l => l.up).length, gem = lf + foes.length;
-      foes.forEach(a => { addPw(a, -1); vfx(a.u, 'rise', 'POWER -1', '#ef4444'); });
-      vfx(null, 'burst', '🎰 รวบกิน! ยกเลิกโจมตี', '#fbbf24'); ktAdd(r, i, gem, 'เจ้ามือรวบกิน (Life หงาย ' + lf + ' + Avatar ศัตรู ' + foes.length + ')');
-      log(r, '🎰 เจ้ามือรวบกิน: ยกเลิกการโจมตี · จบ Battle Phase · ขโมย POWER -1 จาก Avatar ศัตรู ' + foes.length + ' ใบ แปลงเป็นเจม ' + gem);
-      if (g.phase === 'battle') { g.phase = 'end'; bt7End(r, g.turn); } } }); } },
+    run: (r, i, cx) => { const g = r.g, o = opp(r, i), p = r.p[i];
+      const win = () => { if (cx.pend) cx.pend.cancel = 1;
+        const foes = r.p[o].av.slice(), lf = p.life.filter(l => l.up).length, n = lf + foes.length;
+        for (let k = 0; k < n && foes.length; k++) addPw(foes[k % foes.length], -1);
+        foes.forEach(a => vfx(a.u, 'rise', 'POWER -' + Math.floor(n / foes.length) + (n % foes.length ? '+' : ''), '#ef4444'));
+        vfx(null, 'burst', '🎰 รวบกิน! ยกเลิกโจมตี', '#fbbf24'); ktAdd(r, i, n, 'เจ้ามือรวบกิน (Life หงาย ' + lf + ' + Avatar ศัตรู ' + foes.length + ')');
+        log(r, '🎰 เจ้ามือรวบกิน: ยกเลิกการโจมตี · จบ Battle Phase · ขโมย POWER รวม ' + n + ' จาก Avatar ศัตรู แปลงเป็นเจม ' + n);
+        if (g.phase === 'battle') { g.phase = 'end'; bt7End(r, g.turn); } };
+      const guess = again => ask(r, i, { text: 'เจ้ามือรวบกิน: ' + (again ? 'ทอยใหม่ — ' : '') + 'ทายเหรียญ หัว หรือ ก้อย', choices: ['🪙 หัว', '🪙 ก้อย'], cb: k => {
+        const h = Math.random() < .5; fx({ k: 'coin', h: h ? 1 : 0 }); const ok = (k === 0) === h;
+        log(r, '🪙 เจ้ามือรวบกิน: ทาย ' + (k === 0 ? 'หัว' : 'ก้อย') + ' · เหรียญออก ' + (h ? 'หัว' : 'ก้อย') + ' → ' + (ok ? 'ทายถูก!' : 'ทายพลาด'));
+        if (ok) return win();
+        if (!again) {
+          const tg = cx.pend && cx.pend.tg, t = tg && tg !== 'life' ? find(r, tg) : null;
+          if (t && t.z === 'av' && t.i === i) { vfx(t.c.u, 'slash', '💥 ทายพลาด!', '#ef4444'); log(r, '🎰 เจ้ามือรวบกิน: ทายพลาด — ทำลาย ' + nmOf(t.c) + ' ที่ถูกโจมตีทันที'); if (cx.pend) cx.pend.cancel = 1; destroyAv(r, t.c.u); }
+          if ((p.hg | 0) >= 1) ask(r, i, { text: 'ทายพลาด! จ่าย 1 เจมบนมือ เพื่อทอยใหม่อีก 1 รอบ?', choices: ['💎 จ่าย 1 เจม ทอยใหม่', 'ไม่ทอยใหม่'], cb: c => { if (c === 0 && ktSpend(r, i, 1)) { log(r, '💎 เจ้ามือรวบกิน: จ่าย 1 เจมบนมือ ทอยใหม่'); guess(true); } } });
+        } } });
+      guess(false); } },
   'KT01-010': { cond: (r, i) => r.p[i].hand.filter(ktPawn).length >= 2,
     steps: [{ key: 'd', pay: 1, n: 2, min: 1, text: 'ไถ่ถอนของจำนำ: ทิ้ง Magic และ/หรือ Avatar จากมือ (Magic 1 + Avatar 1 สูงสุด)', opts: (r, i, cx) => r.p[i].hand.filter(c => ktPawn(c) && (!cx || !cx.card || c.u !== cx.card.u)).map(c => c.u) }],
     run: (r, i, cx) => { const p = r.p[i], o = opp(r, i), pk = (cx.pick.d || []).map(u => p.hell.find(c => c.u === u)).filter(Boolean);
@@ -9444,7 +9466,7 @@ function ktLife11(r, i) {
   }
   const f0 = (m && m.t === 'atk' && g) ? find(r, m.u) : null, u0 = f0 && f0.i === i ? f0.c.u : null;
   const res = _act(r, i, m);
-  if (u0 && g && g.q) { const f1 = find(r, u0); if (f1 && f1.z === 'av' && f1.c.dbl === g.n && !f1.c.dbl2) g.q.push(() => { const f2 = find(r, u0); if (f2 && f2.z === 'av' && f2.c.dbl === g.n && !f2.c.dbl2 && f2.c.tired) { f2.c.dbl2 = g.n; f2.c.tired = false; vfx(u0, 'bolt', '💰 โจมตีครั้งที่ 2!', '#fbbf24'); log(r, '💰 เฮียตือ: ' + nmOf(f2.c) + ' โจมตีได้อีก 1 ครั้ง'); } }); }
+  if (u0 && g && g.q) { const f1 = find(r, u0); if (f1 && f1.z === 'av' && f1.c.dbl === 'p' && f1.c.dbl2 !== g.n && !noFx(r, f1.c)) g.q.push(() => { const f2 = find(r, u0); if (f2 && f2.z === 'av' && f2.c.dbl === 'p' && f2.c.dbl2 !== g.n && f2.c.tired) { f2.c.dbl2 = g.n; f2.c.tired = false; vfx(u0, 'bolt', '💰 โจมตีครั้งที่ 2!', '#fbbf24'); log(r, '💰 เฮียตือ: ' + nmOf(f2.c) + ' โจมตีได้อีก 1 ครั้ง'); } }); }
   return res; }; }
 
 const CHW0 = { life: 1, dv: 1, tr: 0, keep: 1, def: 1, th: 0, hold: 1 };
