@@ -1847,6 +1847,7 @@ const isDoc = c => !!c && !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n
 const kill = (r, i, u, ns) => {
   const f0 = find(r, u), nf0 = !!(f0 && f0.z === 'av' && noFx(r, f0.c));
   if (mg016(r, f0)) return mgQ(r, f0);
+  if (f0 && f0.z === 'av' && MGX > 0 && kx10Has(r, f0.c) && f0.i !== MGWHO) { vfx(f0.c.u, 'aura', '🛡 เกราะกันดราม่า ไม่ถูกทำลาย', '#facc15'); return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากความสามารถของ Magic ฝ่ายตรงข้าม (ไม่เสียแฟนคลับ)'); }   // เกราะทำงานก่อนแฟนคลับรับตายแทน
   if (f0 && f0.z === 'av' && !ns && r.g.docNext === f0.i) { r.g.docNext = null; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }   // ใช้ในหน้าต่างตอบโต้แล้ว → กัน Avatar ใบที่กำลังจะตายตอนนั้น (ไม่ถามซ้ำ)
   if (f0 && f0.z === 'av' && !ns && f0.c.docW) { delete f0.c.docW; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }
   if (f0 && f0.z === 'av' && !ns && r.g.ask && DRNO !== u && r.g.docPass !== f0.i && !(r.g.used && r.g.used[f0.i] && r.g.used[f0.i].React) && !(r.g.noReact && r.g.noReact.who === f0.i) && r.p[f0.i].hand.some(isDoc)) { r.g.q.push(() => kill(r, i, u, ns)); return; }   // มีหน้าต่างอื่นเปิดอยู่ → รอถามหมอทีหลัง ไม่ข้ามเงียบๆ
@@ -9590,7 +9591,7 @@ Object.assign(AB, {
 
 /* ===== KT02 ขั้น 2: P-Aek 001-005 + แฟนคลับ (007) ===== */
 const kxMod = (r, x, f) => { if (!x || x.tk || !f || f.z !== 'av' || !isPaek(x)) return 0; let v = 0;
-  r.p.forEach(q => q.mg.forEach(m => { if (m.at === x.u) { if (m.id === 'KT02-008') v += 2; else if (m.id === 'KT02-010') v += 1; } }));   // อุปกรณ์: หูฟัง +2 / เกราะ +1 (ไมค์ -1 ตอนสั่งโจมตี ดู kxMic)
+  r.p.forEach(q => q.mg.forEach(m => { if (m.at === x.u) { if (m.id === 'KT02-008') v += 2; else if (m.id === 'KT02-010') v += 1; else if (m.id === 'KT02-009') v -= 1; } }));   // อุปกรณ์: หูฟัง +2 / เกราะ +1 (ไมค์ -1 ตอนสั่งโจมตี ดู kxMic)
   if (noFx(r, x)) return v;
   if (x.id === 'KT02-003' || x.kxg === 'KT02-003') v += kxEqN(r, x);   // ต่อเนื่อง: +1 POW ต่อ [อุปกรณ์] ที่ติดอยู่
   if (kxFcN(x) >= 4) v += kxFcN(x);             // แฟนคลับ 4: +1 POW ต่อแฟนคลับที่ติดอยู่
@@ -9685,11 +9686,10 @@ function kx10Prot(r, who, x, mg) { return who !== undefined && !!x && (MGX > 0 |
 // ---------- ไมค์สายแหกปาก (009): เมื่อสั่งโจมตี ตัวที่สวมใส่ -1 POW และ Avatar ฝ่ายตรงข้ามทุกใบ -1 POW จนจบเทิร์น ----------
 function kxMic(r, i, a) {
   if (!a || !isPaek(a)) return; const n = kxCnt(r, a, 'KT02-009'); if (!n) return;
-  addTp(a, -n); vfx(a.u, 'rise', 'POWER -' + n, '#ef4444');
   const foes = r.p[opp(r, i)].av.filter(t => !kx10Has(r, t) && !(is016(t) && !noFx(r, t)));
   foes.forEach(t => { addTp(t, -n); vfx(t.u, 'rise', 'POWER -' + n, '#ef4444'); });
   vfx(a.u, 'burst', '🎤 กรี๊ดดด!', '#f43f5e');
-  log(r, '🎤 ไมค์สายแหกปาก: ' + nmOf(a) + ' POWER -' + n + ' และ Avatar ฝ่ายตรงข้าม ' + foes.length + ' ใบ POWER -' + n + ' จนจบเทิร์น');
+  log(r, '🎤 ไมค์สายแหกปาก: ' + nmOf(a) + ' (POWER -' + n + ' ตลอดที่สวมใส่) · Avatar ฝ่ายตรงข้าม ' + foes.length + ' ใบ POWER -' + n + ' จนจบเทิร์น');
 }
 { const _b4 = bt4Atk; bt4Atk = function (r, i, a, tg, tk) { try { kxMic(r, i, a); } catch (e) { console.error('kx mic', e); } return _b4(r, i, a, tg, tk); }; }
 
