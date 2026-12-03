@@ -9723,24 +9723,30 @@ function kxTfAct(r, i, m) {
   if (hosts.length === 1) return go(hosts[0]);
   ask(r, i, { text: 'P-Aek ร่างสุดยอดเกมเมอร์: เลือก [พี่เอก] ที่จะเปลี่ยนร่างทับ', opts: hosts, cancel: true, cb: us => go(us[0]) });
 }
-// เปลี่ยนร่างจากมือด้วยสกิลของ P-Aek (001): ทิ้งการ์ดบนมือ 1 ใบ + [พี่เอก] Cost 2–3 จากมือ เปลี่ยนร่างทับ P-Aek ใบนั้น (ปุ่มลัดบนการ์ดในมือ)
-function kxTf1Act(r, i, m) {
+// เปลี่ยนร่างทั่วไป: [พี่เอก] ทุกร่างบนสนามเปลี่ยนร่างได้ 1 ครั้ง/เทิร์น/ตัว — ทิ้งการ์ดบนมือ 1 ใบเป็นค่าใช้จ่าย แล้วเลือก [พี่เอก] จากมือวางทับ (ร่างเดิมซ้อนอยู่ใต้ไปเรื่อยๆ)
+// ข้อความ kxTf1 {u: การ์ดบนมือ, host?} หรือ kxTf2 {u: พี่เอกบนสนาม}
+function kxTfGen(r, i, m) {
   CR = r; const g = r.g, me = r.p[i];
   if (g.over) E('เกมจบแล้ว'); if (me.out) E('ตกรอบแล้ว'); if (g.ask) E('รอเลือกให้เสร็จก่อน'); if (g.pend) E('รอ React ก่อน');
   if (g.turn !== i || g.phase !== 'main') E('เฉพาะ Main Phase');
-  const f = find(r, m.u), cc = f && f.c ? (B[f.c.id].c | 0) : 0;
-  if (!f || f.i !== i || f.z !== 'hand' || !isPaek(f.c) || f.c.id === 'KT02-006' || cc < 2 || cc > 3) E('ปุ่มนี้ใช้กับ [พี่เอก] Cost 2–3 บนมือ');
-  const hosts = me.av.filter(a => a.id === 'KT02-001' && !noFx(r, a) && a.us !== g.n && a.tfN !== g.n).map(a => a.u);
-  if (!hosts.length) E('ต้องมี P-Aek (ร่างแรก) บนสนามที่ยังไม่ได้ใช้สกิลเปลี่ยนร่างในเทิร์นนี้');
-  const dis = me.hand.filter(c => c.u !== m.u).map(c => c.u); if (!dis.length) E('ต้องมีการ์ดอื่นบนมือ 1 ใบ เพื่อทิ้งเป็น Cost');
-  const go = hu => ask(r, i, { text: 'P-Aek เปลี่ยนร่าง: เลือกการ์ดบนมือ 1 ใบที่จะทิ้ง แล้ว ' + nmOf(f.c) + ' จะเปลี่ยนร่างทับ', opts: dis, cancel: true, cb: us => {
-    const h = find(r, hu); if (!h || h.z !== 'av' || h.c.us === g.n || !find(r, m.u)) return;
-    h.c.us = g.n; sendHell(r, us[0]); fx({ k: 'say', id: h.c.id, t: 'ความสามารถ' }); log(r, '⚡ ' + me.name + ' ใช้ความสามารถ ' + nmOf(h.c) + ': ทิ้ง 1 ใบ เปลี่ยนร่าง');
-    if (!kxTransform(r, i, hu, m.u, 'hand')) log(r, '🔄 เปลี่ยนร่างไม่สำเร็จ'); } });
-  if (hosts.length === 1) return go(hosts[0]);
-  ask(r, i, { text: 'เลือก P-Aek บนสนามที่จะเปลี่ยนร่าง', opts: hosts, cancel: true, cb: us => go(us[0]) });
+  const fromHand = m.t === 'kxTf1', f = find(r, m.u);
+  if (fromHand) { if (!f || f.i !== i || f.z !== 'hand' || !isPaek(f.c)) E('ปุ่มนี้ใช้กับ [พี่เอก] บนมือ'); }
+  else if (!f || f.i !== i || f.z !== 'av' || !isPaek(f.c)) E('ปุ่มนี้ใช้กับ [พี่เอก] บนสนาม');
+  const okNew = (c, h) => isPaek(c) && (c.id !== 'KT02-006' || kxFcN(h) + kxEqN(r, h) >= 4);
+  const hostOK = h => isPaek(h) && h.tfN !== g.n && !!me.hand.some(c => c.u !== h.u && okNew(c, h));
+  const hosts = fromHand ? me.av.filter(a => a.tfN !== g.n && okNew(f.c, a)).map(a => a.u) : (hostOK(f.c) ? [f.c.u] : []);
+  if (!hosts.length) E(fromHand ? 'ไม่มี [พี่เอก] บนสนามที่เปลี่ยนร่างได้ (เปลี่ยนได้ 1 ครั้ง/เทิร์น/ตัว)' : 'ตัวนี้เปลี่ยนร่างไม่ได้ (เปลี่ยนไปแล้วในเทิร์นนี้ หรือไม่มี [พี่เอก] บนมือ)');
+  if (me.hand.length < 2) E('ต้องมีการ์ดบนมืออีก 1 ใบ เพื่อทิ้งเป็นค่าใช้จ่าย');
+  const withHost = (hu, cardU) => { const h = find(r, hu).c, dis = me.hand.filter(c => c.u !== cardU).map(c => c.u); if (!dis.length) E('ต้องมีการ์ดอื่นบนมือ 1 ใบ เพื่อทิ้ง');
+    ask(r, i, { text: 'เปลี่ยนร่าง: เลือกการ์ดบนมือ 1 ใบที่จะทิ้ง แล้ว ' + nmOf(find(r, cardU).c) + ' จะเปลี่ยนร่างทับ ' + nmOf(h), opts: dis, cancel: true, cb: us => {
+      const hh = find(r, hu); if (!hh || hh.z !== 'av' || hh.c.tfN === g.n || !find(r, cardU) || us[0] === cardU) return;
+      sendHell(r, us[0]); log(r, '🔄 ' + me.name + ': ทิ้ง 1 ใบ เพื่อเปลี่ยนร่าง');
+      if (!kxTransform(r, i, hu, cardU, 'hand')) log(r, '🔄 เปลี่ยนร่างไม่สำเร็จ'); } }); };
+  if (fromHand) { if (hosts.length === 1) return withHost(hosts[0], m.u); return ask(r, i, { text: 'เลือก [พี่เอก] บนสนามที่จะเปลี่ยนร่างทับ', opts: hosts, cancel: true, cb: us => withHost(us[0], m.u) }); }
+  const h0 = f.c, cand = me.hand.filter(c => okNew(c, h0)).map(c => c.u);
+  ask(r, i, { text: 'เปลี่ยนร่าง ' + nmOf(h0) + ': เลือก [พี่เอก] จากมือที่จะวางทับ', opts: cand, cancel: true, cb: us => withHost(h0.u, us[0]) });
 }
-{ const _act2 = act; act = function (r, i, m) { if (m && m.t === 'kxTf') { kxTfAct(r, i, m); runQ(r); return; } if (m && m.t === 'kxTf1') { kxTf1Act(r, i, m); runQ(r); return; } return _act2(r, i, m); }; }
+{ const _act2 = act; act = function (r, i, m) { if (m && m.t === 'kxTf') { kxTfAct(r, i, m); runQ(r); return; } if (m && (m.t === 'kxTf1' || m.t === 'kxTf2')) { kxTfGen(r, i, m); runQ(r); return; } return _act2(r, i, m); }; }
 
 // ---------- 006: เปลี่ยนร่างสำเร็จ → เลือกความสามารถ 1 อย่างจากร่างพี่เอกใต้ใบนี้ ได้รับไว้จนออกจากสนาม ----------
 const KXG = ['KT02-001', 'KT02-002', 'KT02-003', 'KT02-004', 'KT02-005'];
