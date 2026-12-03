@@ -9580,7 +9580,7 @@ const kxTfCand = (r, i, x, ex, lo, hi) => { const p = r.p[i], ok = c => !c.tk &&
 Object.assign(AB, {
   'KT02-001': { z: 'av', can: (r, i, x) => !!x && x.tfN !== r.g.n && r.p[i].hand.length >= 1 && kxTfCand(r, i, x, [], 2, 3).length > 0,
     steps: [
-      { key: 'd', text: 'P-Aek: เลือกการ์ดบนมือ 1 ใบที่จะทิ้ง', opts: (r, i) => r.p[i].hand.map(c => c.u), pay: 1 },
+      { key: 'd', text: 'P-Aek: เลือกการ์ดบนมือ 1 ใบที่จะทิ้ง', opts: (r, i, cx) => r.p[i].hand.filter(c => kxTfCand(r, i, cx.card, [c.u], 2, 3).length > 0).map(c => c.u), pay: 1 },   // ทิ้งได้เฉพาะใบที่ยังเหลือ [พี่เอก] Cost 2–3 ให้เปลี่ยนร่าง (มือหรือนรก)
       { key: 'n', text: 'P-Aek: เลือก [พี่เอก] Cost 2–3 จากมือหรือนรก เพื่อเปลี่ยนร่างทับใบนี้', opts: (r, i, cx) => kxTfCand(r, i, cx.card, (cx.pick.d || []), 2, 3) }
     ],
     run: (r, i, cx) => { const x = cx.card, t = (cx.pick.n || [])[0], f = t != null ? find(r, t) : null; if (!f) return;
@@ -9605,6 +9605,10 @@ function kxFanSave(r, f0, i, u) {   // แฟนคลับ 2+: จะตาย
 }
 KXTUCK.push((r, i, h, fan) => { if (kxFcN(h) < 1) return; const p = r.p[i], n = p.av.filter(isPaek).length; if (!n) return;
   draw(r, p, n); vfx(h.u, 'rise', '👥 จั่ว ' + n, '#fb7185'); log(r, '👥 แฟนคลับ (1+): สอดสำเร็จ ' + p.name + ' จั่ว ' + n + ' ใบ (พี่เอกบนสนาม ' + n + ')'); });
+// แฟนคลับ (1+): ทุกครั้งที่เข้าเทิร์นของเรา จั่วการ์ดเท่าจำนวน [พี่เอก] บนสนาม (1 ครั้ง/เทิร์น ไม่ต้องสอดใหม่)
+{ const _kf = startTurn; startTurn = function (r) { _kf(r); try { const g = r.g; if (!g || g.over) return; const i = g.turn, p = r.p[i]; if (!p || p.out) return;
+  const hosts = p.av.filter(a => isPaek(a) && kxFcN(a) >= 1 && !noFx(r, a)), n = p.av.filter(isPaek).length; if (!hosts.length || !n) return;
+  draw(r, p, n); vfx(hosts[0].u, 'rise', '👥 จั่ว ' + n, '#fb7185'); log(r, '👥 แฟนคลับ (1+): เข้าเทิร์น ' + p.name + ' จั่ว ' + n + ' ใบ (พี่เอกบนสนาม ' + n + ')'); } catch (e) { console.error('kx fan turn', e); } }; }
 // เรียงการ์ดที่ดูไว้บนสุด/ใต้ Deck ของ ow โดยผู้เล่น who (ดัดแปลงจาก สอดแนม)
 function kxArrange(r, who, i, cs, done) {   // เรียงการ์ดที่สอดแนมไว้บนสุด/ใต้ Deck: เลือกใบบนสุดก่อน (ลงมาเรื่อยๆ) แล้วเลือกใบล่างสุด (ขึ้นมา)
   const p = r.p[i]; cs = cs.filter(c => p.deck.includes(c)); cs.forEach(c => p.deck.splice(p.deck.indexOf(c), 1));
