@@ -9723,7 +9723,24 @@ function kxTfAct(r, i, m) {
   if (hosts.length === 1) return go(hosts[0]);
   ask(r, i, { text: 'P-Aek ร่างสุดยอดเกมเมอร์: เลือก [พี่เอก] ที่จะเปลี่ยนร่างทับ', opts: hosts, cancel: true, cb: us => go(us[0]) });
 }
-{ const _act2 = act; act = function (r, i, m) { if (m && m.t === 'kxTf') { kxTfAct(r, i, m); runQ(r); return; } return _act2(r, i, m); }; }
+// เปลี่ยนร่างจากมือด้วยสกิลของ P-Aek (001): ทิ้งการ์ดบนมือ 1 ใบ + [พี่เอก] Cost 2–3 จากมือ เปลี่ยนร่างทับ P-Aek ใบนั้น (ปุ่มลัดบนการ์ดในมือ)
+function kxTf1Act(r, i, m) {
+  CR = r; const g = r.g, me = r.p[i];
+  if (g.over) E('เกมจบแล้ว'); if (me.out) E('ตกรอบแล้ว'); if (g.ask) E('รอเลือกให้เสร็จก่อน'); if (g.pend) E('รอ React ก่อน');
+  if (g.turn !== i || g.phase !== 'main') E('เฉพาะ Main Phase');
+  const f = find(r, m.u), cc = f && f.c ? (B[f.c.id].c | 0) : 0;
+  if (!f || f.i !== i || f.z !== 'hand' || !isPaek(f.c) || f.c.id === 'KT02-006' || cc < 2 || cc > 3) E('ปุ่มนี้ใช้กับ [พี่เอก] Cost 2–3 บนมือ');
+  const hosts = me.av.filter(a => a.id === 'KT02-001' && !noFx(r, a) && a.us !== g.n && a.tfN !== g.n).map(a => a.u);
+  if (!hosts.length) E('ต้องมี P-Aek (ร่างแรก) บนสนามที่ยังไม่ได้ใช้สกิลเปลี่ยนร่างในเทิร์นนี้');
+  const dis = me.hand.filter(c => c.u !== m.u).map(c => c.u); if (!dis.length) E('ต้องมีการ์ดอื่นบนมือ 1 ใบ เพื่อทิ้งเป็น Cost');
+  const go = hu => ask(r, i, { text: 'P-Aek เปลี่ยนร่าง: เลือกการ์ดบนมือ 1 ใบที่จะทิ้ง แล้ว ' + nmOf(f.c) + ' จะเปลี่ยนร่างทับ', opts: dis, cancel: true, cb: us => {
+    const h = find(r, hu); if (!h || h.z !== 'av' || h.c.us === g.n || !find(r, m.u)) return;
+    h.c.us = g.n; sendHell(r, us[0]); fx({ k: 'say', id: h.c.id, t: 'ความสามารถ' }); log(r, '⚡ ' + me.name + ' ใช้ความสามารถ ' + nmOf(h.c) + ': ทิ้ง 1 ใบ เปลี่ยนร่าง');
+    if (!kxTransform(r, i, hu, m.u, 'hand')) log(r, '🔄 เปลี่ยนร่างไม่สำเร็จ'); } });
+  if (hosts.length === 1) return go(hosts[0]);
+  ask(r, i, { text: 'เลือก P-Aek บนสนามที่จะเปลี่ยนร่าง', opts: hosts, cancel: true, cb: us => go(us[0]) });
+}
+{ const _act2 = act; act = function (r, i, m) { if (m && m.t === 'kxTf') { kxTfAct(r, i, m); runQ(r); return; } if (m && m.t === 'kxTf1') { kxTf1Act(r, i, m); runQ(r); return; } return _act2(r, i, m); }; }
 
 // ---------- 006: เปลี่ยนร่างสำเร็จ → เลือกความสามารถ 1 อย่างจากร่างพี่เอกใต้ใบนี้ ได้รับไว้จนออกจากสนาม ----------
 const KXG = ['KT02-001', 'KT02-002', 'KT02-003', 'KT02-004', 'KT02-005'];
