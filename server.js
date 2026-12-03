@@ -9693,6 +9693,7 @@ function kxMic(r, i, a) {
 const kxHeadCand = (r, i, host) => r.p[i].hand.filter(c => isPaek(c) && (c.id !== 'KT02-006' || kxFcN(host) + kxEqN(r, host) >= 4)).map(c => c.u);
 function kxHeadOK(r, w, m) {
   const g = r.g, p = g.pend; if (!m || m.id !== 'KT02-008' || !p || p.k !== 'atk' || p.who !== w || g.phase !== 'battle' || g.ask) return false;
+  if (m.at == null || p.tg !== m.at) return false;   // ใช้ได้เฉพาะตอนที่ "ตัวที่สวมใส่" ถูกโจมตีเป็นเป้าหมายโดยตรง
   if (g.kx8 && g.kx8[w] === g.n) return false;
   const f = m.at != null ? find(r, m.at) : null; if (!f || f.z !== 'av' || f.i !== w || !isPaek(f.c) || f.c.tfN === g.n) return false;
   return kxHeadCand(r, w, f.c).length > 0;
