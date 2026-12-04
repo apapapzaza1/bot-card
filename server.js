@@ -897,8 +897,8 @@ const guanOn = (r, i) => r.p[i].av.some(a => a.id === 'SD07-001');
 const protectedFrom0 = (r, who, x) => who !== undefined && !x.tk && (kxNoTg(r, who, x) || (isKP(x) && x.id !== 'SD07-001' && guanOn(r, r.p.findIndex(p => p.av.includes(x))) && r.p.findIndex(p => p.av.includes(x)) !== who) || (x.hero === r.g.n && r.p.findIndex(p => p.av.includes(x)) !== who));
 let MGX = 0, MGWHO = -1, MGSEL = 0;   // MGSEL>0 = กำลังเลือกเป้าหมายของ Magic (เป้าที่ไม่รับผล Magic ยังเลือกได้ แต่ผลไร้ผลเงียบๆ)   // MGX>0 = กำลังประมวลผล Magic, MGWHO = ผู้ร่าย Magic นั้น
 const is016 = x => !!x && !x.tk && (x.id === 'BT04-016' || x.id === 'CC02-029');   // ริกกี้ คุณตา / คุณตาใจดี
-const mg016 = (r, f) => !!(f && f.z === 'av' && MGX > 0 && (is016(f.c) || f.c.mgProt >= r.g.n || bt8Rg(r, f.c)) && f.i !== MGWHO && !noFx(r, f.c));   // Magic ฝ่ายตรงข้ามกำลังจะมีผลกับ 016
-const mgQ = (r, f) => { if (is016(f.c) || bt8Rg(r, f.c)) log(r, '🛡 ' + nmOf(f.c) + ' ไม่รับผลจาก Magic ฝ่ายตรงข้าม'); };   // ข้อความเตือนเฉพาะ 016/เณรคู (วีรชนชีวภาพ ฯลฯ ไร้ผลเงียบๆ ไม่บอกฝ่ายตรงข้าม)
+const mg016 = (r, f) => !!(f && f.z === 'av' && MGX > 0 && f.i !== MGWHO && (kx10Has(r, f.c) || ((is016(f.c) || f.c.mgProt >= r.g.n || bt8Rg(r, f.c)) && !noFx(r, f.c))));   // + เกราะกันดราม่า (KT02-010): ไม่รับผล เด้งขึ้นมือ/ส่งลงนรก/ทำลาย จาก Magic/React ฝ่ายตรงข้าม   // Magic ฝ่ายตรงข้ามกำลังจะมีผลกับ 016
+const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f.c) + ' ไม่รับผลจาก Magic/React ฝ่ายตรงข้าม'); if (is016(f.c) || bt8Rg(r, f.c)) log(r, '🛡 ' + nmOf(f.c) + ' ไม่รับผลจาก Magic ฝ่ายตรงข้าม'); };   // ข้อความเตือนเฉพาะ 016/เณรคู (วีรชนชีวภาพ ฯลฯ ไร้ผลเงียบๆ ไม่บอกฝ่ายตรงข้าม)
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
 const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
@@ -1587,7 +1587,7 @@ Object.assign(MG, {
   'BT01-037': { steps: [{ key: 'c', pay: 1, text: 'เซ่นไหว้: ส่ง Avatar สัตว์ บนสนามเรา 1 ใบ ลงนรก', opts: (r, i) => r.p[i].av.filter(a => isAnimal(a)).map(a => a.u) }],
     run: (r, i) => { draw(r, r.p[i], 3); r.g.lim = r.g.lim || {}; r.g.lim[i] = 'สัตว์'; log(r, '✨ ' + r.p[i].name + ': จั่ว 3 ใบ — เทิร์นนี้อัญเชิญได้เฉพาะ Avatar สัตว์'); } },
   'BT01-038': { run: (r, i) => { draw(r, r.p[i], 2); log(r, '✨ ' + r.p[i].name + ': จั่ว 2 ใบ'); } },
-  'BT01-039': { react: 'atk', run: (r) => { const p = r.g.pend; if (p && p.k === 'atk') { const f = find(r, p.u); if (f) { log(r, '✨ ส่ง ' + nmOf(f.c) + ' ลงนรก'); sendHell(r, p.u); } } } },
+  'BT01-039': { react: 'atk', run: (r) => { const p = r.g.pend; if (p && p.k === 'atk') { const f = find(r, p.u); if (f) { const _o = MGWHO; MGX++; MGWHO = p.who; try { if (mg016(r, f)) return mgQ(r, f); log(r, '✨ ส่ง ' + nmOf(f.c) + ' ลงนรก'); sendHell(r, p.u); } finally { MGX--; MGWHO = _o; } } } } },
   'BT01-040': { react: 'never' },   // หมอมาแล้วววว: ถามอัตโนมัติตอน Avatar จะถูกทำลาย (kill) เหมือน ถวาย
    'BT01-041': { react: 'cast', run: (r) => { const p = r.g.pend; if (p && p.ev) { /* cancelled flag handled via cx */ } } },
   'BT01-042': { react: 'never' },   // ริกกี้ นักปลอมแปลง: ถามอัตโนมัติหลัง Avatar ถูกทำลายจากการต่อสู้ (rickyFx)
@@ -1703,6 +1703,7 @@ function fxSummon01(r, i, x) {
 function takeKeepWr(r, u) { const f = find(r, u), w = f && f.z === 'av' && f.c.wr ? f.c.wr.slice() : []; if (f && f.z === 'av') f.c.wr = []; const t = take(r, u); if (w.length) t.c.wr = w; return t; }
 function stealCard(r, i, u) {
   const f = find(r, u), me = r.p[i]; if (!f || f.z !== 'av' || f.i === i) return false;
+  if (kx10Has(r, f.c)) { log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f.c) + ' ไม่ถูกเปลี่ยนการควบคุม'); return false; }
   if (r.p.some(q => q.mg.some(m => m.at === f.c.u && m.id === 'BT07-065'))) { log(r, '🛡 ' + nmOf(f.c) + ' สวมใส่ ปลอกคอซื่อสัตย์ ไม่ถูกเปลี่ยนการควบคุม'); return false; }
   if (f.c.id === 'KD04-001') { log(r, '🛡 ราชันย์หุ่นนักรบผู้กล้า ไม่สามารถถูกเปลี่ยนการควบคุมได้'); return false; }
   if (f.c.id === 'BT06-037' && !noFx(r, f.c)) { log(r, '🛡 สว นาโนแมชชีน ไม่สามารถถูกเปลี่ยนการควบคุมได้'); return false; }
@@ -3165,7 +3166,7 @@ function rickyFx(r, f) {   // BT01-042 ริกกี้ นักปลอม�
   if (c.tk || !r.g.inB || !B[c.id] || B[c.id].t !== 'Avatar') return;
   const h = p.hand.find(x => !x.tk && B[x.id].n.trim() === 'ริกกี้ นักปลอมแปลง');
   if (!h || (r.g.used[i] && r.g.used[i].React) || (r.g.noReact && r.g.noReact.who === i)) return;
-  const T = () => r.p[opp(r, i)].av.filter(a => a.tired && !protectedFrom(r, i, a, 1) && canPlaceAv(r, i, a)).map(a => a.u);
+  const T = () => r.p[opp(r, i)].av.filter(a => a.tired && (!protectedFrom(r, i, a, 1) || (kx10Has(r, a) && !protectedFrom0(r, i, a) && !bt8Prot(r, i, a, 1) && !bt9Prot(r, i, a, 1) && !bt10Prot(r, i, a, 1) && !bt11Prot(r, i, a, 1))) && canPlaceAv(r, i, a)).map(a => a.u);   // เกราะกันดราม่า: เลือกได้ แต่ผลถูกยกเลิกตอนยึด (ใช้การ์ดไปแล้ว)
   r.g.q.unshift(() => { if (!p.hand.includes(h) || r.g.used[i].React || !T().length) return;
     ask(r, i, { yn: true, text: 'ริกกี้ นักปลอมแปลง: ' + nmOf(c) + ' ถูกทำลายจากการต่อสู้ — ใช้ React ยึด Avatar สภาพนอนของฝ่ายตรงข้ามมาถาวรไหม?', cb: y => { if (!y) return;
       ask(r, i, { text: 'เลือก Avatar สภาพนอนของฝ่ายตรงข้ามที่จะยึดมา', opts: T(), cancel: true, cb: us => { const t = find(r, us[0]); if (!t || !p.hand.includes(h)) return;
@@ -9681,7 +9682,7 @@ Object.assign(AB, {
    ===================================================================== */
 const kxCnt = (r, x, id) => (x ? r.p.reduce((n, q) => n + q.mg.filter(m => m.at === x.u && m.id === id).length, 0) : 0);
 function kx10Has(r, x) { return !!x && !x.tk && isPaek(x) && kxCnt(r, x, 'KT02-010') > 0; }
-function kx10Prot(r, who, x, mg) { return who !== undefined && !!x && (MGX > 0 || mg) && kx10Has(r, x) && r.p.findIndex(q => q.av.includes(x)) !== who; }   // เกราะกันดราม่า: กันเอฟเฟกต์ทำลาย/ลด POWER จาก Magic/Counter ฝ่ายตรงข้าม
+function kx10Prot(r, who, x, mg) { return who !== undefined && !!x && !(MGSEL > 0) && (MGX > 0 || mg) && kx10Has(r, x) && r.p.findIndex(q => q.av.includes(x)) !== who; }   // เกราะกันดราม่า: กันเอฟเฟกต์ทำลาย/ลด POWER จาก Magic/Counter ฝ่ายตรงข้าม
 
 // ---------- ไมค์สายแหกปาก (009): เมื่อสั่งโจมตี ตัวที่สวมใส่ -1 POW และ Avatar ฝ่ายตรงข้ามทุกใบ -1 POW จนจบเทิร์น ----------
 function kxMic(r, i, a) {
