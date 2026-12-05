@@ -10,7 +10,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.16.2';
+const VERSION = process.env.APP_VERSION || 'v1.17.3';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +84,22 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.17.3', d: '2026-12-05', items: [
+    'KT04 ขั้นที่ 3B (ครบชุด): อาวุธ 4 ใบ (สวมลง Magic Zone ผูกกับวีรชน · กันทำลาย · อาวาลอน · เกท ออฟ บาบิโลน · คันโชว & บาคุยะ · ดาบศิลายักษ์ · สั่งใช้จากมือฟื้นฟูเรย์จู +1)',
+    'Magic: จดหมายเชิญ / ทำพันธสัญญาใหม่แห่งจอก / คำสั่งเรย์จู (React กันวีรชนถูกทำลาย) + LIFE จอกศักดิ์สิทธิ์แห่งฟุยุกิ'
+  ] },
+  { v: 'v1.17.2', d: '2026-12-05', items: [
+    'KT04 ขั้นที่ 3A: โฮกุ 4 ท่า — เอ็กซ์คาลิเบอร์ / เอนูมา เอลิช (1 ครั้งต่อเกม) / อันลิมิเต็ด เบลด เวิร์กส์ / ก็อด แฮนด์ สั่งใช้ตอนประกาศโจมตี หักเรย์จูของมาสเตอร์ที่ Link พร้อมอนิเมชันเต็มจอ',
+    '[เสริมโฮกุ] ของอาวุธ: เอ็กซ์คาลิเบอร์ +2 · เกท ออฟ บาบิโลน จั่ว 1 · คันโชว & บาคุยะ +1 (สูงสุด 11) · ดาบศิลายักษ์ ส่งเพิ่ม 1 ใบ'
+  ] },
+  { v: 'v1.17.1', d: '2026-12-05', items: [
+    'KT04 ขั้นที่ 2: ระบบ Link คู่หู (มาสเตอร์ ⇄ วีรชนของตน ซ้อนโบนัสได้) + ตัวนับ [เรย์จู] แยกต่อใบ (✦ บนการ์ดมาสเตอร์ ไม่บัง POWER) + เส้นเชื่อม Link ระหว่างการ์ด',
+    'มาสเตอร์ 4 ใบ (ชิโร่ / คิเรย์ / ริน / อิลิยาสฟีล): สกิลเรย์จูครบ 3 แบบ · Link แล้วสวมอาวุธประจำตัวอัตโนมัติ · วีรชน Link ได้ [+1 POW] {ลูกฮึด} {โล่มนุษย์} พร้อมเพดาน POWER · มาสเตอร์ถูก Magic กำจัด วีรชนหลุด Link'
+  ] },
+  { v: 'v1.17.0', d: '2026-12-05', items: [
+    'เพิ่มเด็คสำเร็จรูป KT04 "สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน" (Fate/stay night · 49 ใบ + LIFE 1: Master 16 · Servant 8 · อาวุธ 13 · Magic 12) + กล่อง KT04 — ขายในแท็บ KT ของร้านค้า',
+    'KT04 ขั้นที่ 1: ใส่การ์ด 16 แบบ/รูป/กล่อง/เด็คเข้าเกมแล้ว — ระบบ Link คู่หู + เรย์จู และสกิล/อนิเมชันทยอยเพิ่มในขั้นถัดไป'
+  ] },
   { v: 'v1.16.2', d: '2026-12-05', items: [
     'KT03 ขั้นที่ 3 (ครบชุด): สกิล Avatar 5 ใบ + คำสั่งปิดผนึกฐาน + สัญญาณเรียกจานบิน + LIFE สัญญาณเตือนภัยสีแดง พร้อมอนิเมชัน',
     'ระบบ Link (09 / X-7 / มิวแทนต์) · ลด Cost ของหุ่นยนต์ยาม · ทอยเต๋าคู่/คี่ของมิวแทนต์หลุดกรง'
@@ -406,6 +422,8 @@ if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งช�
 if (!ST.KT02) ST.KT02 = { name: 'วัยรุ่นสร้างตัว กับ ฝูงแฟนคลับ (P-Aek)', main: [['KT02-001', 4, 'C'], ['KT02-002', 4, 'C'], ['KT02-003', 4, 'C'], ['KT02-004', 4, 'C'], ['KT02-005', 4, 'C'], ['KT02-006', 1, 'UR'], ['KT02-007', 8, 'C'], ['KT02-008', 4, 'C'], ['KT02-009', 4, 'C'], ['KT02-010', 4, 'C'], ['KT02-011', 4, 'C'], ['KT02-012', 4, 'C']], life: [['KT02-013', 1, 'C']] };
 // KT03 ปฏิบัติการลับ เอเรีย 51: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · Only #1 เตาปฏิกรณ์เอเลี่ยน 1 · LIFE 1)
 if (!ST.KT03) ST.KT03 = { name: 'ปฏิบัติการลับ เอเรีย 51', main: [['KT03-001', 4, 'C'], ['KT03-002', 4, 'C'], ['KT03-003', 4, 'C'], ['KT03-004', 4, 'C'], ['KT03-005', 1, 'UR'], ['KT03-006', 4, 'C'], ['KT03-007', 4, 'C'], ['KT03-008', 4, 'C'], ['KT03-009', 4, 'C'], ['KT03-010', 4, 'C'], ['KT03-011', 4, 'C'], ['KT03-012', 4, 'C']], life: [['KT03-013', 1, 'C']] };
+// KT04 สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน: เด็คสำเร็จรูป 49 ใบ + LIFE 1 (Master 16 · Servant 8 · อาวุธ 13 · Magic 12 · Only #1 เกท ออฟ บาบิโลน & เออา)
+if (!ST.KT04) ST.KT04 = { name: 'สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน', main: [['KT04-001', 4, 'R'], ['KT04-002', 2, 'SR'], ['KT04-003', 4, 'SR'], ['KT04-004', 4, 'R'], ['KT04-005', 2, 'UR'], ['KT04-006', 1, 'UR'], ['KT04-007', 4, 'R'], ['KT04-008', 2, 'SR'], ['KT04-009', 4, 'SR'], ['KT04-010', 4, 'R'], ['KT04-011', 2, 'SR'], ['KT04-012', 4, 'C'], ['KT04-013', 4, 'C'], ['KT04-014', 4, 'C'], ['KT04-015', 4, 'C']], life: [['KT04-016', 1, 'R']] };
 const giveSt = (d, k) => ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) add(d, { id, r }); });
 const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
 // BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 20 ซอง)
@@ -1240,9 +1258,9 @@ const landIs = (r, id) => !!((r.g.land && r.g.land.c.id === id) || (r.g.land2 &&
 const muayLimit = r => landIs(r, 'BT01-049') && !!(r.g.atkC && r.g.atkC.n === r.g.n && r.g.atkC.c >= 1);   // มวยทะเล: สั่งโจมตีได้แค่ 1 ใบต่อเทิร์น (ทั้งสองฝ่าย)
 function hasKw(r, x, kw) {
   if (kw === 'โล่มนุษย์' && kxHuman(r, x)) return true;
-  if ((kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && k3Kw(r, x, kw)) return true;   // KT03   // KT02 แฟนคลับ 3+
+  if ((kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && (k3Kw(r, x, kw) || k4Kw(r, x, kw))) return true;   // KT03 / KT04 Link   // KT02 แฟนคลับ 3+
   if (x.tk) return kw === 'ลูกฮึด' && sd09Grant(r, x); if (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') { const f9 = find(r, x.u); if (f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')) return false; }   // BT08-033 Overdose
-  if ((B[x.id].e || '').includes(kw) && isAv(x) && !(B7NK[x.id] && B7NK[x.id].includes(kw)) && !(kw === 'สามัคคี' && (x.id === 'BT05-004' || x.id === 'BT05-013' || x.id === 'CC03-007')) && !(kw === 'เตะไข่' && x.id === 'BT05-037')) return true;
+  if ((B[x.id].e || '').includes(kw) && isAv(x) && !k4S(x) && !(B7NK[x.id] && B7NK[x.id].includes(kw)) && !(kw === 'สามัคคี' && (x.id === 'BT05-004' || x.id === 'BT05-013' || x.id === 'CC03-007')) && !(kw === 'เตะไข่' && x.id === 'BT05-037')) return true;
   const f = find(r, x.u); if (!f || f.z !== 'av') return false;
   if (kw === 'โล่มนุษย์' && (x.wr || []).some(w => w.id === 'BT06-032')) return true;   // BT06-032
   if (kw === 'สามัคคี' && x.sg3 === r.g.n) return true;
@@ -1611,7 +1629,7 @@ Object.assign(MG, {
 
 /* ===== BT02 ===== */
 const nmHas = (x, t) => nm2(x).includes(t);
-const noFx = (r, x) => { if (!x || !isAv(x)) return false; const f = find(r, x.u); if (!f || f.z !== 'av') return false; if (x.hero === r.g.n) return false; if (x.mute17) return true; if (bt8Mute(r, x, f)) return true; if (x.nf === r.g.n || (x.nfr && x.nfr.includes(r.g.n))) return true; if (hasEq(r, x, 'BT02-056')) return true; const n = r.g.nofx; return !!(n && n[f.i] === r.g.n); };
+const noFx = (r, x) => { if (!x || !isAv(x)) return false; const f = find(r, x.u); if (!f || f.z !== 'av') return false; if (x.hero === r.g.n) return false; if (x.mute17) return true; if (k4Down(r, x)) return true; if (bt8Mute(r, x, f)) return true; if (x.nf === r.g.n || (x.nfr && x.nfr.includes(r.g.n))) return true; if (hasEq(r, x, 'BT02-056')) return true; const n = r.g.nofx; return !!(n && n[f.i] === r.g.n); };
 function lifeUp(r, i) { const d = r.p[i], l = d.life.find(x => !x.up); if (!l) return false; l.up = 1; fx({ k: 'life', i }); (d.lf = d.lf || []); if (!l.nl) d.lf.push(l.id); log(r, '❤ หงาย LIFE ' + d.name + ': ' + B[l.id].n); bt8Life(r, i); if (d.life.every(x => x.up)) log(r, d.name + ' สาหัส!'); return true; }
 function sac(r, u) { const f = find(r, u); if (!f || f.z !== 'av') return null; const nf = noFx(r, f.c); take(r, u); fx({ k: 'sac', u, id: f.c.kd || f.c.id, ar: f.c.ar }); r.p[f.i].hell.push(f.c); log(r, '🔥 เซ่นไหว้ ' + nmOf(f.c)); deathFx(r, f, nf); return f.c; }
 function costFx(r, i, ps, c) {
@@ -1839,7 +1857,7 @@ function rjStatus(ws) {
 }
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
-  CR = r; const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
+  CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
   return { tr: r.tour ? 1 : 0, i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
 const sview = r => { const v = view(r, 0); v.spec = 1; v.evw = null; v.mine = false; v.tp = r.g.turn; v.me.hn = r.p[0].hand.length; v.me.hand = []; v.ru = 1; if (v.ask) v.ask = { ...v.ask, mine: false, opts: [], cards: null }; if (v.pend) v.pend = { ...v.pend, mine: false }; return v; };
@@ -1863,6 +1881,8 @@ const isDoc = c => !!c && !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n
 const kill = (r, i, u, ns) => {
   const f0 = find(r, u), nf0 = !!(f0 && f0.z === 'av' && noFx(r, f0.c));
   if (mg016(r, f0)) return mgQ(r, f0);
+  if (!ns && k4Prot(r, f0)) return;   // KT04: อาวุธกันทำลาย
+  if (k4React(r, f0, i, u, ns)) return;   // KT04: คำสั่งเรย์จู (React)
   if (f0 && f0.z === 'av' && MGX > 0 && kx10Has(r, f0.c) && f0.i !== MGWHO) { vfx(f0.c.u, 'aura', '🛡 เกราะกันดราม่า ไม่ถูกทำลาย', '#facc15'); return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากความสามารถของ Magic ฝ่ายตรงข้าม (ไม่เสียแฟนคลับ)'); }   // เกราะทำงานก่อนแฟนคลับรับตายแทน
   if (f0 && f0.z === 'av' && !ns && r.g.docNext === f0.i) { r.g.docNext = null; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }   // ใช้ในหน้าต่างตอบโต้แล้ว → กัน Avatar ใบที่กำลังจะตายตอนนั้น (ไม่ถามซ้ำ)
   if (f0 && f0.z === 'av' && !ns && f0.c.docW) { delete f0.c.docW; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }
@@ -1942,6 +1962,7 @@ const kill = (r, i, u, ns) => {
     const k = (f0.c.wr || []).findIndex(w => w.id === 'SD04-002');
     if (k >= 0) { r.p[f0.i].hell.push(f0.c.wr.splice(k, 1)[0]); log(r, '🛡 ทำลาย จ่ามะนาว แทน ' + nmOf(f0.c)); return; }
   }
+  k4Out(r, f0, MGX > 0);   // KT04: มาสเตอร์ถูก Magic กำจัด → วีรชนหลุด Link
   const f = take(r, u); fx({ k: 'die', u, id: f.c.tk ? null : (f.c.kd || f.c.id), ar: f.c.tk ? null : f.c.ar, nm: f.c.tk ? f.c.tk.n : null }); if (!f.c.tk) { const rp = bt6Rep(r, f); if (rp === 'bot') r.p[f.i].deck.unshift(f.c); else if (rp === 'deck') { r.p[f.i].deck.push(f.c); shuf(r.p[f.i].deck); } else r.p[f.i].hell.push(f.c); }
   deathFx(r, f, nf0);
   if (f.z === 'av' && !r.g.over && r.p[f.i].hand.some(c => c.id === 'KD00-00A') && !(r.g.used && r.g.used[f.i] && r.g.used[f.i].React) && !(r.g.noReact && r.g.noReact.who === f.i)) r.g.q.push(() => { if (!r.g.pend && !r.g.over && r.p[f.i].hand.some(c => c.id === 'KD00-00A')) open(r, { who: f.i, k: 'ev', ev: { k: 'leave', i: f.i } }); });   // KD00-00A อะไรวะ ! (React: เมื่อ Avatar ฝ่ายเราออกจาก Avatar Zone)
@@ -2085,7 +2106,7 @@ function act(r, i, m) {
     }
     case 'atk': {
       if (!mine) E('เฉพาะ Battle Phase'); if (g.phase === 'main' && !noAtkTurn(r)) { g.phase = 'battle'; enterBattle03(r); } if (g.phase !== 'battle') E('เฉพาะ Battle Phase');
-      const a = own(m.u); if (a.z !== 'av' || a.c.tired) E('โจมตีไม่ได้');
+      const a = own(m.u); if (a.z !== 'av' || a.c.tired) E('โจมตีไม่ได้'); if (k4Down(r, a.c)) E('วีรชนหลุดจาก Link: โจมตีไม่ได้ จนกว่าจะ Link กับมาสเตอร์ใหม่');
       if (a.c.id === 'KT03-010' && !noFx(r, a.c) && !m.k3d) { k3Dice(r, i, a.c, m); break; }
       if (a.c.nolife && m.tg === 'life') E('Avatar นี้โจมตี LIFE ไม่ได้');
       if (m.tg === 'life' && op.co.some(x => x.id === 'BT06-068')) E('ป้อมยามสามัคคี: ฝ่ายตรงข้ามโจมตี LIFE ไม่ได้');
@@ -2147,6 +2168,7 @@ function act(r, i, m) {
       });
       g.q.push(() => bt8Redir(r, i, a.c, m.tg, tk, (ntg, ntk) => { m.tg = ntg; tk = ntk; b12Redir(r, i, a.c, null); }));
       g.q.push(() => fx({ k: 'atkp', i, a: a.c.u, tg: m.tg, tk })); g.q.push(() => fxAtk(r, i, a.c, m.tg, tk));
+      g.q.push(() => k4Hoku(r, i, a.c, m, v => { tk = v; }));   // KT04 โฮกุ
       g.q.push(() => ((a.c.id === 'BT02-023' && !noFx(r, a.c)) || a.c.c60 === g.n) ? chooseTg(r, i, a.c, { who: opp(r, i), k: 'atk', ai: i, u: m.u, tg0: m.tg }) : shieldStep(r, { who: opp(r, i), k: 'atk', ai: i, u: m.u, tg: m.tg, tk }));
       break;
     }
@@ -2256,7 +2278,7 @@ function resolveAtk(r, p) {
   if (r.g.over) return;
   r.g.inB = 1;
   kdMulti(r, p, a);
-  let pa = P(r, a) + bt4AtkBonus(r, a) + cc2AtkBonus(r, a); const base = { ai: p.ai, aid: a.tk ? ((a.id === 'SD09-026' || a.id === 'BT12-076') ? a.id : null) : (a.kd || a.id), an, pa, aar: a.tk ? null : (a.ar || null) };
+  let pa = P(r, a) + bt4AtkBonus(r, a) + cc2AtkBonus(r, a) + k4AtkBonus(r, a); const base = { ai: p.ai, aid: a.tk ? ((a.id === 'SD09-026' || a.id === 'BT12-076') ? a.id : null) : (a.kd || a.id), an, pa, aar: a.tk ? null : (a.ar || null) };
   const cleanup = () => {
     if (find(r, a.u)) a.bp = 0;
     if (p.sh) { const q = find(r, p.sh); q && (q.c.bp = 0); }
@@ -2275,6 +2297,8 @@ function resolveAtk(r, p) {
     a.bs = null;
     cleanup(); runQ(r);
   };
+  k4Succ(r, p, a);
+  if (k4Resolve(r, p, a, pa, base, doPierce)) return;
   if (p.tg === 'life') {
     if (op.av.length && !kick(r, a)) { r.g.inB = 0; return log(r, 'ตี LIFE ไม่ได้'); }
     log(r, an + ' (' + pa + ') โจมตี LIFE');
@@ -10634,5 +10658,211 @@ function chTurnVal(r, k, adds, W, om, lim) {   // ค่าของเทิร
   return chTurnBest(mine, op.av.map(d => P(r, d)), U, oU, W, om, lim || 1500);
 }
 /* ===== จบโหมดท้าทาย ===== */
+
+/* =====================================================================
+   ===== KT04 สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 — ขั้น 2: ระบบ Link (คู่หู) + เรย์จู + มาสเตอร์ 4 ใบ =====
+   มาสเตอร์ (001/004/007/010) ⇄ วีรชน (002/005/008/011) : Link = มีมาสเตอร์ของตนอยู่บนสนามฝ่ายเรา (คำนวณสดทุกครั้ง)
+   เรย์จู: นับต่อใบ เริ่ม 3 ครั้งเมื่อลงสนาม (c.k4r) · วีรชนไม่มีมาสเตอร์ของตน = ไม่ได้โบนัส Link
+   ===================================================================== */
+const K4M = { 'KT04-001': 'KT04-002', 'KT04-004': 'KT04-005', 'KT04-007': 'KT04-008', 'KT04-010': 'KT04-011' };   // มาสเตอร์ → วีรชน
+const K4S = {}; Object.keys(K4M).forEach(m => { K4S[K4M[m]] = m; });                                             // วีรชน → มาสเตอร์
+const K4W = { 'KT04-002': 'KT04-003', 'KT04-005': 'KT04-006', 'KT04-008': 'KT04-009', 'KT04-011': 'KT04-012' };   // วีรชน → อาวุธประจำตัว
+const K4PW = { 'KT04-001': 2, 'KT04-004': 2, 'KT04-007': 1, 'KT04-010': 2 };                                       // เรย์จู: POW ถาวรที่ให้วีรชน
+const K4CAP = { 'KT04-002': 10, 'KT04-005': 15, 'KT04-008': 10, 'KT04-011': 10 };                                  // เพดาน POWER ของวีรชน
+const k4M = c => !!c && !c.tk && !!K4M[c.id];
+const k4S = c => !!c && !c.tk && !!K4S[c.id];
+const k4R = x => x.k4r == null ? 3 : x.k4r;
+const k4Ms = (r, i, s) => k4S(s) ? r.p[i].av.filter(a => a.id === K4S[s.id]) : [];   // มาสเตอร์ที่ Link กับวีรชนใบนี้ (ทุกใบของตน)
+const k4Ss = (r, i, m) => k4M(m) ? r.p[i].av.filter(a => a.id === K4M[m.id]) : [];   // วีรชนที่ Link กับมาสเตอร์ใบนี้
+function k4Linked(r, s) { if (!k4S(s)) return false; const f = find(r, s.u); return !!f && f.z === 'av' && k4Ms(r, f.i, s).length > 0; }
+function k4Down(r, x) { return !!x && !!x.k4d && k4S(x) && !k4Linked(r, x); }       // วีรชนที่หลุด Link (มาสเตอร์ถูก Magic กำจัด) : ตี/ใช้ความสามารถไม่ได้
+function k4Kw(r, x, kw) { return (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && k4S(x) && !x.k4d && k4Linked(r, x); }
+function k4Capp(r, x) { return (K4CAP[x.id] || 99) + (x.k4cx === r.g.n ? 1 : 0); }   // k4cx = เพดานพิเศษเทิร์นนี้ (คันโชว & บาคุยะ ตอนใช้โฮกุ — ขั้น 3)
+
+// ---------- POWER: Link +1 ต่อมาสเตอร์ที่ Link (ซ้อนได้) แล้วจำกัดเพดาน ----------
+{ const _P = P; P = function (r, x) { let v = _P(r, x); if (x && k4S(x)) { const f = find(r, x.u); if (f && f.z === 'av') { if (x.k4lk) return 15; if (!x.k4d) v += k4Ms(r, f.i, x).length; if (hasEq(r, x, 'KT04-006')) v += 1; if (hasEq(r, x, 'KT04-012')) v += 1; const cap = k4Capp(r, x) + (x.tp || 0) + (x.bp || 0); if (v > cap) v = cap; if (x.k4hc && x.k4hc.n === r.g.n && v > x.k4hc.cap) v = x.k4hc.cap; } } return v; }; }   // k4lk = เอนูมา เอลิช ล็อก 15 · โบนัสชั่วคราวเกินเพดานได้ · k4hc = เพดานระหว่างโฮกุ
+
+// ---------- รีเซ็ตเรย์จู 3 ครั้งเมื่อมาสเตอร์ลงสนาม · เมื่อ Link เกิด → สวมอาวุธประจำตัว ----------
+{ const _h = heroMk; heroMk = function (r, i, c) { _h(r, i, c); try { k4Enter(r, i, c); } catch (e) { console.error('k4 enter', e); } }; }
+function k4Enter(r, i, c) {
+  if (k4M(c)) { c.k4r = 3; delete c.k4w; } else if (k4S(c)) { delete c.k4d; c.k4en = r.g.n; } else return;
+  r.g.q.push(() => k4Link(r, i));
+}
+function k4Link(r, i) {
+  r.p[i].av.filter(k4M).forEach(m => k4Ss(r, i, m).forEach(s => {
+    m.k4w = m.k4w || []; if (m.k4w.includes(s.u)) return; m.k4w.push(s.u); delete s.k4d;
+    log(r, '🔗 Link: ' + nmOf(m) + ' ⇄ ' + nmOf(s)); vfx(s.u, 'aura', '🔗 Link กับ ' + nmOf(m), '#ef4444'); fx({ k: 'k4link', a: m.u, b: s.u });
+    r.g.q.push(() => k4Equip(r, i, m, s));
+  }));
+}
+function k4Equip(r, i, m, s) {   // [ต่อเนื่อง] เมื่อ Link: นำอาวุธประจำตัวจาก Deck/นรก มาสวมให้วีรชนทันที
+  const f = find(r, s.u); if (!f || f.z !== 'av' || f.i !== i) return; const wid = K4W[s.id]; if (!wid || hasEq(r, s, wid)) return;
+  const p = r.p[i], c = p.hell.find(h => h.id === wid && !h.tk && !h.h40) || p.deck.find(h => h.id === wid && !h.tk); if (!c) return log(r, '🔗 ' + nmOf(m) + ': ไม่มีอาวุธประจำตัวใน Deck/นรก');
+  const zk = p.hell.includes(c) ? 'hell' : 'deck'; p[zk].splice(p[zk].indexOf(c), 1); if (zk === 'deck') shuf(p.deck);
+  c.at = s.u; c.tired = false; p.mg.push(c); fx({ k: 'buff', u: s.u, v: 0 }); log(r, '⚔ ' + nmOf(s) + ' สวมใส่ ' + B[c.id].n); vfx(s.u, 'aura', '⚔ สวม ' + B[c.id].n, '#fbbf24');
+}
+
+// ---------- ซิงก์ค่าที่แสดงบนหน้าจอ + รีเซ็ตเรย์จูเมื่อมาสเตอร์ออกจากสนาม ----------
+function k4Sync(r) {
+  try {
+    r.p.forEach((p, i) => {
+      ['hand', 'deck', 'hell', 'mg', 'co'].forEach(z => (p[z] || []).forEach(c => { if (c && (c.k4r != null || c.k4w)) { delete c.k4r; delete c.k4w; } }));
+      p.av.forEach(a => {
+        if (k4M(a)) { if (a.k4r == null) a.k4r = 3; const ss = k4Ss(r, i, a); a.k4s = ss.map(s => s.u); if (a.k4w) a.k4w = a.k4w.filter(u => ss.some(s => s.u === u)); }
+        else if (k4S(a)) { const ms = k4Ms(r, i, a); a.k4l = ms.map(m => m.u); if (ms.length) delete a.k4d; }
+      });
+    });
+  } catch (e) { console.error('k4 sync', e); }
+}
+function k4Out(r, f0, byMagic) {   // [อัตโนมัติ] มาสเตอร์ถูกกำจัดด้วย Magic → วีรชนที่ไม่เหลือมาสเตอร์ของตนหลุด Link (ตี/ใช้ความสามารถไม่ได้)
+  try {
+    if (!f0 || f0.z !== 'av' || !k4M(f0.c) || !byMagic) return; const i = f0.i;
+    k4Ss(r, i, f0.c).forEach(s => { if (!k4Ms(r, i, s).some(m => m.u !== f0.c.u)) { s.k4d = true; vfx(s.u, 'aura', '🔗 หลุด Link', '#ef4444'); log(r, '🔗 ' + nmOf(s) + ' หลุดจาก Link (ตีและใช้ความสามารถไม่ได้ จนกว่าจะ Link กับมาสเตอร์ใหม่)'); } });
+  } catch (e) { console.error('k4 out', e); }
+}
+function k4Spend(r, m) { m.k4r = Math.max(0, k4R(m) - 1); vfx(m.u, 'aura', '✦ เรย์จู เหลือ ' + m.k4r, '#ef4444'); log(r, '✦ ' + nmOf(m) + ' ใช้เรย์จู (เหลือ ' + m.k4r + ' ครั้ง)'); fx({ k: 'k4r', u: m.u, v: m.k4r }); }
+function k4Restore(r, i, m, n) {   // ฟื้นฟูเรย์จู +n (สูงสุด 3) — ใช้ในขั้น 3 (อาวุธ/LIFE)
+  const b = k4R(m), a = Math.min(3, b + n); m.k4r = a; if (a !== b) { vfx(m.u, 'aura', '✦ เรย์จู +' + (a - b) + ' (เหลือ ' + a + ')', '#fbbf24'); log(r, '✦ ' + nmOf(m) + ' ฟื้นฟูเรย์จู +' + (a - b) + ' (เหลือ ' + a + ')'); fx({ k: 'k4r', u: m.u, v: a }); } return a - b;
+}
+const k4Pick = (r, i, text, uids, cb) => { if (uids.length === 1) return cb(uids[0]); ask(r, i, { text, opts: uids, cancel: true, cb: us => cb(us[0]) }); };
+function k4Opts(r, i, x) {   // ตัวเลือกของ [เรย์จู] ของมาสเตอร์ใบนี้
+  const p = r.p[i], sid = K4M[x.id], pw = K4PW[x.id], o = [];
+  const cand = [...p.hell.filter(c => c.id === sid && !c.tk && !c.h40), ...p.deck.filter(c => c.id === sid && !c.tk)];
+  if (cand.length && canPlaceAv(r, i, cand[0])) o.push({ t: '(1) นำ [' + B[sid].n + '] 1 ใบ จาก Deck/นรก ลงสนามแล้ว Link', go: () => k4Pick(r, i, 'เรย์จู: เลือก ' + B[sid].n + ' ที่จะอัญเชิญ', cand.map(c => c.u), u => {
+    const c = cand.find(h => h.u === u); if (!c) return; const from = p.hell.includes(c) ? 'hell' : 'deck';
+    if (summonAny(r, i, u, from, x)) { if (from === 'deck') shuf(p.deck); k4Spend(r, x); } }) });
+  const tg = k4Ss(r, i, x).filter(s => P(r, s) < k4Capp(r, s));
+  if (tg.length) o.push({ t: '(2) [' + B[sid].n + '] ที่ Link [+' + pw + ' POW] ถาวร (ไม่เกินเพดาน ' + K4CAP[sid] + ')', go: () => k4Pick(r, i, 'เรย์จู: เลือก ' + B[sid].n + ' ที่จะได้ POWER', tg.map(s => s.u), u => {
+    const s = find(r, u); if (!s || s.z !== 'av') return; const amt = Math.min(pw, k4Capp(r, s.c) - P(r, s.c)); if (amt <= 0) return;
+    s.c.pw = (s.c.pw || 0) + amt; fx({ k: 'buff', u: s.c.u, v: amt }); log(r, '✦ ' + nmOf(s.c) + ' [+' + amt + ' POW] ถาวร'); k4Spend(r, x); }) });
+  if (p.deck.length || p.hand.length) o.push({ t: '(3) จั่ว 1 ใบ แล้วทิ้งการ์ดบนมือ 1 ใบ', go: () => {
+    k4Spend(r, x); draw(r, p, 1); if (p.hand.length) ask(r, i, { text: 'เรย์จู: ทิ้งการ์ดบนมือ 1 ใบ', opts: p.hand.map(c => c.u), cb: us => sendHell(r, us[0]) }); } });
+  return o;
+}
+Object.keys(K4M).forEach(id => { ABIL[id] = { zone: 'av', label: 'ใช้ [เรย์จู]: เลือก 1 (อัญเชิญวีรชน / POW ถาวร / จั่ว 1 ทิ้ง 1)', hint: 'เรย์จูหมด หรือไม่มีตัวเลือกที่ใช้ได้', cond: (r, i, x) => k4R(x) > 0 && !noFx(r, x) && k4Opts(r, i, x).length > 0,
+  run: (r, i, x) => { const o = k4Opts(r, i, x); if (!o.length || k4R(x) <= 0) return; ask(r, i, { text: nmOf(x) + ' — [เรย์จู] เหลือ ' + k4R(x) + ' ครั้ง: เลือก 1 อย่าง', choices: o.map(q => q.t), cancel: true, cb: k => { const q = o[k]; if (q && k4R(x) > 0) q.go(); } }); } }; });
+/* ===== KT04 ขั้น 3A: โฮกุ 4 ท่า (สั่งใช้ตอนประกาศโจมตี) ===== */
+const K4H = { 'KT04-002': 'excal', 'KT04-005': 'enuma', 'KT04-008': 'ubw', 'KT04-011': 'godhand' };
+const K4HN = { excal: 'เอ็กซ์คาลิเบอร์', enuma: 'เอนูมา เอลิช', ubw: 'อันลิมิเต็ด เบลด เวิร์กส์', godhand: 'ก็อด แฮนด์' };
+const k4Wears = (a, wid) => !!CR && hasEq(CR, a, wid);
+function k4HokuOK(r, i, a) {   // เงื่อนไขโฮกุ: อยู่บนสนามตั้งแต่เริ่มเทิร์น · Link มาสเตอร์ที่เรย์จูเหลือ · เทิร์นละครั้ง · เอนูมา เอลิช 1 ครั้งต่อเกม (รวมทุกใบ)
+  const g = r.g; if (!k4S(a) || !K4H[a.id] || noFx(r, a)) return false;
+  const f = find(r, a.u); if (!f || f.z !== 'av' || f.i !== i || a.k4en === g.n || a.k4hu === g.n) return false;
+  if (K4H[a.id] === 'enuma' && g.k4eg && g.k4eg[i]) return false;
+  return k4Ms(r, i, a).some(m => k4R(m) > 0);
+}
+function k4Hoku(r, i, a, m, setTk) {   // เรียกในคิวตอนประกาศโจมตี (ก่อนฝ่ายตรงข้ามตอบโต้)
+  if (!k4HokuOK(r, i, a)) return;
+  const kind = K4H[a.id], ms = k4Ms(r, i, a).filter(x => k4R(x) > 0);
+  const run = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || !k4M(mf.c) || k4R(mf.c) <= 0 || !k4HokuOK(r, i, a)) return; k4Spend(r, mf.c); k4Fire(r, i, a, m, setTk, kind); };
+  ask(r, i, { yn: true, text: 'โฮกุ: ' + K4HN[kind] + ' — ใช้ [เรย์จู] ของมาสเตอร์ที่ Link 1 ครั้งเป็นค่าใช้จ่าย แล้วใช้โฮกุเลยไหม?', cb: y => {
+    if (!y) return; if (ms.length === 1) return run(ms[0].u);
+    ask(r, i, { text: 'เลือกมาสเตอร์ที่จะหักเรย์จู 1 ครั้ง', opts: ms.map(x => x.u), cb: us => run(us[0]) }); } });
+}
+function k4Pick1(r, i, a, text, then) {   // เลือกการ์ดบนสนามฝ่ายตรงข้าม 1 ใบ ส่งลงนรก
+  const q = r.p[opp(r, i)], opts = [...q.av.filter(x => !protectedFrom(r, i, x, 1)), ...q.co, ...q.mg].map(x => x.u);
+  if (!opts.length) { log(r, text + ': ไม่มีเป้าหมายบนสนามฝ่ายตรงข้าม'); return then && then(); }
+  ask(r, i, { text, opts, cb: us => { vfx(us[0], 'burst', 'ส่งลงนรก', '#ef4444'); sendHell(r, us[0]); then && then(); } });
+}
+function k4Fire(r, i, a, m, setTk, kind) {
+  const g = r.g, me = r.p[i], o = opp(r, i), op = r.p[o], nm = nmOf(a);
+  a.k4hu = g.n; fx({ k: 'k4hoku', id: kind, u: a.u, i }); log(r, '⚔ โฮกุ: ' + nm + ' — ' + K4HN[kind]);
+  if (kind === 'excal') {
+    addTp(a, 3); a.k4hk = { k: 'excal', n: g.n }; vfx(a.u, 'rise', 'POWER +3', '#93c5fd');
+    log(r, '✦ ' + nm + ': POWER +3 จนจบเทิร์น · ส่ง Avatar ฝ่ายตรงข้ามที่ POWER ไม่เกินใบนี้ ลงนรกตอนเทียบ POWER');
+  } else if (kind === 'enuma') {
+    (g.k4eg = g.k4eg || {})[i] = 1; a.k4lk = 1; g.noReact = { who: o, b5: 1 }; if (m.tg === 'life') a.k4hk = { k: 'enuma', n: g.n };   // ตีเข้า LIFE ตรง ๆ: ลดเพิ่มอีก 1 ใบ (รวม 2)
+    vfx(a.u, 'burst', 'POWER 15 ถาวร', '#fbbf24'); log(r, '🌌 ' + nm + ': ตั้ง POWER เป็น 15 ถาวรและล็อกไว้ · ฝ่ายตรงข้ามใช้ React Magic ไม่ได้');
+    [...op.av].forEach(x => sendHell(r, x.u)); [...op.mg].forEach(x => sendHell(r, x.u));
+    log(r, '🌌 ส่ง Avatar และ Magic ฝ่ายตรงข้ามทั้งหมดลงนรก');
+    if (m.tg !== 'life' && !op.av.some(x => x.u === m.tg) && !op.co.some(x => x.u === m.tg)) { if (op.av.length) m.tg = op.av[0].u; else { m.tg = 'life'; setTk('life'); } }
+    if (k4Wears(a, 'KT04-006')) { draw(r, me, 1); log(r, '✦ เกท ออฟ บาบิโลน & เออา: จั่วการ์ด 1 ใบ'); }
+  } else if (kind === 'ubw') {
+    addTp(a, 3); vfx(a.u, 'rise', 'POWER +3', '#fb923c');
+    if (k4Wears(a, 'KT04-009')) { addTp(a, 1); a.k4hc = { n: g.n, cap: 11 }; log(r, '✦ คันโชว & บาคุยะ: POWER +1 เพิ่ม (รวมสูงสุด 11)'); }
+    k4Pick1(r, i, a, nm + ' — เลือกการ์ดบนสนามฝ่ายตรงข้าม 1 ใบ ส่งลงนรก', () => { draw(r, me, 1); log(r, '✦ ' + nm + ': จั่วการ์ด 1 ใบ'); });
+  } else if (kind === 'godhand') {
+    addTp(a, 2); a.k4hc = { n: g.n, cap: 10 }; vfx(a.u, 'rise', 'POWER +2', '#f87171'); log(r, '✦ ' + nm + ': POWER +2 จนจบเทิร์น (รวมสูงสุด 10)');
+    k4Pick1(r, i, a, nm + ' — เลือกการ์ดบนสนามฝ่ายตรงข้าม 1 ใบ ส่งลงนรก', () => { if (k4Wears(a, 'KT04-012')) k4Pick1(r, i, a, 'ดาบศิลายักษ์แห่งขุนเขา — ส่งการ์ดฝ่ายตรงข้ามลงนรกเพิ่มอีก 1 ใบ'); });
+  }
+}
+const k4AtkBonus = (r, a) => (a.k4hk && a.k4hk.n === r.g.n && a.k4hk.k === 'excal' && k4Wears(a, 'KT04-003')) ? 2 : 0;   // [เสริมโฮกุ] เอ็กซ์คาลิเบอร์ +2 ตอนเทียบ POWER
+function k4Resolve(r, p, a, pa, base, doPierce) {   // เอ็กซ์คาลิเบอร์: ตอนเทียบ POWER ล้างสนาม + ลด LIFE 1 เมื่อโจมตีสำเร็จ
+  const g = r.g, hk = a.k4hk; if (!hk || hk.n !== g.n || (hk.k !== 'excal' && hk.k !== 'enuma')) return false; const kind = hk.k; hk.k = 'done';
+  const me = r.p[p.ai], op = r.p[opp(r, p.ai)];
+  if (kind === 'enuma') {   // เอนูมา เอลิช ตีเข้า LIFE ตรง ๆ: ลด LIFE จากโฮกุ 1 ใบ ก่อนการโจมตีปกติอีก 1 ใบ
+    if (p.tk !== 'life') return false; const x0 = bt6Hit(r, op, me, a); log(r, '🌌 เอนูมา เอลิช: ลด LIFE ฝ่ายตรงข้ามเพิ่ม 1 ใบ (รวม 2 ใบ)');
+    if (x0 === 'KO') { setBt(r, { ...base, tg: 'life', res: 'ko', cid: null, car: null }); doPierce(); return true; } return false;
+  }
+  const vs = op.av.filter(x => P(r, x) <= pa); vs.forEach(x => sendHell(r, x.u));
+  if (vs.length) { vfx(a.u, 'burst', '⚔ เอ็กซ์คาลิเบอร์!', '#93c5fd'); log(r, '⚔ เอ็กซ์คาลิเบอร์ (' + pa + '): ส่ง Avatar ฝ่ายตรงข้าม ' + vs.length + ' ใบ ที่ POWER ไม่เกิน ' + pa + ' ลงนรก'); }
+  if (p.tk === 'life') return false;   // ตีเข้า LIFE อยู่แล้ว: LIFE ลดตามปกติ
+  const x = bt6Hit(r, op, me, a); log(r, '⚔ โจมตีสำเร็จ: ลด LIFE ฝ่ายตรงข้าม 1 ใบ');
+  const gone = p.tk === 'av' && !op.av.some(y => y.u === p.tg);
+  if (gone || x === 'KO') { setBt(r, { ...base, tg: 'life', res: x === 'KO' ? 'ko' : 'life', cid: x === 'KO' ? null : x, car: x === 'KO' ? null : (r.g.btLifeAr || null) }); doPierce(); return true; }
+  return false;
+}
+/* ===== KT04 ขั้น 3B: อาวุธ 4 ใบ + Magic 3 ใบ + LIFE ===== */
+const K4WN = { 'KT04-003': ['KT04-001', 'เอมิยะ ชิโร่'], 'KT04-006': ['KT04-004', 'โคโตมิเนะ คิเรย์'], 'KT04-009': ['KT04-007', 'โทซากะ ริน'], 'KT04-012': ['KT04-010', 'อิลิยาสฟีล'] };   // อาวุธ → [มาสเตอร์ที่ฟื้นฟูเรย์จูให้, ชื่อ]
+const K4WS = { 'KT04-003': 'KT04-002', 'KT04-006': 'KT04-005', 'KT04-009': 'KT04-008', 'KT04-012': 'KT04-011' };                         // อาวุธ → ผู้สวมใส่
+Object.keys(K4WS).forEach(id => { MG[id] = { mod: 1, own: 1, steps: [{ key: 'tg', text: 'เลือก [' + B[K4WS[id]].n + '] ของฝ่ายเรา เพื่อสวมใส่ ' + B[id].n, opts: (r, i) => r.p[i].av.filter(a => a.id === K4WS[id]).map(a => a.u) }] }; });
+Object.keys(K4WN).forEach(id => { ABIL[id] = { zone: 'hand', label: 'ทิ้งใบนี้ ฟื้นฟู [เรย์จู] +1 ให้ [' + K4WN[id][1] + '] (สูงสุด 3 ครั้ง)', hint: 'ต้องมี [' + K4WN[id][1] + '] ที่เรย์จูไม่เต็มบนสนาม (เทิร์นละครั้ง)',
+  cond: (r, i, c) => !(r.g.k4hd && r.g.k4hd[i + ':' + id] === r.g.n) && r.p[i].av.some(a => a.id === K4WN[id][0] && k4R(a) < 3),
+  run: (r, i, c) => { const ms = r.p[i].av.filter(a => a.id === K4WN[id][0] && k4R(a) < 3).map(a => a.u); if (!ms.length) return;
+    k4Pick(r, i, 'เลือก ' + K4WN[id][1] + ' ที่จะฟื้นฟูเรย์จู +1', ms, u => { const f = find(r, u); if (!f || f.z !== 'av') return; (r.g.k4hd = r.g.k4hd || {})[i + ':' + id] = r.g.n; sendHell(r, c.u); k4Restore(r, i, f.c, 1); }); } }; });
+function k4Prot(r, f0) {   // เอ็กซ์คาลิเบอร์: ไม่ถูกทำลายจากเอฟเฟกต์ Avatar ฝ่ายตรงข้าม · เกท ออฟ บาบิโลน: ไม่ถูกทำลายจากเอฟเฟกต์ Magic ฝ่ายตรงข้าม
+  if (!f0 || f0.z !== 'av' || !k4S(f0.c)) return false; const g = r.g, c = f0.c;
+  if (hasEq(r, c, 'KT04-003') && !g.inB && MGX === 0 && g.turn !== f0.i) { vfx(c.u, 'aura', '🛡 เอ็กซ์คาลิเบอร์', '#7dd3fc'); log(r, '🛡 เอ็กซ์คาลิเบอร์ & อาวาลอน: ' + nmOf(c) + ' ไม่ถูกทำลายจากเอฟเฟกต์ Avatar ฝ่ายตรงข้าม'); return true; }
+  if (hasEq(r, c, 'KT04-006') && MGX > 0 && MGWHO !== f0.i) { vfx(c.u, 'aura', '🛡 เกท ออฟ บาบิโลน', '#fbbf24'); log(r, '🛡 เกท ออฟ บาบิโลน & เออา: ' + nmOf(c) + ' ไม่ถูกทำลายจากเอฟเฟกต์ Magic ฝ่ายตรงข้าม'); return true; }
+  return false;
+}
+let K4NO = 0;
+function k4React(r, f0, i, u, ns) {   // คำสั่งเรย์จู (React): วีรชนที่ Link จะถูกทำลายจากเอฟเฟกต์ฝ่ายตรงข้าม → จ่ายเรย์จู 1 ครั้ง ไม่ถูกทำลาย
+  if (!f0 || f0.z !== 'av' || ns || !k4S(f0.c) || K4NO === u || r.g.ask || r.g.inB) return false;
+  const g = r.g, o = f0.i, p = r.p[o]; if (!(MGX > 0 ? MGWHO !== o : g.turn !== o)) return false;
+  if (!k4Linked(r, f0.c) || (g.used && g.used[o] && g.used[o].React) || (g.noReact && g.noReact.who === o)) return false;
+  const hc = p.hand.find(c => c.id === 'KT04-015'), ms = k4Ms(r, o, f0.c).filter(m => k4R(m) > 0); if (!hc || !ms.length) return false;
+  const dies = () => { K4NO = u; try { return kill(r, i, u, ns); } finally { K4NO = 0; } };
+  ask(r, o, { text: 'คำสั่งเรย์จู: ' + nmOf(f0.c) + ' จะถูกทำลาย — ใช้ [เรย์จู] 1 ครั้ง ให้ไม่ถูกทำลายไหม?', opts: [hc.u], n: 1, min: 1, cancel: true, rx: { why: nmOf(f0.c) + ' จะถูกทำลาย' }, onCancel: dies,
+    cb: () => { const go = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || k4R(mf.c) <= 0) return dies(); const h = fromZone(r, o, 'hand', hc.u); if (!h) return dies();
+        p.hell.push(h); g.used[o].React = 1; ev(r, h.kd || h.id, h.ar); k4Spend(r, mf.c); vfx(f0.c.u, 'aura', '🛡 คำสั่งเรย์จู ไม่ถูกทำลาย', '#ef4444'); log(r, '✦ คำสั่งเรย์จู: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); };
+      if (ms.length === 1) go(ms[0].u); else ask(r, o, { text: 'เลือกมาสเตอร์ที่จะหักเรย์จู 1 ครั้ง', opts: ms.map(x => x.u), cb: us => go(us[0]) }); } });
+  return true;
+}
+MG['KT04-015'] = { react: 'k4' };
+function k4Succ(r, p, a) {   // โจมตีสำเร็จ/โจมตี: อาวาลอน (คว่ำ LIFE ตัวเอง) · เกท ออฟ บาบิโลน (สุ่มทิ้งมือฝ่ายตรงข้าม) · คันโชว & บาคุยะ (นำ Magic/อาวุธจากนรกเข้า Deck)
+  try {
+    if (!k4S(a)) return; const g = r.g, i = p.ai, me = r.p[i], op = r.p[opp(r, i)]; g.k4s = g.k4s || {};
+    const once = id => { const k = a.u + ':' + id; if (g.k4s[k] === g.n) return false; g.k4s[k] = g.n; return true; };
+    if (hasEq(r, a, 'KT04-006') && once('gate') && op.hand.length) { const c = op.hand.splice(Math.floor(Math.random() * op.hand.length), 1)[0]; op.hell.push(c); vfx(a.u, 'burst', '🗝 เกทออฟบาบิโลน', '#fbbf24'); log(r, '🗝 เกท ออฟ บาบิโลน & เออา: สุ่มทิ้งการ์ดบนมือ ' + op.name + ' (' + B[c.id].n + ')'); }
+    if (hasEq(r, a, 'KT04-003') && once('aval')) { const ups = me.life.filter(l => l.up); if (ups.length) { const l = ups[Math.floor(Math.random() * ups.length)]; l.up = 0; const k = (me.lf || []).lastIndexOf(l.id); if (k >= 0) me.lf.splice(k, 1); vfx(a.u, 'burst', '🛡 อาวาลอน', '#7dd3fc'); log(r, '🛡 อาวาลอน: สุ่มคว่ำ LIFE ที่หงายอยู่ของ ' + me.name + ' 1 ใบ'); } }
+    if (hasEq(r, a, 'KT04-009')) g.q.push(() => { const L = me.hell.filter(c => !c.tk && !c.h40 && B[c.id].t === 'Magic').map(c => c.u); if (!L.length) return; ask(r, i, { text: 'คันโชว & บาคุยะ: เลือก Magic หรืออาวุธ 1 ใบ จากนรก กลับเข้า Deck', opts: L, cancel: true, cb: us => { const k = me.hell.findIndex(h => h.u === us[0]); if (k < 0) return; const c = me.hell.splice(k, 1)[0]; me.deck.push(c); shuf(me.deck); log(r, '⚔ คันโชว & บาคุยะ: นำ ' + B[c.id].n + ' จากนรกกลับเข้า Deck'); } }); });
+  } catch (e) { console.error('k4 succ', e); }
+}
+// ---------- Magic 013 / 014 / LIFE 016 ----------
+const k4Human = c => !!c && !c.tk && !!B[c.id] && B[c.id].t === 'Avatar' && (symOf(c) === 'คน' || k4M(c));
+MG['KT04-013'] = { run: (r, i) => { const p = r.p[i], L = [...p.deck.filter(k4Human), ...p.hell.filter(c => k4Human(c) && !c.h40)].map(c => c.u);
+  if (!L.length) return log(r, '✉ จดหมายเชิญ: ไม่มีการ์ดเผ่า {คน}/{มาสเตอร์} ใน Deck/นรก');
+  ask(r, i, { text: 'จดหมายเชิญแห่งสงครามจอกศักดิ์สิทธิ์: เลือกการ์ดเผ่า {คน} หรือ {มาสเตอร์} สูงสุด 2 ใบ จาก Deck/นรก', opts: L, n: 2, min: 1, cancel: true, cb: us => {
+    const where = u => p.deck.some(c => c.u === u) ? 'deck' : 'hell', picks = us.map(u => ({ u, z: where(u) }));
+    const toHand = x => { const k = p[x.z].findIndex(c => c.u === x.u); if (k >= 0) { const c = p[x.z].splice(k, 1)[0]; p.hand.push(c); vfx(c.u, 'rise', '✉ ขึ้นมือ', '#fbbf24'); log(r, '✉ จดหมายเชิญ: นำ ' + B[c.id].n + ' ขึ้นมือ'); } };
+    const fin = () => { if (picks.some(x => x.z === 'deck')) shuf(p.deck); };
+    ask(r, i, { text: 'เลือก 1 ใบที่จะนำลงสนามทันที (กดข้ามเพื่อขึ้นมือทั้งหมด)', opts: us, cancel: true, onCancel: () => { picks.forEach(toHand); fin(); },
+      cb: u1 => { const x = picks.find(q => q.u === u1[0]); if (x && !summonAny(r, i, x.u, x.z, null)) toHand(x); picks.filter(q => q !== x).forEach(toHand); fin(); } }); } }); } };
+MG['KT04-014'] = { run: (r, i) => { const p = r.p[i], L = [...p.hand.filter(k4M), ...p.hell.filter(c => k4M(c) && !c.h40)].filter(c => canPlaceAv(r, i, c)).map(c => c.u);
+  if (!L.length) return log(r, '🏆 ทำพันธสัญญาใหม่แห่งจอก: ไม่มี [มาสเตอร์] ในมือ/นรกที่ลงได้');
+  ask(r, i, { text: 'ทำพันธสัญญาใหม่แห่งจอก: เลือก [มาสเตอร์] 1 ใบ จากมือ/นรก ลงสนาม (Link กับวีรชนที่หลุดของตนทันที)', opts: L, cancel: true, cb: us => { const c = p.hand.find(h => h.u === us[0]) || p.hell.find(h => h.u === us[0]); if (!c) return;
+    const down = r.p[i].av.filter(s => k4S(s) && s.k4d && K4S[s.id] === c.id).length;
+    if (summonAny(r, i, c.u, p.hand.includes(c) ? 'hand' : 'hell', null)) { log(r, '🏆 พันธสัญญาใหม่: ' + nmOf(c) + ' ลงสนาม' + (down ? ' และ Link กับวีรชนที่หลุดทันที' : '')); r.g.q.push(() => { draw(r, p, 1); log(r, '🏆 พันธสัญญาใหม่: จั่วการ์ด 1 ใบ'); }); } } }); } };
+{ const _b = bt8Life; bt8Life = function (r, i) { _b(r, i); try { k4Flip(r, i); } catch (e) { console.error('k4 flip', e); } }; }
+function k4Flip(r, i) {   // LIFE Burst: จอกศักดิ์สิทธิ์แห่งฟุยุกิ
+  const p = r.p[i], id = p.lf && p.lf[p.lf.length - 1]; if (id !== 'KT04-016') return; p.lf.pop(); fx({ k: 'say', id, t: 'Life Burst' }); vfx(null, 'burst', '🏆 จอกศักดิ์สิทธิ์แห่งฟุยุกิ', '#fbbf24');
+  r.g.q.push(() => { const ms = [...p.hell.filter(c => k4M(c) && !c.h40), ...p.hand.filter(k4M)].filter(c => canPlaceAv(r, i, c)), rs = p.av.filter(a => k4M(a) && k4R(a) < 3), o = [];
+    if (ms.length) o.push({ t: '(1) อัญเชิญ [มาสเตอร์] 1 ใบ จากนรก/มือ ลงสนามทันที', go: () => ask(r, i, { text: 'เลือก [มาสเตอร์] ที่จะอัญเชิญ', opts: ms.map(c => c.u), cb: us => { const c = p.hell.find(h => h.u === us[0]) || p.hand.find(h => h.u === us[0]); if (c) summonAny(r, i, c.u, p.hand.includes(c) ? 'hand' : 'hell', null); } }) });
+    if (rs.length) o.push({ t: '(2) ฟื้นฟู [เรย์จู] +1 ให้มาสเตอร์ 1 ใบ แล้วจั่ว 1 ใบ', go: () => k4Pick(r, i, 'เลือกมาสเตอร์ที่จะฟื้นฟูเรย์จู +1', rs.map(a => a.u), u => { const f = find(r, u); if (f) { k4Restore(r, i, f.c, 1); draw(r, p, 1); log(r, '🏆 จอกศักดิ์สิทธิ์: จั่วการ์ด 1 ใบ'); } }) });
+    if (!o.length) return log(r, '🏆 จอกศักดิ์สิทธิ์แห่งฟุยุกิ: ไม่มีตัวเลือกที่ใช้ได้');
+    if (o.length === 1) return o[0].go(); ask(r, i, { text: 'จอกศักดิ์สิทธิ์แห่งฟุยุกิ [Life Burst]: เลือก 1 อย่าง', choices: o.map(q => q.t), cb: k => o[k] && o[k].go() }); });
+}
+/* ===== จบ KT04 ขั้น 2 ===== */
 
 if (process.env.BOT_TEST) module.exports = { chHandRead, chDeep, chTurnBest, chTurnVal, chPredict, chDeckLearn, chAtkBest, chLookVal, chBuild, chScoreDeck, chHash, chCnt, setCR: x => { CR = x; }, begin, botStep, botIdx, botCv, chTech, chMainBonus, chTune, chPre, chPost, chalDeck, chInfo, chPlanPick, chBPlan, chMull, chLearn, chArmPick, chMut, CH: () => CH, kdMulti, kdProto, kdRich, rooms, act, inst, find, P, B, view, sview, runQ, wss, shuf, destroyCo, pack, mig, pushFst, friendStat, userWs, kill, resolveAtk, passTurn, startTurn, putAv, kdNarai, kdAfter, exileAv, kdLife, fxSummon, summonFree, ask, hit, setBt, open };
