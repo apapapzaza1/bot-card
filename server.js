@@ -10,7 +10,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.17.3';
+const VERSION = process.env.APP_VERSION || 'v1.17.4';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +84,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.17.4', d: '2026-12-05', items: [
+    'KT03 ป้อมปืนเลเซอร์: ผนึกผู้โจมตีนอน 2 เทิร์น (นับเทิร์นที่ถูกโจมตี + เทิร์นของเจ้าของป้อม) ตื่นเมื่อถึงเทิร์นของตัวเองอีกครั้ง และยกเลิกการโจมตีนั้นทันที',
+    'KT03 เด็คสำเร็จรูป เอเรีย 51: ป้อมปืนเลเซอร์ / แคปซูลทดลองฯ อย่างละ 2 ใบ (เตาปฏิกรณ์เป็น Only #1 คงไว้ 1 ใบ)',
+    'KT04: มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม ถูกโจมตี/ถูกเลือกด้วยเอฟเฟกต์ของ Avatar-Construct ฝ่ายตรงข้ามไม่ได้ (Magic ยังใช้ได้)',
+    'KT04: วีรชนที่ไม่มีมาสเตอร์ของตนบนสนาม โจมตีไม่ได้ และใช้โฮกุไม่ได้'
+  ] },
   { v: 'v1.17.3', d: '2026-12-05', items: [
     'KT04 ขั้นที่ 3B (ครบชุด): อาวุธ 4 ใบ (สวมลง Magic Zone ผูกกับวีรชน · กันทำลาย · อาวาลอน · เกท ออฟ บาบิโลน · คันโชว & บาคุยะ · ดาบศิลายักษ์ · สั่งใช้จากมือฟื้นฟูเรย์จู +1)',
     'Magic: จดหมายเชิญ / ทำพันธสัญญาใหม่แห่งจอก / คำสั่งเรย์จู (React กันวีรชนถูกทำลาย) + LIFE จอกศักดิ์สิทธิ์แห่งฟุยุกิ'
@@ -421,7 +427,7 @@ const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'ut
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
 if (!ST.KT02) ST.KT02 = { name: 'วัยรุ่นสร้างตัว กับ ฝูงแฟนคลับ (P-Aek)', main: [['KT02-001', 4, 'C'], ['KT02-002', 4, 'C'], ['KT02-003', 4, 'C'], ['KT02-004', 4, 'C'], ['KT02-005', 4, 'C'], ['KT02-006', 1, 'UR'], ['KT02-007', 8, 'C'], ['KT02-008', 4, 'C'], ['KT02-009', 4, 'C'], ['KT02-010', 4, 'C'], ['KT02-011', 4, 'C'], ['KT02-012', 4, 'C']], life: [['KT02-013', 1, 'C']] };
 // KT03 ปฏิบัติการลับ เอเรีย 51: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · Only #1 เตาปฏิกรณ์เอเลี่ยน 1 · LIFE 1)
-if (!ST.KT03) ST.KT03 = { name: 'ปฏิบัติการลับ เอเรีย 51', main: [['KT03-001', 4, 'C'], ['KT03-002', 4, 'C'], ['KT03-003', 4, 'C'], ['KT03-004', 4, 'C'], ['KT03-005', 1, 'UR'], ['KT03-006', 4, 'C'], ['KT03-007', 4, 'C'], ['KT03-008', 4, 'C'], ['KT03-009', 4, 'C'], ['KT03-010', 4, 'C'], ['KT03-011', 4, 'C'], ['KT03-012', 4, 'C']], life: [['KT03-013', 1, 'C']] };
+if (!ST.KT03) ST.KT03 = { name: 'ปฏิบัติการลับ เอเรีย 51', main: [['KT03-001', 4, 'C'], ['KT03-002', 4, 'C'], ['KT03-003', 2, 'C'], ['KT03-004', 2, 'C'], ['KT03-005', 1, 'UR'], ['KT03-006', 4, 'C'], ['KT03-007', 4, 'C'], ['KT03-008', 4, 'C'], ['KT03-009', 4, 'C'], ['KT03-010', 4, 'C'], ['KT03-011', 4, 'C'], ['KT03-012', 4, 'C']], life: [['KT03-013', 1, 'C']] };
 // KT04 สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน: เด็คสำเร็จรูป 49 ใบ + LIFE 1 (Master 16 · Servant 8 · อาวุธ 13 · Magic 12 · Only #1 เกท ออฟ บาบิโลน & เออา)
 if (!ST.KT04) ST.KT04 = { name: 'สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน', main: [['KT04-001', 4, 'R'], ['KT04-002', 2, 'SR'], ['KT04-003', 4, 'SR'], ['KT04-004', 4, 'R'], ['KT04-005', 2, 'UR'], ['KT04-006', 1, 'UR'], ['KT04-007', 4, 'R'], ['KT04-008', 2, 'SR'], ['KT04-009', 4, 'SR'], ['KT04-010', 4, 'R'], ['KT04-011', 2, 'SR'], ['KT04-012', 4, 'C'], ['KT04-013', 4, 'C'], ['KT04-014', 4, 'C'], ['KT04-015', 4, 'C']], life: [['KT04-016', 1, 'R']] };
 const giveSt = (d, k) => ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) add(d, { id, r }); });
@@ -932,7 +938,7 @@ const is016 = x => !!x && !x.tk && (x.id === 'BT04-016' || x.id === 'CC02-029');
 const mg016 = (r, f) => !!(f && f.z === 'av' && MGX > 0 && f.i !== MGWHO && (kx10Has(r, f.c) || ((is016(f.c) || f.c.mgProt >= r.g.n || bt8Rg(r, f.c)) && !noFx(r, f.c))));   // + เกราะกันดราม่า (KT02-010): ไม่รับผล เด้งขึ้นมือ/ส่งลงนรก/ทำลาย จาก Magic/React ฝ่ายตรงข้าม   // Magic ฝ่ายตรงข้ามกำลังจะมีผลกับ 016
 const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f.c) + ' ไม่รับผลจาก Magic/React ฝ่ายตรงข้าม'); if (is016(f.c) || bt8Rg(r, f.c)) log(r, '🛡 ' + nmOf(f.c) + ' ไม่รับผลจาก Magic ฝ่ายตรงข้าม'); };   // ข้อความเตือนเฉพาะ 016/เณรคู (วีรชนชีวภาพ ฯลฯ ไร้ผลเงียบๆ ไม่บอกฝ่ายตรงข้าม)
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
-const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
+const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || k4Prot(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
 const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
@@ -2106,7 +2112,7 @@ function act(r, i, m) {
     }
     case 'atk': {
       if (!mine) E('เฉพาะ Battle Phase'); if (g.phase === 'main' && !noAtkTurn(r)) { g.phase = 'battle'; enterBattle03(r); } if (g.phase !== 'battle') E('เฉพาะ Battle Phase');
-      const a = own(m.u); if (a.z !== 'av' || a.c.tired) E('โจมตีไม่ได้'); if (k4Down(r, a.c)) E('วีรชนหลุดจาก Link: โจมตีไม่ได้ จนกว่าจะ Link กับมาสเตอร์ใหม่');
+      const a = own(m.u); if (a.z !== 'av' || a.c.tired) E('โจมตีไม่ได้'); if (k4Down(r, a.c)) E('วีรชนหลุดจาก Link: โจมตีไม่ได้ จนกว่าจะ Link กับมาสเตอร์ใหม่'); if (k4S(a.c) && !k4Linked(r, a.c)) E('วีรชนไม่มีมาสเตอร์ของตนอยู่บนสนาม: โจมตีไม่ได้');
       if (a.c.id === 'KT03-010' && !noFx(r, a.c) && !m.k3d) { k3Dice(r, i, a.c, m); break; }
       if (a.c.nolife && m.tg === 'life') E('Avatar นี้โจมตี LIFE ไม่ได้');
       if (m.tg === 'life' && op.co.some(x => x.id === 'BT06-068')) E('ป้อมยามสามัคคี: ฝ่ายตรงข้ามโจมตี LIFE ไม่ได้');
@@ -2132,7 +2138,7 @@ function act(r, i, m) {
       else if (op.av.some(x => x.u === m.tg)) tk = 'av';
       else if (op.co.some(x => x.u === m.tg)) tk = 'co';
       else E('ไม่พบเป้าหมาย');
-      if (tk === 'av') { const tgt = op.av.find(x => x.u === m.tg); if (tgt && (kdUntarget(r, opp(r, i), tgt) || bt9AtkBlock(r, a.c, tgt))) E('Avatar นี้ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); }
+      if (tk === 'av') { const tgt = op.av.find(x => x.u === m.tg); if (tgt && (kdUntarget(r, opp(r, i), tgt) || bt9AtkBlock(r, a.c, tgt))) E('Avatar นี้ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tgt && k4MGuard(r, tgt)) E('มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); }
       if (tk === 'co') { const tc = op.co.find(x => x.u === m.tg); if (tc && tc.id === 'BT11-074' && bt11Co74(r, opp(r, i))) E('แป้นสกุล อิเล็กทรอนิกส์ ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tc && tc.id === 'BT08-068' && op.av.some(x => B[x.id].n.includes('วอเตอร์แมน'))) E('ยิมทมิฬถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tc && tc.id === 'BT10-072' && op.av.some(x => nmOf(x).includes('จอมเวทย์'))) E('หอสมุดจอมเวทย์ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (op.av.some(x => x.id === 'BT10-026' && linked9(r, x))) E('จอมเวทย์ เดสสึหวา (Link): เลือกเป้าหมายโจมตีอื่นนอกจากการ์ดใบนี้ไม่ได้'); }
       const sup = [...new Set((m.sup || []).map(Number))].filter(u => u !== a.c.u).map(u => { const q = own(u);
         if (q.z !== 'av' || q.c.tired || q.c.tk) E('สนับสนุนไม่ได้: ' + nmOf(q.c));
@@ -10019,9 +10025,10 @@ function k3FortOK(r, w, c) { return k3Id(c, 'KT03-003') && c.k3r !== r.g.n; }
 function k3Fort(r, i, f) {
   const g = r.g, p0 = g.pend; if (!k3FortOK(r, i, f.c) || f.z !== 'co') throw new Error('ใช้ไม่ได้');
   const a = p0 && p0.k === 'atk' ? find(r, p0.u) : null; if (!a || a.z !== 'av') throw new Error('ไม่มีผู้โจมตี');
-  f.c.k3r = g.n; a.c.tired = true; a.c.hold = Math.max(a.c.hold || 0, g.n + 2);
-  vfx(f.c.u, 'ring', '🔫 ผนึก!', '#22c55e'); vfx(a.c.u, 'aura', '🔒 ผนึก 2 เทิร์น', '#22c55e'); fx({ k: 'say', id: f.c.id, t: 'ผนึกอัมพาต' });
-  log(r, '🔫 ป้อมปืนเลเซอร์ (React): ' + nmOf(a.c) + ' ถูกผนึก นอนค้าง 2 เทิร์นของฝ่ายตรงข้าม (รวมเทิร์นที่ตี)');
+  f.c.k3r = g.n; a.c.tired = true; a.c.hold = Math.max(a.c.hold || 0, g.n + 1);   // นอน 2 เทิร์น: เทิร์นที่ถูกโจมตี (g.n) + เทิร์นถัดไปของอีกฝ่าย (g.n+1) → ตื่นเมื่อถึงเทิร์นของตัวเองอีกครั้ง
+  p0.cancel = 1; g.pend = null;   // ยกเลิกการโจมตีนั้นทันที
+  vfx(f.c.u, 'ring', '🔫 ผนึก!', '#22c55e'); vfx(a.c.u, 'aura', '🔒 ผนึก 2 เทิร์น · ยกเลิกโจมตี', '#22c55e'); fx({ k: 'say', id: f.c.id, t: 'ผนึกอัมพาต' });
+  log(r, '🔫 ป้อมปืนเลเซอร์ (React): ' + nmOf(a.c) + ' ถูกผนึก นอนค้าง 2 เทิร์น (นับเทิร์นที่ตี + เทิร์นของอีกฝ่าย) ตื่นเมื่อถึงเทิร์นตัวเองอีกครั้ง · ยกเลิกการโจมตีนั้นทันที');
 }
 
 // ---------- แคปซูลทดลองเร่งวิวัฒนาการ: สั่งใช้ เทิร์นละครั้ง ----------
@@ -10676,6 +10683,8 @@ const k4Ms = (r, i, s) => k4S(s) ? r.p[i].av.filter(a => a.id === K4S[s.id]) : [
 const k4Ss = (r, i, m) => k4M(m) ? r.p[i].av.filter(a => a.id === K4M[m.id]) : [];   // วีรชนที่ Link กับมาสเตอร์ใบนี้
 function k4Linked(r, s) { if (!k4S(s)) return false; const f = find(r, s.u); return !!f && f.z === 'av' && k4Ms(r, f.i, s).length > 0; }
 function k4Down(r, x) { return !!x && !!x.k4d && k4S(x) && !k4Linked(r, x); }       // วีรชนที่หลุด Link (มาสเตอร์ถูก Magic กำจัด) : ตี/ใช้ความสามารถไม่ได้
+function k4MGuard(r, x) { if (!k4M(x)) return false; const f = find(r, x.u); return !!f && f.z === 'av' && !noFx(r, x) && k4Ss(r, f.i, x).length > 0; }   // มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม
+function k4Prot(r, who, x, mg) { if (who === undefined || !k4MGuard(r, x)) return false; if (MGX > 0 || mg) return false; const f = find(r, x.u); return !!f && f.i !== who; }   // กันทุกอย่างของฝ่ายตรงข้าม ยกเว้น Magic
 function k4Kw(r, x, kw) { return (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && k4S(x) && !x.k4d && k4Linked(r, x); }
 function k4Capp(r, x) { return (K4CAP[x.id] || 99) + (x.k4cx === r.g.n ? 1 : 0); }   // k4cx = เพดานพิเศษเทิร์นนี้ (คันโชว & บาคุยะ ตอนใช้โฮกุ — ขั้น 3)
 
@@ -10746,7 +10755,7 @@ const K4H = { 'KT04-002': 'excal', 'KT04-005': 'enuma', 'KT04-008': 'ubw', 'KT04
 const K4HN = { excal: 'เอ็กซ์คาลิเบอร์', enuma: 'เอนูมา เอลิช', ubw: 'อันลิมิเต็ด เบลด เวิร์กส์', godhand: 'ก็อด แฮนด์' };
 const k4Wears = (a, wid) => !!CR && hasEq(CR, a, wid);
 function k4HokuOK(r, i, a) {   // เงื่อนไขโฮกุ: อยู่บนสนามตั้งแต่เริ่มเทิร์น · Link มาสเตอร์ที่เรย์จูเหลือ · เทิร์นละครั้ง · เอนูมา เอลิช 1 ครั้งต่อเกม (รวมทุกใบ)
-  const g = r.g; if (!k4S(a) || !K4H[a.id] || noFx(r, a)) return false;
+  const g = r.g; if (!k4S(a) || !K4H[a.id] || noFx(r, a) || !k4Linked(r, a)) return false;   // ไม่มีมาสเตอร์บนสนาม = ใช้โฮกุไม่ได้
   const f = find(r, a.u); if (!f || f.z !== 'av' || f.i !== i || a.k4en === g.n || a.k4hu === g.n) return false;
   if (K4H[a.id] === 'enuma' && g.k4eg && g.k4eg[i]) return false;
   return k4Ms(r, i, a).some(m => k4R(m) > 0);
