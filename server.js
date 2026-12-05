@@ -10,7 +10,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.15.1';
+const VERSION = process.env.APP_VERSION || 'v1.16.2';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +84,18 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.16.2', d: '2026-12-05', items: [
+    'KT03 ขั้นที่ 3 (ครบชุด): สกิล Avatar 5 ใบ + คำสั่งปิดผนึกฐาน + สัญญาณเรียกจานบิน + LIFE สัญญาณเตือนภัยสีแดง พร้อมอนิเมชัน',
+    'ระบบ Link (09 / X-7 / มิวแทนต์) · ลด Cost ของหุ่นยนต์ยาม · ทอยเต๋าคู่/คี่ของมิวแทนต์หลุดกรง'
+  ] },
+  { v: 'v1.16.1', d: '2026-12-05', items: [
+    'KT03 ขั้นที่ 2: สกิล Land 2 ใบ (เขตหวงห้ามเอเรีย 51 / ห้องทดลองใต้ดินชั้นลึก) + Construct 3 ใบ (ป้อมปืนเลเซอร์ / แคปซูลทดลองฯ / เตาปฏิกรณ์เอเลี่ยน) พร้อมอนิเมชัน',
+    'ป้อมปืนเลเซอร์: ใช้ React ได้จากสนาม (ปุ่มตอบโต้ตอนถูกโจมตี) · Avatar Zone 6 ช่องเมื่อมีเขตหวงห้ามฯ'
+  ] },
+  { v: 'v1.16.0', d: '2026-12-04', items: [
+    'เพิ่มเด็คสำเร็จรูป KT03 "ปฏิบัติการลับ เอเรีย 51" (13 ใบ: Land Magic 2 · Construct 3 · Avatar 5 · Magic 2 · LIFE 1) + กล่อง KT03 — ขายในแท็บ KT ของร้านค้า',
+    'KT03 ขั้นที่ 1: ใส่การ์ด/รูป/กล่อง/เด็คเข้าเกมแล้ว — สกิลและอนิเมชันทยอยเพิ่มในขั้นถัดไป'
+  ] },
   { v: 'v1.15.1', d: '2026-12-03', items: [
     'KT02 ทำสกิลครบทั้งชุด: P-Aek ร่างสุดยอดเกมเมอร์ #Only1 (เปลี่ยนร่างทับจากมือ · เตะไข่ · เลือกความสามารถจากร่างใต้ใบ · ลุกขึ้นโจมตีอีกครั้ง)',
     'อุปกรณ์: หูฟังเกมมิ่งคู่ใจ (+2 POW / React เปลี่ยนร่างยกเลิกโจมตี) · ไมค์สายแหกปาก · เกราะกันดราม่า (+1 POW กัน Magic/Counter ฝ่ายตรงข้าม)',
@@ -392,6 +404,8 @@ const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'ut
 // KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
 if (!ST.KT02) ST.KT02 = { name: 'วัยรุ่นสร้างตัว กับ ฝูงแฟนคลับ (P-Aek)', main: [['KT02-001', 4, 'C'], ['KT02-002', 4, 'C'], ['KT02-003', 4, 'C'], ['KT02-004', 4, 'C'], ['KT02-005', 4, 'C'], ['KT02-006', 1, 'UR'], ['KT02-007', 8, 'C'], ['KT02-008', 4, 'C'], ['KT02-009', 4, 'C'], ['KT02-010', 4, 'C'], ['KT02-011', 4, 'C'], ['KT02-012', 4, 'C']], life: [['KT02-013', 1, 'C']] };
+// KT03 ปฏิบัติการลับ เอเรีย 51: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · Only #1 เตาปฏิกรณ์เอเลี่ยน 1 · LIFE 1)
+if (!ST.KT03) ST.KT03 = { name: 'ปฏิบัติการลับ เอเรีย 51', main: [['KT03-001', 4, 'C'], ['KT03-002', 4, 'C'], ['KT03-003', 4, 'C'], ['KT03-004', 4, 'C'], ['KT03-005', 1, 'UR'], ['KT03-006', 4, 'C'], ['KT03-007', 4, 'C'], ['KT03-008', 4, 'C'], ['KT03-009', 4, 'C'], ['KT03-010', 4, 'C'], ['KT03-011', 4, 'C'], ['KT03-012', 4, 'C']], life: [['KT03-013', 1, 'C']] };
 const giveSt = (d, k) => ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) add(d, { id, r }); });
 const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
 // BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 20 ซอง)
@@ -902,7 +916,7 @@ const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะ
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
 const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
-const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
+const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
 function endTurnFx(r) {
   const g = r.g; bt10End(r); bt11End(r); ccEnd(r);   // BT10
@@ -1225,7 +1239,8 @@ const tiredCnt = r => allAv(r).filter(a => a.x.tired).length;
 const landIs = (r, id) => !!((r.g.land && r.g.land.c.id === id) || (r.g.land2 && r.g.land2.c.id === id));
 const muayLimit = r => landIs(r, 'BT01-049') && !!(r.g.atkC && r.g.atkC.n === r.g.n && r.g.atkC.c >= 1);   // มวยทะเล: สั่งโจมตีได้แค่ 1 ใบต่อเทิร์น (ทั้งสองฝ่าย)
 function hasKw(r, x, kw) {
-  if (kw === 'โล่มนุษย์' && kxHuman(r, x)) return true;   // KT02 แฟนคลับ 3+
+  if (kw === 'โล่มนุษย์' && kxHuman(r, x)) return true;
+  if ((kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && k3Kw(r, x, kw)) return true;   // KT03   // KT02 แฟนคลับ 3+
   if (x.tk) return kw === 'ลูกฮึด' && sd09Grant(r, x); if (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') { const f9 = find(r, x.u); if (f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')) return false; }   // BT08-033 Overdose
   if ((B[x.id].e || '').includes(kw) && isAv(x) && !(B7NK[x.id] && B7NK[x.id].includes(kw)) && !(kw === 'สามัคคี' && (x.id === 'BT05-004' || x.id === 'BT05-013' || x.id === 'CC03-007')) && !(kw === 'เตะไข่' && x.id === 'BT05-037')) return true;
   const f = find(r, x.u); if (!f || f.z !== 'av') return false;
@@ -2035,9 +2050,9 @@ function act(r, i, m) {
       if (av && g.lim && g.lim[i] && symOf(f.c) !== g.lim[i]) E('เทิร์นนี้อัญเชิญได้เฉพาะ Avatar ' + g.lim[i]);
       if (av ? !canPlaceAv(r, i, f.c) : me.co.length >= 3) E(av ? 'Avatar เต็ม' : 'Construct เต็ม 3');
       if (!av && me.co.some(x => B[x.id].n === c.n)) E('Construct ชื่อซ้ำ');
-      const ps = pays(), hgU = Math.max(0, m.hg | 0), xs = b12XPay(r, i, f.c, m, ps), ecc = (av || f.c.id === 'BT07-072' || f.c.id === 'BT10-074') ? handCost(r, i, f.c) : null, cEff = ecc != null ? { ...c, c: ecc } : c; if (hgU > (me.hg | 0)) E('เจมบนมือไม่พอ (' + (me.hg | 0) + '/' + hgU + ')'); payOK(cEff, ps.concat(xs), me, hgU); const gsum = hgU + ps.concat(xs).reduce((a, q) => a + (giantG(cEff, B[q.id], me) || B[q.id].g || 0), 0); if (f.c.id === 'PRE0-004' && !(ps.length === 5 && ps.every(q => (B[q.id].g || 0) === 1))) E('ผู้เล่นจำไม อัญเชิญได้โดยการทิ้งการ์ด GEM 1 จำนวน 5 ใบ เท่านั้น'); if (landIs(r, 'PRMO-039') && cEff.c > 0 && gsum !== cEff.c) E('หมู่บ้านพอดี: ต้องทิ้ง GEM ให้พอดีกับ Cost (' + cEff.c + ')'); ps.forEach(q => { if (B[q.id].n === 'ตุ๊กตารัททาทุย' && !(av && isRat(f.c))) E('ตุ๊กตารัททาทุย ใช้จ่ายได้เฉพาะ Avatar รัททาทุย'); if (q.id === 'KD01-004' && !(av && symOf(f.c) === 'เทพ')) E('พระลักษมี ใช้เป็น Cost ได้เฉพาะ Avatar เทพ'); { const cr3 = COST03[q.id]; if (cr3 && !(av && cr3.ok(f.c))) E(cr3.msg); } });
+      const ps = pays(), hgU = Math.max(0, m.hg | 0), xs = b12XPay(r, i, f.c, m, ps), ecc = (av || f.c.id === 'BT07-072' || f.c.id === 'BT10-074' || (B[f.c.id].t === 'Construct' && k3Rob(r, i))) ? handCost(r, i, f.c) : null, cEff = ecc != null ? { ...c, c: ecc } : c; if (hgU > (me.hg | 0)) E('เจมบนมือไม่พอ (' + (me.hg | 0) + '/' + hgU + ')'); payOK(cEff, ps.concat(xs), me, hgU); const gsum = hgU + ps.concat(xs).reduce((a, q) => a + (giantG(cEff, B[q.id], me) || B[q.id].g || 0), 0); if (f.c.id === 'PRE0-004' && !(ps.length === 5 && ps.every(q => (B[q.id].g || 0) === 1))) E('ผู้เล่นจำไม อัญเชิญได้โดยการทิ้งการ์ด GEM 1 จำนวน 5 ใบ เท่านั้น'); if (landIs(r, 'PRMO-039') && cEff.c > 0 && gsum !== cEff.c) E('หมู่บ้านพอดี: ต้องทิ้ง GEM ให้พอดีกับ Cost (' + cEff.c + ')'); ps.forEach(q => { if (B[q.id].n === 'ตุ๊กตารัททาทุย' && !(av && isRat(f.c))) E('ตุ๊กตารัททาทุย ใช้จ่ายได้เฉพาะ Avatar รัททาทุย'); if (q.id === 'KD01-004' && !(av && symOf(f.c) === 'เทพ')) E('พระลักษมี ใช้เป็น Cost ได้เฉพาะ Avatar เทพ'); { const cr3 = COST03[q.id]; if (cr3 && !(av && cr3.ok(f.c))) E(cr3.msg); } });
       if (hgU) { ktSpend(r, i, hgU); log(r, '💎 ' + me.name + ': ใช้เจมบนมือ ' + hgU + ' เป็น Cost'); } ps.forEach(p => { take(r, p.u); me.hell.push(p); }); xs.forEach(x => b11Exile(r, i, x, 'hell')); take(r, m.u); me[av ? 'av' : 'co'].push(f.c); if (av) f.c.pc = 1; if (av) heroMk(r, i, f.c); if (av && cEff.c > 0 && gsum === cEff.c) { f.c.jt = 1; log(r, '🎯 พอดี! ' + nmOf(f.c) + ' อัญเชิญด้วย Gem พอดี Cost (' + gsum + ')'); } else delete f.c.jt; if (av) noteSum(r, i, f.c); if (av) bt7Cost(r, i, f.c, ps); if (av) bt10Cost(r, i, f.c, ps); if (av) sd09Cost(r, i, f.c, ps);   // ระบบ พอดี
-      if (av) { g.q.push(() => costFx(r, i, ps, f.c)); g.q.push(() => fxSummon(r, i, f.c)); } else g.q.push(() => { if (f.c.id === 'SD08-018') summonRat1(r, i); });
+      if (av) { f.c.k3pd = g.n; g.q.push(() => costFx(r, i, ps, f.c)); g.q.push(() => fxSummon(r, i, f.c)); } else g.q.push(() => { if (f.c.id === 'SD08-018') summonRat1(r, i); });
       g.q.push(() => fxPaid(r, i, ps, f.c));
       if (hall) { g.pend.tg = f.c.u; g.pend.tk = 'av'; vfx(f.c.u, 'burst', 'ย้ายเป้าหมาย!', '#a855f7'); fx({ k: 'say', id: f.c.kd || f.c.id, t: 'อัญเชิญตอบโต้' }); log(r, '🛡 นักรบ ฮอล: อัญเชิญตอบโต้ — เปลี่ยนเป้าหมายการโจมตีมาที่ ฮอล'); }
       ev(r, f.c.kd || f.c.id, f.c.ar); log(r, me.name + (av ? ' อัญเชิญ ' : ' ก่อสร้าง ') + c.n); open(r, { who: opp(r, i), k: 'ev', ev: { k: av ? 'summon' : 'build', u: f.c.u, i, cost: c.c, id: f.c.kd || f.c.id } }); break;
@@ -2071,6 +2086,7 @@ function act(r, i, m) {
     case 'atk': {
       if (!mine) E('เฉพาะ Battle Phase'); if (g.phase === 'main' && !noAtkTurn(r)) { g.phase = 'battle'; enterBattle03(r); } if (g.phase !== 'battle') E('เฉพาะ Battle Phase');
       const a = own(m.u); if (a.z !== 'av' || a.c.tired) E('โจมตีไม่ได้');
+      if (a.c.id === 'KT03-010' && !noFx(r, a.c) && !m.k3d) { k3Dice(r, i, a.c, m); break; }
       if (a.c.nolife && m.tg === 'life') E('Avatar นี้โจมตี LIFE ไม่ได้');
       if (m.tg === 'life' && op.co.some(x => x.id === 'BT06-068')) E('ป้อมยามสามัคคี: ฝ่ายตรงข้ามโจมตี LIFE ไม่ได้');
       if (muayLimit(r)) E('มวยทะเล: ต่างฝ่ายต่างสั่ง Avatar โจมตีได้แค่ 1 ใบต่อเทิร์น');
@@ -2120,6 +2136,7 @@ function act(r, i, m) {
       g.atkN = (g.atkN && g.atkN.n === g.n) ? { n: g.n, c: g.atkN.c + 1 } : { n: g.n, c: 1 };
       futHide(r, () => {
       bt6Atk(r, i, a.c, m.tg, tk);
+      try { k3Atk(r, i, a.c, m.tg, tk); } catch (e) { console.error('kt3 atk', e); }
       if (a.c.id === 'BT06-022' && !noFx(r, a.c) && bankNames(r, i) >= 10) { g.noReact = { who: opp(r, i), b5: 1 }; vfx(a.c.u, 'aura', 'ห้าม React', '#f59e0b'); log(r, '🏦 แบงค์ผู้พิชิต (10 ชื่อ): ฝ่ายตรงข้ามใช้ React ไม่ได้จนจบการต่อสู้'); }
       if (me.mg.some(mm => mm.at === a.c.u && mm.id === 'BT05-065')) { g.noReact = { who: opp(r, i), b5: 1 }; vfx(a.c.u, 'aura', 'ห้าม React', '#38bdf8'); log(r, '🚫 กระบองแสง: ฝ่ายตรงข้ามใช้ React ไม่ได้จนจบการต่อสู้'); }
       if (a.c.k4 && !noFx(r, a.c)) { g.noReact = { who: opp(r, i), b5: 1 }; vfx(a.c.u, 'aura', 'ห้ามป้องกัน/React', '#f43f5e'); log(r, '📢 ร่างกรี๊ดลั่นบ้าน: ฝ่ายตรงข้ามป้องกัน/ใช้ React Magic ไม่ได้'); }
@@ -2178,6 +2195,7 @@ function act(r, i, m) {
       const p0 = g.pend; if (!p0 || p0.who !== i || (p0.k !== 'atk' && !(p0.k === 'ev' && p0.ev && (p0.ev.k === 'cast' || p0.ev.k === 'use')))) E('ไม่มีหน้าต่างตอบโต้การโจมตี'); const f = own(m.u);
       if (f.c.id === 'KT02-004' || f.c.kxg === 'KT02-004') { kxScream(r, i, f); break; }
       if (f.c.id === 'KT02-008') { kxHead(r, i, f); break; }
+      if (f.c.id === 'KT03-003') { try { k3Fort(r, i, f); } catch (e) { E(e.message); } break; }
       if (f.c.id === 'BT06-007') { bt6Kay(r, i, f); break; }
       if (f.c.id === 'BT08-036') { bt8Kong(r, i, f); break; }
       if (f.c.id === 'BT10-001') { bt10Ganesh(r, i, f); break; }
@@ -2214,6 +2232,7 @@ const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'at
   d.av.forEach(a => { if (a.id === 'BT05-044' && !noFx(r, a) && a.ou !== r.g.n && p.tg !== a.u) L.push(a.u); });
   d.mg.forEach(m => { if (kxHeadOK(r, w, m)) L.push(m.u); });   // KT02-008 หูฟังเกมมิ่งคู่ใจ
   d.av.forEach(a => { if ((a.id === 'KT02-004' || a.kxg === 'KT02-004') && !noFx(r, a) && p.tg === a.u && d.hand.some(c => isPaek(c) && (B[c.id].c | 0) <= 3)) L.push(a.u); });   // KT02-004 สลับตัว   // อาจารย์หลี: ย้ายเป้า
+  d.co.forEach(c => { if (k3FortOK(r, w, c)) L.push(c.u); });   // KT03-003 ป้อมปืนเลเซอร์ (React)
   d.av.forEach(a => { if (bt6KayOK(r, w, a)) L.push(a.u); });   // BT06-007 เคย์
   d.av.forEach(a => { if (bt8ChoOK(r, w, a)) L.push(a.u); });   // BT08-018 โจโฉ
   d.hand.forEach(c => { if (c.id === 'BT11-024' && bt11PengOK(r, w)) L.push(c.u); if (c.id === 'BT11-041' && bt11Mode41OK(r, w, c)) L.push(c.u); });   // BT11-024 / 041
@@ -9832,6 +9851,224 @@ function kxLife13(r, i) {
   const eq = p.hell.filter(c => isEquip(c) && !c.h40);
   if (eq.length <= 2) { let ne = 0; eq.forEach(c => { ne += mv(c); }); return done(ne); }
   ask(r, i, { text: 'P-Aek สิ้นพชน: เลือก [อุปกรณ์] 2 ใบ จากนรกขึ้นมือ', opts: eq.map(c => c.u), n: 2, min: 2, cb: us => { let ne = 0; us.forEach(u => { const c = p.hell.find(h => h.u === u); if (c) ne += mv(c); }); done(ne); } });
+}
+
+/* =====================================================================
+   ===== KT03 ปฏิบัติการลับ เอเรีย 51 — ขั้น 2: Land 2 + Construct 3 =====
+   แท็ก {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} = Avatar ที่ Symbol เอเลี่ยน หรือ ชื่อมี "สิ่งมีชีวิตกลายพันธุ์"
+   ===================================================================== */
+const k3Id = (c, id) => !!c && !c.tk && c.id === id;
+const k3Al = c => !!c && !c.tk && !!B[c.id] && B[c.id].t === 'Avatar' && (symOf(c) === 'เอเลี่ยน' || (B[c.id].n || '').includes('สิ่งมีชีวิตกลายพันธุ์'));
+const k3Cnt = (r, i) => r.p[i].av.filter(k3Al).length;
+const k3Only = c => !!c && !!B[c.id] && B[c.id].o === 'Only #1';
+const k3Num = (r, i) => 1 + (r.p[i].av.some(a => k3Id(a, 'KT03-006') && !noFx(r, a)) ? 1 : 0);   // หัวหน้าฝ่ายวิจัย: ตัวเลขของ ห้องทดลองฯ +1
+const k3Fur = (r, i) => { const p = r.p[i]; return !!p && ['KT03-005', 'KT03-003', 'KT03-004'].every(id => p.co.some(c => k3Id(c, id))); };
+const k3Kw = (r, x, kw) => { if (!x || x.tk || !B[x.id] || B[x.id].t !== 'Avatar') return false; const f = find(r, x.u); if (!f || f.z !== 'av') return false; if (x.k3j) return true; if (kw === 'ลูกฮึด' && x.k3h) return true; return kw === 'ลูกฮึด' && k3Fur(r, f.i); };
+const K3S = new WeakMap();
+const k3St = r => { let s = K3S.get(r); if (!s) { s = { C: {}, L: null }; K3S.set(r, s); } return s; };
+const k3Turn = (g, key, n) => { if (!g[key] || g[key].n !== g.n) g[key] = { n: g.n, c: new Array(n).fill(0) }; return g[key]; };
+
+// ---------- ต่อเนื่อง: POWER ----------
+function modK3(r, x, f) {
+  if (!x || x.tk || !f || f.z !== 'av') return 0; let v = 0; const i = f.i, g = r.g, L = g.land;
+  if (L && L.c.id === 'KT03-001' && L.o === i && k3Al(x) && g.k3a && g.k3a.n === g.n) v += g.k3a.c[i] | 0;   // เขตหวงห้าม: +1 ต่อทุกการโจมตีของอีกฝ่าย
+  if (k3Fur(r, i)) v += Math.min(4, k3Cnt(r, i));   // เตาปฏิกรณ์เอเลี่ยน
+  return v;
+}
+{ const _m = modCC2; modCC2 = function (r, x, f) { return _m(r, x, f) + modK3(r, x, f); }; }
+Object.assign(MG, { 'KT03-001': {}, 'KT03-002': {} });   // Land แบบต่อเนื่อง/อัตโนมัติ: ผลอยู่ในโค้ด KT03
+
+// ---------- จุติ (อัญเชิญ {เอเลี่ยน} จาก Deck/นรก) แบบเลือกทีละใบ ----------
+function k3Jut(r, i, num, zones, opt, done) {
+  const p = r.p[i], got = []; opt = opt || {};
+  const step = k => {
+    if (k >= num) return done && done(got);
+    const L = []; zones.forEach(z => p[z].forEach(c => { if (k3Al(c) && !c.h40 && !(z === 'hell' && c.h40) && canPlaceAv(r, i, c)) L.push(c.u); }));
+    if (!L.length) { log(r, '🛸 ' + (opt.src || 'จุติ') + ': ไม่มี {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} ให้จุติ/Avatar Zone เต็ม'); return done && done(got); }
+    ask(r, i, { text: (opt.src || 'จุติ') + ': เลือก {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} 1 ใบ จาก ' + (zones.length > 1 ? 'Deck หรือนรก' : zones[0] === 'deck' ? 'Deck' : 'นรก') + ' ลง Avatar Zone (' + (k + 1) + '/' + num + ')', opts: L, cb: us => {
+      const z = zones.find(zz => p[zz].some(c => c.u === us[0])), c = z && p[z].find(h => h.u === us[0]);
+      if (c && summonAny(r, i, c.u, z, opt.card)) {
+        if (z === 'deck') shuf(p.deck); if (opt.kw) c.k3j = 1; got.push(c);
+        vfx(c.u, 'burst', '🛸 จุติ', '#22c55e'); r.g.q.unshift(() => step(k + 1)); r.g.q.unshift(() => fxSummon(r, i, c));
+      } else step(k + 1);
+    } });
+  };
+  step(0);
+}
+
+// ---------- ตอนประกาศโจมตี (เรียกจาก act 'atk') ----------
+function k3Atk(r, i, a, tg, tk) {
+  const g = r.g, d = opp(r, i), dp = r.p[d], A = k3Turn(g, 'k3a', r.p.length);
+  A.c[d] = (A.c[d] | 0) + 1;
+  const fort = dp.co.find(c => k3Id(c, 'KT03-003'));
+  if (fort) { addTp(a, -1); vfx(fort.u, 'ring', '🔫 เลเซอร์ −1 POW', '#22c55e'); vfx(a.u, 'rise', 'POWER −1', '#ef4444'); log(r, '🔫 ป้อมปืนเลเซอร์กันผู้บุกรุก: ' + nmOf(a) + ' POWER −1 จนจบเทิร์น'); }
+  const L = g.land;
+  if (L && L.c.id === 'KT03-001' && L.o === d) {
+    fx({ k: 'say', id: L.c.id, t: 'ถูกโจมตี' }); vfx(L.c.u, 'ring', '🛸 เขตหวงห้าม', '#22c55e');
+    dp.av.filter(k3Al).forEach(x => vfx(x.u, 'rise', 'POWER +' + A.c[d], '#22c55e'));
+    log(r, '🛸 เขตหวงห้ามเอเรีย 51: ถูกโจมตีครั้งที่ ' + A.c[d] + ' — {เอเลี่ยน} ฝ่ายเรา POWER +' + A.c[d] + ' จนจบเทิร์น (ซ้อน)');
+    g.q.push(() => k3Tut(r, d));
+  }
+}
+function k3Tut(r, i) {
+  const g = r.g, p = r.p[i], T = k3Turn(g, 'k3t', r.p.length);
+  if ((T.c[i] | 0) >= 2) return log(r, '🛸 เขตหวงห้ามเอเรีย 51: นำขึ้นมือครบ 2 ใบในเทิร์นนี้แล้ว');
+  const L = [...p.deck.filter(k3Al), ...p.hell.filter(c => k3Al(c) && !c.h40)].map(c => c.u);
+  if (!L.length) return log(r, '🛸 เขตหวงห้ามเอเรีย 51: ไม่มี {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} ใน Deck/นรก');
+  ask(r, i, { text: 'เขตหวงห้ามเอเรีย 51: เลือก {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} 1 ใบ จาก Deck หรือนรก ขึ้นมือ (' + ((T.c[i] | 0) + 1) + '/2 ต่อเทิร์น)', opts: L, cancel: true, cb: us => {
+    let c = null, k = p.deck.findIndex(h => h.u === us[0]);
+    if (k >= 0) { c = p.deck.splice(k, 1)[0]; shuf(p.deck); } else { k = p.hell.findIndex(h => h.u === us[0]); if (k >= 0) c = p.hell.splice(k, 1)[0]; }
+    if (!c) return; p.hand.push(c); T.c[i] = (T.c[i] | 0) + 1; vfx(c.u, 'rise', '🛸 ขึ้นมือ', '#22c55e'); log(r, '🛸 เขตหวงห้ามเอเรีย 51: นำ ' + B[c.id].n + ' ขึ้นมือ');
+  } });
+}
+
+// ---------- ห้องทดลองใต้ดินชั้นลึก: เริ่มเทิร์นเรา นำ {เอเลี่ยน} จากนรกเข้า Deck ----------
+{ const _st = startTurn; startTurn = function (r) { _st(r); try { const g = r.g, L = g.land; if (L && L.c.id === 'KT03-002' && L.o === g.turn && !g.over) g.q.push(() => k3Lab(r, g.turn)); } catch (e) { console.error('kt3 start', e); } }; }
+function k3Lab(r, i) {
+  const p = r.p[i], n = k3Num(r, i), L = p.hell.filter(c => k3Al(c) && !c.h40).map(c => c.u);
+  if (!L.length) return log(r, '🧪 ห้องทดลองใต้ดินชั้นลึก: ไม่มี {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} ในนรก');
+  ask(r, i, { text: 'ห้องทดลองใต้ดินชั้นลึก: เลือก {เอเลี่ยน/สิ่งมีชีวิตกลายพันธุ์} ' + n + ' ใบ จากนรก เข้า Deck', opts: L, n, min: Math.min(n, L.length), cb: us => {
+    us.forEach(u => { const k = p.hell.findIndex(h => h.u === u); if (k >= 0) { const c = p.hell.splice(k, 1)[0]; p.deck.push(c); vfx(c.u, 'rise', '🧪 เข้า Deck', '#22c55e'); } });
+    shuf(p.deck); log(r, '🧪 ห้องทดลองใต้ดินชั้นลึก: นำ {เอเลี่ยน} ' + us.length + ' ใบ จากนรกเข้า Deck และสับ');
+  } });
+}
+
+// ---------- ตรวจการออกจากสนามของ Land / Construct (ทุกวิธี) ----------
+{ const _sw = sweep; sweep = function (r) { _sw(r); try { k3Sweep(r); } catch (e) { console.error('kt3 sweep', e); } }; }
+function k3Sweep(r) {
+  const g = r.g; if (!g || !r.p || g.over) return; const S = k3St(r);
+  r.p.forEach(p => ['hand', 'hell', 'deck'].forEach(z => p[z].forEach(c => { if (c.k3j) delete c.k3j; if (c.k3h) delete c.k3h; })));
+  // Land 002: ถูกทำลาย/แทนที่
+  const cur = g.land && g.land.c.id === 'KT03-002' ? g.land : null, prev = S.L;
+  if (prev && (!cur || cur.c !== prev.c)) { S.L = null; const o = prev.o; g.q.push(() => { vfx(prev.c.u, 'burst', '🧪 ถูกทำลาย/แทนที่', '#22c55e'); k3Jut(r, o, k3Num(r, o), ['deck', 'hell'], { src: 'ห้องทดลองใต้ดินชั้นลึก (จุติ)', kw: 1 }, got => { if (got.length) log(r, '🧪 ห้องทดลอง: ' + got.map(c => B[c.id].n).join(', ') + ' ได้ {โล่มนุษย์} และ {ลูกฮึด} ถาวร'); }); }); }
+  if (cur && (!prev || prev.c !== cur.c)) S.L = { c: cur.c, o: cur.o };
+  // Construct 004 / 005
+  const now = new Set();
+  r.p.forEach((p, o) => p.co.forEach(c => { if (k3Id(c, 'KT03-004') || k3Id(c, 'KT03-005')) { now.add(c.u); if (!S.C[c.u]) S.C[c.u] = { c, o }; } }));
+  Object.keys(S.C).forEach(u => { if (now.has(+u)) return; const e = S.C[u]; delete S.C[u]; if (r.p[e.o].hell.includes(e.c)) g.q.push(() => k3ConDie(r, e.o, e.c)); });
+}
+function k3ConDie(r, i, c) {
+  if (c.id === 'KT03-004') {
+    fx({ k: 'say', id: c.id, t: 'ถูกทำลาย' }); log(r, '🧬 แคปซูลทดลองเร่งวิวัฒนาการ ถูกทำลาย: จุติ {เอเลี่ยน} 1 ใบ จาก Deck และ POWER +2 ถาวร');
+    return k3Jut(r, i, 1, ['deck'], { src: 'แคปซูลทดลองฯ (จุติ)' }, got => got.forEach(x => { const f = find(r, x.u); if (f && f.z === 'av') { addPw(x, 2); vfx(x.u, 'burst', '🧬 POWER +2 ถาวร', '#22c55e'); } }));
+  }
+  fx({ k: 'say', id: c.id, t: 'คำสั่งเสีย' }); log(r, '☢ เตาปฏิกรณ์เอเลี่ยน ถูกทำลาย — คำสั่งเสีย: อัญเชิญ {เอเลี่ยน} จากนรก/Deck จนเต็ม');
+  const fill = () => { const p = r.p[i], L = [...p.hell.filter(h => k3Al(h) && !h.h40), ...p.deck.filter(k3Al)].filter(h => canPlaceAv(r, i, h));
+    if (!L.length) return after();
+    k3Jut(r, i, 1, ['hell', 'deck'], { src: 'เตาปฏิกรณ์เอเลี่ยน (คำสั่งเสีย)' }, got => { if (got.length) r.g.q.unshift(fill); else after(); }); };
+  const after = () => r.g.q.unshift(() => { const p = r.p[i], n = k3Cnt(r, i); if (!n || !p.av.length) return log(r, '☢ เตาปฏิกรณ์: ไม่มี {เอเลี่ยน}/Avatar ให้เพิ่ม POWER');
+    ask(r, i, { text: 'เตาปฏิกรณ์เอเลี่ยน: เลือก Avatar 1 ใบ POWER +' + n + ' ถาวร (+1 ต่อ {เอเลี่ยน} บนสนาม)', opts: p.av.map(a => a.u), cb: us => { const t = find(r, us[0]); if (t && t.z === 'av') { addPw(t.c, n); vfx(t.c.u, 'burst', '☢ POWER +' + n + ' ถาวร', '#22c55e'); log(r, '☢ เตาปฏิกรณ์เอเลี่ยน: ' + nmOf(t.c) + ' POWER +' + n + ' ถาวร'); } } }); });
+  fill();
+}
+
+// ---------- ป้อมปืนเลเซอร์: React ผนึก Avatar ที่โจมตี (เทิร์นละครั้ง) ----------
+function k3FortOK(r, w, c) { return k3Id(c, 'KT03-003') && c.k3r !== r.g.n; }
+function k3Fort(r, i, f) {
+  const g = r.g, p0 = g.pend; if (!k3FortOK(r, i, f.c) || f.z !== 'co') throw new Error('ใช้ไม่ได้');
+  const a = p0 && p0.k === 'atk' ? find(r, p0.u) : null; if (!a || a.z !== 'av') throw new Error('ไม่มีผู้โจมตี');
+  f.c.k3r = g.n; a.c.tired = true; a.c.hold = Math.max(a.c.hold || 0, g.n + 2);
+  vfx(f.c.u, 'ring', '🔫 ผนึก!', '#22c55e'); vfx(a.c.u, 'aura', '🔒 ผนึก 2 เทิร์น', '#22c55e'); fx({ k: 'say', id: f.c.id, t: 'ผนึกอัมพาต' });
+  log(r, '🔫 ป้อมปืนเลเซอร์ (React): ' + nmOf(a.c) + ' ถูกผนึก นอนค้าง 2 เทิร์นของฝ่ายตรงข้าม (รวมเทิร์นที่ตี)');
+}
+
+// ---------- แคปซูลทดลองเร่งวิวัฒนาการ: สั่งใช้ เทิร์นละครั้ง ----------
+const k3CapOpts = (r, i) => { const p = r.p[i], o = []; if (p.deck.length) o.push(1); if (p.hell.some(c => !c.tk && !c.h40 && !k3Only(c))) o.push(2); return o; };
+ABIL['KT03-004'] = { zone: 'co', once: 1, label: 'เลือก 1: (1) จั่ว 1 +1 ต่อ {เอเลี่ยน} บนสนาม (สูงสุด 3) / (2) นำการ์ด 1 ใบจากนรกขึ้นมือ (ยกเว้น Only #1)', hint: 'ไม่มีตัวเลือกที่ใช้ได้ (Deck/นรก ว่าง)', cond: (r, i) => k3CapOpts(r, i).length > 0,
+  run: (r, i, x) => { const p = r.p[i], o = k3CapOpts(r, i);
+    const go = k => { const id = o[k];
+      if (id === 1) { const n = 1 + Math.min(3, k3Cnt(r, i)); draw(r, p, n); vfx(x.u, 'ring', '🧬 จั่ว ' + n, '#22c55e'); return log(r, '🧬 แคปซูลทดลองฯ: จั่ว ' + n + ' ใบ (1 + {เอเลี่ยน} ' + Math.min(3, k3Cnt(r, i)) + ')'); }
+      const L = p.hell.filter(c => !c.tk && !c.h40 && !k3Only(c)).map(c => c.u);
+      ask(r, i, { text: 'แคปซูลทดลองฯ: เลือกการ์ด 1 ใบ จากนรก ขึ้นมือ (ยกเว้น Only #1)', opts: L, cb: us => { const k2 = p.hell.findIndex(h => h.u === us[0]); if (k2 < 0) return; const c = p.hell.splice(k2, 1)[0]; p.hand.push(c); vfx(c.u, 'rise', '🧬 ขึ้นมือ', '#22c55e'); log(r, '🧬 แคปซูลทดลองฯ: นำ ' + B[c.id].n + ' จากนรกขึ้นมือ'); } }); };
+    if (o.length === 1) return go(0);
+    ask(r, i, { text: 'แคปซูลทดลองเร่งวิวัฒนาการ: เลือก 1', choices: ['(1) จั่ว 1 +1 ต่อ {เอเลี่ยน} บนสนาม (สูงสุด 3)', '(2) นำการ์ด 1 ใบจากนรกขึ้นมือ'], cb: go }); } };
+
+/* =====================================================================
+   ===== KT03 ขั้น 3: Avatar 5 + Magic 2 + Life 1 =====
+   ===================================================================== */
+// ---------- Link ----------
+const k3Link = (r, i, x) => { if (!x || x.tk || noFx(r, x)) return false; const f = find(r, x.u); if (!f || f.z !== 'av' || f.i !== i) return false; const L = r.g.land, p = r.p[i];
+  if (x.id === 'KT03-007') return !!L && L.o === i && L.c.id === 'KT03-001';
+  if (x.id === 'KT03-008') return p.co.some(c => k3Id(c, 'KT03-003'));
+  if (x.id === 'KT03-010') return !!L && L.o === i && L.c.id === 'KT03-002';
+  return false; };
+{ const _m = modCC2; modCC2 = function (r, x, f) { let v = _m(r, x, f); if (f && f.z === 'av' && !x.tk) {
+    if (x.id === 'KT03-007' && k3Link(r, f.i, x)) v += 2;                                   // 09: Link เขตหวงห้าม ตัวเอง +2
+    const D = r.g.k3d; if (D && D.n === r.g.n && D.i !== f.i) v -= D.c;                      // มิวแทนต์: avatar ฝ่ายตรงข้าม −1 ในเทิร์นเรา
+  } return v; }; }
+{ const _P = P; P = function (r, x) { let v = _P(r, x); if (x && !x.tk && B[x.id] && B[x.id].t === 'Construct') { let k = 0; r.p.forEach((q, i) => q.av.forEach(a => { if (k3Id(a, 'KT03-007') && k3Link(r, i, a)) k++; })); if (k) v += 2 * k; } return v; }; }   // 09: Construct ทุกใบบนสนาม +2
+
+// ---------- จุติ ----------
+const k3Swap = (r, x) => { const cc = costNow(r, x), cp = (B[x.id].p || 0) + (x.pw || 0); x.cx = (x.cx || 0) + (cp - cc); x.pw = (x.pw || 0) + (cc - (B[x.id].p || 0) - (x.pw || 0)); return { cc, cp }; };
+{ const _fs = fxSummon0; fxSummon0 = function (r, i, x) {
+  if (!x || x.tk || !x.id || !x.id.startsWith('KT03-')) return _fs(r, i, x);
+  const p = r.p[i], g = r.g, me = x;
+  if (x.id === 'KT03-006') {                                                                       // หัวหน้าฝ่ายวิจัย
+    const ok = c => !c.tk && !k3Only(c) && B[c.id] && ((B[c.id].t === 'Magic' && B[c.id].st === 'Land') || B[c.id].t === 'Construct');
+    const L = [...p.hell.filter(c => ok(c) && !c.h40), ...p.deck.filter(ok)].map(c => c.u);
+    if (!L.length) return log(r, '🔬 หัวหน้าฝ่ายวิจัย: ไม่มี Land Magic/Construct ใน Deck/นรก');
+    return ask(r, i, { text: 'หัวหน้าฝ่ายวิจัยเอเรีย 51 (จุติ): เลือก Land Magic หรือ Construct 1 ใบ (ยกเว้น Only #1) จากนรกหรือ Deck ขึ้นมือ', opts: L, cb: us => { let c = null, k = p.deck.findIndex(h => h.u === us[0]); if (k >= 0) { c = p.deck.splice(k, 1)[0]; shuf(p.deck); } else { k = p.hell.findIndex(h => h.u === us[0]); if (k >= 0) c = p.hell.splice(k, 1)[0]; } if (c) { p.hand.push(c); vfx(c.u, 'rise', '🔬 ขึ้นมือ', '#22c55e'); log(r, '🔬 หัวหน้าฝ่ายวิจัย: นำ ' + B[c.id].n + ' ขึ้นมือ'); } } });
+  }
+  if (x.id === 'KT03-007') {                                                                       // เอเลี่ยนตัวทดลอง 09: สลับ Cost กับ POWER
+    const L = []; r.p.forEach((q, k) => q.av.forEach(a => { if (!a.tk && (k === i || !protectedFrom(r, i, a))) L.push(a.u); }));
+    if (!L.length) return;
+    return ask(r, i, { text: 'เอเลี่ยนตัวทดลองหมายเลข 09 (จุติ): เลือก Avatar 1 ใบ สลับค่า Cost กับ POWER', opts: L, cb: us => { const t = find(r, us[0]); if (!t || t.z !== 'av') return; const o = k3Swap(r, t.c); vfx(t.c.u, 'burst', '🧪 สลับ Cost ' + o.cc + '↔POWER ' + o.cp, '#22c55e'); log(r, '🧪 เอเลี่ยน 09: ' + nmOf(t.c) + ' สลับ Cost (' + o.cc + ') กับ POWER (' + o.cp + ')'); } });
+  }
+  if (x.id === 'KT03-008') {                                                                       // ไซบอร์ก X-7: Avatar ฝ่ายตรงข้าม −1 ถาวร
+    const L = r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a)).map(a => a.u); if (!L.length) return;
+    return ask(r, i, { text: 'หน่วยลาดตระเวนไซบอร์ก X-7 (จุติ): เลือก Avatar ฝ่ายตรงข้าม 1 ใบ POWER −1 ถาวร', opts: L, cb: us => { const t = find(r, us[0]); if (!t || t.z !== 'av') return; addPw(t.c, -1); vfx(t.c.u, 'burst', 'POWER −1 ถาวร', '#ef4444'); log(r, '🤖 X-7: ' + nmOf(t.c) + ' POWER −1 ถาวร'); } });
+  }
+  if (x.id === 'KT03-010') {                                                                       // มิวแทนต์หลุดกรง (เฉพาะแบบจ่าย Cost)
+    const paid = x.k3pd === g.n; delete x.k3pd; if (!paid) return log(r, '🧟 สิ่งมีชีวิตกลายพันธุ์หลุดกรง: อัญเชิญด้วยเอฟเฟกต์ — จุติแบบจ่าย Cost ไม่ทำงาน');
+    if (!g.k3d || g.k3d.n !== g.n || g.k3d.i !== i) g.k3d = { n: g.n, i, c: 0 }; g.k3d.c++;
+    r.p[opp(r, i)].av.forEach(a => vfx(a.u, 'rise', 'POWER −1', '#ef4444')); vfx(x.u, 'ring', '🧟 หลุดกรง!', '#22c55e');
+    return log(r, '🧟 สิ่งมีชีวิตกลายพันธุ์หลุดกรง (จุติ): Avatar ฝ่ายตรงข้ามทุกใบ POWER −1 จนจบเทิร์นเรา');
+  }
+  return _fs(r, i, x); }; }
+
+// ---------- สั่งใช้ ----------
+ABIL['KT03-008'] = { zone: 'av', once: 1, label: '[Link ป้อมปืนเลเซอร์ฯ] ส่งการ์ดบนสนามฝ่ายตรงข้ามที่ POWER ไม่เกินใบนี้ ลงนรก', hint: 'ต้อง Link ป้อมปืนเลเซอร์ฯ และมีเป้าหมาย POWER ≤ ใบนี้',
+  cond: (r, i, x) => k3Link(r, i, x) && k3X7(r, i, x).length > 0,
+  run: (r, i, x) => { const L = k3X7(r, i, x); ask(r, i, { text: 'หน่วยลาดตระเวนไซบอร์ก X-7: เลือกการ์ดฝ่ายตรงข้าม (POWER ไม่เกิน ' + P(r, x) + ') ส่งลงนรก', opts: L, cb: us => { const t = find(r, us[0]); if (!t || t.i === i) return; vfx(t.c.u, 'burst', '🤖 ลงนรก', '#ef4444'); fx({ k: 'say', id: x.id, t: 'ส่งลงนรก' }); log(r, '🤖 X-7: ส่ง ' + nmOf(t.c) + ' ลงนรก'); sendHell(r, t.c.u); } }); } };
+const k3X7 = (r, i, x) => { const q = r.p[opp(r, i)], pw = P(r, x); return [...q.av, ...q.co].filter(c => P(r, c) <= pw).map(c => c.u); };
+ABIL['KT03-010'] = { zone: 'av', once: 1, label: '[Link ห้องทดลองฯ] แพร่เชื้อ: การ์ด 1 ใบบนสนามฝ่ายเรา ได้ {ลูกฮึด} และ POWER +1 ถาวร', hint: 'ต้อง Link ห้องทดลองใต้ดินชั้นลึก', cond: (r, i, x) => k3Link(r, i, x),
+  run: (r, i, x) => { const p = r.p[i], L = [...p.av, ...p.co].map(c => c.u); ask(r, i, { text: 'สิ่งมีชีวิตกลายพันธุ์หลุดกรง (แพร่เชื้อ): เลือกการ์ดฝ่ายเรา 1 ใบ ได้ {ลูกฮึด} และ POWER +1 ถาวร', opts: L, cb: us => { const t = find(r, us[0]); if (!t || t.i !== i) return; if (B[t.c.id].t === 'Avatar') t.c.k3h = 1; addPw(t.c, 1); vfx(t.c.u, 'burst', '🧟 แพร่เชื้อ +1', '#22c55e'); log(r, '🧟 แพร่เชื้อ: ' + nmOf(t.c) + ' POWER +1 ถาวร' + (t.c.k3h ? ' และได้ {ลูกฮึด}' : '')); } }); } };
+
+// ---------- ทุกครั้งที่โจมตี: ทอยเต๋าทายคู่/คี่ (มิวแทนต์) ----------
+function k3Dice(r, i, c, m) {
+  ask(r, i, { text: 'สิ่งมีชีวิตกลายพันธุ์หลุดกรง: ทอยเต๋าทายคู่/คี่ — ถ้าผิด ใบนี้นอนแทนการโจมตี', choices: ['คี่', 'คู่'], cb: k => {
+    const d = 1 + Math.floor(Math.random() * 6), even = d % 2 === 0, ok = (k === 1) === even;
+    vfx(c.u, ok ? 'ring' : 'burst', '🎲 ' + d + (even ? ' (คู่)' : ' (คี่)') + (ok ? ' ✔' : ' ✘'), ok ? '#22c55e' : '#ef4444'); log(r, '🎲 หลุดกรง: ทายว่า ' + (k === 1 ? 'คู่' : 'คี่') + ' — ออก ' + d + (ok ? ' ทายถูก โจมตีต่อ' : ' ทายผิด นอนแทนการโจมตี'));
+    if (!ok) { c.tired = true; return; }
+    try { act(r, i, { ...m, k3d: 1 }); } catch (e) { log(r, '⚠ ' + (e && e.message || e)); }
+  } });
+}
+
+// ---------- หุ่นยนต์ยามเฝ้าฐาน ----------
+const k3Rob = (r, i) => r.p[i].av.some(a => k3Id(a, 'KT03-009') && !noFx(r, a));
+{ const _h = handCost; handCost = function (r, i, c) { const v = _h(r, i, c); if (!c || !B[c.id] || (B[c.id].t !== 'Avatar' && B[c.id].t !== 'Construct') || !k3Rob(r, i)) return v; const b = v != null ? v : (B[c.id].c || 0); return b >= 2 ? b - 1 : v; }; }   // cost −1 (ต่ำสุด 1, ไม่ซ้อน)
+function k3Rep(r, u) {
+  const f = find(r, u); if (!f || f.z !== 'co') return false; const i = f.i, p = r.p[i], T = k3Turn(r.g, 'k3b', r.p.length); if (T.c[i]) return false;
+  const hd = p.hand.find(c => k3Id(c, 'KT03-009')), fd = p.av.find(a => k3Id(a, 'KT03-009') && !noFx(r, a)); if (!hd && !fd) return false;
+  T.c[i] = 1; const rb = hd || fd;
+  vfx(f.c.u, 'ring', '🛡 ถูกป้องกัน', '#22c55e'); vfx(rb.u, 'burst', '🤖 ถูกทำลายแทน', '#ef4444'); fx({ k: 'say', id: rb.id, t: 'ถูกทำลายแทน' });
+  log(r, '🤖 หุ่นยนต์ยามเฝ้าฐาน: ถูกทำลายแทน ' + nmOf(f.c) + ' (จาก' + (hd ? 'มือ' : 'สนาม') + ')');
+  if (hd) { const k = p.hand.indexOf(hd); if (k >= 0) { p.hand.splice(k, 1); p.hell.push(hd); } } else kill(r, i, fd.u);
+  return true;
+}
+{ const _da = destroyAny; destroyAny = function (r, u) { if (k3Rep(r, u)) return; return _da(r, u); }; }
+{ const _dc = destroyCo; destroyCo = function (r, u) { if (k3Rep(r, u)) return; return _dc(r, u); }; }
+
+// ---------- Magic / Life ----------
+MG['KT03-011'] = { react: 'atk', run: (r, i, cx) => { const g = r.g, p0 = cx.pend || g.pend; if (p0) p0.cancel = 1; g.pend = null; vfx(null, 'burst', '🚨 ปิดผนึกฐาน!', '#22c55e'); log(r, '🚨 คำสั่งปิดผนึกฐาน: ยกเลิกการโจมตี และจบเทิร์นฝ่ายตรงข้ามทันที'); g.q.push(() => { if (!g.over && g.turn !== i) passTurn1(r, g.turn); }); } };
+MG['KT03-012'] = { run: (r, i) => { const p = r.p[i];
+  const fetch = (label, pred, next) => { const L = [...p.deck.filter(pred), ...p.hell.filter(c => pred(c) && !c.h40)].map(c => c.u); if (!L.length) { log(r, '🛸 สัญญาณเรียกจานบิน: ไม่มี ' + label + ' ใน Deck/นรก'); return next && next(); }
+    ask(r, i, { text: 'สัญญาณเรียกจานบิน: เลือก ' + label + ' 1 ใบ จาก Deck หรือนรก ขึ้นมือ', opts: L, cancel: true, cb: us => { let c = null, k = p.deck.findIndex(h => h.u === us[0]); if (k >= 0) { c = p.deck.splice(k, 1)[0]; shuf(p.deck); } else { k = p.hell.findIndex(h => h.u === us[0]); if (k >= 0) c = p.hell.splice(k, 1)[0]; } if (c) { p.hand.push(c); vfx(c.u, 'rise', '🛸 ขึ้นมือ', '#22c55e'); log(r, '🛸 สัญญาณเรียกจานบิน: นำ ' + B[c.id].n + ' ขึ้นมือ'); } next && next(); }, none: () => next && next() }); };
+  fetch('Land Magic', c => !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].st === 'Land', () => r.g.q.unshift(() => fetch('Construct (ยกเว้น Only #1)', c => !c.tk && B[c.id] && B[c.id].t === 'Construct' && !k3Only(c)))); } };
+{ const _bl3 = bt8Life; bt8Life = function (r, i) { _bl3(r, i); try { k3Flip(r, i); } catch (e) { console.error('kt3 flip', e); } }; }
+function k3Flip(r, i) {
+  const p = r.p[i], id = p.lf && p.lf[p.lf.length - 1]; if (id !== 'KT03-013') return;
+  p.lf.pop(); fx({ k: 'say', id, t: 'เมื่อถูกเปิดหงาย' }); vfx(null, 'burst', '🚨 สัญญาณเตือนภัยสีแดง', '#ef4444');
+  r.g.q.push(() => k3Jut(r, i, 1, ['deck', 'hell'], { src: 'สัญญาณเตือนภัยสีแดง (LIFE)' }, () => { const g = r.g; log(r, '🚨 สัญญาณเตือนภัยสีแดง: จบเทิร์นฝ่ายตรงข้ามทันที'); g.q.push(() => { if (!g.over && g.turn !== i) { g.pend = null; passTurn1(r, g.turn); } }); }));
 }
 
 const CHW0 = { life: 1, dv: 1, tr: 0, keep: 1, def: 1, th: 0, hold: 1 };
