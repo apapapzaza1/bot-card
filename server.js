@@ -85,9 +85,11 @@ const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
   { v: 'v1.17.4', d: '2026-12-05', items: [
+    'ร้านค้า: เพิ่มแท็บ "💠 กล่องพิเศษ" ขายกล่องพิเศษ 12 กล่อง (ODY1 / PRMO / PRE0 / FPRO / SL01 / SL02 / B2SA / B2SB / STOR / RM01 / KD00 / APFD) ซองละ 10,000💎 แยกจากกล่อง BT/CC/SD/KD/KT',
     'KT03 ป้อมปืนเลเซอร์: ผนึกผู้โจมตีนอน 2 เทิร์น (นับเทิร์นที่ถูกโจมตี + เทิร์นของเจ้าของป้อม) ตื่นเมื่อถึงเทิร์นของตัวเองอีกครั้ง และยกเลิกการโจมตีนั้นทันที',
     'KT03 เด็คสำเร็จรูป เอเรีย 51: ป้อมปืนเลเซอร์ / แคปซูลทดลองฯ อย่างละ 2 ใบ (เตาปฏิกรณ์เป็น Only #1 คงไว้ 1 ใบ)',
     'KT04: มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม ถูกโจมตี/ถูกเลือกด้วยเอฟเฟกต์ของ Avatar-Construct ฝ่ายตรงข้ามไม่ได้ (Magic ยังใช้ได้)',
+    'KT04: มาสเตอร์ชื่อซ้ำลงสนามได้ 1 ใบต่อสนาม · กิลกาเมชใช้โฮกุได้หลังลงสนามครบ 2 เทิร์น (วีรชนอื่นเท่าเดิม)',
     'KT04: วีรชนที่ไม่มีมาสเตอร์ของตนบนสนาม โจมตีไม่ได้ และใช้โฮกุไม่ได้ · มาสเตอร์ที่มีวีรชนของตนลิงค์อยู่บนสนาม โจมตีไม่ได้'
   ] },
   { v: 'v1.17.3', d: '2026-12-05', items: [
@@ -781,6 +783,7 @@ function pack(set, gar, K) {
 }
 /* ===== EVENT BOX (หลังบ้าน): ซองละ 5 ใบ · ช่อง 1-3 = ช่องพื้นฐาน, ช่อง 4 = ช่องกลาง, ช่อง 5 = ช่องลุ้น · เรทเน้นให้ได้ยากไว้ก่อน (ยากกว่าตู้ BT ปกติ)
    ไม่อยู่ในร้านค้า — แจกเป็นรางวัลเควส (ฟิลด์ eb ของเควส → qGive) · ใช้จาก: evPack(set) / grantEventBox(d, set, n) (ให้การ์ดเข้าบัญชีผู้เล่น สำหรับรางวัลอีเวนต์) / แอดมินส่ง {t:'evbox', set, n} เพื่อดูเรท+จำลองเปิด (ไม่บันทึก) */
+const EV_BOX_PRICE = 10000;   // ราคากล่องพิเศษในร้านค้า (ต่อ 1 ซอง)
 const EVENT_BOX_SETS = ['ODY1', 'PRMO', 'PRE0', 'FPRO', 'SL01', 'SL02', 'B2SA', 'B2SB', 'STOR', 'RM01', 'KD00', 'APFD'];   // กล่องพิเศษ 12 กล่อง (6 ชุดหลัง = ชุดใหม่ v1.14.1)
 // "สุ่มทุกกล่อง" (เควส / จดหมาย EV / เล่นจบ): น้ำหนักต่อกล่อง ODY1 (ได้ง่ายสุด) → APFD (ยากสุด) (รวม 100)
 const EV_ANY_W = { ODY1: 22, SL01: 18, SL02: 15, PRMO: 12, B2SA: 8, RM01: 7, B2SB: 5, PRE0: 4, FPRO: 3, KD00: 3, STOR: 2, APFD: 1 };   // รวม 100 · ชุดใหม่ (B2SA/B2SB/STOR/RM01/KD00/APFD) อยู่ในการสุ่มทุกกล่องด้วย — ปรับตัวเลขตรงนี้ที่เดียว
@@ -940,7 +943,7 @@ const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะ
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
 const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || k4MProt(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
-const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
+const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
 function endTurnFx(r) {
   const g = r.g; bt10End(r); bt11End(r); ccEnd(r);   // BT10
@@ -3073,6 +3076,13 @@ wss.on('connection', ws => {
         d.ru = d.ru || {};
         if (!id) delete d.ru[set]; else { if (!id.startsWith(set + '-') || !CARDS.some(c => c.id === id && (c.v || []).includes('SEC'))) E('RATE UP เลือกได้เฉพาะการ์ด SEC ในกล่อง ' + set); d.ru[set] = id; }
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: id ? '⭐ ตั้ง RATE UP แล้ว' : 'ยกเลิก RATE UP แล้ว' })); return;
+      }
+      if (m.t === 'buyev') {   // ร้านค้า: กล่องพิเศษ (กล่องอีเวนต์) ซองละ 10,000💎 — แยกจากกล่องอื่น
+        const set = String(m.set || '').toUpperCase(); if (!EVENT_BOX_SETS.includes(set)) E('ไม่มีกล่องพิเศษนี้');
+        if (!evPool(set).length) E('กล่อง ' + set + ' ยังไม่มีการ์ดในระบบ — ยังไม่หักเจม');
+        const d = await dbGet(ws.user); if (d.gems < EV_BOX_PRICE) E('Gem ไม่พอ'); d.gems -= EV_BOX_PRICE;
+        const out = grantEventBox(d, set, 1), ps = []; for (let k = 0; k < out.length; k += 5) ps.push(out.slice(k, k + 5));
+        await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d), note: '💠 กล่องพิเศษ ' + set + ' · ' + EV_BOX_PRICE.toLocaleString('en-US') + '💎' })); return;
       }
       if (m.t === 'open') {
         const d = await dbGet(ws.user), n = m.n === 10 ? 10 : 1, cc = isCC(String(m.set)), cost = (n === 10 ? 900 : 100) * (cc ? 2 : 1);
@@ -10758,6 +10768,7 @@ function k4HokuOK(r, i, a) {   // เงื่อนไขโฮกุ: อย�
   const g = r.g; if (!k4S(a) || !K4H[a.id] || noFx(r, a) || !k4Linked(r, a)) return false;   // ไม่มีมาสเตอร์บนสนาม = ใช้โฮกุไม่ได้
   const f = find(r, a.u); if (!f || f.z !== 'av' || f.i !== i || a.k4en === g.n || a.k4hu === g.n) return false;
   if (K4H[a.id] === 'enuma' && g.k4eg && g.k4eg[i]) return false;
+  if (K4H[a.id] === 'enuma' && a.k4en != null && g.n < a.k4en + 2 * r.p.length) return false;   // กิลกาเมช: ต้องรอ 2 เทิร์นของตัวเองหลังลงสนาม (วีรชนอื่นรอ 1 เทิร์นเท่าเดิม)
   return k4Ms(r, i, a).some(m => k4R(m) > 0);
 }
 function k4Hoku(r, i, a, m, setTk) {   // เรียกในคิวตอนประกาศโจมตี (ก่อนฝ่ายตรงข้ามตอบโต้)
