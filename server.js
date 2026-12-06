@@ -292,11 +292,12 @@ const COLORLESS_GEM = [
   'PRMO-087', 'BT04-004', 'PRMO-0562', 'BT04-006', 'BT04-009', 'KD03-005', 'PRMO-037', 'BT05-002',
   'BT06-064', 'BT07-071', 'BT08-006', 'BT08-010', 'BT09-006', 'BT09-007', 'BT10-009', 'BT10-010',
   'KD04-002', 'PRMO-102', 'SD07-006', 'PRMO-105', 'SD06-003', 'SD01-007', 'SD01-011', 'SD01-014',
-  'SD06-006', 'SD07-005', 'SD07-010', 'BT05-013', 'BT09-010',
+  'SD06-006', 'SD07-005', 'SD07-010', 'BT05-013', 'CC03-025', 'BT09-010',
   'BT01-002', 'BT01-008', 'BT01-009', 'BT01-010', 'BT01-011', 'BT01-012', 'BT01-013', 'BT01-014', 'BT01-026', 'BT01-027', 'BT01-028', 'BT01-029', 'BT02-009', 'BT02-010', 'BT02-012', 'BT02-013', 'BT02-014', 'BT02-015', 'BT02-032', 'BT03-010', 'BT03-012', 'BT03-013', 'BT03-014', 'BT03-016', 'BT03-017', 'BT03-018', 'BT03-038', 'BT04-010', 'BT04-013', 'BT04-014', 'BT04-017', 'BT04-037', 'BT05-016', 'BT05-022', 'BT06-012', 'BT06-017', 'BT06-019', 'BT06-021', 'BT06-066', 'BT08-020', 'BT08-021', 'BT08-068', 'BT09-019', 'BT10-015', 'BT10-020', 'BT10-023', 'BT10-024', 'BT10-074', 'CC01-008', 'CC01-024', 'CC01-025', 'CC01-026', 'CC01-027', 'CC01-038', 'CC02-007', 'CC02-008', 'CC02-021', 'CC02-026', 'CC02-027', 'CC02-029', 'CC02-030', 'FPRO-007', 'KD03-001', 'KD03-003', 'KD03-007', 'KD03-008', 'KD03-009', 'KD03-011', 'ODY1-009', 'ODY1-017', 'ODY1-018', 'ODY1-019', 'ODY1-020', 'ODY1-021', 'ODY1-022', 'ODY1-023', 'ODY1-024', 'ODY1-025', 'ODY1-045', 'ODY1-046', 'ODY1-047', 'ODY1-048', 'ODY1-049', 'ODY1-051', 'PRMO-001', 'PRMO-006', 'PRMO-011', 'PRMO-016', 'PRMO-030', 'PRMO-034', 'PRMO-042', 'PRMO-043', 'PRMO-048', 'PRMO-055', 'PRMO-065', 'PRMO-066', 'PRMO-067', 'SD02-001', 'SD02-002', 'SD02-003', 'SD02-005', 'SD02-006', 'SD02-007', 'SD02-009', 'SD02-012', 'SD02-013', 'SD02-015', 'SD05-001', 'SD05-002', 'SD05-003', 'SD05-004', 'SD05-005', 'SD05-006', 'SD06-008', 'SD07-003', 'SD07-004', 'SD07-008', 'SD07-012', 'SD08-001', 'SD08-002', 'SD08-004', 'SL02-004',
   'BT01-015', 'BT01-016', 'BT01-017', 'BT01-018', 'BT01-019', 'BT01-020', 'BT01-021', 'BT01-030', 'BT01-031', 'BT01-032', 'BT01-033', 'BT01-034', 'BT02-017', 'BT02-019', 'BT02-020', 'BT02-021', 'BT02-022', 'BT02-023', 'BT02-024', 'BT02-025', 'BT02-026', 'BT02-027', 'BT02-028', 'BT02-034', 'BT02-035', 'BT02-036', 'BT02-037', 'BT02-038', 'BT02-039', 'BT03-019', 'BT03-020', 'BT03-026', 'BT03-027', 'BT03-029', 'BT03-030', 'BT03-031', 'BT03-032', 'BT03-033', 'BT03-034', 'BT03-040', 'BT04-019', 'BT04-024', 'BT04-025', 'BT04-026', 'BT04-027', 'BT04-029', 'BT04-030', 'BT04-033', 'BT04-034', 'BT04-035', 'BT04-039', 'BT05-028', 'BT05-030', 'BT05-032', 'BT05-033', 'BT05-040', 'BT05-041', 'BT05-043', 'BT06-022', 'BT06-025', 'BT06-026', 'BT06-034', 'BT06-035', 'BT06-040', 'BT06-070', 'BT07-027', 'BT07-028', 'BT07-035', 'BT07-040', 'BT07-041', 'BT07-042', 'BT08-023', 'BT08-029', 'BT08-039', 'BT08-047', 'BT08-069', 'BT09-026', 'BT09-034', 'BT10-030', 'BT10-036', 'BT10-043', 'BT10-045', 'BT10-047', 'BT10-048', 'BT10-050', 'CC01-012', 'CC01-016', 'CC01-020', 'CC01-028', 'CC01-029', 'CC01-030', 'CC01-031', 'CC01-032', 'CC01-033', 'CC01-034', 'CC01-039', 'CC01-041', 'CC02-012', 'CC02-014', 'CC02-016', 'CC02-018', 'CC02-032', 'CC02-033', 'CC02-034', 'CC02-035', 'CC02-038', 'KD02-001', 'KD02-002', 'KD02-003', 'KD02-004', 'KD02-005', 'KD02-006', 'KD02-007', 'KD02-008', 'KD02-009', 'KD02-010', 'KD02-011', 'KD02-012', 'KD02-013', 'KD03-002', 'KD03-004', 'KD03-006', 'ODY1-026', 'ODY1-027', 'ODY1-029', 'ODY1-030', 'ODY1-031', 'ODY1-032', 'ODY1-033', 'ODY1-034', 'ODY1-035', 'ODY1-036', 'ODY1-052', 'ODY1-053', 'ODY1-054', 'ODY1-055', 'ODY1-056', 'ODY1-057', 'ODY1-058', 'ODY1-059', 'ODY1-061', 'PRMO-002', 'PRMO-012', 'PRMO-013', 'PRMO-017', 'PRMO-020', 'PRMO-024', 'PRMO-026', 'PRMO-038', 'PRMO-046', 'PRMO-052', 'PRMO-057', 'PRMO-077', 'PRMO-079', 'PRMO-083', 'PRMO-084', 'PRMO-091', 'PRMO-106', 'SD02-004', 'SD02-014', 'SD03-001', 'SD03-002', 'SD03-003', 'SD03-004', 'SD03-005', 'SD03-006', 'SD03-007', 'SD03-008', 'SD03-009', 'SD03-010', 'SD03-011', 'SD03-013', 'SD03-014', 'SD03-015', 'SD04-001', 'SD04-002', 'SD04-003', 'SD04-004', 'SD04-005', 'SD04-007', 'SD04-009', 'SD04-010', 'SD04-011', 'SD04-013', 'SD07-001', 'SD07-002', 'SD07-009', 'SD07-020', 'SL01-002',
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
-function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; }
+const CARD_FIX = { 'CC03-025': { col: 'แดง' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
+function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
 CARDS.forEach(patchGem);
 
 const MT={'.json':'application/json','.html':'text/html;charset=utf-8','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg'};
@@ -375,7 +376,8 @@ function mig(d) {
   return d;
 }
 const dbGet = async n => { if (!SB) return mig(mem[n]); const a = await (await fetch(`${SB}/rest/v1/users?name=eq.${encodeURIComponent(n)}&select=d`, { headers: H })).json(); return mig(a[0] && a[0].d); };
-const dbPut = async (n, d) => { if (!SB) { mem[n] = d; return; } const r = await fetch(`${SB}/rest/v1/users`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ name: n, d }) }); if (!r.ok) throw 'บันทึกข้อมูลไม่สำเร็จ'; };
+const gtTrack = d => { const g = d.gems | 0; if (d._g == null) d.gt = Math.max(d.gt | 0, g); else if (g > d._g) d.gt = (d.gt | 0) + (g - d._g); d._g = g; };   // ตัวนับเจมที่หามาได้สะสม (เริ่มนับจากตอนที่ระบบเห็นบัญชีครั้งแรก)
+const dbPut = async (n, d) => { if (d && typeof d === 'object' && typeof d.gems === 'number' && !String(n).startsWith('sys:')) gtTrack(d); if (!SB) { mem[n] = d; return; } const r = await fetch(`${SB}/rest/v1/users`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ name: n, d }) }); if (!r.ok) throw 'บันทึกข้อมูลไม่สำเร็จ'; };
 const hash = (pw, s) => crypto.scryptSync(pw, s, 32).toString('hex');
 // ===== ซ่อมบัญชีที่เข้าไม่ได้ (ใช้กับเมนูแอดมิน + ซ่อมอัตโนมัติตอนล็อกอิน) =====
 const NAME_OK = /^[a-z0-9_\u0E00-\u0E7F]{3,16}$/;
@@ -680,7 +682,27 @@ function qEvFields(m, selfId) {   // อ่านค่าเควส Event/ช
   return { name: String(m.name || '').trim().slice(0, 40), desc: String(m.desc || '').trim().slice(0, 120), m: M, md: MD, need, gems: cl(m.gems, 1e7), dust: cl(m.dust, 1e7), art: cl(m.art, 20), eb: qEbIn(m), cards,
     acc: m.acc ? 1 : 0, start, end, dur: cl(m.dur, 525600), pre, lim: cl(m.lim, 1e6), rep: m.rep ? 1 : 0 };
 }
+// ===== ลีดเดอร์บอร์ด (Top 10: ชนะ PvP เยอะสุด · เล่น PvP เยอะสุด · เจมเยอะสุด 2 แบบ) · แคช 60 วินาที =====
+let LBC = null;
+async function lbBuild(me) {
+  if (!LBC || Date.now() - LBC.at > 60000) {
+    let rows = [];
+    if (SB) { for (let off = 0; off < 200000; off += 500) { const r = await (await fetch(`${SB}/rest/v1/users?select=name,d&order=name&limit=500&offset=${off}`, { headers: H })).json(); if (!Array.isArray(r)) break; rows.push(...r); if (r.length < 500) break; } }
+    else rows = Object.entries(mem).map(([name, d]) => ({ name, d }));
+    const L = [];
+    for (const r of rows) { if (!r || !r.d || typeof r.d !== 'object' || String(r.name).startsWith('sys:')) continue; const d = r.d, lt = (d.qs && d.qs.lt) || {}; L.push({ n: String(r.name), w: lt['w:pvp'] | 0, g: lt['g:pvp'] | 0, gm: d.gems | 0, gt: Math.max(d.gt | 0, d.gems | 0) }); }
+    LBC = { at: Date.now(), L };
+  }
+  const o = { t: 'lbd', at: LBC.at, me: {} };
+  for (const k of ['w', 'g', 'gm', 'gt']) {
+    const A = LBC.L.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k] || (a.n < b.n ? -1 : 1));
+    o[k] = A.slice(0, 10).map(x => [x.n, x[k]]);
+    const i = A.findIndex(x => x.n === me); o.me[k] = i < 0 ? null : [i + 1, A[i][k]];
+  }
+  return o;
+}
 async function qHandle(ws, m) {   // ข้อความ WebSocket ของระบบเควส (คืน true ถ้าจัดการแล้ว)
+  if (m.t === 'lbget') { ws.send(JSON.stringify(await lbBuild(ws.user))); return true; }
   if (!['qget', 'qclaim', 'qchadd', 'qchdel', 'qevacc', 'qevadd', 'qevdel', 'qevtog', 'qxadd', 'qxdel', 'qxedit', 'qevedit'].includes(m.t)) return false;
   await qCh(); await qEv(); await qEx(); const d = await dbGet(ws.user), adm = ws.user === ADMIN, sendQ = () => ws.send(JSON.stringify({ t: 'qs', q: qView(d, adm) }));
   if (m.t === 'qget') { sendQ(); return true; }
@@ -1858,7 +1880,7 @@ const userWs = n => [...wss.clients].filter(w => w.user === n && w.readyState ==
 const friendStat = w => [...(w.fr || [])].map(n => { const q = Object.values(rooms).find(x => x.p.some(p => pHas(p, n) && p.ws && p.ws.readyState === 1)); return { name: n, on: userWs(n).length > 0, st: q ? (q.g && !q.g.over ? 'play' : 'room') : '' }; });
 const pushFst = (w, force) => { if (!w.user || !w.fr || w.readyState !== 1) return; const L = friendStat(w), s = JSON.stringify(L); if (force || s !== w.lastF) { w.lastF = s; w.send(JSON.stringify({ t: 'fst', l: L })); } };
 const pushMe = async (n, note) => { const ws_ = userWs(n); if (!ws_.length) return; const d = await dbGet(n); ws_.forEach(w => { w.fr = new Set(d.fr || []); w.send(JSON.stringify({ t: 'me', me: prof(n, d), ...(note ? { note } : {}) })); pushFst(w, true); }); };
-const rjRoom = n => Object.values(rooms).find(q => q.g && !q.g.over && q.p.some(p => pHas(p, n)));
+const rjRoom = n => Object.values(rooms).find(q => q.g && !q.g.over && q.p.some(p => pHas(p, n) && !p.out));   // ผู้เล่นที่ตกรอบ/ยอมแพ้แล้ว (อัดมั่ว) ไม่ต้องรีจอย
 function rjStatus(ws) {
   const q = rjRoom(ws.user);
   if (q) { const k = seatOf(q, ws.user), p = q.p[k], pm = p.mem ? p.mem.find(x => x.name === ws.user) : p; ws.send(JSON.stringify({ t: 'rj', room: q.code, op: q.p[opp(q, k)] && q.p[opp(q, k)].name, left: pm.dc ? Math.max(0, DC_MS - (Date.now() - pm.dc)) : DC_MS })); return; }
@@ -1867,13 +1889,21 @@ function rjStatus(ws) {
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
   CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
-  return { tr: r.tour ? 1 : 0, i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
+  return { tr: r.tour ? 1 : 0, i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
-const sview = r => { const v = view(r, 0); v.spec = 1; v.evw = null; v.mine = false; v.tp = r.g.turn; v.me.hn = r.p[0].hand.length; v.me.hand = []; v.ru = 1; if (v.ask) v.ask = { ...v.ask, mine: false, opts: [], cards: null }; if (v.pend) v.pend = { ...v.pend, mine: false }; return v; };
-const bc = r => { (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r) })); }); bc0(r); };
+const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู้ที่ตกรอบ: h.spK = ที่นั่งเพื่อนที่ตามดู, h.spA/h.spB = กระดานล่าง/บนที่เลือกเอง (ว่าง = ตามเทิร์น/เป้าโจมตีแบบเรียลไทม์)
+  const g = r.g, n = r.p.length, ok = k => k != null && r.p[k]; let a = 0, b = null;
+  if (n > 2) { a = ok(h.spA) ? h.spA : ok(h.spK) ? h.spK : (r.p[g.turn] && !r.p[g.turn].out ? g.turn : Math.max(0, r.p.findIndex(p => !p.out))); b = ok(h.spB) && h.spB !== a ? h.spB : null; }
+  else if (ok(h.spK)) a = h.spK;
+  const w0 = g.vw && g.vw[a]; if (b != null) (g.vw = g.vw || {})[a] = b;
+  let v; try { v = view(r, a); } finally { if (b != null) { if (w0 == null) delete g.vw[a]; else g.vw[a] = w0; } }
+  v.spec = 1; v.evw = null; v.mine = false; v.tp = g.turn === a ? 0 : 1; v.me.hn = r.p[a].hand.length; v.me.hand = []; v.ru = 1; v.spa = a; v.spt = g.turn;
+  if (v.ask) v.ask = { ...v.ask, mine: false, opts: [], cards: null }; if (v.pend) v.pend = { ...v.pend, mine: false }; return v;
+};
+const bc = r => { (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
-  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, tour: r.tour ? 1 : 0, max: r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
+  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, max: r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 });
 const log = (r, s) => r.g.log.push(s);
 const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
@@ -2388,7 +2418,7 @@ function beginDuo(r) {
 function begin(r) {
   if (r.duo) return beginDuo(r);
   r.p.forEach(x => { hookHand(x); hookDeck(x); });
-  r.p.forEach(x => { draw({ g: {} }, x, 5); x.t = (r.cfg.clock || 0) * 60000; x.rm = 0; x.dc = null; x.m = false; x.fd = 0; x.ban = null; x.out = 0; });
+  r.p.forEach(x => { draw({ g: {} }, x, 5); x.t = (r.cfg.clock || 0) * 60000; x.rm = 0; x.dc = null; x.m = false; x.fd = 0; x.ban = null; x.out = 0; x.spA = x.spB = null; });
   r.g = { turn: 0, phase: 'dice', pend: null, ask: null, q: [], n: 0, used: [{}, {}], land: null, log: ['เริ่มเกม!'], over: null };
   if (r.p.length > 2) {   // อัดมั่ว 3+ คน: สุ่มคนเริ่ม วนตามเข็ม ข้ามการทอยเต๋า LIFE 5
     const g = r.g; g.turn = Math.floor(Math.random() * r.p.length); g.phase = 'mull'; g.dw = null; g.used = r.p.map(() => ({})); g.tg = {}; g.vw = {}; g.dcv = {}; g.rank = [];
@@ -2608,6 +2638,7 @@ function wkView(n, isRnd) {
     const m = T.rounds[T.rd].find(x => x.a === kn || x.b === kn || (x.ps && x.ps.includes(n)));
     if (m) { if (m.bye) o.bye = 1; else if (m.w) { o.done = 1; o.won = m.w === kn ? 1 : 0; } else { o.room = m.room; o.opp = m.a === kn ? (T.mode === 'duo' ? tname(m.b) : m.b) : (T.mode === 'duo' ? tname(m.a) : m.a); o.left = Math.max(0, WK_NOSHOW - (Date.now() - (m.t0 || Date.now()))); } }
     if (m && m.ps) { o.ps = m.ps; o.opp = m.ps.filter(x => x !== n).join(', '); if (m.order) o.place = m.order.indexOf(n) + 1; }
+    { const rr = m && m.room && rooms[m.room]; if (rr && rr.g && !rr.g.over && rr.p.length > 2) { const k = rr.p.findIndex(p => p.name === n); if (k >= 0 && rr.p[k].out) o.ko = 1; } }   // อัดมั่ว: ตกรอบ/ยอมแพ้แล้ว ไม่ต้องเด้งให้เข้าห้องใหม่
     tv.my = o;
   }
   if (T.mode === 'duo') { const mt = T.teams.find(t => t.a === n || t.b === n); tv.teams = T.teams.map(t => ({ id: t.id, a: t.a, b: t.b })); tv.mt = mt ? mt.id : null; tv.invTo = (T.inv || {})[n] || null; tv.invFrom = Object.keys(T.inv || {}).filter(k => T.inv[k] === n); tv.solo = T.players.filter(p => !T.teams.some(t => t.a === p || t.b === p)); }
@@ -2703,7 +2734,7 @@ async function wkHandle(ws, m) {
 }
 wss.on('connection', ws => {
   let r, i, mi = 0;
-  ws.on('close', () => { if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && r.duo && r.p[i] && r.p[i].mem && r.p[i].mem[mi] && r.p[i].mem[mi].ws === ws) { const M = r.p[i].mem[mi]; M.dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + M.name + ' หลุด (รอ 3 นาที)'); } bc(r); return; } if (r && !r.duo && r.p[i] && r.p[i].ws === ws) { r.p[i].dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + r.p[i].name + ' หลุด (รอ 3 นาที)'); bc(r); } } });
+  ws.on('close', () => { if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && r.duo && r.p[i] && r.p[i].mem && r.p[i].mem[mi] && r.p[i].mem[mi].ws === ws) { const M = r.p[i].mem[mi]; M.dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + M.name + ' หลุด (รอ 3 นาที)'); } bc(r); return; } if (r && !r.duo && r.p[i] && r.p[i].ws === ws && !r.p[i].out) { r.p[i].dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + r.p[i].name + ' หลุด (รอ 3 นาที)'); bc(r); } } });
   const err = s => ws.send(JSON.stringify({ err: String(s) }));
   ws.on('message', async raw => {
     try {
@@ -2772,7 +2803,14 @@ wss.on('connection', ws => {
         const q = Object.values(rooms).find(x => x.g && !x.g.over && x.p.some(p => pHas(p, t)));
         if (!q) E('เพื่อนไม่ได้แข่งอยู่'); if (q.p.some(p => pHas(p, ws.user))) E('คุณอยู่ในห้องนี้แล้ว');
         q.spec = q.spec || []; if (q.spec.length >= 10 && !q.spec.includes(ws)) E('ผู้ชมเต็ม');
-        if (!q.spec.includes(ws)) q.spec.push(ws); ws.sp = q; ws.send(JSON.stringify({ t: 's', s: sview(q) })); return;
+        if (!q.spec.includes(ws)) q.spec.push(ws); ws.sp = q; ws.spK = q.p.findIndex(p => pHas(p, t)); ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) })); return;
+      }
+      if (m.t === 'spv') {   // ผู้ชม / ผู้ที่ตกรอบ เลือกกระดานล่าง (a) / บน (b) ที่จะดู
+        let h = null, q = null;
+        if (ws.sp && ws.sp.g) { h = ws; q = ws.sp; } else if (r && r.g && r.p.length > 2 && r.p[i] && r.p[i].out) { h = r.p[i]; q = r; }
+        if (!h || q.g.over) return;
+        const a = m.a == null ? null : +m.a, b = m.b == null ? null : +m.b; if (a != null && q.p[a]) h.spA = a; if (b != null && q.p[b]) h.spB = b;
+        ws.send(JSON.stringify({ t: 's', s: sview(q, h) })); return;
       }
       if (await dlHandle(ws, m)) return;
       if (await qHandle(ws, m)) return;
