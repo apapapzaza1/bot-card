@@ -1835,6 +1835,16 @@ const pushBan = () => wss.clients.forEach(w => { if (w.user && w.readyState === 
 const KT_MODES = ['bot', 'fr', 'ev', 'rnd'], KT_LBL = { bot: 'เล่นกับบอท', fr: 'เล่นกับเพื่อน', ev: 'Event', rnd: 'สุ่มเด็ค' }, KTOFF = { bot: 0, fr: 0, ev: 0, rnd: 0 };
 const ktIn = ids => (ids || []).some(i => /^KT/.test(String(i)));
 (async () => { try { const k = await dbGet('sys:ktflag'); if (k) { if (k.off && typeof k.off === 'object') KT_MODES.forEach(x => { KTOFF[x] = k.off[x] ? 1 : 0; }); else if (k.on === 0) KT_MODES.forEach(x => { KTOFF[x] = 1; }); } } catch (e) { } })();   // ค่าเก่า {on:0} = ปิดทุกโหมด
+// รายชื่อผู้เล่นทั้งหมด (ใช้ในเมนูแอดมิน: เลือกชื่อ / แจกทุกคน) — แคช 1 นาที
+let ADM_NAMES = { t: 0, names: [] };
+async function allUserNames(fresh) {
+  if (!fresh && ADM_NAMES.names.length && Date.now() - ADM_NAMES.t < 6e4) return ADM_NAMES.names;
+  let names = [];
+  if (SB) { for (let off = 0; off < 200000; off += 1000) { const r = (await (await fetch(`${SB}/rest/v1/users?select=name&order=name&limit=1000&offset=${off}`, { headers: H })).json()) || []; if (!Array.isArray(r)) break; names.push(...r.map(x => x.name)); if (r.length < 1000) break; } }
+  else names = Object.keys(mem);
+  names = [...new Set(names.filter(n => n && !String(n).startsWith('sys:')))];
+  ADM_NAMES = { t: Date.now(), names }; return names;
+}
 const ktMode = r => !r ? 'fr' : r.bot ? 'bot' : r.tour ? (r.tour.rnd ? 'rnd' : 'ev') : r.duo ? 'ev' : 'fr';
 const pushKt = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ktoff', v: { ...KTOFF } })); });
 const ktGuard = (d, r) => { const md = ktMode(r); if (KTOFF[md] && d && ktIn([...(d.main || []), ...(d.life || [])])) E('แอดมินปิดการใช้เด็ค/การ์ด KT ในโหมด' + KT_LBL[md] + 'อยู่ตอนนี้ — เลือกเด็คที่ไม่มีการ์ด KT'); };
@@ -2880,7 +2890,7 @@ wss.on('connection', ws => {
         console.log('banlist แก้โดย', ws.user, m.t, 'ban', BAN.ban.length, 'lim', Object.keys(BAN.lim).length);
         pushBan(); ws.send(JSON.stringify({ note: m.t === 'banreset' ? 'รีเซ็ตแบนลิสต์เป็นไฟล์ banlist.json แล้ว' : 'บันทึกแบนลิสต์ (' + (BAN.asof || 'ไม่ระบุเดือน') + ') และประกาศให้ผู้เล่นแล้ว' })); return;
       }
-      if (m.t === 'admgrant' || m.t === 'admgrantall' || m.t === 'admacc' || m.t === 'admmeta' || m.t === 'admnotice') {   // เมนูแอดมิน: แจก/หักของ (จดหมาย) / ประกาศอัปเดต
+      if (m.t === 'admgrant' || m.t === 'admgrantall' || m.t === 'admacc' || m.t === 'admmeta' || m.t === 'admnotice' || m.t === 'admnames') {   // เมนูแอดมิน: แจก/หักของ (จดหมาย) / ประกาศอัปเดต
         if (ws.user !== ADMIN) E('เฉพาะแอดมิน');
         if (m.t === 'admacc') {   // เครื่องมือซ่อมบัญชี: check / repair / resetpw / rename / scan
           const op = String(m.op || ''), raw = String(m.name || '').trim(), out = (lines, note) => ws.send(JSON.stringify({ t: 'admacc', lines, note }));
@@ -2923,6 +2933,7 @@ wss.on('connection', ws => {
           }
           E('คำสั่งไม่ถูกต้อง');
         }
+        if (m.t === 'admnames') { const names = await allUserNames(!!m.fresh), on = [...new Set([...wss.clients].filter(w => w.user && w.readyState === 1).map(w => w.user))]; ws.send(JSON.stringify({ t: 'admnames', names, on })); return; }
         if (m.t === 'admmeta') { ws.send(JSON.stringify({ t: 'admmeta', bt: mailBt(), ev: mailEv() })); return; }
         if (m.t === 'admgrant') {
           const n = String(m.u || '').trim(), gems = Math.max(-1e7, Math.min(1e7, +m.gems | 0)), dust = Math.max(-1e6, Math.min(1e6, +m.dust | 0)); if (!n) E('ใส่ชื่อผู้เล่น');
@@ -2948,29 +2959,27 @@ wss.on('connection', ws => {
           ws.send(JSON.stringify({ note: 'ถึง ' + n + (sum.length ? (m.direct && mailHas(o) ? ' ใส่เข้าบัญชีทันที: ' : ' ส่งจดหมาย: ') + sum.filter(Boolean).join(' · ') : '') + (cut.length ? ' · หัก: ' + cut.join(', ') : '') })); return;
         }
         if (m.t === 'admgrantall') {   // แอดมิน: แจกของให้ "ทุกคน" (เฉพาะส่วนที่เป็นบวก ส่งเข้ากล่องจดหมาย หรือใส่เข้าบัญชีทันทีถ้าติ๊ก direct)
-          const gems = Math.max(0, Math.min(1e7, +m.gems | 0)), dust = Math.max(0, Math.min(1e6, +m.dust | 0)), gv = [], bx = [], okSet = ['ANY', 'BT', 'EV', ...mailBt(), ...mailEv()];
+          const gemsAll = Math.max(-1e7, Math.min(1e7, +m.gems | 0)), dustAll = Math.max(-1e6, Math.min(1e6, +m.dust | 0)), gems = Math.max(0, gemsAll), dust = Math.max(0, dustAll), cutG = Math.max(0, -gemsAll), cutD = Math.max(0, -dustAll), gv = [], bx = [], okSet = ['ANY', 'BT', 'EV', ...mailBt(), ...mailEv()];
           for (const c of (Array.isArray(m.cards) ? m.cards : []).slice(0, 60)) {
             const id = String((c && c.id) || '').trim(), cd = CARDS.find(x => x.id === id), q = Math.max(0, Math.min(999, (c && c.n) | 0)); if (!id || !q) continue; if (!cd) E('ไม่พบการ์ด ' + id);
             const r = MAIL_LEG[c.r] || String(c.r || '').toUpperCase(); if (!(cd.v || []).includes(r)) E(id + ' ไม่มีระดับ ' + (c.r || '?') + ' (มี: ' + (cd.v || []).join(', ') + ')');
             gv.push({ id, r, n: q });
           }
           for (const b of (Array.isArray(m.boxes) ? m.boxes : []).slice(0, 30)) { const set = String((b && b.set) || '').toUpperCase(), q = Math.max(0, Math.min(50, (b && b.n) | 0)); if (!set || !q) continue; if (!okSet.includes(set)) E('ไม่มีกล่อง ' + set); bx.push({ set, n: q }); }
-          const txt = !!(String(m.title || '').trim() || String(m.body || '').trim()); if (!gems && !dust && !gv.length && !bx.length && !txt) E('ใส่ของที่จะแจก หรือข้อความอย่างน้อย 1 อย่าง (แจกทุกคนไม่รองรับการหัก)');
-          let names = [];
-          if (SB) { for (let off = 0; off < 200000; off += 1000) { const r = (await (await fetch(`${SB}/rest/v1/users?select=name&order=name&limit=1000&offset=${off}`, { headers: H })).json()) || []; if (!Array.isArray(r)) break; names.push(...r.map(x => x.name)); if (r.length < 1000) break; } }
-          else names = Object.keys(mem);
-          names = [...new Set(names.filter(n => n && !String(n).startsWith('sys:')))]; if (!names.length) E('ไม่พบผู้เล่น');
+          const txt = !!(String(m.title || '').trim() || String(m.body || '').trim()); if (!gems && !dust && !cutG && !cutD && !gv.length && !bx.length && !txt) E('ใส่ของที่จะแจก/หัก หรือข้อความอย่างน้อย 1 อย่าง (แจกทุกคนหักได้เฉพาะ Gem และผง)');
+          const names = await allUserNames(true); if (!names.length) E('ไม่พบผู้เล่น');
           const o = { from: 'แอดมิน', title: String(m.title || '').trim().slice(0, 80) || '🎁 ของขวัญจากแอดมิน', body: String(m.body || '').slice(0, 500), gems, dust, cards: gv, boxes: bx }, has = mailHas(o);
-          let ok = 0, bad = 0;
+          let ok = 0, bad = 0, cutGt = 0, cutDt = 0; const cutOnly = !has && !txt;
           for (const n of names) {
             try {
               const d = await dbGet(n);
-              if (has) { if (m.direct) { mailApply(d, o, []); if (txt) mailAdd(d, { ...o, gems: 0, dust: 0, cards: [], boxes: [] }); } else mailAdd(d, o); } else mailAdd(d, o);
+              if (cutG) { const x = Math.min(d.gems || 0, cutG); d.gems = (d.gems || 0) - x; cutGt += x; } if (cutD) { const x = Math.min(d.dust || 0, cutD); d.dust = (d.dust || 0) - x; cutDt += x; }
+              if (has) { if (m.direct) { mailApply(d, o, []); if (txt) mailAdd(d, { ...o, gems: 0, dust: 0, cards: [], boxes: [] }); } else mailAdd(d, o); } else if (txt) mailAdd(d, o);
               await dbPut(n, d); ok++;
-              userWs(n).forEach(w => { try { w.send(JSON.stringify({ t: 'me', me: prof(n, d) })); w.send(JSON.stringify({ note: m.direct && has && !txt ? '🎁 แอดมินใส่ของเข้าบัญชีให้แล้ว' : '✉️ มีจดหมายจากแอดมิน — เปิดที่ปุ่ม ✉️' })); } catch (e) { } });
+              userWs(n).forEach(w => { try { w.send(JSON.stringify({ t: 'me', me: prof(n, d) })); w.send(JSON.stringify({ note: cutOnly ? '⚠ แอดมินปรับของในบัญชี' : m.direct && has && !txt ? '🎁 แอดมินใส่ของเข้าบัญชีให้แล้ว' : '✉️ มีจดหมายจากแอดมิน — เปิดที่ปุ่ม ✉️' })); } catch (e) { } });
             } catch (e) { bad++; }
           }
-          ws.send(JSON.stringify({ note: '🎁 แจกทุกคนแล้ว ' + ok + ' คน' + (bad ? ' · ล้มเหลว ' + bad : '') + (has ? (m.direct ? ' (ใส่เข้าบัญชีทันที)' : ' (ส่งจดหมาย)') : ' (ข้อความ)') })); return;
+          ws.send(JSON.stringify({ note: (cutOnly ? '⚠ หักทุกคนแล้ว ' : '🎁 แจกทุกคนแล้ว ') + ok + ' คน' + (bad ? ' · ล้มเหลว ' + bad : '') + (has ? (m.direct ? ' (ใส่เข้าบัญชีทันที)' : ' (ส่งจดหมาย)') : txt ? ' (ข้อความ)' : '') + (cutGt || cutDt ? ' · หักรวม: ' + [cutGt ? 'Gem -' + cutGt : '', cutDt ? 'ผง -' + cutDt : ''].filter(Boolean).join(' · ') : '') })); return;
         }
         if (m.t === 'admnotice') { const t = String(m.text || '').trim().slice(0, 300); if (!t) E('ใส่ข้อความ'); wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ note: '📢 ' + t })); }); ws.send(JSON.stringify({ note: 'ประกาศแล้ว' })); return; }
       }
