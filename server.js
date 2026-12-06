@@ -1049,7 +1049,6 @@ function P(r, x) {
     if (s === 'นรก' && L === 'SD03-019') v += 1;
     if (L === 'BT06-062' && nmOf(x).includes('นาค') && s === 'สัตว์มหัศจรรย์') v += 1;   // BT06-062 ถ้ำนาคา
     if (L === 'BT04-060' && ['ผี', 'เปรต', 'เอเลี่ยน', 'กะปอม'].includes(s)) v += 1;   // BT04-060: ผี เปรต เอเลี่ยน ไดโนเสาร์(กะปอม) +1
-    if (x.id === 'SD07-002') v += 1;
     if (campTxt(x) && r.p[f.i].co.some(c => c.id === 'BT10-073')) v += 1;   // BT10-073
     v += sd09Mod(r, x, f) + mod456(r, x, f) + mod03(r, x, f) + mod04(r, x, f) + mod05(r, x, f) + mod07(r, x, f) + mod08(r, x, f) + modCC1(r, x, f) + modCC2(r, x, f) + kxMod(r, x, f);
     r.p.forEach(q => q.mg.forEach(m => { if (m.at === x.u) {
@@ -1194,7 +1193,7 @@ function fxAtk0_(r, i, a, tg, tk) {
   fxAtk03(r, i, a, tg, tk); fxAtk2(r, i, a); atkTrig(r, i, a); bt4Atk(r, i, a, tg, tk); bt6AtkS2(r, i, a, tg, tk); bt7Atk(r, i, a, tg, tk);
   if (a.id === 'SD01-002') { addTp(a, 2); log(r, '✨ พระนารายณ์ POWER +2'); }
   if (a.id === 'SD03-002') { mill(r, i, 2, a); addTp(a, 1); log(r, '✨ พ่อจีจ้า POWER +1'); }
-  if (a.id === 'SD07-002') log(r, '✨ เตียวหุย (มี modifier อยู่ใน P)');
+  if (a.id === 'SD07-002') { addTp(a, 1); log(r, '✨ เตียวหุย POWER +1'); }
   if (a.id === 'SD08-001') ask(r, i, { text: 'ไพรมอล: เซ่นไหว้ Avatar รัททาทุย 1 ใบ เพื่อให้ตื่นอีกครั้ง (ไม่เซ่นก็ได้)', opts: r.p[i].av.filter(x => isRat(x) && x.u !== a.u).map(x => x.u), n: 1, min: 0, cb: us => { if (us.length) { const f = find(r, us[0]); if (f) { kill(r, f.i, f.c.u); if (find(r, a.u)) a.tired = false; log(r, '✨ ไพรมอล กลับมาตื่น'); } } } });
 }
 
