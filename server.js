@@ -42,10 +42,10 @@ function duoFind(r, n) { for (let i = 0; i < r.p.length; i++) { const k = r.p[i]
 const seatOf = (r, n) => { if (r.duo) { const f = duoFind(r, n); return f ? f.i : -1; } return r.p.findIndex(p => p.name === n); };
 const duoEach = (p, fn) => { if (!p.mem) return fn(0); const c0 = p.cur; try { p.mem.forEach((_, k) => { p.cur = k; fn(k); }); } finally { p.cur = c0; } };
 const duoAny = (p, fn) => { if (!p.mem) return fn(0); const c0 = p.cur; try { return p.mem.some((_, k) => { p.cur = k; return fn(k); }); } finally { p.cur = c0; } };
-const duoV = (r, i) => { const T = r.p[i]; if (!T.mem) return {}; const mate = T.mem[1 - T.cur], O = r.p[opp(r, i)]; return { dm: 1, mk: T.cur, tm: { name: mate.name, hn: mate.hand.length, dk: mate.deck ? mate.deck.length : 0, on: mate.ws && mate.ws.readyState === 1 ? 1 : 0 }, opm: O.mem ? O.mem.map(x => x.name) : [] }; };
+const duoV = (r, i) => { const T = r.p[i]; if (!T.mem) return {}; const mate = T.mem[1 - T.cur], O = r.p[opp(r, i)]; return { dm: 1, mk: T.cur, tm: { name: mate.name, hn: mate.hand.length, hand: mate.hand.map(c => ({ id: c.id, u: c.u, ...(c.kd ? { kd: c.kd } : {}), ...(c.ar ? { ar: c.ar } : {}) })), dk: mate.deck ? mate.deck.length : 0, on: mate.ws && mate.ws.readyState === 1 ? 1 : 0 }, opm: O.mem ? O.mem.map(x => x.name) : [] }; };
 const duoMe = T => T.mem ? { deck: T.deck.length, hn: T.hand.length } : {};
 function duoPayload(r, i) {
-  return r.g ? { t: 's', s: view(r, i) } : { t: 'lobby', code: r.code, bot: 0, owner: null, exp: 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, tour: r.tour ? 1 : 0, max: 4, duo: 1, players: r.p.flatMap((T, ti) => T.mem.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, team: ti, on: !!(x.ws && x.ws.readyState === 1) }))) };
+  return r.g ? { t: 's', s: view(r, i) } : { t: 'lobby', code: r.code, bot: 0, owner: null, exp: 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, max: 4, duo: 1, players: r.p.flatMap((T, ti) => T.mem.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, team: ti, on: !!(x.ws && x.ws.readyState === 1) }))) };
 }
 function duoRoute(r, i, k, m) {   // ดูโอ้: ตั้งสมาชิกที่ลงมือ (seat.cur) ก่อนส่งให้ act() · คืน true = จัดการเองแล้ว ไม่ต้องส่งต่อ
   const T = r.p[i], g = r.g; if (!T || !T.mem) return false;
@@ -1847,7 +1847,7 @@ async function allUserNames(fresh) {
 }
 const ktMode = r => !r ? 'fr' : r.bot ? 'bot' : r.tour ? (r.tour.rnd ? 'rnd' : 'ev') : r.duo ? 'ev' : 'fr';
 const pushKt = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ktoff', v: { ...KTOFF } })); });
-const ktGuard = (d, r) => { const md = ktMode(r); if (KTOFF[md] && d && ktIn([...(d.main || []), ...(d.life || [])])) E('แอดมินปิดการใช้เด็ค/การ์ด KT ในโหมด' + KT_LBL[md] + 'อยู่ตอนนี้ — เลือกเด็คที่ไม่มีการ์ด KT'); };
+const ktGuard = (d, r) => { if (!d || !ktIn([...(d.main || []), ...(d.life || [])])) return; const md = ktMode(r); if (KTOFF[md]) E('แอดมินปิดการใช้เด็ค/การ์ด KT ในโหมด' + KT_LBL[md] + 'อยู่ตอนนี้ — เลือกเด็คที่ไม่มีการ์ด KT'); if (r && r.cfg && r.cfg.kt === false) E('ห้องนี้ปิดการใช้เด็ค/การ์ด KT — เลือกเด็คที่ไม่มีการ์ด KT'); };
 // กฎประจำตัว "#การ์ดใบนี้นับเป็นชื่อ X" (X ไม่มีเครื่องหมาย "…") = ชื่อหลักที่ 2 ต้องนับรวมกันในโควตา 4 ใบ ; ถ้ามี "…" = ชื่อเสริม ไม่นับ
 const extraName = c => { const e = c.e || '', k = e.indexOf('#'); if (k < 0) return ''; const m = /นับเป็นชื่อ\s*([^"“”#\n]+?)\s*(?:#|$)/.exec(e.slice(k)); return m ? nk(m[1]) : ''; };
 const limOf = c => (c.o === 'Only #1' && !c.lim && !/ได้มากสุด 50 ใบ/.test(c.e || '')) ? 1 : (c.lim || (/ได้มากสุด 50 ใบ/.test(c.e || '') ? 50 : 4));
@@ -1934,7 +1934,7 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
 const bc = r => { (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
-  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, max: r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
+  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, max: r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 });
 const log = (r, s) => r.g.log.push(s);
 const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
@@ -2510,7 +2510,7 @@ function wkNewRnd(ymd, f, from) { const T = wkNew(ymd, 'rnd'); T.mode = 'rnd'; T
 function wkRun(T) { T.state = 'run'; T.rd = 0; T.byes = []; T.out = {}; T.rounds = T.fmt === 'rr' ? wkRrRounds(T.players) : [wkKoRound(T, T.players)]; wkOpenRound(T, 0); }
 async function rndAssign(r, i, ws) {   // สุ่มเด็คสาธารณะ (ผ่านแบนลิสต์ — เด็คที่ผิดถูกซ่อมอัตโนมัติ) · ไม่ใช่เด็คของตัวเอง และไม่ซ้ำกับคู่แข่ง
   if (!PUBD.list.length) await pubLoad();
-  const me = r.p[i], other = r.p.find((x, k) => k !== i && x.rh), all = pubCands('rnd'), nz = d => !other || chHash(d) !== other.rh;
+  const me = r.p[i], other = r.p.find((x, k) => k !== i && x.rh), all = pubCands('rnd', r.cfg.kt === false), nz = d => !other || chHash(d) !== other.rh;
   let L = all.filter(d => d.powner !== me.name && nz(d)); if (!L.length) L = all.filter(nz); if (!L.length) L = all;
   if (!L.length) E('ยังไม่มีเด็คสาธารณะให้สุ่ม (ต้องมีคนแชร์เด็คก่อน)');
   const d = L[crypto.randomInt(L.length)], y = deckInsts({ main: d.main, life: d.life, vr: d.vr });
@@ -3210,6 +3210,7 @@ wss.on('connection', ws => {
         if (m.clock != null) r.cfg.clock = [5, 10, 20].includes(+m.clock) ? +m.clock : 0;
         if (m.react != null) r.cfg.react = [10, 20, 30].includes(+m.react) ? +m.react : 0;
         if (m.ban != null) { const nb = String(m.ban) !== '0'; if (nb !== r.cfg.ban) r.p.forEach(x => { if (!x.bot) x.deck = null; }); r.cfg.ban = nb; }
+        if (m.kt != null) { const nk = String(m.kt) !== '0'; if (nk !== (r.cfg.kt !== false)) r.p.forEach(x => { if (!x.bot) x.deck = null; }); r.cfg.kt = nk; }
         bc(r);
       } else if (m.t === 'start' && r && r.duo) {
         if (r.g) E('เริ่มเกมไปแล้ว'); const M = r.p[i].mem[mi]; if (!M.deck) E('เลือกเด็คก่อน');
@@ -10414,15 +10415,15 @@ function pdFix(e) {
   } catch (err) { console.error('pdFix', err); }
   PUBFIX.set(key, res); if (PUBFIX.size > 600) PUBFIX.clear(); return res;
 }
-function pubCands(mode) {
+function pubCands(mode, noKt) {
   const out = [], seen = new Set();
-  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; if (mode && KTOFF[mode] && ktIn([...f.main, ...f.life])) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
+  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; if (((mode && KTOFF[mode]) || noKt) && ktIn([...f.main, ...f.life])) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
   return out;
 }
 // ผสม: ส่วนใหญ่เลือกเด็คที่สวนเด็คผู้เล่นได้ดีสุด (เดาจากประวัติเด็คที่ผู้เล่นเคยใช้) ส่วนหนึ่งสุ่มเพื่อไม่ให้ซ้ำซาก
-function chalDeck(name) {
+function chalDeck(name, r) {
   try {
-    const cands = pubCands('bot');
+    const cands = pubCands('bot', !!(r && r.cfg && r.cfg.kt === false));
     if (cands.length) {
       chMem(); const pred = chPredict(name);
       if (cands.length > 1 && Math.random() < .25) return cands[Math.floor(Math.random() * cands.length)];
@@ -10434,7 +10435,7 @@ function chalDeck(name) {
 }
 function chalPrep(r) {
   const k = botIdx(r), hu = r.p[opp(r, k)], bt = r.bot, bp = r.p[k];
-  const d = chalDeck(hu.name);   // เล่นแฟร์: ไม่แตะ hu.deck / hu.life ของเกมนี้
+  const d = chalDeck(hu.name, r);   // เล่นแฟร์: ไม่แตะ hu.deck / hu.life ของเกมนี้
   { const y = deckInsts({ main: d.main, life: d.life, vr: d.vr || {}, art: {} }); bp.deck = y.deck; bp.life = y.life; }
   const arm = chArmPick(); bt.arm = arm.id; bt.w = chAdapt(arm.w, hu.name); bt.dcol = d.col || ''; bt.dsrc = d.src || ''; bt.dname = d.pname || ''; bt.ot = 0; bt.otn = -1; bt.played = []; bt.cmb = chCombos(hu.name);
 }
