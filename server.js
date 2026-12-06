@@ -10,7 +10,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.17.5';
+const VERSION = process.env.APP_VERSION || 'v1.17.6';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +84,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.17.6', d: '2026-12-06', items: [
+    'แอดมิน: เพิ่มสวิตช์ "🔒 เด็ค / การ์ด KT" ในเมนูแอดมิน — ปิดแล้วใช้เด็คและการ์ด KT ไม่ได้ในทุกโหมด (เล่นกับบอท · เล่นกับเพื่อน · Event · สุ่มเด็ค) · เด็คที่มี KT จะขึ้น "⛔ KT ปิดใช้งานอยู่" และเริ่มเล่นไม่ได้ · เกมที่กำลังเล่นอยู่ไม่ถูกตัด · ค่าที่ตั้งจำไว้แม้รีสตาร์ตเซิร์ฟเวอร์',
+    'Event: แก้ค่าสมัครถูกรีเซ็ตกลับเป็นค่าเริ่มต้นทุกรอบ/ทุกวัน — ตอนนี้ค่าสมัครที่แอดมินตั้งไว้จะจำต่อโหมด (ขาใหญ่ / อัดมั่ว / คู่หูดูโอ้ / สุ่มเด็ค) และใช้กับรอบถัดไปอัตโนมัติ',
+    'Event: แอดมินปรับ "ค่าสมัครรอบถัดไป" ได้ทุกเวลา แม้รอบนี้กำลังแข่งหรือจบแล้ว (เดิมแก้ได้เฉพาะตอนรับสมัคร)',
+    'สุ่มเด็ค: เมื่อปิด KT ระบบจะไม่สุ่มเด็คสาธารณะที่มีการ์ด KT มาให้'
+  ] },
   { v: 'v1.17.5', d: '2026-12-06', items: [
     'ลีดเดอร์บอร์ด: แยกออกมาเป็นหน้าของตัวเอง มีปุ่ม "🏅 ลีดเดอร์บอร์ด" ในหน้าล็อบบี้ ถัดจาก "เควส" และก่อน "ตั้งค่า" (เดิมอยู่ท้ายหน้าเควส)',
     'ลีดเดอร์บอร์ด: ดีไซน์ใหม่ — แท่นรับรางวัล Top 3 · รายชื่ออันดับ 4–10 พร้อมแถบเทียบกับที่ 1 · แท็บ 4 หมวด (ชนะเยอะสุด / เล่นเยอะสุด / เจมตอนนี้ / เจมสะสม) แยกสีตามหมวด',
@@ -431,7 +437,7 @@ function pfGain(d, win, bot, opName) {
   p.hist = [{ t: Date.now(), w: win ? 1 : 0, op: String(opName || '').slice(0, 24), bot: bot ? 1 : 0 }, ...(p.hist || [])].slice(0, 20);
   return { xp, l0, l1, rw };
 }
-const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, pf: pfView(d), gems: d.gems, dust: d.dust || 0, cards: d.cards, admin: n === ADMIN, decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })() });
+const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, pf: pfView(d), gems: d.gems, dust: d.dust || 0, cards: d.cards, admin: n === ADMIN, decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), ktoff: (() => { try { return KTON ? 0 : 1; } catch (e) { return 0; } })() });
 const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'utf8'));
 // KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
@@ -913,7 +919,8 @@ function chkSwapOwn(u, w, mm, ll) {   // ตรวจตอนใช้ Side ก
   for (const kk in (w.vr || {})) if (w.vr[kk] > ((u.cards || {})[kk] || 0)) E('การ์ดไม่พอหลังสลับ Side: ' + B[kk.split('|')[0]].n);
   for (const i in cnt) if (cnt[i] > (own[i] || 0)) E('การ์ดไม่พอหลังสลับ Side: ' + B[i].n);
 }
-async function pickDeck(m, user, ban) {
+async function pickDeck(m, user, ban) { const d = await pickDeck0(m, user, ban); ktGuard(d); return d; }   // ทุกโหมดเลือกเด็คผ่านที่นี่ → ตรวจสวิตช์ KT ที่เดียว
+async function pickDeck0(m, user, ban) {
   if (m.mine) { const u = await dbGet(user), k = u.decks && u.decks[m.mine]; if (!k) E('ไม่พบเด็ค'); const sdv = m.sd != null ? (u.sides && u.sides[String(m.sd)]) : null; if (m.sd != null && !sdv) E('ไม่พบชุด Side'); const w = applySwap(k, sdv, m.sw), mm = w ? w.main : k.main, ll = w ? w.life : k.life; if (w) chkSwapOwn(u, w, mm, ll); return { ...mkDeck([...mm, ...ll].map(i => i + ' x1').join(' '), 0, 0, ban), art: k.art || {}, vr: w ? w.vr : (k.vr || null), tk: k.tk || [] }; }
   if (m.pre) { const u = await dbGet(user); if (!ST[m.pre] || !(/^SD0[1-3]$/.test(m.pre) || (u.bought || []).includes(m.pre))) E('ยังไม่มีเด็คนี้'); return preDeck(m.pre); }
   if (!process.env.BOT_TEST) E('ปิดใช้งานเด็ควางลิสต์/เด็คทดสอบแล้ว');
@@ -1823,6 +1830,11 @@ let BAN = normBan(JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')));
 (async () => { try { const e = await dbGet('sys:cardedit'); if (e && e.m) { CEDIT = e.m; Object.keys(CEDIT).forEach(id => B[id] && Object.assign(B[id], CEDIT[id])); Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; }); console.log('cardedit: โหลดการแก้การ์ดจากแอดมิน', Object.keys(CEDIT).length); } } catch (e) { } })();
 (async () => { try { const s = await dbGet('sys:banlist'); if (s && Array.isArray(s.ban)) { BAN = normBan(s); console.log('banlist: โหลดจากฐานข้อมูล (แอดมินแก้ไว้)', BAN.asof); } } catch (e) { console.log('banlist load error', e); } })();
 const pushBan = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ban', ban: BAN })); });
+// ===== สวิตช์เปิด/ปิด KT (แอดมิน) — ปิด = ใช้เด็ค/การ์ด KT ไม่ได้ในทุกโหมด (บอท · เพื่อน · Event · สุ่มเด็ค) =====
+let KTON = true; const ktIn = ids => (ids || []).some(i => /^KT/.test(String(i)));
+(async () => { try { const k = await dbGet('sys:ktflag'); if (k && k.on === 0) KTON = false; } catch (e) { } })();
+const pushKt = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ktoff', v: KTON ? 0 : 1 })); });
+const ktGuard = d => { if (!KTON && d && ktIn([...(d.main || []), ...(d.life || [])])) E('แอดมินปิดการใช้เด็ค/การ์ด KT อยู่ตอนนี้ — เลือกเด็คที่ไม่มีการ์ด KT'); };
 // กฎประจำตัว "#การ์ดใบนี้นับเป็นชื่อ X" (X ไม่มีเครื่องหมาย "…") = ชื่อหลักที่ 2 ต้องนับรวมกันในโควตา 4 ใบ ; ถ้ามี "…" = ชื่อเสริม ไม่นับ
 const extraName = c => { const e = c.e || '', k = e.indexOf('#'); if (k < 0) return ''; const m = /นับเป็นชื่อ\s*([^"“”#\n]+?)\s*(?:#|$)/.exec(e.slice(k)); return m ? nk(m[1]) : ''; };
 const limOf = c => (c.o === 'Only #1' && !c.lim && !/ได้มากสุด 50 ใบ/.test(c.e || '')) ? 1 : (c.lim || (/ได้มากสุด 50 ใบ/.test(c.e || '') ? 50 : 4));
@@ -2473,14 +2485,15 @@ const WK_DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พ�
 const WK_NOSHOW = 15 * 6e4, WK_FEE = 2500, WK_PRIZE = [10000, 5000, 2500];   // ไม่ลงแข่งภายใน 15 นาทีหลังเริ่มรอบ = ระบบตัดสิน · ค่าสมัครเริ่มต้น 2500 · รางวัลเริ่มต้น (แอดมินแก้ได้)
 let WK = null, WKQ = Promise.resolve();
 const wkLock = fn => { const p = WKQ.then(fn); WKQ = p.catch(() => { }); return p; };
-async function wkLoad() { if (WK) return WK; const o = await dbGet('sys:wkev'); WK = { sched: ['big', 'ffa', 'duo', null, null, null, null], tour: null, rnd: null, ...(o || {}) }; if (!Array.isArray(WK.sched) || WK.sched.length !== 7) WK.sched = ['big', 'ffa', 'duo', null, null, null, null]; return WK; }
+async function wkLoad() { if (WK) return WK; const o = await dbGet('sys:wkev'); WK = { sched: ['big', 'ffa', 'duo', null, null, null, null], tour: null, rnd: null, fees: {}, ...(o || {}) }; if (!WK.fees || typeof WK.fees !== 'object') WK.fees = {}; if (!Array.isArray(WK.sched) || WK.sched.length !== 7) WK.sched = ['big', 'ffa', 'duo', null, null, null, null]; return WK; }
 const wkSave = () => dbPut('sys:wkev', WK);
 const wkTH = () => { const t = new Date(Date.now() + 7 * 36e5); return { dow: (t.getUTCDay() + 6) % 7, ymd: t.toISOString().slice(0, 10) }; };
-const wkNew = (ymd, mode) => ({ mode: mode || 'big', id: Date.now().toString(36), ymd, fmt: mode === 'ffa' ? 'ffa' : 'ko', fee: WK_FEE, prizes: WK_PRIZE.slice(), clock: 20, state: 'reg', players: [], paid: {}, rounds: [], rd: -1, out: {}, byes: [], res: null, ...(mode === 'duo' ? { teams: [], inv: {} } : {}) });
+const wkFee = m => { const f = WK && WK.fees && WK.fees[m]; return f != null ? (f | 0) : (m === 'rnd' ? WK_RND_FEE : WK_FEE); };   // ค่าสมัครตั้งต้นของโหมด (แอดมินตั้งได้ทุกเวลา)
+const wkNew = (ymd, mode) => ({ mode: mode || 'big', id: Date.now().toString(36), ymd, fmt: mode === 'ffa' ? 'ffa' : 'ko', fee: wkFee(mode || 'big'), prizes: WK_PRIZE.slice(), clock: 20, state: 'reg', players: [], paid: {}, rounds: [], rd: -1, out: {}, byes: [], res: null, ...(mode === 'duo' ? { teams: [], inv: {} } : {}) });
 // ===== โหมด สุ่มเด็ค (Event แยกจากรายสัปดาห์ · เก็บที่ WK.rnd) · แมตช์ 1v1 เด็คสุ่มจากเด็คสาธารณะ =====
 // fmt: 'one' = จบตาเดียว (ครบ 2 คนระบบสร้างห้องให้เอง · เก็บเป็น ko 2 คน + T.one=1) · 'ko' แพ้คัดออก · 'rr' พบกันหมด
 const WK_RND_FEE = 500, WK_RND_PRIZE = [2000, 500, 0];   // ค่าสมัคร/รางวัลเริ่มต้น (แอดมินแก้ได้)
-function wkNewRnd(ymd, f, from) { const T = wkNew(ymd, 'rnd'); T.mode = 'rnd'; T.one = f === 'one' ? 1 : 0; T.fmt = f === 'rr' ? 'rr' : 'ko'; T.fee = WK_RND_FEE; T.prizes = WK_RND_PRIZE.slice(); T.clock = 20; if (from) { T.fee = from.fee; T.prizes = (from.prizes || T.prizes).slice(); if (from.rw) T.rw = JSON.parse(JSON.stringify(from.rw)); T.clock = from.clock; } return T; }
+function wkNewRnd(ymd, f, from) { const T = wkNew(ymd, 'rnd'); T.mode = 'rnd'; T.one = f === 'one' ? 1 : 0; T.fmt = f === 'rr' ? 'rr' : 'ko'; T.fee = wkFee('rnd'); T.prizes = WK_RND_PRIZE.slice(); T.clock = 20; if (from) { T.fee = (WK.fees && WK.fees.rnd != null) ? wkFee('rnd') : from.fee; T.prizes = (from.prizes || T.prizes).slice(); if (from.rw) T.rw = JSON.parse(JSON.stringify(from.rw)); T.clock = from.clock; } return T; }
 function wkRun(T) { T.state = 'run'; T.rd = 0; T.byes = []; T.out = {}; T.rounds = T.fmt === 'rr' ? wkRrRounds(T.players) : [wkKoRound(T, T.players)]; wkOpenRound(T, 0); }
 async function rndAssign(r, i, ws) {   // สุ่มเด็คสาธารณะ (ผ่านแบนลิสต์ — เด็คที่ผิดถูกซ่อมอัตโนมัติ) · ไม่ใช่เด็คของตัวเอง และไม่ซ้ำกับคู่แข่ง
   if (!PUBD.list.length) await pubLoad();
@@ -2633,7 +2646,7 @@ async function wkTick() {   // ทุก 10 วิ: ดูแลวันให�
 setTimeout(() => wkTick().catch(e => console.log('wk init', e)), 5000);
 setInterval(() => wkTick().catch(e => console.log('wk tick', e)), 10000);
 function wkView(n, isRnd) {
-  const day = wkTH(), T = isRnd ? WK.rnd : WK.tour, v = { t: 'wk', rnd: isRnd ? 1 : 0, adm: n === ADMIN ? 1 : 0, dow: day.dow, sched: WK.sched, days: WK_DAYS, modes: Object.entries(WK_MODES).map(([k, o]) => ({ k, n: o.n, ic: o.ic, on: o.on, d: o.d })), tour: null };
+  const day = wkTH(), T = isRnd ? WK.rnd : WK.tour, v = { t: 'wk', rnd: isRnd ? 1 : 0, adm: n === ADMIN ? 1 : 0, dow: day.dow, sched: WK.sched, days: WK_DAYS, modes: Object.entries(WK_MODES).map(([k, o]) => ({ k, n: o.n, ic: o.ic, on: o.on, d: o.d })), fee0: wkFee(isRnd ? 'rnd' : (T ? T.mode : 'big')), tour: null };
   if (!T) return v;
   const my = T.players.includes(n), tv = { id: T.id, ymd: T.ymd, fmt: T.fmt, one: T.one ? 1 : 0, mode: T.mode, state: T.state, fee: T.fee, prizes: T.prizes, rw: [0, 1, 2].map(k => wkRwOf(T, k)), clock: T.clock, players: T.players, reg: my ? 1 : 0, rd: T.rd, why: T.why || '', res: T.res || null, noshow: WK_NOSHOW / 6e4,
     rounds: T.rounds.map(R => R.map(m => ({ a: m.a, b: m.b, ps: m.ps, order: m.order, w: m.w, bye: m.bye ? 1 : 0, nos: m.nos ? 1 : 0, live: !!(rooms[m.room] && rooms[m.room].g && !rooms[m.room].g.over) }))) };
@@ -2704,11 +2717,12 @@ async function wkHandle(ws, m) {
       if (T && T.state !== 'done' && T.state !== 'cancel') E('ยังมีทัวร์นาเมนต์ที่ยังไม่จบ'); if (!['big', 'ffa', 'duo'].includes(WK.sched[wkTH().dow])) E('วันนี้ไม่ใช่วันแข่ง Event (ตั้งตารางวันก่อน)');
       WK.tour = wkNew(wkTH().ymd, WK.sched[wkTH().dow]); await done('เปิดรับสมัครรอบใหม่แล้ว'); return;
     }
+    if (m.t === 'wkfee') { const dm = WK_MODES[WK.sched[wkTH().dow]] ? WK.sched[wkTH().dow] : 'big', md0 = RN ? 'rnd' : (T ? T.mode : dm); WK.fees = WK.fees || {}; WK.fees[md0] = Math.max(0, Math.min(1e6, m.fee | 0)); await done('บันทึกค่าสมัครรอบถัดไปแล้ว: 💎 ' + WK.fees[md0]); return; }   // ตั้งค่าสมัครรอบถัดไปได้ทุกเวลา (ไม่ว่ากำลังแข่ง/จบแล้ว)
     if (!T) E('ยังไม่มีทัวร์นาเมนต์');
     if (m.t === 'wkcfg') {
       if (T.state !== 'reg') E('แก้ได้เฉพาะตอนรับสมัคร');
       if (m.fmt != null && T.mode !== 'ffa' && T.mode !== 'duo') { if (!(T.mode === 'rnd' ? ['one', 'ko', 'rr'] : ['ko', 'rr']).includes(m.fmt)) E('รูปแบบไม่ถูกต้อง'); if (m.fmt === 'one' && T.players.length > 2) E('มีผู้สมัครเกิน 2 คนแล้ว เลือกจบตาเดียวไม่ได้'); T.one = m.fmt === 'one' ? 1 : 0; T.fmt = m.fmt === 'rr' ? 'rr' : 'ko'; }
-      if (m.fee != null) T.fee = Math.max(0, Math.min(1e6, m.fee | 0));   // เปลี่ยนค่าสมัครมีผลกับคนที่สมัครหลังจากนี้ (คนเดิมคืนตามที่จ่ายจริง)
+      if (m.fee != null) { T.fee = Math.max(0, Math.min(1e6, m.fee | 0)); WK.fees = WK.fees || {}; WK.fees[T.mode] = T.fee; }   // เปลี่ยนค่าสมัครมีผลกับคนที่สมัครหลังจากนี้ (คนเดิมคืนตามที่จ่ายจริง)
       if (Array.isArray(m.rw)) { T.rw = wkRwClean(m.rw); T.prizes = T.rw.map(o => o.gems); }
       else if (Array.isArray(m.prizes)) { T.prizes = [0, 1, 2].map(k => Math.max(0, Math.min(1e7, m.prizes[k] | 0))); if (T.rw) T.rw.forEach((o, k) => { o.gems = T.prizes[k]; }); }
       if (m.clock != null) T.clock = [0, 5, 10, 20].includes(+m.clock) ? +m.clock : 20;
@@ -2846,6 +2860,10 @@ wss.on('connection', ws => {
         if (!EVENT_BOX_SETS.includes(m.set)) { ws.send(JSON.stringify({ t: 'evbox', any: evAnyRates(mailEv()), sets: EVENT_BOX_SETS.map(evRates), note: 'กล่องอีเวนต์: ' + EVENT_BOX_SETS.join(' / ') })); return; }
         const n = Math.max(1, Math.min(200, m.n | 0 || 1)), K = {}, tally = {}; for (let k = 0; k < n; k++) evPack(m.set, K).forEach(x => tally[x.r] = (tally[x.r] || 0) + 1);
         ws.send(JSON.stringify({ t: 'evbox', any: evAnyRates(mailEv()), rates: evRates(m.set), sim: { packs: n, tally }, note: 'จำลองเปิด ' + m.set + ' ' + n + ' ซอง: ' + Object.entries(tally).map(([t, v]) => t + ' ' + v).join(' · ') })); return;
+      }
+      if (m.t === 'ktset') {   // แอดมินเปิด/ปิดเด็ค+การ์ด KT ทุกโหมด (เก็บถาวร + แจ้งผู้เล่นออนไลน์ทันที)
+        if (ws.user !== ADMIN) E('เฉพาะแอดมิน'); KTON = !!m.on; await dbPut('sys:ktflag', { on: KTON ? 1 : 0, upd: Date.now() }); pushKt();
+        console.log('KT', KTON ? 'เปิด' : 'ปิด', 'โดย', ws.user); ws.send(JSON.stringify({ note: KTON ? '🔓 เปิดให้ใช้เด็ค/การ์ด KT แล้ว' : '🔒 ปิดการใช้เด็ค/การ์ด KT ทุกโหมดแล้ว' })); return;
       }
       if (m.t === 'banset' || m.t === 'banreset') {   // แอดมินแก้ไข/รีเซ็ตแบนลิสต์ (เก็บถาวร + ประกาศให้ผู้เล่นออนไลน์ทันที)
         if (ws.user !== ADMIN) E('เฉพาะแอดมิน');
@@ -10386,7 +10404,7 @@ function pdFix(e) {
 }
 function pubCands() {
   const out = [], seen = new Set();
-  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
+  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; if (!KTON && ktIn([...f.main, ...f.life])) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
   return out;
 }
 // ผสม: ส่วนใหญ่เลือกเด็คที่สวนเด็คผู้เล่นได้ดีสุด (เดาจากประวัติเด็คที่ผู้เล่นเคยใช้) ส่วนหนึ่งสุ่มเพื่อไม่ให้ซ้ำซาก
