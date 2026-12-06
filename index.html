@@ -1420,7 +1420,7 @@ e.innerHTML=`<div class="swb"><div class="swh"><b>🔁 เปลี่ยนก�
 function swGo(){const v=SWV;if(!v||!v.L.length||v.L.length!=v.R.length)return;const sw=v.L.map((x,p)=>[v.out[x].id+'|'+v.out[x].r,v.inn[v.R[p]].key]);MYSW={n:v.n,sw,sd:v.sd};swX();send({t:'deck',mine:v.n,sw,sd:v.sd});toast('สลับการ์ด '+sw.length+' ใบแล้ว')}
 function swUndo(){const n=SWV.n;MYSW=null;swX();send({t:'deck',mine:n});toast('กลับไปใช้เด็คเดิมแล้ว')}
 const swBtn=()=>{const m=RM,me2=(m&&m.players||[]).find(p=>p&&p.name==(ME||{}).name);if(!me2||!me2.ready||!(MYDK||'').startsWith('mine:'))return'';const n=MYDK.slice(5),k=(ME.decks||{})[n];if(!k)return'';const c=Object.keys(ME.sides||{}).length;if(!c)return'';const on=MYSW&&MYSW.n==n&&MYSW.sw.length;return`<button class="dbtn${on?' set':''}" onclick="swOpen()"><div class="dth">🔁</div><div><b>Side deck (${c} ชุด) · เปลี่ยนการ์ด</b><small>${on?'สลับแล้ว '+MYSW.sw.length+' ใบ · แตะเพื่อเปลี่ยนใหม่':'แตะเพื่อสลับการ์ดก่อนเริ่มเกม'}</small></div></button>`};
-const bkx=(i,r)=>r=='SEC'&&typeof AM!='undefined'&&AM&&AM.has&&AM.has(i+'-SEC')?'SEC#'+i:r;   // SEC ที่มีรูปของตัวเอง (เช่น RM01 กับ BT06) แยกคนละช่อง
+const bkx=(i,r)=>r=='SEC'&&typeof AM!='undefined'&&AM&&AM.has&&AM.has(i+'-SEC')?'SEC#'+i:/^PRMO-/.test(i)?r+'#'+i:r;   // SEC ที่มีรูปของตัวเอง (เช่น RM01 กับ BT06) แยกคนละช่อง
 function bdr(){const sc=$('md').scrollTop;if(!BG||BG.n!=Object.keys(C).length)bgb();bd.tab=bd.tab||'own';bd.lim=bd.lim||60;bd.f=bd.f||{};bd.gr=bd.gr||{};bd.art=bd.art||{};bd.so=bd.so||'id';bgRec();bnorm();
 const f=bd.f,fa=k=>f[k]||[],q=(bd.q||'').toLowerCase(),qe=(bd.qe||'').toLowerCase(),O=bfo(),
 cnt=g=>g.ids.reduce((a,i)=>a+(bd.m[i]||0)+(bd.l[i]||0),0),R=[];
