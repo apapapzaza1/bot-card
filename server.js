@@ -84,6 +84,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.18.0', d: '2026-12-07', items: [
+    'เพิ่มเด็คสำเร็จรูป KT05 "นักคุณไสย เยือน ตลิ่งชัน" (49 ใบ + LIFE 1 · สีม่วง) + กล่อง KT05 — ขายในแท็บ KT ของร้านค้า',
+    'KT05 ขั้นที่ 3: ยูตะ (ริกะ / คัดลอกอาคม / คลื่นพลัง / รักแท้และคำสาปที่ผูกพัน) · เมงุมิ (ชิกิงามิ / คันโก อันเอเท) · กางอาณาเขตขนาดย่อ · ชิบูย่า · LIFE Nah I\'d win · Token ริกะ มโหรากา คชสาร สุนัข นูเอะ กระต่าย พร้อมอนิเมชัน',
+    'KT05 ขั้นที่ 2: ยูจิ (หมัดพริบตาเดียว / สิงสู่ / ย้ายร่าง) · สุคุนะ (ผ่า/แบ่งแยก / มาเลโวลเลนท์ ไชรน์) · โกะโจ (มุเก็น / ฟ้า-แดง-ม่วง / มุเรียว คูโช) · โทจิ · ดาบฟันวิญญาณ · โทโด (บูคี วูโด) · อินุมากิ (วาจาคำสาป) + สถานะ หลับ/หยุดนิ่ง/เหนื่อยล้า พร้อมอนิเมชัน',
+    'KT05 ขั้นที่ 1: ระบบ [คำสาป] (POWER -1) + [โซ่] (ล็อกสกิลสุ่ม 2 เทิร์นของเจ้าของ) + [ความชำนาญ] สแต็ก 4 ขั้น + Token ร่างคำสาป (ขโมยการ์ดที่ติดสาปที่ตาย) · นักล่าคุณไสยระดับล่าง · มาฮิโตะ (แพร่คำสาป / เก็บเกี่ยววิญญาณ / ร่างวิญญาณไร้รูป / กางอาณาเขต จิเฮย์ เอ็นดงกะ) พร้อมอนิเมชัน'
+  ] },
   { v: 'v1.17.6', d: '2026-12-06', items: [
     'แอดมิน: เพิ่มสวิตช์ "🔒 เด็ค / การ์ด KT" ในเมนูแอดมิน — ปิดแล้วใช้เด็คและการ์ด KT ไม่ได้ในทุกโหมด (เล่นกับบอท · เล่นกับเพื่อน · Event · สุ่มเด็ค) · เด็คที่มี KT จะขึ้น "⛔ KT ปิดใช้งานอยู่" และเริ่มเล่นไม่ได้ · เกมที่กำลังเล่นอยู่ไม่ถูกตัด · ค่าที่ตั้งจำไว้แม้รีสตาร์ตเซิร์ฟเวอร์',
     'Event: แก้ค่าสมัครถูกรีเซ็ตกลับเป็นค่าเริ่มต้นทุกรอบ/ทุกวัน — ตอนนี้ค่าสมัครที่แอดมินตั้งไว้จะจำต่อโหมด (ขาใหญ่ / อัดมั่ว / คู่หูดูโอ้ / สุ่มเด็ค) และใช้กับรอบถัดไปอัตโนมัติ',
@@ -978,7 +984,7 @@ const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะ
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
 const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || k4MProt(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
-const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001')) ? 6 : 4; if (c.tk || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < 6; return p.av.filter(x => !x.tk).length < cap && p.av.length < 6; };
+const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001') || (K5SH(L, i) && k5Tag(c))) ? 6 : 4, mx = K5SH(L, i) ? 8 : 6; if (c.tk || c.k5tkn || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < mx; return p.av.filter(x => !x.tk && !x.k5tkn).length < cap && p.av.length < mx; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
 function endTurnFx(r) {
   const g = r.g; bt10End(r); bt11End(r); ccEnd(r);   // BT10
@@ -1275,6 +1281,7 @@ function castFinal(r, i, card, c, def, ctx, steps) {
   ev(r, card.kd || card.id, card.ar); g.curMg = { card, i }; g.q.push(() => { g.curMg = null; }); log(r, me.name + ' ร่าย ' + c.st + ': ' + c.n + (t ? ' → ' + nmOf(t.c) : ''));
   const side = () => { if (t && def.mod) bt8Wear(r, i, card, t.c); bt10Cast(r, i, c); if (c.t === 'Magic' && c.s === 'ฤษี') rishiFx(r); bt7Spell(r, i, c); bt8Spell(r, i, c); weaponTrig03(r, c); };   // ทริกเกอร์ "เมื่อมีการใช้ Magic" — ถูกยกเลิกแล้วต้องไม่เกิด
   ccRedirect(r, i, c, ctx, def);
+  k5Shr(r, i, card, c, ctx);
   if (c.t === 'Magic' && !def.mod && c.st !== 'React' && c.st !== 'Land') {   // BT04-030 มาติเนซ: รถถังที่สวมใส่ตกเป็นเป้าหมายของ Magic ฝ่ายตรงข้าม → ทำลายตัวเองเพื่อยกเลิก
     const w030 = q => (q.wr || []).some(w => (CANON[w.id] || w.id) === 'BT04-030'), tkOf = x => ({ i: x.i, c: x.c, z: 'av' });
     const picked = Object.values(ctx.pick).flat().map(u => find(r, u)).filter(x => x && x.z === 'av' && x.i !== i && isTank(x.c) && w030(x.c));   // เป็นหนึ่งในเป้าหมาย (เลือกหลายเป้าหมายได้)
@@ -2012,6 +2019,7 @@ const kill = (r, i, u, ns) => {
     if (w60) { ask(r, f0.i, { yn: true, text: 'ดาบศักดิ์สิทธิ์ เอกซ์คาลิเบอร์: ทำลายดาบแทน ' + nmOf(f0.c) + ' ที่จะออกจากสนามไหม?', cb: y => { if (!y) return kill(r, i, u, 1); const q = r.p.find(z => z.mg.includes(w60)); if (!q) return; q.mg.splice(q.mg.indexOf(w60), 1); delete w60.at; q.hell.push(w60); vfx(f0.c.u, 'burst', '🗡 ดาบรับแทน!', '#f97316'); log(r, '🛡 เอกซ์คาลิเบอร์: ถูกทำลายแทน ' + nmOf(f0.c)); } }); return; }
   }
   if (f0 && f0.z === 'av') {
+    if (f0.c.k5nb === r.g.n && r.g.inB) { delete f0.c.k5nb; vfx(f0.c.u, 'aura', '🛡 ร่างวิญญาณไร้รูป', '#a855f7'); fx({ k: 'k5', t: 'ghost', u: f0.c.u }); log(r, '🛡 มาฮิโตะ [ร่างวิญญาณไร้รูป]: ไม่ถูกทำลายจากการโจมตี'); return; }
     if (f0.c.nb02 >= r.g.n && r.g.inB) { vfx(f0.c.u, 'ring', '🛡 ไม่ถูกทำลายจากการต่อสู้', '#22c55e'); log(r, '🛡 หมีเหลือง: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากการต่อสู้'); return; }
     if (f0.c.id === 'CC02-001' && r.g.inB && !ns && !noFx(r, f0.c) && !r.g.ask && cc2Mods(r, f0.c).length) { const ms = cc2Mods(r, f0.c);
       ask(r, f0.i, { yn: true, text: 'มหาราชาสีนิล: นำ Modification ที่สวมใส่ทั้งหมด (' + ms.length + ' ใบ) ลงนรก เพื่อไม่ให้ถูกทำลายไหม?', cb: y => { if (!y) return kill(r, i, u, 1);
@@ -2133,7 +2141,7 @@ function act(r, i, m) {
     case 'summon': case 'build': {
       const f = own(m.u), c = B[f.c.id], av = m.t === 'summon', hall0 = av && f.z === 'hand' && f.c.stl && E('การ์ดที่ขโมยมา ใช้เป็น Cost อัญเชิญ Avatar ได้เท่านั้น'), hall = av && f.c.id === 'BT05-023' && f.z === 'hand' && g.pend && g.pend.who === i && g.pend.k === 'atk' && !me.bot; if (!hall) mainOnly();
       if (f.z !== 'hand' || c.t !== (av ? 'Avatar' : 'Construct')) E('ประเภทผิด');
-      if (f.c.id === 'SD03-003') E('การ์ดนี้ลงสนามจากบนมือไม่ได้');
+      if (f.c.id === 'SD03-003') E('การ์ดนี้ลงสนามจากบนมือไม่ได้'); if (f.c.id === 'KT05-003') E('สุคุนะลงได้เฉพาะจากสิงสู่หรือย้ายร่างของยูจิ');
       if (!hospOK(r, i, f.c)) E('โรงบาล: เทิร์นนี้อัญเชิญการ์ดชื่อนี้ไม่ได้');
       if (f.c.id === 'BT04-005') E('ยายกบ 1954 อัญเชิญแบบจ่าย Cost ไม่ได้ (สั่งใช้ จากมือ โดยส่ง กบ ลงนรก)');
       if (f.c.id === 'KD02-001') E('เมฟิสโตเฟเลส อัญเชิญได้ด้วยความสามารถของตัวเองเท่านั้น (สั่งใช้ จากมือ)');
@@ -2294,6 +2302,7 @@ function act(r, i, m) {
       if (f.c.id === 'BT11-024') { bt11Peng(r, i, f); break; }
       if (f.c.id === 'BT11-041') { if (!bt11Mode41OK(r, i, f.c)) E('ใช้ไม่ได้ในตอนนี้'); b11Mode(r, i, f.c, 'BT11-039', 1); break; }
       if (f.c.id === 'BT08-018') { bt8Cho(r, i, f); break; }
+      if (f.c.id === 'KT05-008') { k5Aoi(r, i, f); break; }
       if (f.z !== 'av' || f.c.id !== 'BT05-044' || noFx(r, f.c)) E('ใช้ไม่ได้'); if (f.c.ou === g.n) E('ใช้ได้เทิร์นละครั้ง'); if (p0.tg === f.c.u) E('การโจมตีเล็งการ์ดนี้อยู่แล้ว');
       f.c.ou = g.n; p0.tg = f.c.u; p0.tk = 'av'; vfx(f.c.u, 'burst', '🛡 ย้ายเป้ามาที่นี่', '#22c55e'); fx({ k: 'say', id: f.c.kd || f.c.id, t: 'ย้ายเป้าหมาย' }); log(r, '🛡 อาจารย์หลี: ย้ายเป้าหมายการโจมตีมาที่ตัวเอง'); break;
     }
@@ -2325,7 +2334,8 @@ const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'at
   d.av.forEach(a => { if ((a.id === 'KT02-004' || a.kxg === 'KT02-004') && !noFx(r, a) && p.tg === a.u && d.hand.some(c => isPaek(c) && (B[c.id].c | 0) <= 3)) L.push(a.u); });   // KT02-004 สลับตัว   // อาจารย์หลี: ย้ายเป้า
   d.co.forEach(c => { if (k3FortOK(r, w, c)) L.push(c.u); });   // KT03-003 ป้อมปืนเลเซอร์ (React)
   d.av.forEach(a => { if (bt6KayOK(r, w, a)) L.push(a.u); });   // BT06-007 เคย์
-  d.av.forEach(a => { if (bt8ChoOK(r, w, a)) L.push(a.u); });   // BT08-018 โจโฉ
+  d.av.forEach(a => { if (bt8ChoOK(r, w, a)) L.push(a.u); });
+  d.av.forEach(a => { if (k5AoiOK(r, w, a)) L.push(a.u); });   // KT05-008 โทโด บูคี วูโด   // BT08-018 โจโฉ
   d.hand.forEach(c => { if (c.id === 'BT11-024' && bt11PengOK(r, w)) L.push(c.u); if (c.id === 'BT11-041' && bt11Mode41OK(r, w, c)) L.push(c.u); });   // BT11-024 / 041
   if (!noSh && !p.sd && !r.g.ask) shieldList(r, p).forEach(u => L.push(u));   // โล่มนุษย์ ใช้ได้ในช่วงตอบโต้
   return L; };
@@ -2347,7 +2357,7 @@ function resolveAtk(r, p) {
   if (r.g.over) return;
   r.g.inB = 1;
   kdMulti(r, p, a);
-  let pa = P(r, a) + bt4AtkBonus(r, a) + cc2AtkBonus(r, a) + k4AtkBonus(r, a); const base = { ai: p.ai, aid: a.tk ? ((a.id === 'SD09-026' || a.id === 'BT12-076') ? a.id : null) : (a.kd || a.id), an, pa, aar: a.tk ? null : (a.ar || null) };
+  let pa = P(r, a) + bt4AtkBonus(r, a) + cc2AtkBonus(r, a) + k4AtkBonus(r, a); const base = { ai: p.ai, aid: a.tk ? (/^(SD09-026|BT12-076|KT05-T\d+)$/.test(a.id) ? a.id : null) : (a.kd || a.id), an, pa, aar: a.tk ? null : (a.ar || null) };
   const cleanup = () => {
     if (find(r, a.u)) a.bp = 0;
     if (p.sh) { const q = find(r, p.sh); q && (q.c.bp = 0); }
@@ -2409,7 +2419,7 @@ function resolveAtk(r, p) {
     const finish = (rs) => {
       if (rs === 'win') { log(r, dn + ' ตาย'); } else if (rs === 'lose') { log(r, an + ' ตาย'); } else if (rs === 'both') { log(r, 'ตายทั้งคู่'); } else { log(r, 'ไม่มีใครตาย'); }
       afterBattle(r, p, a, d, rs, pa, pd);
-      setBt(r, { ...base, tg: 'av', dn, did: d.tk ? ((d.id === 'SD09-026' || d.id === 'BT12-076') ? d.id : null) : (d.kd || d.id), dar: d.tk ? null : (d.ar || null), pd, res: rs });
+      setBt(r, { ...base, tg: 'av', dn, did: d.tk ? (/^(SD09-026|BT12-076|KT05-T\d+)$/.test(d.id) ? d.id : null) : (d.kd || d.id), dar: d.tk ? null : (d.ar || null), pd, res: rs });
       if (p.tk !== 'av' && find(r, a.u)) surviveFx(r, p.ai, a);
       doPierce();
     };
@@ -10960,3 +10970,417 @@ function k4Flip(r, i) {   // LIFE Burst: จอกศักดิ์สิทธ
 /* ===== จบ KT04 ขั้น 2 ===== */
 
 if (process.env.BOT_TEST) module.exports = { chHandRead, chDeep, chTurnBest, chTurnVal, chPredict, chDeckLearn, chAtkBest, chLookVal, chBuild, chScoreDeck, chHash, chCnt, setCR: x => { CR = x; }, begin, botStep, botIdx, botCv, chTech, chMainBonus, chTune, chPre, chPost, chalDeck, chInfo, chPlanPick, chBPlan, chMull, chLearn, chArmPick, chMut, CH: () => CH, kdMulti, kdProto, kdRich, rooms, act, inst, find, P, B, view, sview, runQ, wss, shuf, destroyCo, pack, mig, pushFst, friendStat, userWs, kill, resolveAtk, passTurn, startTurn, putAv, kdNarai, kdAfter, exileAv, kdLife, fxSummon, summonFree, ask, hit, setBt, open };
+
+/* =====================================================================
+   KT05 นักคุณไสย เยือน ตลิ่งชัน — ขั้นที่ 1: ระบบหลัก (คำสาป · โซ่ · ความชำนาญ · Token ร่างคำสาป) + นักล่า + มาฮิโตะ
+   ===================================================================== */
+B['KT05-T01'] = { id: 'KT05-T01', n: 'คชสาร', t: 'Token', c: 3, g: 3, p: 6, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น', v: ['C'] };
+B['KT05-T02'] = { id: 'KT05-T02', n: 'สุนัขศักดิ์สิทธิ์', t: 'Token', c: 3, g: 3, p: 5, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : การ์ดใบนี้กันเคาน์เตอร์ทุกชนิด', v: ['C'] };
+B['KT05-T03'] = { id: 'KT05-T03', n: 'มโหรากา', t: 'Token', c: 8, g: 8, p: 9, s: 'คำสาป', col: 'ม่วง', e: '[วงล้อธรรมจักร] ปรับตัวและกันผลสกิลที่รอดมาได้ 100% และทุกครั้งที่ปรับตัว POWER +1 ถาวร', v: ['C'] };
+B['KT05-T04'] = { id: 'KT05-T04', n: 'ริกะ', t: 'Token', c: 4, g: 4, p: 7, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [ลูกฮึด] [สามัคคี]\n[พันธสัญญารักแท้] [คำสั่งเสีย] : ถูกทำลายแล้วสวมให้ยูตะ ยูตะ POWER +5', v: ['C'] };
+B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, p: 3, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น และ POWER -1 1 เทิร์น', v: ['C'] };
+B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น', v: ['C'] };
+B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', c: 0, g: 0, p: 2, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : คงสกิลและโซ่ของการ์ดที่ถูกขโมย', v: ['C'] };
+if (!ST.KT05) ST.KT05 = { name: 'นักคุณไสย เยือน ตลิ่งชัน', main: [['KT05-001', 8, 'C'], ['KT05-002', 4, 'C'], ['KT05-003', 1, 'UR'], ['KT05-004', 1, 'UR'], ['KT05-005', 4, 'C'], ['KT05-006', 4, 'C'], ['KT05-007', 1, 'UR'], ['KT05-008', 4, 'C'], ['KT05-009', 4, 'C'], ['KT05-010', 8, 'C'], ['KT05-011', 2, 'C'], ['KT05-016', 2, 'C'], ['KT05-012', 2, 'C'], ['KT05-013', 2, 'C'], ['KT05-015', 2, 'C']], life: [['KT05-014', 1, 'C']] };
+
+// ---------- ตัวช่วยพื้นฐาน ----------
+const K5SORC = new Set(['KT05-001', 'KT05-002', 'KT05-004', 'KT05-005', 'KT05-007', 'KT05-008', 'KT05-009', 'KT05-011', 'KT05-016']);   // [ผู้ใช้คุณไสย]
+const K5CT = new Set(['KT05-003', 'KT05-010']);                                                                                          // [คำสาป] (Avatar)
+const K5SK = {   // รายชื่อสกิลของแต่ละใบ (ให้ [โซ่] สุ่มล็อก 1 อย่าง)
+  'KT05-001': ['ความชำนาญ'], 'KT05-002': ['หมัดพริบตาเดียว', 'สิงสู่', 'ย้ายร่าง', 'ความชำนาญ'], 'KT05-003': ['ผ่า/แบ่งแยก', 'กางอาณาเขต: มาเลโวลเลนท์ ไชรน์'],
+  'KT05-004': ['มุเก็น', 'สีฟ้า/แดง/ม่วง', 'ความชำนาญ', 'กางอาณาเขต: มุเรียว คูโช'], 'KT05-005': ['สวรรค์พันธนาการ', 'ความชำนาญ'], 'KT05-007': ['ริกะ', 'คัดลอกอาคม', 'คลื่นพลังไสยเวทระดับพิเศษ', 'ความชำนาญ', 'กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน'],
+  'KT05-008': ['บูคี วูโด', 'ความชำนาญ'], 'KT05-009': ['วาจาคำสาป', 'ความชำนาญ'], 'KT05-010': ['แพร่คำสาป', 'เก็บเกี่ยววิญญาณ', 'ร่างวิญญาณไร้รูป', 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ'],
+  'KT05-011': ['ชิกิงามิ', 'ความชำนาญ', 'กางอาณาเขต: คันโก อันเอเท']
+};
+function k5Base(id) { return id === 'KT05-015' ? 'KT05-013' : id === 'KT05-016' ? 'KT05-011' : id; }
+function k5Is(x, id) { return !!x && !x.tk && k5Base(x.id) === id; }
+function k5Sorc(x) { return !!x && !x.tk && K5SORC.has(x.id); }
+function k5CurseTag(x) { return !!x && ((!x.tk && K5CT.has(x.id)) || (!!x.tk && (x.id === 'KT05-T03' || x.id === 'KT05-T04'))); }
+function k5Tag(c) { return k5Sorc(c) || k5CurseTag(c); }
+function K5SH(L, i) { return !!L && L.o === i && (L.c.id === 'KT05-013' || L.c.id === 'KT05-015'); }
+const k5Act = (r, x) => !!x && !noFx(r, x);
+const k5ChOn = (r, x) => !!x && !!x.k5ch && r.g.n <= x.k5ch.u;
+const k5L = (r, x, key) => k5ChOn(r, x) && x.k5ch.key === key;                       // สกิลนี้ถูกโซ่ล็อกอยู่
+const k5On = (r, x, key) => k5Act(r, x) && !k5L(r, x, key);                           // สกิลใช้งานได้ (ไม่ถูกปิด/ไม่ถูกโซ่)
+const k5Wt = (r, x, key) => !!(x.k5w && x.k5w[key] != null && r.g.n <= x.k5w[key]);    // [รอ]
+function k5Wait(r, x, key, t) { (x.k5w = x.k5w || {})[key] = r.g.n + 2 * t; }
+const k5Used = (r, x, key) => !!(x.k5u && x.k5u[key] === r.g.n);
+const k5Mark = (r, x, key) => { (x.k5u = x.k5u || {})[key] = r.g.n; };
+
+// ---------- จ่าย Cost/GEM ด้วยการทิ้งการ์ดบนมือ ----------
+const k5Gem = (r, i) => r.p[i].hand.reduce((a, h) => a + ((B[h.id] && B[h.id].g) | 0), 0);
+function k5Pay(r, i, cost, why, cb) {
+  if (cost <= 0) return cb();
+  const p = r.p[i], L = p.hand.filter(h => ((B[h.id] && B[h.id].g) | 0) > 0);
+  if (L.reduce((a, h) => a + (B[h.id].g | 0), 0) < cost) return log(r, '⚠ ' + why + ': Gem บนมือไม่พอ (' + cost + ')');
+  ask(r, i, { text: why + ': เลือกการ์ดบนมือเพื่อจ่าย Cost/GEM ' + cost + ' (Gem รวมไม่น้อยกว่า ' + cost + ')', opts: L.map(h => h.u), n: L.length, min: 1, cancel: true, cb: us => {
+    const cs = us.map(u => p.hand.find(h => h.u === u)).filter(Boolean);
+    try { payOK({ c: cost, col: 'ม่วง' }, cs, p, 0); } catch (e) { log(r, '⚠ จ่ายไม่ผ่าน: ' + (e && e.message || e)); return k5Pay(r, i, cost, why, cb); }
+    cs.forEach(h => sendHell(r, h.u)); cb(); } });
+}
+
+// ---------- [คำสาป] + [โซ่] ----------
+function k5Lines(id) { return ((B[id] && B[id].e) || '').split('\n').map(s => s.trim()).filter(s => s.length > 3 && !/^\*/.test(s)); }
+function k5Chain(r, x) {
+  let key = null, line = null, kind = 'pas';
+  if (!x.tk && K5SK[k5Base(x.id)]) { const L = K5SK[k5Base(x.id)]; key = L[Math.floor(Math.random() * L.length)]; line = '[' + key + ']'; kind = /ความชำนาญ|มุเก็น|สวรรค์พันธนาการ|ผ่า\/แบ่งแยก|แพร่คำสาป|ร่างวิญญาณ|สิงสู่/.test(key) ? 'pas' : 'use'; }
+  else if (!x.tk && B[x.id]) { const L = k5Lines(x.id); if (!L.length) return null; line = L[Math.floor(Math.random() * L.length)]; kind = /สั่งใช้|Use/.test(line) ? 'use' : 'pas'; }
+  else return null;
+  const f = find(r, x.u), o = f ? f.i : 0, n = r.g.n;
+  x.k5ch = { key, line: line.slice(0, 60), kind, u: r.g.turn === o ? n + 2 : n + 3 };
+  return x.k5ch;
+}
+function k5Curse(r, by, x, dl) {
+  const f = find(r, x.u); if (!f || f.z !== 'av' || x.k5c) return false;
+  const bf = by && find(r, by.u), bo = bf ? bf.i : opp(r, f.i); if (f.i === bo) return false;
+  if (protectedFrom(r, bo, x)) { log(r, '🛡 ' + nmOf(x) + ' ไม่ติดคำสาป'); return false; }
+  x.k5c = { o: bo, n: r.g.n };
+  const ch = k5Chain(r, x);
+  fx({ k: 'k5', t: 'curse', u: x.u, from: by ? by.u : 0, ch: ch ? ch.line : '', dl: dl | 0 });
+  vfx(x.u, 'aura', '呪 ติดคำสาป', '#a855f7');
+  log(r, '🩸 ' + nmOf(x) + ' ติด [คำสาป] (POWER -1)' + (ch ? ' และ [โซ่] ล็อกสกิล ' + ch.line + ' 2 เทิร์นของเจ้าของ' : ''));
+  return true;
+}
+// POWER: คำสาป -1 · ร่างคำสาป Base 2 · ความชำนาญ +1 / ขั้น 4 ทั้งฝ่าย +1
+{ const _P = P; P = function (r, x) {
+  let v = _P(r, x); if (!x) return v; const f = find(r, x.u); if (!f || (f.z !== 'av' && f.z !== 'co')) return v;
+  if (f.z === 'av') {
+    if (x.k5c) v -= 1;
+    if (x.k5tkn && B[x.id]) v += 2 - (B[x.id].p || 0);
+    if (k5Sorc(x) && (x.k5m | 0) >= 1 && k5On(r, x, 'ความชำนาญ')) v += 1;
+  }
+  let n = 0; r.p[f.i].av.forEach(a => { if (k5Sorc(a) && (a.k5m | 0) >= 4 && k5On(r, a, 'ความชำนาญ')) n++; });
+  return v + n; }; }
+
+// ---------- ป้องกันจากความชำนาญ (ขั้น 2: สกิล Avatar · ขั้น 3: ผล Magic) ----------
+function k5MProt(r, who, x, mg) {
+  if (who === undefined || !k5Sorc(x)) return false; const st = x.k5m | 0; if (st < 2 || !k5On(r, x, 'ความชำนาญ')) return false;
+  const f = find(r, x.u); if (!f || f.z !== 'av' || f.i === who) return false;
+  return (MGX > 0 || mg) ? st >= 3 : true; }
+{ const _p = k4MProt; k4MProt = function (r, who, x, mg) { return _p(r, who, x, mg) || k5MProt(r, who, x, mg); }; }
+{ const _k = k4Prot; k4Prot = function (r, f0) {
+  if (_k(r, f0)) return true; if (!f0 || f0.z !== 'av' || !k5Sorc(f0.c)) return false; const c = f0.c, st = c.k5m | 0, g = r.g; if (st < 2 || !k5On(r, c, 'ความชำนาญ')) return false;
+  if (!g.inB && MGX === 0 && g.turn !== f0.i) { vfx(c.u, 'aura', '🛡 ความชำนาญ ขั้น 2', '#a855f7'); log(r, '🛡 ความชำนาญ: ' + nmOf(c) + ' ไม่ถูกทำลายจากสกิล Avatar ฝ่ายตรงข้าม'); return true; }
+  if (MGX > 0 && MGWHO !== f0.i && st >= 3) { vfx(c.u, 'aura', '🛡 ความชำนาญ ขั้น 3', '#a855f7'); log(r, '🛡 ความชำนาญ: ' + nmOf(c) + ' ไม่ถูกทำลายจากผล Magic ฝ่ายตรงข้าม'); return true; }
+  return false; }; }
+
+// ---------- โซ่แบบสกิลทั่วไป (การ์ดนอกชุด KT05): สั่งใช้ → ใช้ไม่ได้ · อื่นๆ → ปิดเอฟเฟกต์อัตโนมัติ ----------
+{ const _u = futUseGuard; futUseGuard = function (r, i, f, m) { const c = f && f.c; if (c && !c.tk && !K5SK[k5Base(c.id)] && k5ChOn(r, c) && c.k5ch.kind === 'use') E('ติด [โซ่]: ' + (c.k5ch.line || '') + ' ใช้ไม่ได้'); return _u(r, i, f, m); }; }
+{ const _m = bt8Mute; bt8Mute = function (r, x, f) { if (_m(r, x, f)) return true; return !!x && !x.tk && !K5SK[k5Base(x.id)] && k5ChOn(r, x) && x.k5ch.kind === 'pas'; }; }
+
+// ---------- ความชำนาญ: สแต็ก ----------
+function k5Stack(r, a) {
+  if (!k5Sorc(a) || !k5On(r, a, 'ความชำนาญ') || (a.k5m | 0) >= 4) return;
+  a.k5m = (a.k5m | 0) + 1; fx({ k: 'k5', t: 'mastery', u: a.u, v: a.k5m });
+  const T = ['', 'POWER +1', 'กันสกิล Avatar', 'กันผล Magic', 'การ์ดฝั่งเราทุกใบ POWER +1'];
+  vfx(a.u, 'burst', '✴ ความชำนาญ ขั้น ' + a.k5m + ': ' + T[a.k5m], '#c084fc'); log(r, '✴ ' + nmOf(a) + ' [ความชำนาญ] ขั้น ' + a.k5m + ' — ' + T[a.k5m]);
+}
+function k5After(r, p, a, d, res) {
+  if (res === 'win' && find(r, a.u) && k5Sorc(a) && (d.k5c || k5CurseTag(d))) k5Stack(r, a);
+  [a, d].forEach(x => { delete x.k5nb; });
+  const mh = [[a, d], [d, a]].find(q => k5Is(q[0], 'KT05-010')); if (mh && !mh[1].k5c && find(r, mh[1].u) && find(r, mh[0].u) && k5On(r, mh[0], 'แพร่คำสาป')) k5Curse(r, mh[0], mh[1]);
+}
+{ const _ab = afterBattle; afterBattle = function (r, p, a, d, res, pa, pd) { _ab(r, p, a, d, res, pa, pd); try { k5After(r, p, a, d, res); } catch (e) { console.error('kt5 after', e); } }; }
+
+// ---------- มาฮิโตะ: แพร่คำสาป (โจมตี / ถูกโจมตี) ----------
+{ const _a = k3Atk; k3Atk = function (r, i, a, tg, tk) {
+  _a(r, i, a, tg, tk);
+  try {
+    const q = r.p[opp(r, i)], d = tk === 'av' ? q.av.find(x => x.u === tg) : null;
+    if (k5Is(a, 'KT05-010') && k5On(r, a, 'แพร่คำสาป')) {
+      if (d) k5Curse(r, a, d);
+      else { const L = q.av.filter(x => !x.k5c).map(x => x.u); if (L.length) ask(r, i, { text: 'มาฮิโตะ [แพร่คำสาป]: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ให้ติด [คำสาป] (ฟรี)', opts: L, cb: us => { const t = find(r, us[0]); if (t && t.z === 'av') k5Curse(r, a, t.c); } }); }
+    }
+    if (d && k5Is(d, 'KT05-010') && k5On(r, d, 'แพร่คำสาป')) k5Curse(r, d, a);
+  } catch (e) { console.error('kt5 atk', e); } }; }
+// ร่างวิญญาณไร้รูป: กันการทำลายจากการโจมตีของ Avatar ที่ไม่มีความชำนาญ/ดาบ (POWER 4+ ทำลายได้) 1 ครั้ง/เทิร์น แล้วรอ 1 เทิร์น
+function k5Pre(r, p, a) {
+  if (p.tk !== 'av') return; const d = r.p[opp(r, p.ai)].av.find(x => x.u === p.tg); if (!d || !k5Is(d, 'KT05-010') || !k5On(r, d, 'ร่างวิญญาณไร้รูป') || k5Wt(r, d, 'ร่างวิญญาณไร้รูป')) return;
+  if ((k5Sorc(a) && k5On(r, a, 'ความชำนาญ')) || hasEq(r, a, 'KT05-006')) return; const pa = P(r, a); if (pa >= 4 || pa < P(r, d)) return;
+  d.k5nb = r.g.n; k5Wait(r, d, 'ร่างวิญญาณไร้รูป', 1); }
+{ const _s = k4Succ; k4Succ = function (r, p, a) { try { k5Pre(r, p, a); } catch (e) { console.error('kt5 pre', e); } return _s(r, p, a); }; }
+
+// ---------- ร่างคำสาป: การ์ดที่ติดคำสาปตาย → ย้ายมาฝั่งผู้ติดเป็น Token POWER 2 (คงสกิลและโซ่) ----------
+function k5Clone(orig) {
+  const ch = orig.k5ch ? { ...orig.k5ch } : null;
+  if (orig.tk) return { u: UID++, id: orig.id, pw: 0, tired: false, tk: { ...orig.tk, p: 2 }, ...(ch ? { k5ch: ch } : {}) };
+  return { u: UID++, id: orig.id, kd: orig.kd, ar: orig.ar, pw: 0, tp: 0, bp: 0, tired: false, k5tkn: 1, ...(ch ? { k5ch: ch } : {}) };
+}
+function k5Steal(r, o, orig, from) {
+  const t = k5Clone(orig); if (!canPlaceAv(r, o, t)) return false;
+  r.p[o].av.push(t); delete orig.k5soul; orig.k5st = 1;
+  fx({ k: 'k5', t: 'soul', u: t.u, from: orig.u, fi: from }); fx({ k: 'summon', u: t.u }); vfx(t.u, 'rise', '👻 ร่างคำสาป', '#a855f7');
+  log(r, '👻 ' + nmOf(orig) + ' ที่ติดคำสาปตาย → ย้ายมาฝั่ง ' + r.p[o].name + ' เป็น Token POWER 2 (คงสกิลและโซ่)'); return true; }
+function k5Death(r, f) {
+  const c = f.c; if (c.k5tkn) { const h = r.p[f.i].hell, k = h.indexOf(c); if (k >= 0) h.splice(k, 1); return; }
+  if (f.z !== 'av' || !c.k5c || c.k5st) return;
+  const o = c.k5c.o; if (o === f.i || !r.p[o]) return;
+  if (!k5Steal(r, o, c, f.i) && !c.tk) { c.k5soul = 1; log(r, '👻 Avatar เต็ม — ' + nmOf(c) + ' ยังติดคำสาปค้างในนรก (มาฮิโตะ [เก็บเกี่ยววิญญาณ] ขโมยได้)'); } }
+{ const _d = deathFx; deathFx = function (r, f, nf, s55) { _d(r, f, nf, s55); try { k5Death(r, f); } catch (e) { console.error('kt5 death', e); } }; }
+
+// ---------- สกิลสั่งใช้ (ปุ่ม ⚡ ผ่านระบบ xs) ----------
+function k5Skills(r, i, x) {
+  const g = r.g, o = [], id = k5Base(x.id), me = r.p[i], op = r.p[opp(r, i)];
+  if (id === 'KT05-010') {
+    if (k5On(r, x, 'เก็บเกี่ยววิญญาณ') && k5Gem(r, i) >= 1 && op.hell.some(c => c.k5soul && !c.k5st && !c.h40)) o.push({ k: 'harvest', t: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ขโมยการ์ดที่ติดสาปซึ่งตายจากนรก เป็น Token POWER 2' });
+    if (k5On(r, x, 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ') && !k5Used(r, x, 'dom') && k5Gem(r, i) >= 7 && op.av.some(a => !a.k5c)) o.push({ k: 'dom', t: '[กางอาณาเขต: จิเฮย์ เอ็นดงกะ] Cost 7 การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]' });
+  }
+  return o; }
+{ const _x = kxXs; kxXs = function (r, i, x) { const a = _x(r, i, x) || []; try { if (x && !x.tk && K5SK[k5Base(x.id)]) return a.concat(k5Skills(r, i, x).map(s => ({ k: 'k5:' + s.k, t: s.t }))); } catch (e) { console.error('kt5 xs', e); } return a; }; }
+function k5SkillCurse(r, i, x) {   // มาฮิโตะ: ใช้สกิลแล้วจ่าย Cost 1 ให้ฝ่ายตรงข้าม 1 ใบติดคำสาป
+  r.g.q.push(() => { if (!find(r, x.u) || !k5On(r, x, 'แพร่คำสาป') || k5Gem(r, i) < 1) return; const L = r.p[opp(r, i)].av.filter(a => !a.k5c).map(a => a.u); if (!L.length) return;
+    ask(r, i, { yn: true, text: 'มาฮิโตะ [แพร่คำสาป]: จ่าย Cost 1 ให้ Avatar ฝ่ายตรงข้าม 1 ใบ ติด [คำสาป] ไหม?', cb: y => { if (!y) return; k5Pay(r, i, 1, 'แพร่คำสาป', () => ask(r, i, { text: 'เลือก Avatar ที่จะติด [คำสาป]', opts: L.filter(u => find(r, u)), cb: us => { const t = find(r, us[0]); if (t && t.z === 'av') k5Curse(r, x, t.c); } })); } }); }); }
+function k5Use(r, i, x, key) {
+  if (!K5BYP && !k5Skills(r, i, x).some(s => s.k === key)) E('ใช้ความสามารถนี้ตอนนี้ไม่ได้');
+  const op = r.p[opp(r, i)], me = r.p[i];
+  if (key === 'harvest') {
+    const L = op.hell.filter(c => c.k5soul && !c.k5st && !c.h40).map(c => c.u);
+    k5Pay(r, i, 1, 'เก็บเกี่ยววิญญาณ', () => ask(r, i, { text: 'เก็บเกี่ยววิญญาณ: เลือกการ์ดที่ติดสาปซึ่งตายแล้ว เพื่อขโมยเป็น Token POWER 2', opts: L, cb: us => { const c = op.hell.find(h => h.u === us[0]); if (!c) return; if (!k5Steal(r, i, c, opp(r, i))) log(r, '⚠ Avatar เต็ม ขโมยไม่ได้'); k5SkillCurse(r, i, x); } }));
+  } else if (key === 'dom') {
+    k5Pay(r, i, 7, 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ', () => {
+      k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_mahito', u: x.u }); vfx(x.u, 'burst', '自閉円頓裹', '#a855f7'); log(r, '🌌 มาฮิโตะ [กางอาณาเขต: จิเฮย์ เอ็นดงกะ]: การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]');
+      op.av.slice().forEach((t, n) => k5Curse(r, x, t, 2400 + n * 420)); });
+  }
+}
+{ const _a = act; act = function (r, i, m) {
+  if (m && m.t === 'xuse' && typeof m.k === 'string' && m.k.startsWith('k5:')) {
+    CR = r; const g = r.g, me = r.p[i]; if (g.over) E('เกมจบแล้ว'); if (g.ask || g.pend) E('รอเลือกให้เสร็จก่อน'); if (g.turn !== i || g.phase !== 'main') E('เฉพาะ Main Phase');
+    const c = me.av.find(a => a.u === m.u); if (!c || noFx(r, c)) E('ใช้ไม่ได้'); SEQ++; k5Use(r, i, c, m.k.slice(3)); runQ(r); return; }
+  return _a(r, i, m); }; }
+
+// ---------- ซิงก์: Token ร่างคำสาปที่ออกจากสนามหายไป · เก็บกวาดสถานะ · โซ่หมดอายุ ----------
+{ const _s = k4Sync; k4Sync = function (r) { _s(r); try {
+  r.p.forEach(p => {
+    ['hand', 'deck', 'hell', 'mg', 'co', 'dk'].forEach(z => { if (!p[z]) return; for (let k = p[z].length - 1; k >= 0; k--) { const c = p[z][k]; if (!c) continue; if (c.k5tkn) { p[z].splice(k, 1); continue; } if (c.k5c || c.k5ch || c.k5m || c.k5nb || c.k5w || c.k5u) { delete c.k5c; delete c.k5ch; delete c.k5m; delete c.k5nb; delete c.k5w; delete c.k5u; } } });
+    p.av.forEach(a => { if (a.k5ch && r.g.n > a.k5ch.u) delete a.k5ch; });
+  }); } catch (e) { console.error('kt5 sync', e); } }; }
+/* ===== จบ KT05 ขั้น 1 ===== */
+
+/* =====================================================================
+   KT05 ขั้นที่ 2: ยูจิ · สุคุนะ · โกะโจ · โทจิ · ดาบฟันวิญญาณ · โทโด · อินุมากิ + สถานะ หลับ/หยุดนิ่ง/เหนื่อยล้า
+   ===================================================================== */
+const k5Cant = (r, x) => !!x && !!x.k5sl && r.g.n <= x.k5sl.u;                       // หลับ / หยุดนิ่ง / เหนื่อยล้า: โจมตีและใช้สกิลไม่ได้
+function k5Status(r, t, u, nm, noFxAnim) { t.k5sl = { u, nm }; if (!noFxAnim) fx({ k: 'k5', t: 'stun', u: t.u, nm }); vfx(t.u, 'aura', '⏸ ' + nm, '#818cf8'); }
+const k5MyTurn = (r, x) => { const f = find(r, x.u); return !f || r.g.turn === f.i; };
+const k5HoldU = (r, x) => (k5MyTurn(r, x) ? r.g.n + 2 : r.g.n + 3);                    // "2 เทิร์นของเรา" (รวมเทิร์นปัจจุบันถ้าเป็นเทิร์นเรา)
+
+// ---------- สกิลสั่งใช้ ----------
+const k5Tg = (r, i, pred) => { const q = r.p[opp(r, i)]; return [...q.av, ...q.co].filter(pred).filter(c => !protectedFrom(r, i, c)).map(c => c.u); };
+function k5Skills2(r, i, x) {
+  const g = r.g, o = [], id = k5Base(x.id), me = r.p[i], op = r.p[opp(r, i)], gem = k5Gem(r, i);
+  if (k5Cant(r, x)) return o;
+  if (id === 'KT05-002' && k5On(r, x, 'ย้ายร่าง') && !(x.k5o && x.k5o.swap) && gem >= 7 && me.av.length && [...me.hand, ...me.hell].some(c => !c.tk && c.id === 'KT05-003' && !c.h40)) o.push({ k: 'swap', t: '[ย้ายร่าง] (1 ครั้งต่อตัว) Cost 7: ส่งการ์ดฝั่งเรา 1 ใบลงนรก แล้วนำสุคุนะจากมือ/นรกลงแทน' });
+  if (id === 'KT05-003' && k5On(r, x, 'กางอาณาเขต: มาเลโวลเลนท์ ไชรน์') && !k5Used(r, x, 'dom') && gem >= 7) o.push({ k: 'dom_s', t: '[กางอาณาเขต: มาเลโวลเลนท์ ไชรน์] Cost 7: ส่งการ์ดทุกใบในสนามลงนรก (ยกเว้นสุคุนะ) แล้วสุคุนะติด [หลับ] 2 เทิร์น' });
+  if (id === 'KT05-004') {
+    if (k5On(r, x, 'สีฟ้า/แดง/ม่วง') && !k5Used(r, x, 'col') && !k5Wt(r, x, 'col')) {
+      if (op.av.length) o.push({ k: 'blue', t: '[สีฟ้า] การ์ดฝ่ายตรงข้ามทุกใบ POWER -1 เป็นเวลา 2 เทิร์น (แล้วติด [รอ] 1 เทิร์น)' });
+      if (k5Tg(r, i, c => P(r, c) <= P(r, x)).length) o.push({ k: 'red', t: '[สีแดง] ส่งการ์ด 1 ใบที่ POWER ไม่เกินโกะโจ ลงนรก (แล้วติด [รอ] 1 เทิร์น)' });
+      if (gem >= 4 && (op.av.length || op.co.length || me.av.length > 1)) o.push({ k: 'purple', t: '[สีม่วง] Cost 4: ทำลายการ์ดทุกใบในสนาม (ยกเว้นโกะโจ) แล้วติด [รอ] 2 เทิร์น' });
+    }
+    if (k5On(r, x, 'กางอาณาเขต: มุเรียว คูโช') && !k5Used(r, x, 'dom') && gem >= 7 && op.av.length) o.push({ k: 'dom_g', t: '[กางอาณาเขต: มุเรียว คูโช] Cost 7: การ์ดฝ่ายตรงข้ามทั้งหมดติด [หยุดนิ่ง] จนจบเทิร์นถัดไปของฝ่ายนั้น แล้วโกะโจติด [เหนื่อยล้า] 1 เทิร์น' });
+  }
+  if (id === 'KT05-009' && k5On(r, x, 'วาจาคำสาป') && !k5Used(r, x, 'wj') && !k5Wt(r, x, 'wj')) {
+    if (k5Tg(r, i, c => op.av.includes(c)).length) o.push({ k: 'halt', t: '[วาจาคำสาป] "จงหยุดนิ่ง": Avatar ฝ่ายตรงข้าม 1 ใบ โจมตี/ใช้สกิลไม่ได้ จนจบเทิร์นถัดไปของฝ่ายนั้น' });
+    if (gem >= 2 && k5Tg(r, i, c => P(r, c) <= P(r, x)).length) o.push({ k: 'blast', t: '[วาจาคำสาป] "จงระเบิด" Cost 2: ส่งการ์ดที่ POWER ไม่เกินใบนี้ลงนรก แล้วติด [เจ็บคอ]' });
+  }
+  return o; }
+{ const _k = k5Skills; k5Skills = function (r, i, x) { return _k(r, i, x).concat(k5Skills2(r, i, x)); }; }
+{ const _u = k5Use; k5Use = function (r, i, x, key) {
+  if (!['swap', 'dom_s', 'blue', 'red', 'purple', 'dom_g', 'halt', 'blast'].includes(key)) return _u(r, i, x, key);
+  if (!K5BYP && !k5Skills(r, i, x).some(s => s.k === key)) E('ใช้ความสามารถนี้ตอนนี้ไม่ได้');
+  const g = r.g, me = r.p[i], op = r.p[opp(r, i)], n = g.n;
+  const pickTg = (text, pred, cb) => { const L = k5Tg(r, i, pred); if (!L.length) return log(r, '⚠ ไม่มีเป้าหมาย'); ask(r, i, { text, opts: L, cb: us => { const t = find(r, us[0]); if (t) cb(t.c, t); } }); };
+  if (key === 'swap') {
+    k5Pay(r, i, 7, 'ย้ายร่าง', () => ask(r, i, { text: 'ย้ายร่าง: เลือกการ์ดฝั่งเรา 1 ใบ ส่งลงนรก', opts: me.av.map(a => a.u), cb: us => {
+      const t = find(r, us[0]); if (!t) return; (x.k5o = x.k5o || {}).swap = 1; fx({ k: 'k5', t: 'possess', u: x.u, to: t.c.u }); sendHell(r, t.c.u);
+      const S = [...me.hand, ...me.hell].filter(c => !c.tk && c.id === 'KT05-003' && !c.h40); if (!S.length) return;
+      const go = s => { const from = me.hand.includes(s) ? 'hand' : 'hell'; if (summonAny(r, i, s.u, from, x)) { vfx(s.u, 'burst', '👹 ย้ายร่าง — สุคุนะ!', '#ef4444'); log(r, '👹 ยูจิ [ย้ายร่าง]: สุคุนะลงสนามแทน'); r.g.q.unshift(() => fxSummon(r, i, s)); } };
+      if (S.length === 1) go(S[0]); else ask(r, i, { text: 'เลือกสุคุนะที่จะลงสนาม', opts: S.map(c => c.u), cb: u2 => go(S.find(c => c.u === u2[0])) }); } }));
+  } else if (key === 'dom_s') {
+    k5Pay(r, i, 7, 'กางอาณาเขต: มาเลโวลเลนท์ ไชรน์', () => {
+      k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_sukuna', u: x.u }); log(r, '⛩ สุคุนะ [กางอาณาเขต: มาเลโวลเลนท์ ไชรน์]: ส่งการ์ดทุกใบในสนามลงนรก (ยกเว้นสุคุนะ)');
+      r.g.q.push(() => { r.p.forEach(q => [...q.av, ...q.co, ...q.mg].slice().forEach(c => { if (c.u !== x.u && find(r, c.u)) sendHell(r, c.u); })); k5Status(r, x, g.n + 1, 'หลับ', 1); log(r, '😴 สุคุนะติด [หลับ] 2 เทิร์น (นับทุกฝ่าย)'); }); });
+  } else if (key === 'blue') {
+    k5Mark(r, x, 'col'); k5Wait(r, x, 'col', 1); fx({ k: 'k5', t: 'blue', u: x.u }); const U = k5HoldU(r, x);
+    op.av.forEach(a => { addHold(a, -1, U); vfx(a.u, 'aura', 'POWER -1', '#38bdf8'); }); log(r, '🔵 โกะโจ [สีฟ้า: อาคา — ฟ้า]: การ์ดฝ่ายตรงข้ามทุกใบ POWER -1 เป็นเวลา 2 เทิร์น');
+  } else if (key === 'red') {
+    pickTg('โกะโจ [สีแดง]: เลือกการ์ดฝ่ายตรงข้ามที่ POWER ไม่เกินโกะโจ ส่งลงนรก', c => P(r, c) <= P(r, x), (c) => { k5Mark(r, x, 'col'); k5Wait(r, x, 'col', 1); fx({ k: 'k5', t: 'red', u: x.u, to: c.u }); r.g.q.push(() => { sendHell(r, c.u); log(r, '🔴 โกะโจ [สีแดง]: ส่ง ' + nmOf(c) + ' ลงนรก'); }); });
+  } else if (key === 'purple') {
+    k5Pay(r, i, 4, 'สีม่วง', () => { k5Mark(r, x, 'col'); k5Wait(r, x, 'col', 2); fx({ k: 'k5', t: 'purple', u: x.u }); log(r, '🟣 โกะโจ [สีม่วง: ไฮโลว์ เพอร์เพิล]: ทำลายการ์ดทุกใบในสนาม (ยกเว้นโกะโจ)');
+      r.g.q.push(() => { r.p.forEach((q, k) => { q.av.slice().forEach(a => { if (a.u !== x.u && find(r, a.u)) kill(r, k, a.u); }); q.co.slice().forEach(c => destroyCo(r, c.u)); }); }); });
+  } else if (key === 'dom_g') {
+    k5Pay(r, i, 7, 'กางอาณาเขต: มุเรียว คูโช', () => { k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_gojo', u: x.u }); log(r, '♾ โกะโจ [กางอาณาเขต: มุเรียว คูโช]: การ์ดฝ่ายตรงข้ามทั้งหมดติด [หยุดนิ่ง]');
+      op.av.forEach(a => k5Status(r, a, g.n + 1, 'หยุดนิ่ง', 1)); k5Status(r, x, g.n + 2, 'เหนื่อยล้า', 1); });
+  } else if (key === 'halt') {
+    pickTg('อินุมากิ "จงหยุดนิ่ง": เลือก Avatar ฝ่ายตรงข้าม 1 ใบ', c => !!r.p[opp(r, i)].av.includes(c), (c) => { k5Mark(r, x, 'wj'); k5Wait(r, x, 'wj', 1); fx({ k: 'k5', t: 'word', u: x.u, to: c.u, w: 'halt' }); k5Status(r, c, g.n + 1, 'หยุดนิ่ง', 1); log(r, '🗣 อินุมากิ "จงหยุดนิ่ง": ' + nmOf(c) + ' โจมตี/ใช้สกิลไม่ได้ จนจบเทิร์นถัดไปของฝ่ายนั้น'); });
+  } else if (key === 'blast') {
+    k5Pay(r, i, 2, 'จงระเบิด', () => pickTg('อินุมากิ "จงระเบิด": เลือกการ์ดที่ POWER ไม่เกินใบนี้ ส่งลงนรก', c => P(r, c) <= P(r, x), (c) => { k5Mark(r, x, 'wj'); k5Wait(r, x, 'wj', 1); fx({ k: 'k5', t: 'word', u: x.u, to: c.u, w: 'blast' }); r.g.q.push(() => { sendHell(r, c.u); vfx(x.u, 'aura', '😖 เจ็บคอ', '#f87171'); log(r, '💥 อินุมากิ "จงระเบิด": ส่ง ' + nmOf(c) + ' ลงนรก แล้วติด [เจ็บคอ] (ใช้วาจาไม่ได้เทิร์นถัดไป)'); }); }));
+  } }; }
+
+// ---------- มุเก็น / สถานะ: ห้ามโจมตี ----------
+{ const _a = act; act = function (r, i, m) {
+  if (m && m.t === 'atk') { try {
+    const me = r.p[i], a = me.av.find(x => x.u === m.u), q = r.p[opp(r, i)];
+    if (a && k5Cant(r, a)) E(nmOf(a) + ' ติด [' + a.k5sl.nm + '] โจมตีไม่ได้');
+    const d = q.av.find(x => x.u === m.tg);
+    if (a && d && k5Is(d, 'KT05-004') && k5On(r, d, 'มุเก็น') && !hasEq(r, a, 'KT05-006') && P(r, a) <= 11) { fx({ k: 'k5', t: 'mugen', u: d.u }); E('มุเก็น: โจมตีโกะโจไม่ได้ (ต้องมี [ดาบฟันวิญญาณ] หรือ POWER มากกว่า 11)'); }
+  } catch (e) { if (typeof e === 'string' || (e && e.message)) throw e; } }
+  return _a(r, i, m); }; }
+{ const _u = futUseGuard; futUseGuard = function (r, i, f, m) { if (f && f.c && k5Cant(r, f.c)) E(nmOf(f.c) + ' ติด [' + f.c.k5sl.nm + '] ใช้สกิลไม่ได้'); return _u(r, i, f, m); }; }
+
+// ---------- ป้องกัน: มุเก็น (สกิล Avatar) · โทจิ (Magic/Avatar) · ดาบฟันวิญญาณ (Magic) ----------
+function k5Prot2(r, who, x, mg) {
+  if (who === undefined || !x || x.tk) return false; const f = find(r, x.u); if (!f || f.z !== 'av' || f.i === who) return false; const magic = MGX > 0 || !!mg;
+  if (k5Is(x, 'KT05-004') && !magic && k5On(r, x, 'มุเก็น')) return true;
+  if (k5Is(x, 'KT05-005') && x.k5hb != null && r.g.n <= x.k5hb && k5On(r, x, 'สวรรค์พันธนาการ')) return true;
+  if (magic && hasEq(r, x, 'KT05-006')) return true;
+  return false; }
+{ const _p = k4MProt; k4MProt = function (r, who, x, mg) { return _p(r, who, x, mg) || k5Prot2(r, who, x, mg); }; }
+{ const _k = k4Prot; k4Prot = function (r, f0) {
+  if (_k(r, f0)) return true; if (!f0 || f0.z !== 'av' || f0.c.tk) return false; const c = f0.c, g = r.g, mgc = MGX > 0 && MGWHO !== f0.i, av = !g.inB && MGX === 0 && g.turn !== f0.i;
+  if (k5Is(c, 'KT05-005') && c.k5hb != null && g.n <= c.k5hb && k5On(r, c, 'สวรรค์พันธนาการ') && (mgc || av)) { vfx(c.u, 'aura', '🛡 สวรรค์พันธนาการ', '#a78bfa'); log(r, '🛡 โทจิ [สวรรค์พันธนาการ]: ไม่ถูกทำลายด้วยผล Magic/Avatar'); return true; }
+  if (mgc && hasEq(r, c, 'KT05-006')) { vfx(c.u, 'aura', '🛡 ดาบฟันวิญญาณ', '#a78bfa'); log(r, '🛡 ดาบฟันวิญญาณ: ' + nmOf(c) + ' ไม่ถูกทำลายจากผล Magic'); return true; }
+  return false; }; }
+MG['KT05-006'] = { mod: 1 };
+
+// ---------- โทจิ: ลงสนาม → สวมดาบฟันวิญญาณจากเด็ค/นรก + กันผล 2 เทิร์น ----------
+{ const _f = fxSummon0; fxSummon0 = function (r, i, x) {
+  try { if (x && k5Is(x, 'KT05-005') && k5On(r, x, 'สวรรค์พันธนาการ')) {
+      x.k5hb = k5HoldU(r, x); fx({ k: 'k5', t: 'toji', u: x.u }); const p = r.p[i];
+      const c = p.hell.find(h => !h.tk && h.id === 'KT05-006' && !h.h40) || p.deck.find(h => !h.tk && h.id === 'KT05-006'), from = c && (p.hell.includes(c) ? 'hell' : 'deck');
+      if (c && b12Equip(r, i, x, c, from)) { if (from === 'deck') shuf(p.deck); log(r, '⛓ โทจิ [สวรรค์พันธนาการ]: สวม ดาบฟันวิญญาณ จาก' + (from === 'deck' ? 'เด็ค' : 'นรก') + 'ทันที'); } else log(r, '⛓ โทจิ [สวรรค์พันธนาการ]: ไม่มีดาบฟันวิญญาณในเด็ค/นรก');
+    } } catch (e) { console.error('kt5 toji', e); }
+  return _f(r, i, x); }; }
+
+// ---------- สุคุนะ [ผ่า/แบ่งแยก] เมื่อโจมตี ----------
+{ const _a = k3Atk; k3Atk = function (r, i, a, tg, tk) {
+  _a(r, i, a, tg, tk);
+  try { if (k5Is(a, 'KT05-003') && k5On(r, a, 'ผ่า/แบ่งแยก')) { const L = k5Tg(r, i, c => P(r, c) <= P(r, a));
+      if (L.length) ask(r, i, { text: 'สุคุนะ [ผ่า/แบ่งแยก]: เลือกการ์ดฝั่งตรงข้ามที่ POWER ไม่เกินใบนี้ ส่งลงนรก 1 ใบ', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; fx({ k: 'k5', t: 'slash', u: t.c.u, from: a.u }); sendHell(r, t.c.u); log(r, '🗡 สุคุนะ [ผ่า/แบ่งแยก]: ส่ง ' + nmOf(t.c) + ' ลงนรก'); } }); } } catch (e) { console.error('kt5 sukuna', e); } }; }
+
+// ---------- หลังการต่อสู้: ยูจิ หมัดพริบตาเดียว · ดาบฟันวิญญาณตัดมือ ----------
+function k5After2(r, p, a, d, res) {
+  if (res !== 'win' || !find(r, a.u)) return; const i = p.ai, me = r.p[i], op = r.p[opp(r, i)];
+  if (k5Is(a, 'KT05-002') && k5On(r, a, 'หมัดพริบตาเดียว') && !k5Cant(r, a) && k5Gem(r, i) >= 2) r.g.q.push(() => { if (!find(r, a.u) || k5Gem(r, i) < 2) return;
+    ask(r, i, { yn: true, text: 'ยูจิ [หมัดพริบตาเดียว]: โจมตีสำเร็จ — จ่าย Cost 2 เพื่อ POWER +2 เป็นเวลา 2 เทิร์นไหม?', cb: y => { if (!y) return; k5Pay(r, i, 2, 'หมัดพริบตาเดียว', () => { if (!find(r, a.u)) return; addHold(a, 2, k5HoldU(r, a)); fx({ k: 'k5', t: 'punch', u: a.u }); vfx(a.u, 'burst', '👊 หมัดพริบตาเดียว POWER +2', '#f97316'); log(r, '👊 ยูจิ [หมัดพริบตาเดียว]: POWER +2 เป็นเวลา 2 เทิร์น'); }); } }); });
+  if (hasEq(r, a, 'KT05-006') && d.k5c) { const M = op.hand.filter(c => !c.tk && B[c.id] && B[c.id].t === 'Magic'); if (M.length) { const c = M[Math.floor(Math.random() * M.length)]; fx({ k: 'k5', t: 'slash', u: a.u }); sendHell(r, c.u); vfx(a.u, 'burst', '🗡 ตัด Magic', '#a78bfa'); log(r, '🗡 ดาบฟันวิญญาณ [เสริมพลังโจมตี]: ส่ง Magic บนมือ ' + op.name + ' (' + B[c.id].n + ') ลงนรก'); } } }
+{ const _ab = afterBattle; afterBattle = function (r, p, a, d, res, pa, pd) { _ab(r, p, a, d, res, pa, pd); try { k5After2(r, p, a, d, res); } catch (e) { console.error('kt5 after2', e); } }; }
+
+// ---------- ยูจิ [สิงสู่]: ตอนออกสนาม ----------
+function k5Possess(r, f) {
+  const c = f.c, i = f.i, p = r.p[i]; if (f.z !== 'av' || c.tk || !k5Is(c, 'KT05-002') || k5L(r, c, 'สิงสู่') || c.k5st) return;
+  const hh = [...p.hand, ...p.hell].filter(s => !s.tk && s.id === 'KT05-003' && !s.h40), dk = p.deck.filter(s => !s.tk && s.id === 'KT05-003');
+  const fromDeck = () => { if (!dk.length) return; const s = dk[0], k = p.deck.indexOf(s); if (k < 0) return; p.deck.splice(k, 1); p.hand.push(s); shuf(p.deck); vfx(s.u, 'rise', '👹 สุคุนะขึ้นมือ', '#ef4444'); log(r, '👹 ยูจิ [สิงสู่]: ดึงสุคุนะจากเด็คขึ้นมือฟรี'); };
+  if (!hh.length && !dk.length) return;
+  fx({ k: 'k5', t: 'possess', u: c.u });
+  r.g.q.push(() => {
+    if (!hh.length) return fromDeck();
+    if (k5Gem(r, i) < 4) return fromDeck();
+    ask(r, i, { yn: true, text: 'ยูจิ [สิงสู่]: จ่าย 4 GEM ให้สุคุนะ (มือ/นรก) ลงสนามแทนไหม?', cb: y => { if (!y) return fromDeck();
+      k5Pay(r, i, 4, 'สิงสู่', () => { const s = hh.find(h => p.hand.includes(h) || p.hell.includes(h)); if (!s) return; const from = p.hand.includes(s) ? 'hand' : 'hell'; if (summonAny(r, i, s.u, from, c)) { vfx(s.u, 'burst', '👹 สิงสู่ — สุคุนะ!', '#ef4444'); log(r, '👹 ยูจิ [สิงสู่]: สุคุนะลงสนามแทน'); r.g.q.unshift(() => fxSummon(r, i, s)); } }); } }); }); }
+{ const _d = deathFx; deathFx = function (r, f, nf, s55) { _d(r, f, nf, s55); try { k5Possess(r, f); } catch (e) { console.error('kt5 possess', e); } }; }
+
+// ---------- โทโด [บูคี วูโด] (React ตอนการ์ดฝั่งเราถูกโจมตี) ----------
+function k5AoiOK(r, w, a) { const p = r.g.pend; return !!p && p.k === 'atk' && p.tk === 'av' && p.who === w && k5Is(a, 'KT05-008') && k5On(r, a, 'บูคี วูโด') && !k5Cant(r, a) && a.k5ao !== r.g.n && r.p[w].av.some(x => x.u !== p.tg); }
+function k5Aoi(r, i, f) {
+  const g = r.g, p0 = g.pend; if (!k5AoiOK(r, i, f.c)) E('ใช้ไม่ได้');
+  const L = r.p[i].av.filter(x => x.u !== p0.tg).map(x => x.u); f.c.k5ao = g.n;
+  ask(r, i, { text: 'โทโด [บูคี วูโด]: เลือกการ์ดฝั่งเรา 1 ใบ ให้รับการโจมตีแทน (ไม่เสีย Cost)', opts: L, cancel: true, onCancel: () => { f.c.k5ao = null; }, cb: us => { const t = find(r, us[0]); if (!t || !g.pend) return; fx({ k: 'k5', t: 'clap', u: f.c.u, to: t.c.u, from: p0.tg }); g.pend.tg = t.c.u; g.pend.tk = 'av'; vfx(t.c.u, 'burst', '👏 บูคี วูโด! รับแทน', '#a78bfa'); log(r, '👏 โทโด [บูคี วูโด]: สลับให้ ' + nmOf(t.c) + ' รับการโจมตีแทน'); } });
+}
+
+// ---------- ซิงก์: สถานะหมดอายุ ----------
+{ const _s = k4Sync; k4Sync = function (r) { _s(r); try { r.p.forEach(p => { p.av.forEach(a => { if (a.k5sl && r.g.n > a.k5sl.u) delete a.k5sl; if (a.k5hb != null && r.g.n > a.k5hb + 0) { /* คงไว้ให้ client ไม่แสดง */ } }); ['hand', 'deck', 'hell', 'mg', 'co', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c && (c.k5sl || c.k5hb != null || c.k5ao != null || c.k5o)) { delete c.k5sl; delete c.k5hb; delete c.k5ao; delete c.k5o; } })); }); } catch (e) { console.error('kt5 sync2', e); } }; }
+/* ===== จบ KT05 ขั้น 2 ===== */
+
+/* =====================================================================
+   KT05 ขั้นที่ 3: ยูตะ · เมงุมิ · กางอาณาเขตขนาดย่อ · ชิบูย่า · Life "Nah I'd win" · Token ทั้งหมด
+   ===================================================================== */
+let K5BYP = false, K5HALF = false;
+const K5T = { rabbit: 'KT05-T06', elephant: 'KT05-T01', dog: 'KT05-T02', nue: 'KT05-T05', maho: 'KT05-T03', rika: 'KT05-T04' };
+const K5SHIKI = new Set(['KT05-T01', 'KT05-T02', 'KT05-T03', 'KT05-T05', 'KT05-T06']);
+const K5TKW = { 'KT05-T04': ['โล่มนุษย์', 'ลูกฮึด', 'สามัคคี'], 'KT05-T06': ['โล่มนุษย์'] };
+{ const _h = hasKw; hasKw = function (r, x, kw) { if (x && x.tk && K5TKW[x.id] && K5TKW[x.id].includes(kw)) return true; return _h(r, x, kw); }; }
+function k5MkTk(r, i, tid, opt) {
+  const b = B[tid], p = r.p[i], t = { u: UID++, id: tid, pw: 0, tired: false, tk: { n: b.n, s: b.s, p: b.p, c: b.c, col: b.col }, ...(opt || {}) };
+  if (!canPlaceAv(r, i, t)) return null;
+  p.av.push(t); fx({ k: 'summon', u: t.u }); fx({ k: 'k5', t: 'shiki', u: t.u, id: tid }); vfx(t.u, 'rise', '👻 ' + b.n, '#a855f7'); return t; }
+const k5Rika = (r, i) => r.p[i].av.find(a => a.tk && a.id === 'KT05-T04');
+
+// ---------- Token: ผลอัตโนมัติ + คำสั่งเสีย ----------
+function k5After3(r, p, a, d, res) {
+  if (a.tk && (a.id === 'KT05-T01' || a.id === 'KT05-T05') && find(r, d.u) && find(r, a.u)) { k5Status(r, d, r.g.n + 1, 'สตั้น'); if (a.id === 'KT05-T05') addHold(d, -1, r.g.n + 1); log(r, '💫 ' + nmOf(a) + ': ' + nmOf(d) + ' ติดสตั้น 1 เทิร์น' + (a.id === 'KT05-T05' ? ' และ POWER -1' : '')); }
+  [a, d].forEach(x => { if (x && x.tk && x.id === 'KT05-T03' && find(r, x.u)) { x.k5adN = (x.k5adN | 0) + 1; x.pw = (x.pw | 0) + 1; fx({ k: 'k5', t: 'adapt', u: x.u, v: x.k5adN }); vfx(x.u, 'burst', '☸ ปรับตัว POWER +1', '#fde047'); log(r, '☸ มโหรากา [วงล้อธรรมจักร]: ปรับตัว ครั้งที่ ' + x.k5adN + ' (POWER +1 ถาวร)' + (x.k5adN === 1 ? ' — กันสกิล Avatar 100%' : x.k5adN === 2 ? ' — กันผล Magic 100%' : '')); } }); }
+{ const _ab = afterBattle; afterBattle = function (r, p, a, d, res, pa, pd) { _ab(r, p, a, d, res, pa, pd); try { k5After3(r, p, a, d, res); } catch (e) { console.error('kt5 after3', e); } }; }
+function k5MahoProt(r, who, x, mg) { if (who === undefined || !x || !x.tk || x.id !== 'KT05-T03') return false; const f = find(r, x.u); if (!f || f.i === who) return false; return (MGX > 0 || !!mg) ? (x.k5adN | 0) >= 2 : (x.k5adN | 0) >= 1; }
+{ const _p = k4MProt; k4MProt = function (r, who, x, mg) { return _p(r, who, x, mg) || k5MahoProt(r, who, x, mg); }; }
+{ const _k = k4Prot; k4Prot = function (r, f0) { if (_k(r, f0)) return true; if (!f0 || f0.z !== 'av' || !f0.c.tk || f0.c.id !== 'KT05-T03') return false; const g = r.g, c = f0.c, mgc = MGX > 0 && MGWHO !== f0.i, av = !g.inB && MGX === 0 && g.turn !== f0.i;
+  if ((mgc && (c.k5adN | 0) >= 2) || (av && (c.k5adN | 0) >= 1)) { vfx(c.u, 'aura', '☸ ปรับตัวแล้ว', '#fde047'); log(r, '☸ มโหรากา: ปรับตัวแล้ว ไม่ถูกทำลายด้วยสกิลนั้น'); return true; } return false; }; }
+function k5TkDeath(r, f) {
+  const c = f.c; if (f.z !== 'av' || !c.tk) return;
+  if (c.id === 'KT05-T06' && !c.k5nl) { const n = [0, 1].map(() => k5MkTk(r, f.i, 'KT05-T06', { k5nl: 1 })).filter(Boolean).length; if (n) log(r, '🐇 กระต่าย [คำสั่งเสีย]: จุติกระต่าย ' + n + ' ตัว (ปลดคำสั่งเสีย)'); }
+  if (c.id === 'KT05-T04') { const y = r.p[f.i].av.find(a => k5Is(a, 'KT05-007')); if (y) { y.pw = (y.pw | 0) + 5; fx({ k: 'k5', t: 'rikaend', u: y.u }); vfx(y.u, 'burst', '💍 พันธสัญญารักแท้ POWER +5', '#f472b6'); log(r, '💍 ริกะ [พันธสัญญารักแท้]: สวมให้ ' + nmOf(y) + ' POWER +5'); } } }
+{ const _d = deathFx; deathFx = function (r, f, nf, s55) { _d(r, f, nf, s55); try { k5TkDeath(r, f); } catch (e) { console.error('kt5 tkdeath', e); } }; }
+
+// ---------- สกิลสั่งใช้: ยูตะ / เมงุมิ ----------
+const K5COPY = { 'KT05-004': [['blue', 'สีฟ้า'], ['red', 'สีแดง'], ['purple', 'สีม่วง'], ['dom_g', 'กางอาณาเขต: มุเรียว คูโช']], 'KT05-009': [['halt', 'จงหยุดนิ่ง'], ['blast', 'จงระเบิด']], 'KT05-003': [['dom_s', 'กางอาณาเขต: มาเลโวลเลนท์ ไชรน์']], 'KT05-010': [['dom', 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ']], 'KT05-011': [['dom_m', 'กางอาณาเขต: คันโก อันเอเท']] };
+const K5SHK = [['rabbit', 'กระต่าย', 1], ['nue', 'นูเอะ (นก)', 2], ['elephant', 'คชสาร (ช้าง)', 3], ['dog', 'สุนัขศักดิ์สิทธิ์ (หมา)', 3], ['maho', 'มโหรากา', 8]];
+function k5Skills3(r, i, x) {
+  const o = [], id = k5Base(x.id), me = r.p[i], op = r.p[opp(r, i)], gem = k5Gem(r, i);
+  if (k5Cant(r, x)) return o;
+  if (id === 'KT05-007') {
+    if (k5On(r, x, 'ริกะ') && !k5Used(r, x, 'rk') && gem >= 4 && !k5Rika(r, i) && canPlaceAv(r, i, { tk: {}, id: 'KT05-T04' })) o.push({ k: 'rika', t: '[ริกะ] จ่าย 4 GEM เรียก Token ริกะลงสนาม' });
+    if (k5On(r, x, 'คัดลอกอาคม') && !k5Used(r, x, 'cp') && [...me.av, ...op.av].some(c => c !== x && !c.tk && K5COPY[k5Base(c.id)])) o.push({ k: 'copy', t: '[คัดลอกอาคม] ก๊อปสกิลของการ์ดบนสนาม 1 ใบ ข้ามเงื่อนไขการใช้ (กางอาณาเขตจ่ายครึ่ง Cost)' });
+    if (k5On(r, x, 'คลื่นพลังไสยเวทระดับพิเศษ') && !k5Used(r, x, 'wv') && !k5Wt(r, x, 'wv') && k5Rika(r, i) && gem >= 2 && k5Tg(r, i, () => true).length) o.push({ k: 'wave', t: '[คลื่นพลังไสยเวทระดับพิเศษ] มีริกะ + จ่าย 2 GEM: ส่งการ์ดฝ่ายตรงข้าม 2 ใบลงนรก POWER +1 (2 เทิร์น) แล้วติด [รอ] 1 เทิร์น' });
+    if (k5On(r, x, 'กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน') && !k5Used(r, x, 'dom') && k5Rika(r, i) && gem >= 7) o.push({ k: 'dom_y', t: '[กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน] Cost 7: การ์ดฝั่งเราทุกใบ POWER +2 เป็นเวลา 2 เทิร์นของเรา' });
+  }
+  if (id === 'KT05-011') {
+    if (k5On(r, x, 'ชิกิงามิ')) K5SHK.forEach(([k, n, c]) => { if (gem >= c && canPlaceAv(r, i, { tk: {}, id: K5T[k] }) && !(k === 'maho' && me.av.some(a => a.tk && a.id === 'KT05-T03'))) o.push({ k: 'shiki_' + k, t: '[ชิกิงามิ] จ่าย ' + c + ' GEM เรียก ' + n }); });
+    if (k5On(r, x, 'กางอาณาเขต: คันโก อันเอเท') && !k5Used(r, x, 'dom') && gem >= 6) o.push({ k: 'dom_m', t: '[กางอาณาเขต: คันโก อันเอเท] Cost 6: อัญเชิญ คชสาร นูเอะ และกระต่ายลงสนาม ชิกิงามิทุกใบ POWER +1 ถาวร' });
+  }
+  return o; }
+{ const _k = k5Skills; k5Skills = function (r, i, x) { return _k(r, i, x).concat(k5Skills3(r, i, x)); }; }
+{ const _u = k5Use; k5Use = function (r, i, x, key) {
+  const own = ['rika', 'copy', 'wave', 'dom_y', 'dom_m'].includes(key) || key.startsWith('shiki_');
+  if (!own) return _u(r, i, x, key);
+  if (!K5BYP && !k5Skills(r, i, x).some(s => s.k === key)) E('ใช้ความสามารถนี้ตอนนี้ไม่ได้');
+  const g = r.g, me = r.p[i], op = r.p[opp(r, i)];
+  if (key.startsWith('shiki_')) { const k = key.slice(6), d = K5SHK.find(q => q[0] === k); k5Pay(r, i, d[2], 'ชิกิงามิ: ' + d[1], () => { const t = k5MkTk(r, i, K5T[k]); if (!t) return log(r, '⚠ Avatar/Token เต็ม'); log(r, '🐺 เมงุมิ [ชิกิงามิ]: เรียก ' + d[1] + ' ลงสนาม'); }); }
+  else if (key === 'dom_m') { k5Pay(r, i, 6, 'กางอาณาเขต: คันโก อันเอเท', () => { k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_megumi', u: x.u }); log(r, '🌑 เมงุมิ [กางอาณาเขต: คันโก อันเอเท]: อัญเชิญ คชสาร นูเอะ กระต่าย — ชิกิงามิทุกใบ POWER +1 ถาวร');
+      r.g.q.push(() => { ['elephant', 'nue', 'rabbit'].forEach(k => k5MkTk(r, i, K5T[k])); r.p[i].av.forEach(a => { if (a.tk && K5SHIKI.has(a.id)) { a.pw = (a.pw | 0) + 1; vfx(a.u, 'burst', '+1 ถาวร', '#a855f7'); } }); }); }); }
+  else if (key === 'rika') { k5Pay(r, i, 4, 'ริกะ', () => { k5Mark(r, x, 'rk'); const t = k5MkTk(r, i, 'KT05-T04'); if (t) { fx({ k: 'k5', t: 'rika', u: t.u, from: x.u }); log(r, '💍 ยูตะ [ริกะ]: เรียกริกะลงสนาม'); } else log(r, '⚠ Token เต็ม'); }); }
+  else if (key === 'wave') { k5Pay(r, i, 2, 'คลื่นพลังไสยเวทระดับพิเศษ', () => { k5Mark(r, x, 'wv'); k5Wait(r, x, 'wv', 1); const L = k5Tg(r, i, () => true);
+      ask(r, i, { text: 'ยูตะ [คลื่นพลังไสยเวทระดับพิเศษ]: เลือกการ์ดฝ่ายตรงข้าม 2 ใบ ส่งลงนรก', opts: L, n: Math.min(2, L.length), min: Math.min(2, L.length), cb: us => { fx({ k: 'k5', t: 'wave', u: x.u, to: us }); r.g.q.push(() => { us.forEach(u => { if (find(r, u)) sendHell(r, u); }); addHold(x, 1, k5HoldU(r, x)); log(r, '🌊 ยูตะ [คลื่นพลังไสยเวทระดับพิเศษ]: ส่งการ์ด ' + us.length + ' ใบลงนรก POWER +1 (2 เทิร์น)'); }); } }); }); }
+  else if (key === 'dom_y') { k5Pay(r, i, 7, 'กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน', () => { k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_yuta', u: x.u }); const U = k5HoldU(r, x); me.av.forEach(a => { addHold(a, 2, U); vfx(a.u, 'burst', 'POWER +2', '#f472b6'); }); log(r, '💞 ยูตะ [กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน]: การ์ดฝั่งเราทุกใบ POWER +2 เป็นเวลา 2 เทิร์น'); }); }
+  else if (key === 'copy') {
+    const C = [...me.av, ...op.av].filter(c => c !== x && !c.tk && K5COPY[k5Base(c.id)]).map(c => c.u);
+    ask(r, i, { text: 'ยูตะ [คัดลอกอาคม]: เลือกการ์ดบนสนามที่จะก๊อปสกิล', opts: C, cancel: true, cb: us => { const t = find(r, us[0]); if (!t) return; const S = K5COPY[k5Base(t.c.id)];
+      ask(r, i, { text: 'เลือกสกิลที่จะก๊อปจาก ' + nmOf(t.c), choices: S.map(s => s[1]), cancel: true, cb: k => { const s = S[k]; if (!s) return; k5Mark(r, x, 'cp'); fx({ k: 'k5', t: 'copy', u: x.u, to: t.c.u }); log(r, '🪞 ยูตะ [คัดลอกอาคม]: ก๊อป [' + s[1] + '] ของ ' + nmOf(t.c));
+        r.g.q.push(() => { K5BYP = true; K5HALF = s[0].startsWith('dom'); try { k5Use(r, i, x, s[0]); } catch (e) { log(r, '⚠ ก๊อปไม่สำเร็จ: ' + (e && e.message || e)); } finally { K5BYP = false; K5HALF = false; } }); } }); } }); }
+}; }
+{ const _p = k5Pay; k5Pay = function (r, i, cost, why, cb) { if (K5HALF && cost >= 6) cost = Math.ceil(cost / 2); return _p(r, i, cost, why, cb); }; }
+
+// ---------- กางอาณาเขตขนาดย่อ (Normal Magic: อยู่ Magic Zone 2 เทิร์นของเรา ยกเลิกผลฝ่ายตรงข้าม 1 ครั้งต่อการ์ด) ----------
+MG['KT05-012'] = { run: (r, i, ctx) => { const p = r.p[i], c = ctx.card, k = p.hell.indexOf(c); if (k < 0) return; p.hell.splice(k, 1); c.k5dm = r.g.turn === i ? r.g.n + 2 : r.g.n + 3; p.mg.push(c); fx({ k: 'k5', t: 'shrink', u: c.u, mine: 1 }); vfx(null, 'burst', '🫧 กางอาณาเขตขนาดย่อ', '#a78bfa'); log(r, '🫧 กางอาณาเขตขนาดย่อ: อยู่ Magic Zone 2 เทิร์นของเรา ยกเลิกผล Magic/Avatar ฝ่ายตรงข้าม 1 ครั้งต่อการ์ด'); } };
+const k5ShrOn = (r, o) => r.p[o].mg.find(m => !m.tk && m.id === 'KT05-012' && m.k5dm != null && r.g.n <= m.k5dm);
+function k5Shr(r, i, card, c, ctx) { const o = opp(r, i), s = k5ShrOn(r, o); if (!s || c.t !== 'Magic' || c.id === 'KT05-012' || card.k5cx) return; card.k5cx = 1; ctx.cancelled = 1; fx({ k: 'k5', t: 'cancel', u: s.u }); vfx(null, 'burst', '🫧 ยกเลิก ' + c.n, '#a78bfa'); log(r, '🫧 กางอาณาเขตขนาดย่อ: ยกเลิกผล ' + c.n); }
+{ const _s = startUse; startUse = function (r, i, card, def) { try { const s = k5ShrOn(r, opp(r, i)); if (s && card && !card.k5cx && !(card.tk)) { card.k5cx = 1; fx({ k: 'k5', t: 'cancel', u: s.u }); vfx(card.u, 'aura', '🫧 ถูกยกเลิก', '#a78bfa'); log(r, '🫧 กางอาณาเขตขนาดย่อ: ยกเลิกสกิลของ ' + nmOf(card) + ' (1 ครั้งต่อการ์ด)'); return; } } catch (e) { console.error('kt5 shr', e); } return _s(r, i, card, def); }; }
+
+// ---------- ชิบูย่า (Land): ขยาย Avatar Zone · เมื่อหายไป/ถูกแทนที่ ทั้งสองฝ่ายลดเหลือ Avatar 4 ----------
+MG['KT05-013'] = { run: (r, i) => { fx({ k: 'k5', t: 'shibuya', u: 0 }); vfx(null, 'burst', '🌃 ชิบูย่า', '#a855f7'); log(r, '🌃 ชิบูย่า: ลง [ผู้ใช้คุณไสย]/[คำสาป] ได้ถึง 6 ใบ และ Token อีก 2 (รวม 8)'); } };
+MG['KT05-015'] = MG['KT05-013'];
+function k5Shrinkdown(r) {
+  r.g.q.push(() => { r.p.forEach((p, k) => { const ex = p.av.filter(a => !a.tk && !a.k5tkn).length - 4; if (ex > 0) ask(r, k, { text: 'ชิบูย่าหายไป: ส่ง Avatar ของคุณลงนรก ' + ex + ' ใบ (ให้เหลือ Avatar 4 ใบ ไม่รวม Token)', opts: p.av.filter(a => !a.tk && !a.k5tkn).map(a => a.u), n: ex, min: ex, cb: us => us.forEach(u => { if (find(r, u)) sendHell(r, u); }) }); }); log(r, '🌃 ชิบูย่าหายไป: ทั้งสองฝ่ายต้องเหลือ Avatar 4 ใบ'); }); }
+function k5LandCheck(r) { const g = r.g; if (!g) return; const L = g.land, cur = L && K5SH(L, L.o) ? L.c.u : null; if (g.k5sh && g.k5sh !== cur) { g.k5sh = null; k5Shrinkdown(r); } if (cur) g.k5sh = cur; }
+{ const _s = sweep; sweep = function (r) { _s(r); try { k5LandCheck(r); } catch (e) { console.error('kt5 land', e); } }; }
+
+// ---------- LIFE: Nah I'd win ----------
+{ const _l = kdLife; kdLife = function (r, i, id) {
+  if (id !== 'KT05-014') return _l(r, i, id);
+  const p = r.p[i], o = opp(r, i); fx({ k: 'k5', t: 'life', u: 0 }); fx({ k: 'say', id, t: "Nah, I'd win" }); vfx(null, 'burst', "🤞 Nah, I'd win", '#7dd3fc');
+  r.g.q.push(() => { const L = [...p.deck, ...p.hell.filter(c => !c.h40)].filter(c => !c.tk && c.id === 'KT05-001').map(c => c.u);
+    const go = us => { us.forEach(u => { const c = fromZone(r, i, p.deck.some(h => h.u === u) ? 'deck' : 'hell', u); if (c) { p.hand.push(c); vfx(c.u, 'rise', '+มือ', '#7dd3fc'); } }); shuf(p.deck); log(r, "🤞 Nah, I'd win: ค้นนักล่าคุณไสยระดับล่าง " + us.length + ' ใบจากเด็ค/นรกขึ้นมือ'); };
+    if (L.length) ask(r, i, { text: "Nah, I'd win: เลือกนักล่าคุณไสยระดับล่าง 2 ใบ จากเด็ค/นรก ขึ้นมือ", opts: L, n: Math.min(2, L.length), min: Math.min(2, L.length), cb: go }); else log(r, "🤞 Nah, I'd win: ไม่มีนักล่าคุณไสยระดับล่างในเด็ค/นรก");
+    r.g.q.push(() => { if (r.g.turn === o && !r.g.over) { log(r, '🛑 จบเทิร์น ' + r.p[o].name + ' ทันที'); try { passTurn1(r, o); } catch (e) { console.error('kt5 end', e); } } }); });
+  return true; }; }
+{ const _s = k4Sync; k4Sync = function (r) { _s(r); try { r.p.forEach(p => { for (let k = p.mg.length - 1; k >= 0; k--) { const c = p.mg[k]; if (c && !c.tk && c.id === 'KT05-012' && c.k5dm != null && r.g.n > c.k5dm) { p.mg.splice(k, 1); delete c.k5dm; delete c.k5cx; p.deck.push(c); shuf(p.deck); log(r, '🫧 กางอาณาเขตขนาดย่อ หมดเวลา — กลับเข้าเด็ค'); } } }); } catch (e) { console.error('kt5 sync3', e); } }; }
+/* ===== จบ KT05 ขั้น 3 ===== */
