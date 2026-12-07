@@ -320,6 +320,7 @@ const COLORLESS_GEM = [
   'SD06-006', 'SD07-005', 'SD07-010', 'BT05-013', 'CC03-025', 'BT09-010',
   'BT01-002', 'BT01-008', 'BT01-009', 'BT01-010', 'BT01-011', 'BT01-012', 'BT01-013', 'BT01-014', 'BT01-026', 'BT01-027', 'BT01-028', 'BT01-029', 'BT02-009', 'BT02-010', 'BT02-012', 'BT02-013', 'BT02-014', 'BT02-015', 'BT02-032', 'BT03-010', 'BT03-012', 'BT03-013', 'BT03-014', 'BT03-016', 'BT03-017', 'BT03-018', 'BT03-038', 'BT04-010', 'BT04-013', 'BT04-014', 'BT04-017', 'BT04-037', 'BT05-016', 'BT05-022', 'BT06-012', 'BT06-017', 'BT06-019', 'BT06-021', 'BT06-066', 'BT08-020', 'BT08-021', 'BT08-068', 'BT09-019', 'BT10-015', 'BT10-020', 'BT10-023', 'BT10-024', 'BT10-074', 'CC01-008', 'CC01-024', 'CC01-025', 'CC01-026', 'CC01-027', 'CC01-038', 'CC02-007', 'CC02-008', 'CC02-021', 'CC02-026', 'CC02-027', 'CC02-029', 'CC02-030', 'FPRO-007', 'KD03-001', 'KD03-003', 'KD03-007', 'KD03-008', 'KD03-009', 'KD03-011', 'ODY1-009', 'ODY1-017', 'ODY1-018', 'ODY1-019', 'ODY1-020', 'ODY1-021', 'ODY1-022', 'ODY1-023', 'ODY1-024', 'ODY1-025', 'ODY1-045', 'ODY1-046', 'ODY1-047', 'ODY1-048', 'ODY1-049', 'ODY1-051', 'PRMO-001', 'PRMO-006', 'PRMO-011', 'PRMO-016', 'PRMO-030', 'PRMO-034', 'PRMO-042', 'PRMO-043', 'PRMO-048', 'PRMO-055', 'PRMO-065', 'PRMO-066', 'PRMO-067', 'SD02-001', 'SD02-002', 'SD02-003', 'SD02-005', 'SD02-006', 'SD02-007', 'SD02-009', 'SD02-012', 'SD02-013', 'SD02-015', 'SD05-001', 'SD05-002', 'SD05-003', 'SD05-004', 'SD05-005', 'SD05-006', 'SD06-008', 'SD07-003', 'SD07-004', 'SD07-008', 'SD07-012', 'SD08-001', 'SD08-002', 'SD08-004', 'SL02-004',
   'BT01-015', 'BT01-016', 'BT01-017', 'BT01-018', 'BT01-019', 'BT01-020', 'BT01-021', 'BT01-030', 'BT01-031', 'BT01-032', 'BT01-033', 'BT01-034', 'BT02-017', 'BT02-019', 'BT02-020', 'BT02-021', 'BT02-022', 'BT02-023', 'BT02-024', 'BT02-025', 'BT02-026', 'BT02-027', 'BT02-028', 'BT02-034', 'BT02-035', 'BT02-036', 'BT02-037', 'BT02-038', 'BT02-039', 'BT03-019', 'BT03-020', 'BT03-026', 'BT03-027', 'BT03-029', 'BT03-030', 'BT03-031', 'BT03-032', 'BT03-033', 'BT03-034', 'BT03-040', 'BT04-019', 'BT04-024', 'BT04-025', 'BT04-026', 'BT04-027', 'BT04-029', 'BT04-030', 'BT04-033', 'BT04-034', 'BT04-035', 'BT04-039', 'BT05-028', 'BT05-030', 'BT05-032', 'BT05-033', 'BT05-040', 'BT05-041', 'BT05-043', 'BT06-022', 'BT06-025', 'BT06-026', 'BT06-034', 'BT06-035', 'BT06-040', 'BT06-070', 'BT07-027', 'BT07-028', 'BT07-035', 'BT07-040', 'BT07-041', 'BT07-042', 'BT08-023', 'BT08-029', 'BT08-039', 'BT08-047', 'BT08-069', 'BT09-026', 'BT09-034', 'BT10-030', 'BT10-036', 'BT10-043', 'BT10-045', 'BT10-047', 'BT10-048', 'BT10-050', 'CC01-012', 'CC01-016', 'CC01-020', 'CC01-028', 'CC01-029', 'CC01-030', 'CC01-031', 'CC01-032', 'CC01-033', 'CC01-034', 'CC01-039', 'CC01-041', 'CC02-012', 'CC02-014', 'CC02-016', 'CC02-018', 'CC02-032', 'CC02-033', 'CC02-034', 'CC02-035', 'CC02-038', 'KD02-001', 'KD02-002', 'KD02-003', 'KD02-004', 'KD02-005', 'KD02-006', 'KD02-007', 'KD02-008', 'KD02-009', 'KD02-010', 'KD02-011', 'KD02-012', 'KD02-013', 'KD03-002', 'KD03-004', 'KD03-006', 'ODY1-026', 'ODY1-027', 'ODY1-029', 'ODY1-030', 'ODY1-031', 'ODY1-032', 'ODY1-033', 'ODY1-034', 'ODY1-035', 'ODY1-036', 'ODY1-052', 'ODY1-053', 'ODY1-054', 'ODY1-055', 'ODY1-056', 'ODY1-057', 'ODY1-058', 'ODY1-059', 'ODY1-061', 'PRMO-002', 'PRMO-012', 'PRMO-013', 'PRMO-017', 'PRMO-020', 'PRMO-024', 'PRMO-026', 'PRMO-038', 'PRMO-046', 'PRMO-052', 'PRMO-057', 'PRMO-077', 'PRMO-079', 'PRMO-083', 'PRMO-084', 'PRMO-091', 'PRMO-106', 'SD02-004', 'SD02-014', 'SD03-001', 'SD03-002', 'SD03-003', 'SD03-004', 'SD03-005', 'SD03-006', 'SD03-007', 'SD03-008', 'SD03-009', 'SD03-010', 'SD03-011', 'SD03-013', 'SD03-014', 'SD03-015', 'SD04-001', 'SD04-002', 'SD04-003', 'SD04-004', 'SD04-005', 'SD04-007', 'SD04-009', 'SD04-010', 'SD04-011', 'SD04-013', 'SD07-001', 'SD07-002', 'SD07-009', 'SD07-020', 'SL01-002',
+  'BT10-008',
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
 const CARD_FIX = { 'CC03-025': { col: 'แดง' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
 function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
@@ -2354,7 +2355,7 @@ const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
 function resolveAtk(r, p) {
   const me = r.p[p.ai], op = r.p[opp(r, p.ai)], f = find(r, p.u);
   if (!f || f.i !== p.ai || f.z !== 'av') return log(r, 'การโจมตีถูกยกเลิก');
-  const a = f.c, an = nmOf(a); r.g.curAtk = a; r.g.curDef = p.tk === 'av' ? (op.av.find(x => x.u === p.tg) || null) : null;
+  const a = f.c, an = nmOf(a); r.g.curAtk = a; r.g.curDef = p.tk === 'av' ? (op.av.find(x => x.u === p.tg) || me.av.find(x => x.u === p.tg && x.u !== a.u) || null) : null;
   if (p.tk === 'av') { const d0 = op.av.find(x => x.u === p.tg); if (d0 && d0.id === 'SD03-002') { mill(r, opp(r, p.ai), 2, d0); addTp(d0, 1); log(r, '✨ พ่อจีจ้า POWER +1'); } }
   if (p.tk === 'av') { const d1 = op.av.find(x => x.u === p.tg); if (d1 && d1.id === 'SD05-001') { const n = tiredCnt(r); addTp(d1, n); log(r, '✨ คุณจิระ POWER +' + n); } }
   if (p.tk === 'av') { const d1 = op.av.find(x => x.u === p.tg), t41 = x => isTank(x) && (x.wr || []).some(w => w.id === 'BT05-041');
@@ -2401,7 +2402,8 @@ function resolveAtk(r, p) {
     setBt(r, { ...base, tg: 'av', dn, did: d.kd || d.id, dar: d.ar || null, pd, res });
     doPierce();
   } else {
-    const d = op.av.find(x => x.u === p.tg); if (!d) { r.g.inB = 0; return log(r, 'เป้าหาย'); }
+    const d = op.av.find(x => x.u === p.tg) || me.av.find(x => x.u === p.tg && x.u !== a.u); if (!d) { r.g.inB = 0; return log(r, 'เป้าหาย'); }
+    const dI = op.av.includes(d) ? opp(r, p.ai) : p.ai;   // เจ้าของเป้า (โทโดอาจสลับให้การ์ดฝั่งผู้โจมตีรับแทน)
     let pd = P(r, d); const dn = nmOf(d);
     if (hasEq(r, a, 'SD05-017') && d.tired) { addTp(a, 1); addTp(d, -1); pa += 1; pd = Math.max(0, pd - 1); base.pa = pa; log(r, '🔱 ปืนฉมวก: POWER +1 / เป้าหมาย -1'); }
     { const w57a = bt6Wears(r, a, 'BT06-057'), w57d = bt6Wears(r, d, 'BT06-057'); if (w57a && pd > 0) { pd -= 1; log(r, '🧘 กองถ่ายฤาษี: POWER ฝ่ายตรงข้าม -1'); } if (w57d && pa > 0) { pa -= 1; base.pa = pa; log(r, '🧘 กองถ่ายฤาษี: POWER ฝ่ายตรงข้าม -1'); } }
@@ -2441,7 +2443,7 @@ function resolveAtk(r, p) {
       const u = kl[idx];
       const inAv = () => { const q = find(r, u); return !!q && q.z === 'av'; };   // find() นับนรกด้วย → ต้องเช็กว่ายังอยู่บน Avatar Zone หรือไม่
       const wasThere = inAv();
-      kill(r, u === a.u ? p.ai : opp(r, p.ai), u);
+      kill(r, u === a.u ? p.ai : dI, u);
       const died = wasThere && !inAv();
       results.push({ u, died });
       // if guard triggered ask, next kill will run in queue after answer
@@ -11134,7 +11136,7 @@ function k5Death(r, f) {
 function k5Skills(r, i, x) {
   const g = r.g, o = [], id = k5Base(x.id), me = r.p[i], op = r.p[opp(r, i)];
   if (id === 'KT05-010') {
-    if (k5On(r, x, 'เก็บเกี่ยววิญญาณ') && k5Gem(r, i) >= 1 && op.hell.some(c => c.k5soul && !c.k5st && !c.h40)) o.push({ k: 'harvest', t: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ขโมยการ์ดที่ติดสาปซึ่งตายจากนรก เป็น Token POWER 2' });
+    if (k5On(r, x, 'เก็บเกี่ยววิญญาณ') && k5Gem(r, i) >= 1 && (op.av.some(c => c.k5c && !c.tk && !c.k5tkn && !c.k5st) || op.hell.some(c => c.k5soul && !c.k5st && !c.h40))) o.push({ k: 'harvest', t: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ดึง Avatar ฝ่ายตรงข้ามที่ติดสัญลักษณ์ [คำสาป] มาฝั่งเราเป็น Token [ร่างคำสาป] (ตัวจริงซ้อนหลังที่ Magic Zone)' });
     if (k5On(r, x, 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ') && !k5Used(r, x, 'dom') && k5Gem(r, i) >= 7 && op.av.some(a => !a.k5c)) o.push({ k: 'dom', t: '[กางอาณาเขต: จิเฮย์ เอ็นดงกะ] Cost 7 การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]' });
   }
   return o; }
@@ -11146,8 +11148,15 @@ function k5Use(r, i, x, key) {
   if (!K5BYP && !k5Skills(r, i, x).some(s => s.k === key)) E('ใช้ความสามารถนี้ตอนนี้ไม่ได้');
   const op = r.p[opp(r, i)], me = r.p[i];
   if (key === 'harvest') {
-    const L = op.hell.filter(c => c.k5soul && !c.k5st && !c.h40).map(c => c.u);
-    k5Pay(r, i, 1, 'เก็บเกี่ยววิญญาณ', () => ask(r, i, { text: 'เก็บเกี่ยววิญญาณ: เลือกการ์ดที่ติดสาปซึ่งตายแล้ว เพื่อขโมยเป็น Token POWER 2', opts: L, cb: us => { const c = op.hell.find(h => h.u === us[0]); if (!c) return; if (!k5Steal(r, i, c, opp(r, i))) log(r, '⚠ Avatar เต็ม ขโมยไม่ได้'); k5SkillCurse(r, i, x); } }));
+    const L = op.av.filter(c => c.k5c && !c.tk && !c.k5tkn && !c.k5st).map(c => c.u).concat(op.hell.filter(c => c.k5soul && !c.k5st && !c.h40).map(c => c.u));
+    k5Pay(r, i, 1, 'เก็บเกี่ยววิญญาณ', () => ask(r, i, { text: 'เก็บเกี่ยววิญญาณ: เลือกการ์ดฝ่ายตรงข้ามที่ติดสัญลักษณ์ [คำสาป] ดึงมาฝั่งเราเป็น Token [ร่างคำสาป] (ตัวจริงซ้อนอยู่หลังที่ Magic Zone · คงสกิลและโซ่)', opts: L, cb: us => {
+      const c = op.av.find(h => h.u === us[0]) || op.hell.find(h => h.u === us[0]); if (!c) return;
+      if (op.av.includes(c)) {   // ตัวที่ยังอยู่บนสนาม: ต้องมีที่ว่างก่อน แล้วค่อยดึงออกจากสนามฝั่งนั้น
+        if (!canPlaceAv(r, i, k5Clone(c))) { log(r, '⚠ Avatar เต็ม ดึงไม่ได้'); return; }
+        take(r, c.u);
+      }
+      if (!k5Steal(r, i, c, opp(r, i))) log(r, '⚠ Avatar เต็ม ดึงไม่ได้');
+      k5SkillCurse(r, i, x); } }));
   } else if (key === 'dom') {
     k5Pay(r, i, 7, 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ', () => {
       k5Mark(r, x, 'dom'); fx({ k: 'k5', t: 'dom_mahito', u: x.u }); vfx(x.u, 'burst', '自閉円頓裹', '#a855f7'); log(r, '🌌 มาฮิโตะ [กางอาณาเขต: จิเฮย์ เอ็นดงกะ]: การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]');
@@ -11268,7 +11277,7 @@ MG['KT05-006'] = { mod: 1 };
 { const _a = k3Atk; k3Atk = function (r, i, a, tg, tk) {
   _a(r, i, a, tg, tk);
   try { if (k5Is(a, 'KT05-003') && k5On(r, a, 'ผ่า/แบ่งแยก')) { const L = k5Tg(r, i, c => P(r, c) <= P(r, a));
-      if (L.length) ask(r, i, { text: 'สุคุนะ [ผ่า/แบ่งแยก]: เลือกการ์ดฝั่งตรงข้ามที่ POWER ไม่เกินใบนี้ ส่งลงนรก 1 ใบ', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; fx({ k: 'k5', t: 'slash', u: t.c.u, from: a.u }); sendHell(r, t.c.u); log(r, '🗡 สุคุนะ [ผ่า/แบ่งแยก]: ส่ง ' + nmOf(t.c) + ' ลงนรก'); } }); } } catch (e) { console.error('kt5 sukuna', e); } }; }
+      if (L.length) ask(r, i, { text: 'สุคุนะ [ผ่า/แบ่งแยก]: เลือกการ์ดฝั่งตรงข้ามที่ POWER ไม่เกินใบนี้ ส่งลงนรก 1 ใบ', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; fx({ k: 'k5', t: 'cleave', u: t.c.u, from: a.u, id: t.c.kd || t.c.id, ar: t.c.ar || null }); sendHell(r, t.c.u); log(r, '🗡 สุคุนะ [ผ่า/แบ่งแยก]: ส่ง ' + nmOf(t.c) + ' ลงนรก'); } }); } } catch (e) { console.error('kt5 sukuna', e); } }; }
 
 // ---------- หลังการต่อสู้: ยูจิ หมัดพริบตาเดียว · ดาบฟันวิญญาณตัดมือ ----------
 function k5After2(r, p, a, d, res) {
@@ -11293,11 +11302,11 @@ function k5Possess(r, f) {
 { const _d = deathFx; deathFx = function (r, f, nf, s55) { _d(r, f, nf, s55); try { k5Possess(r, f); } catch (e) { console.error('kt5 possess', e); } }; }
 
 // ---------- โทโด [บูคี วูโด] (React ตอนการ์ดฝั่งเราถูกโจมตี) ----------
-function k5AoiOK(r, w, a) { const p = r.g.pend; return !!p && p.k === 'atk' && p.tk === 'av' && p.who === w && k5Is(a, 'KT05-008') && k5On(r, a, 'บูคี วูโด') && !k5Cant(r, a) && a.k5ao !== r.g.n && r.p[w].av.some(x => x.u !== p.tg); }
+function k5AoiOK(r, w, a) { const p = r.g.pend; return !!p && p.k === 'atk' && p.tk === 'av' && p.who === w && k5Is(a, 'KT05-008') && k5On(r, a, 'บูคี วูโด') && !k5Cant(r, a) && a.k5ao !== r.g.n && r.p.some(q => q.av.some(x => x.u !== p.tg && x.u !== p.u)); }
 function k5Aoi(r, i, f) {
   const g = r.g, p0 = g.pend; if (!k5AoiOK(r, i, f.c)) E('ใช้ไม่ได้');
-  const L = r.p[i].av.filter(x => x.u !== p0.tg).map(x => x.u); f.c.k5ao = g.n;
-  ask(r, i, { text: 'โทโด [บูคี วูโด]: เลือกการ์ดฝั่งเรา 1 ใบ ให้รับการโจมตีแทน (ไม่เสีย Cost)', opts: L, cancel: true, onCancel: () => { f.c.k5ao = null; }, cb: us => { const t = find(r, us[0]); if (!t || !g.pend) return; fx({ k: 'k5', t: 'clap', u: f.c.u, to: t.c.u, from: p0.tg }); g.pend.tg = t.c.u; g.pend.tk = 'av'; vfx(t.c.u, 'burst', '👏 บูคี วูโด! รับแทน', '#a78bfa'); log(r, '👏 โทโด [บูคี วูโด]: สลับให้ ' + nmOf(t.c) + ' รับการโจมตีแทน'); } });
+  const L = r.p.flatMap(q => q.av).filter(x => x.u !== p0.tg && x.u !== p0.u).map(x => x.u); f.c.k5ao = g.n;
+  ask(r, i, { text: 'โทโด [บูคี วูโด]: เลือกการ์ดบนสนาม 1 ใบ (ฝั่งเราหรือฝั่งตรงข้ามก็ได้) ให้รับการโจมตีแทน (ไม่เสีย Cost)', opts: L, cancel: true, onCancel: () => { f.c.k5ao = null; }, cb: us => { const t = find(r, us[0]); if (!t || !g.pend) return; fx({ k: 'k5', t: 'clap', u: f.c.u, to: t.c.u, from: p0.tg }); g.pend.tg = t.c.u; g.pend.tk = 'av'; vfx(t.c.u, 'burst', '👏 บูคี วูโด! รับแทน', '#a78bfa'); log(r, '👏 โทโด [บูคี วูโด]: สลับให้ ' + nmOf(t.c) + ' รับการโจมตีแทน'); } });
 }
 
 // ---------- ซิงก์: สถานะหมดอายุ ----------
@@ -11421,7 +11430,7 @@ const K5LBL = {
   copy: '[คัดลอกอาคม] ก๊อปสกิลของการ์ดบนสนาม 1 ใบ ข้ามเงื่อนไขการใช้ (กางอาณาเขตจ่ายครึ่ง Cost)',
   wave: '[คลื่นพลังไสยเวทระดับพิเศษ] มีริกะ + จ่าย 2 GEM: ส่งการ์ดฝ่ายตรงข้าม 2 ใบลงนรก POWER +1 (2 เทิร์น) แล้วติด [รอ] 1 เทิร์น',
   dom_y: '[กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน] Cost 7: การ์ดฝั่งเราทุกใบ POWER +2 เป็นเวลา 2 เทิร์นของเรา',
-  harvest: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ขโมยการ์ดที่ติดสาปซึ่งตายจากนรก เป็น Token POWER 2',
+  harvest: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ดึง Avatar ฝ่ายตรงข้ามที่ติดสัญลักษณ์ [คำสาป] มาฝั่งเราเป็น Token [ร่างคำสาป] (ตัวจริงซ้อนหลังที่ Magic Zone)',
   dom: '[กางอาณาเขต: จิเฮย์ เอ็นดงกะ] Cost 7 การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]',
   shiki_rabbit: '[ชิกิงามิ] จ่าย 1 GEM เรียก กระต่าย', shiki_nue: '[ชิกิงามิ] จ่าย 2 GEM เรียก นูเอะ (นก)', shiki_elephant: '[ชิกิงามิ] จ่าย 3 GEM เรียก คชสาร (ช้าง)',
   shiki_dog: '[ชิกิงามิ] จ่าย 3 GEM เรียก สุนัขศักดิ์สิทธิ์ (หมา)', shiki_maho: '[ชิกิงามิ] จ่าย 8 GEM เรียก มโหรากา',
@@ -11445,7 +11454,7 @@ function k5Why(r, i, x, key) {   // เหตุผลที่สกิลน�
       case 'copy': return 'ไม่มีการ์ดบนสนามที่มีสกิลให้ก๊อป';
       case 'wave': return k5Rika(r, i) ? 'ไม่มีเป้าหมาย' : 'ต้องมี ริกะ บนสนาม';
       case 'dom_y': return 'ต้องมี ริกะ บนสนาม';
-      case 'harvest': return 'ไม่มีการ์ดที่ติดสาปซึ่งตายแล้วในนรกฝ่ายตรงข้าม';
+      case 'harvest': return 'ไม่มี Avatar ฝ่ายตรงข้ามที่ติดสัญลักษณ์ [คำสาป]';
       case 'dom': return 'ไม่มี Avatar ฝ่ายตรงข้ามที่ยังไม่ติดคำสาป';
       case 'shiki_maho': return me.av.some(a => a.tk && a.id === 'KT05-T03') ? 'มี มโหรากา อยู่บนสนามแล้ว' : 'Avatar/Token เต็ม';
       case 'dom_m': return 'Avatar/Token เต็ม';
