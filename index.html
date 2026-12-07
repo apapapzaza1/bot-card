@@ -984,6 +984,29 @@ body.mpg #mid{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
 .k5y .k5tx b{background:linear-gradient(#fff,#f9a8d4 55%,#9d174d)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 0 18px #ec4899) drop-shadow(0 4px 0 #000a)!important}.k5y .k5tx i{color:#fce7f3!important;text-shadow:0 0 16px #ec4899!important}
 .k5lf{animation:k5in .5s ease-out .1s forwards,k5out .5s ease-in 1.9s forwards!important}.k5lf b{background:linear-gradient(#fff,#7dd3fc 60%,#0369a1)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 0 18px #38bdf8)!important}.k5lf i{color:#e0f2fe!important}
 </style>
+<style id="k5ui">
+/* ===== KT05 UI รอบ 4: ปุ่มสกิลกะทัดรัด · ร่างคำสาป · ป้ายกดดูได้ · อนิเมชันโทโด ===== */
+#bar .bm .skw{display:grid;grid-template-columns:repeat(var(--skc,1),minmax(0,1fr));gap:4px;width:100%;flex:0 0 100%;max-height:36vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-self:stretch;pointer-events:auto}
+#bar .bm .skw button.skb{min-height:0!important;height:auto!important;margin:0!important;padding:4px 7px!important;font-size:var(--skf,.9em)!important;line-height:1.15!important;text-align:left!important;white-space:normal!important;border-radius:10px!important;display:block!important;min-width:0;overflow:hidden;box-shadow:0 2px 0 #0005!important}
+#bar .skw button.skb b{display:block;font-weight:800}
+#bar .skw button.skb small{display:-webkit-box;-webkit-line-clamp:var(--skl,2);-webkit-box-orient:vertical;overflow:hidden;font-size:.82em;font-weight:500;opacity:.92;margin-top:1px}
+#bar .skw button.skb em{display:block;font-style:normal;font-size:.8em;font-weight:700;color:#fecaca;margin-top:1px}
+#bar .skw button.skb.skoff{background:#3f3f4b!important;border-color:#71717a!important;color:#d4d4d8!important;opacity:.8;filter:grayscale(.55)}
+#bar .skw button.skb.skoff em{color:#fca5a5}
+#mid .c.k5ct{background:radial-gradient(circle at 50% 28%,#5b21b6,#1e1b4b 68%,#0b0620)!important;border:1px solid #c084fc;box-shadow:0 0 0 2px #7e22ce,0 0 14px #a855f7aa}
+#mid .c.k5ct .k5ft{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;pointer-events:none;padding:4px}
+#mid .c.k5ct .k5ft span{font:900 2.4em/1 serif;color:#f5d0fe;text-shadow:0 0 10px #a855f7,0 0 3px #000}
+#mid .c.k5ct .k5ft b{font-size:.7em;color:#f3e8ff;letter-spacing:.03em;display:block}
+#mid .c.k5ct .k5ft small{font-size:.6em;color:#d8b4fe;line-height:1.15;max-width:94%;overflow:hidden;display:block}
+#mid .c .k5b.cs,#mid .c .k5b.ch,#mid .c .k5b.ms,#mid .c .k5b.sl,#mid .c .k5b.tk{pointer-events:auto!important;cursor:pointer}
+#k5pop{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:100001;max-width:min(88vw,380px);background:#1e1b4bf5;border:2px solid #a855f7;color:#f5f3ff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 40px #000c;font:600 .95em/1.45 sans-serif;white-space:pre-line}
+#k5pop b{display:block;font-size:1.05em;margin-bottom:4px;color:#f0abfc}
+#k5pop small{display:block;opacity:.7;margin-top:8px;font-size:.8em}
+.k5aoi .k5tx{top:30%;animation:k5in .35s ease-out .3s forwards,k5out .45s ease-in 2.15s forwards!important}
+.k5aoi .k5tx b{background:linear-gradient(#fff,#fde68a 55%,#b45309)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 0 16px #f59e0b) drop-shadow(0 4px 0 #000a)!important}
+.k5aoi .k5tx i{color:#fef3c7!important;text-shadow:0 0 14px #f59e0b,0 0 4px #000!important}
+</style>
+
 <div id="bg"></div><footer>แฟนเมด ไม่เกี่ยวข้องกับ บจก. พสุโลล / ไลอ้อน เฮ้าส์ ลิขสิทธิ์การ์ดเป็นของเจ้าของเดิม</footer>
 <div id="auth" class="scr"><div class="ac"><h2>BOT<small>(FANMADE) CARD</small></h2><label>ชื่อผู้ใช้<input id="aname" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="ชื่อผู้ใช้ (ห้ามซ้ำ)"></label><label>รหัสผ่าน<input id="apass" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" onkeydown="event.key=='Enter'&&doAuth('login')"></label><div class="ab2"><button class="pri" onclick="doAuth('login')">ล็อกอิน</button><button onclick="doAuth('reg')">สมัครสมาชิก</button></div><button class="ghost" onclick="st()">⚙ ตั้งค่า</button><p>สมัครใหม่รับการ์ด Starter SD01–03 ฟรี</p></div></div>
 <div id="ld" class="scr" hidden><h2 style="text-align:center">กำลังเข้าสู่ระบบ…</h2><p style="text-align:center"><button onclick="cfg.tok='';ap();location.reload()">ใช้บัญชีอื่น</button></p></div>
@@ -1835,7 +1858,7 @@ const gemSum=f=>{const c=info(f.x);return (S.me.hg|0)+S.me.hand.reduce((a,y)=>{i
 const gemMsg=f=>'Gem ในมือไม่พอ ('+gemSum(f)+'/'+info(f.x).c+')';
 const supOK=x=>!x.tired&&!x.tk&&(/สามัคคี/.test(info(x).e||'')||x.sg)&&x.u!=atk;
 const can=(x,z,o)=>(S.ask&&S.ask.mine&&!S.ask.rx&&S.ask.opts.includes(x.u))||(mode=='atk'&&o&&(z=='av'||z=='co'))||(mode=='atk'&&!o&&z=='av'&&supOK(x))||(mode=='pay'&&z=='hand'&&x.u!=sel);
-const cd=(x,z,o,ex)=>{const wv=z=='av'&&x.wn&&x.wn.length?x.wn:[],eq=ex||[],c=info(x),a=x.tk?(/^(SD09-026|BT12-076|KT05-T\d+)$/.test(x.id)?art(x.id):''):art(x.kd||x.id,x.ar),p=c.p!=null?(x.cp!=null?x.cp:c.p+(x.pw||0)):'',gl=!o&&x.gl&&z!='hand'&&z!='hell'&&!can(x,z,o);return`<div class="c${a?' im':''}${x.tired?' z':''}${z=='av'&&x.k5c?' k5cs':''}${wv.length||eq.length?' wz':''}${z=='wr'?' wrc':''}${sel==x.u?' sel':''}${z=='hand'&&NEW.has(x.u)?' nw':''}${pay.includes(x.u)||akSel.includes(x.u)||supl.includes(x.u)?' pay':''}${can(x,z,o)?' can':''}${gl?' gl':''}" data-u="${x.u}" data-z="${z}" data-o="${o?1:0}" data-at="${x.at||''}" style="--k:${KC[c.col]||'#999'};${gl?'--gk:'+(KC[c.col]||'#fde047')+';':''}${a}${wv.length?';margin-right:calc(var(--w)*'+(.1*wv.length).toFixed(2)+')':''}${eq.length?';margin-left:calc(var(--w)*'+(.5).toFixed(2)+')':''}">${eq.map(([y,oo,zz],k)=>`<div class="c im eqc" title="${esc(info(y).n)}" data-u="${y.u}" data-z="${zz||'mg'}" data-o="${oo}" style="--n:${k+1};z-index:${-20-k};${art(y.kd||y.id,y.ar)}"></div>`).join('')}${wv.map((id,k)=>{const w=(x.wl||[])[k]||{};return`<i class="wc" style="--n:${k+1};z-index:${-1-k};${art(w.kd||id,w.ar)}"></i>`}).join('')}${a?'':`<b>${esc(c.n)}</b><i>${c.t=='Magic'?'':c.c??''}${c.g?'◆'+c.g:''}</i>`}${p!==''?`<s class="p ${p>c.p?'up':p<c.p?'dn':''}" data-k="${x.u}">${p}</s>`:''}${gb(x,z)}${x.wn&&x.wn.length?`<u class="wb">🪖${x.wn.length}</u>`:''}${z=='av'&&((x.fc&&x.fc.length)||(x.un&&x.un.length))?`<u class="kxb">${x.fc&&x.fc.length?'👥 '+x.fc.length+'/4':''}${x.un&&x.un.length?' 🔄'+x.un.length:''}</u>`:''}${z=='av'&&x.k4r!=null?`<u class="rjb" data-u="${x.u}" data-v="${x.k4r}">✦${x.k4r}</u>`:''}${z=='av'&&((x.k4l&&x.k4l.length)||(x.k4s&&x.k4s.length))?`<u class="lkb">🔗${(x.k4l||x.k4s).length>1?'×'+(x.k4l||x.k4s).length:''}</u>`:''}${z=='av'&&x.k4d?'<u class="lkb dn">🔗✖ หลุด</u>':''}${z=='av'&&x.k5c?'<u class="k5b cs" title="ติดคำสาป · POWER -1">呪</u>':''}${z=='av'&&x.k5ch?'<u class="k5b ch" title="'+esc(x.k5ch.line||'')+'">⛓</u>':''}${z=='av'&&x.k5m?'<u class="k5b ms" title="ความชำนาญ">✴'+x.k5m+'</u>':''}${z=='av'&&x.k5tkn?'<u class="k5b tk">ร่างคำสาป</u>':''}${z=='av'&&x.k5sl?'<u class="k5b sl">⏸ '+esc(x.k5sl.nm)+'</u>':''}${x.ab?'<u class="ab">⚡</u>':''}</div>`};
+const cd=(x,z,o,ex)=>{const k5t=z=='av'&&x.k5tkn&&x.k5orig,wv=k5t?[x.k5orig.id]:z=='av'&&x.wn&&x.wn.length?x.wn:[],eq=ex||[],c=info(x),a=x.tk?(/^(SD09-026|BT12-076|KT05-T\d+)$/.test(x.id)?art(x.id):''):k5t?'':art(x.kd||x.id,x.ar),p=c.p!=null?(x.cp!=null?x.cp:c.p+(x.pw||0)):'',gl=!o&&x.gl&&z!='hand'&&z!='hell'&&!can(x,z,o);return`<div class="c${a?' im':''}${x.tired?' z':''}${z=='av'&&x.k5c?' k5cs':''}${k5t?' k5ct':''}${wv.length||eq.length?' wz':''}${z=='wr'?' wrc':''}${sel==x.u?' sel':''}${z=='hand'&&NEW.has(x.u)?' nw':''}${pay.includes(x.u)||akSel.includes(x.u)||supl.includes(x.u)?' pay':''}${can(x,z,o)?' can':''}${gl?' gl':''}" data-u="${x.u}" data-z="${z}" data-o="${o?1:0}" data-at="${x.at||''}" style="--k:${KC[c.col]||'#999'};${gl?'--gk:'+(KC[c.col]||'#fde047')+';':''}${a}${wv.length?';margin-right:calc(var(--w)*'+(.1*wv.length).toFixed(2)+')':''}${eq.length?';margin-left:calc(var(--w)*'+(.5).toFixed(2)+')':''}">${eq.map(([y,oo,zz],k)=>`<div class="c im eqc" title="${esc(info(y).n)}" data-u="${y.u}" data-z="${zz||'mg'}" data-o="${oo}" style="--n:${k+1};z-index:${-20-k};${art(y.kd||y.id,y.ar)}"></div>`).join('')}${wv.map((id,k)=>{const w=(k5t?[x.k5orig]:(x.wl||[]))[k]||{};return`<i class="wc" style="--n:${k+1};z-index:${-1-k};${art(w.kd||id,w.ar)}"></i>`}).join('')}${k5t?`<div class="k5ft"><span>呪</span><b>ร่างคำสาป</b><small>${esc(c.n)}</small></div>`:a?'':`<b>${esc(c.n)}</b><i>${c.t=='Magic'?'':c.c??''}${c.g?'◆'+c.g:''}</i>`}${p!==''?`<s class="p ${p>c.p?'up':p<c.p?'dn':''}" data-k="${x.u}">${p}</s>`:''}${gb(x,z)}${x.wn&&x.wn.length?`<u class="wb">🪖${x.wn.length}</u>`:''}${z=='av'&&((x.fc&&x.fc.length)||(x.un&&x.un.length))?`<u class="kxb">${x.fc&&x.fc.length?'👥 '+x.fc.length+'/4':''}${x.un&&x.un.length?' 🔄'+x.un.length:''}</u>`:''}${z=='av'&&x.k4r!=null?`<u class="rjb" data-u="${x.u}" data-v="${x.k4r}">✦${x.k4r}</u>`:''}${z=='av'&&((x.k4l&&x.k4l.length)||(x.k4s&&x.k4s.length))?`<u class="lkb">🔗${(x.k4l||x.k4s).length>1?'×'+(x.k4l||x.k4s).length:''}</u>`:''}${z=='av'&&x.k4d?'<u class="lkb dn">🔗✖ หลุด</u>':''}${z=='av'&&x.k5c?'<u class="k5b cs" title="ติดคำสาป · POWER -1">呪</u>':''}${z=='av'&&x.k5ch?'<u class="k5b ch" title="'+esc(x.k5ch.line||'')+'">⛓</u>':''}${z=='av'&&x.k5m?'<u class="k5b ms" title="ความชำนาญ">✴'+x.k5m+'</u>':''}${z=='av'&&x.k5tkn?'<u class="k5b tk">ร่างคำสาป</u>':''}${z=='av'&&x.k5sl?'<u class="k5b sl">⏸ '+esc(x.k5sl.nm)+'</u>':''}${x.ab?'<u class="ab">⚡</u>':''}</div>`};
 const wrOf=p=>p.av.flatMap(h=>(h.wl||[]).map(w=>({...w,at:h.u,wz:1,ab:(w.sk&&w.sk.length)?1:0})));
 const fcOf=p=>p.av.flatMap(h=>(h.fc||[]).map(q=>({...q,at:h.u,fan:1,ab:0})));const mgCards=(a,o,F)=>{const H=[];a.filter(x=>x.at).concat(F||[]).forEach(x=>{let g=H.find(q=>q.at==x.at);if(!g)H.push(g={at:x.at,L:[]});g.L.push(x)});const zOf=x=>x.fan||x.wz?'wr':'mg';return a.filter(x=>!x.at).map(x=>cd(x,'mg',o)).join('')+H.map(g=>{const L=g.L;if(L.length<2)return cd(L[0],zOf(L[0]),o);return cd(L[0],zOf(L[0]),o,L.slice(1,6).map(y=>[y,o?1:0,zOf(y)]))}).join('')};   /* การ์ดที่ติด/สวมใส่ที่ตัวเดียวกัน = ซ้อนเป็นใบเดียว เห็นขอบใบอื่นด้านหลัง · แตะเพื่อเลื่อนดู */
 const row=(a,z,o,p)=>`<div class="r zr mz z-${z}" data-l="${ZL[z]}" data-s="${ZS[z]}">${z=='mg'?mgCards(a,o,p?[...fcOf(p),...wrOf(p)]:[]):a.map(x=>cd(x,z,o)).join('')}</div>`;
@@ -1973,7 +1996,7 @@ function skBtns(f,add){const x=f.x;
 if(f.z=='wr'){const a=x.sk||[];a.forEach((s,i)=>add((a.length>1?'⚡ สกิล '+(i+1)+': ':'⚡ ')+s.t,()=>send({t:'xuse',u:x.u,k:s.k})));return}
 const main=(x.ab==2&&!S.pend&&!S.ask&&(S.me.av.some(a=>a.u==x.u)||S.me.hand.some(a=>a.u==x.u)))||(x.ab&&S.mine&&(S.phase=='main'||S.phase=='end')&&!S.pend&&!S.ask),xs=(f.z=='av'&&x.xs)||[],n=(main?1:0)+xs.length;
 if(main)add(n>1?'⚡ สกิล 1':'⚡ ใช้ความสามารถ',()=>send({t:'use',u:x.u}));
-xs.forEach((s,i)=>add('⚡ สกิล '+((main?1:0)+i+1)+': '+s.t,()=>send({t:'xuse',u:x.u,k:s.k})))}
+xs.forEach((s,i)=>{const nm=(s.t.match(/^\[[^\]]+\]/)||[''])[0],ds=nm?s.t.slice(nm.length).replace(/^[\s:]+/,''):s.t,hd='⚡ '+((main?1:0)+i+1)+(nm?' '+nm:'');add('⚡ สกิล '+((main?1:0)+i+1)+': '+s.t+(s.off?'  🔒 '+s.off:''),s.off?()=>toast('🔒 '+s.off):()=>send({t:'xuse',u:x.u,k:s.k}),!!s.off,{h:'<b>'+esc(hd)+'</b>'+(ds?'<small>'+esc(ds)+'</small>':'')+(s.off?'<em>🔒 '+esc(s.off)+'</em>':''),off:!!s.off,tt:s.t})})}
 let pinCur=0;function pinNav(d){const f=pinCur&&find(pinCur);if(!f)return;const L=dtList(f);if(!L)return;const k=L.indexOf(pinCur);pinCard({dataset:{u:String(L[(k+d+L.length)%L.length])}})}
 {let sx=0,sy=0;const e=$('zm');e.addEventListener('touchstart',t=>{sx=t.touches[0].clientX;sy=t.touches[0].clientY},{passive:true});e.addEventListener('touchend',t=>{if(e.hidden||!pinCur)return;const c=t.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)pinNav(dx<0?1:-1)},{passive:true})}
 function pinCard(c){let id,r;if(c.dataset.cid){id=c.dataset.cid}else{const f=find(+c.dataset.u);if(!f)return false;id=f.x.kd||f.x.id;r=f.x.ar}if(!C[id])return false;zoom(id,0,r);zoom.g=1;const z=$('zm'),h=document.createElement('div');h.className='zh';h.textContent='เลื่อนอ่านได้ · แตะที่ว่างเพื่อปิด';z.append(h);pinCur=0;{const f3=c.dataset.u?find(+c.dataset.u):null,L3=f3?dtList(f3):null;if(L3){const u3=+c.dataset.u,k3=L3.indexOf(u3);pinCur=u3;const nb=document.createElement('div');nb.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;z-index:3';const mb=(t,d)=>{const b=document.createElement('button');b.className='atkb';b.textContent=t;b.style.cssText='padding:6px 16px';b.onclick=ev=>{ev.stopPropagation();pinNav(d)};b.onpointerup=ev=>ev.stopPropagation();return b};const sp=document.createElement('span');sp.style.cssText='font-weight:800;font-size:.9em;color:#fff;background:#000a;border-radius:8px;padding:4px 8px';sp.textContent=(k3==0?'ตัวการ์ด':dtKind(u3))+' ('+(k3+1)+'/'+L3.length+') · เลื่อนซ้าย-ขวา';nb.append(mb('◀',-1),sp,mb('▶',1));z.append(nb)}}{const f2=c.dataset.u?find(+c.dataset.u):null;if(f2&&!f2.o){const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:center;margin:8px auto 0;position:sticky;bottom:0';const mk=(t,fn,dis)=>{const b=document.createElement('button');b.className='atkb';b.textContent=t;b.style.cssText='padding:10px 18px;font-size:1em';b.disabled=!!dis;b.onclick=ev=>{ev.stopPropagation();zoom.g=0;z.hidden=true;fn()};b.onpointerup=ev=>ev.stopPropagation();row.append(b)};
@@ -2024,7 +2047,7 @@ if(mode=='atk'){const ok=lifeT();BM.insertAdjacentHTML('beforeend','<div class="
 if(mode){return A('ยกเลิก',()=>{mode=null;pay=[];supl=[];render()})}
 if(f&&!f.o){if(f.z=='hand'){if(c.t=='Avatar'||c.t=='Construct')A(c.t=='Avatar'?'อัญเชิญ':'ก่อสร้าง',()=>{tuckU=0;if(c.c&&gemSum(f)<c.c&&!xpCanPre(f))return toast(gemMsg(f));c.c?(mode='pay',pay=[],xp=[],render()):send({t:c.t=='Avatar'?'summon':'build',u:sel,pay:[]})});kxBtns(f,(t,fn)=>{A(t,fn).className='atkb'});
 if(c.t=='Magic')A('ร่าย',()=>send({t:'cast',u:sel}));if((f.x.ab==2&&!S.pend&&!S.ask&&(S.me.av.some(a=>a.u==f.x.u)||S.me.hand.some(a=>a.u==f.x.u))||f.x.ab&&S.mine&&(S.phase=='main'||S.phase=='end'||S.phase=='battle')&&!S.pend&&!S.ask))A('⚡ ใช้ความสามารถ',()=>send({t:'use',u:sel})).className='atkb'}
-else{skBtns(f,(t,fn)=>{A(t,fn).className='atkb'});kxBtns(f,(t,fn)=>{A(t,fn).className='atkb'});if(f.z=='av'&&(S.phase=='battle'||S.phase=='main'&&S.tn>0)&&S.mine&&!S.pend){const e=A(f.x.tired?'💤 นอนอยู่ โจมตีไม่ได้':'⚔ โจมตี',()=>{atk=sel;mode='atk';supl=[];render();sgShow(atk,()=>render())});e.disabled=!!f.x.tired;e.className='atkb'}}}
+else{const SW=document.createElement('div');SW.className='skw';BM.append(SW);skBtns(f,(t,fn,dis,o)=>{const e=A(t,fn,SW);e.className='atkb skb'+(o&&o.off?' skoff':'');if(o){e.innerHTML=o.h;e.title=o.tt||''}return e});{const n=SW.children.length;if(!n)SW.remove();else{SW.dataset.n=n;SW.style.setProperty('--skc',n>=3?2:1);SW.style.setProperty('--skl',n<=4?2:1);SW.style.setProperty('--skf',(n<=2?.95:n<=4?.86:n<=6?.78:.72)+'em')}}kxBtns(f,(t,fn)=>{A(t,fn).className='atkb'});if(f.z=='av'&&(S.phase=='battle'||S.phase=='main'&&S.tn>0)&&S.mine&&!S.pend){const e=A(f.x.tired?'💤 นอนอยู่ โจมตีไม่ได้':'⚔ โจมตี',()=>{atk=sel;mode='atk';supl=[];render();sgShow(atk,()=>render())});e.disabled=!!f.x.tired;e.className='atkb'}}}
 if(S.mine){const fin=()=>{if(S.me.hand.length>7){DISC=1;pay=[];render()}else send({t:'next',fin:1})};
 if(S.phase=='main'&&S.tn>0&&!S.pend){A('⚔ Battle',()=>send({t:'next'}),BR).className='btlb';A('จบเทิร์น',fin,BR).className='endb sm'}
 else A('จบเทิร์น',fin,BR).className='endb'}}
@@ -2340,4 +2363,45 @@ life(f){const ms=2400,L=layer(ms,'life');L.d.classList.add('k5dom');const tx=doc
 });
 })();
 
+</script>
+
+<script id="k5ui-js">
+/* ===== KT05 UI รอบ 4: แตะป้าย 呪/⛓/✴/⏸ ดูรายละเอียด · อนิเมชัน โทโด [บูคี วูโด] ===== */
+(function(){
+const MT=['','POWER +1','กันสกิล Avatar ฝ่ายตรงข้าม','กันผล Magic ฝ่ายตรงข้าม','การ์ดฝั่งเราทุกใบ POWER +1'];
+function pop(h){let e=document.getElementById('k5pop');if(!e){e=document.createElement('div');e.id='k5pop';document.body.appendChild(e);e.addEventListener('click',ev=>{ev.stopPropagation();e.remove()})}
+ e.innerHTML=h+'<small>แตะเพื่อปิด</small>';clearTimeout(pop.t);pop.t=setTimeout(()=>{const q=document.getElementById('k5pop');q&&q.remove()},7000)}
+const E=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+document.addEventListener('click',ev=>{
+ const b=ev.target&&ev.target.closest&&ev.target.closest('#mid .k5b');if(!b)return;
+ const c=b.closest('.c[data-u]');let f=null;try{f=c&&find(+c.dataset.u)}catch(e){}if(!f||!f.x)return;
+ ev.stopPropagation();ev.preventDefault();const x=f.x;let h='';
+ if(b.classList.contains('cs')){const who=x.k5c&&S&&x.k5c.o===S.i?'ฝั่งเรา':'ฝั่งผู้ใส่คำสาป';
+  h='<b>呪 ติดคำสาป</b>POWER -1\nถ้าการ์ดใบนี้ตายหรือออกจากสนาม จะย้ายไปอยู่'+who+'เป็น Token [ร่างคำสาป] โดยตัวจริงซ้อนอยู่หลัง Token ที่ Magic Zone'}
+ else if(b.classList.contains('ch')){const k=x.k5ch||{};
+  h='<b>⛓ ติดโซ่</b>สกิลที่ถูกล็อก: '+E(k.line||'-')+'\n'+(k.kind=='use'?'เป็นสกิลสั่งใช้ — ใช้ไม่ได้จนกว่าโซ่จะหมดอายุ':'เป็นความสามารถอัตโนมัติ/ต่อเนื่อง — ถูกปิดจนกว่าโซ่จะหมดอายุ')+'\n(โซ่อยู่นาน 2 เทิร์นของเจ้าของการ์ด)'}
+ else if(b.classList.contains('ms')){const n=x.k5m|0;h='<b>✴ ความชำนาญ ขั้น '+n+'</b>'+[1,2,3,4].map(i=>(i<=n?'✔ ':'▫ ')+'ขั้น '+i+': '+MT[i]).join('\n')}
+ else if(b.classList.contains('sl')){h='<b>⏸ ติด ['+E(x.k5sl&&x.k5sl.nm)+']</b>โจมตีและใช้สกิลไม่ได้จนกว่าสถานะจะหมดอายุ'}
+ else if(b.classList.contains('tk')){h='<b>👻 ร่างคำสาป</b>Token POWER 2 คงสกิลและโซ่ของการ์ดเดิม\nการ์ดตัวจริงซ้อนอยู่หลัง Token (ดูได้ที่ Magic Zone)\nถ้า Token ถูกทำลาย ตัวจริงจะกลับนรกของเจ้าของเดิม'}
+ if(h)pop(h)},true);
+
+function aoi(){const H=window.K5H,F=window.K5FX;if(!H||!F)return false;const {layer,run,where,kanji,shk,C,E3,P2}=H;
+ F.clap=function(f){
+  const P=where(f.u),T=where(f.to),O=where(f.from),ms=2700,L=layer(ms,'aoi');L.d.classList.add('k5aoi');
+  const tx=document.createElement('div');tx.className='k5tx';tx.innerHTML='<b>BOOGIE WOOGIE</b><i>不義遊戯</i><small>โทโด อาโออิ — ตบมือสลับตำแหน่ง</small>';L.d.appendChild(tx);
+  setTimeout(()=>shk(P.e,260),300);setTimeout(()=>shk(P.e,260),650);
+  if(O.e&&T.e&&O.e!==T.e){const dx=T.x-O.x,dy=T.y-O.y;setTimeout(()=>{try{
+   O.e.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale(1.15)',offset:.5},{transform:'none'}],{duration:950,easing:'ease-in-out'});
+   T.e.animate([{transform:'none'},{transform:'translate('+(-dx)+'px,'+(-dy)+'px) scale(1.15)',offset:.5},{transform:'none'}],{duration:950,easing:'ease-in-out'})}catch(e){}},1000)}
+  run(L,ms,(c,w,h,t)=>{const out=C((ms-t)/450,0,1);
+   [330,680].forEach(k=>{const d=t-k;if(d>0&&d<170){c.save();c.globalAlpha=(1-d/170)*.55*out;c.fillStyle='#fff7d6';c.fillRect(0,0,w,h);c.restore()}
+    const p=C((t-k)/650,0,1);if(p>0&&p<1){c.save();c.globalAlpha=(1-p)*.95;c.strokeStyle='#fbbf24';c.lineWidth=9*(1-p)+1;c.shadowColor='#f59e0b';c.shadowBlur=24;c.beginPath();c.arc(P.x,P.y,E3(p)*Math.max(w,h)*.34,0,P2);c.stroke();c.restore()}});
+   const a=C((t-250)/150,0,1);if(a>0)kanji(c,'パン!',P.x,P.y-P.h*.55,Math.max(P.w*.9,44),a*C(1.4-t/1100,0,1),'#f59e0b',-.12);
+   if(t>950){const p=C((t-950)/800,0,1);c.save();c.globalAlpha=out*.9;c.strokeStyle='#fde68a';c.lineWidth=4;c.shadowColor='#f59e0b';c.shadowBlur=18;c.setLineDash([12,8]);c.beginPath();c.moveTo(O.x,O.y);c.lineTo(T.x,T.y);c.stroke();c.setLineDash([]);
+    [[O,T,'#fbbf24'],[T,O,'#fde68a']].forEach(q=>{const x=q[0].x+(q[1].x-q[0].x)*p,y=q[0].y+(q[1].y-q[0].y)*p;c.fillStyle=q[2];c.shadowColor=q[2];c.shadowBlur=22;c.beginPath();c.arc(x,y,14,0,P2);c.fill()});c.restore();
+    [O,T].forEach(q=>{c.save();c.globalAlpha=out*.8;c.strokeStyle='#fbbf24';c.lineWidth=3;c.shadowColor='#f59e0b';c.shadowBlur=14;c.beginPath();c.arc(q.x,q.y,Math.max(q.w,q.h)*.62*(1+.05*Math.sin(t/90)),0,P2);c.stroke();c.restore()})}
+  });shk(T.e,500)};
+ return true}
+if(!aoi()){let n=0;const iv=setInterval(()=>{if(aoi()||++n>40)clearInterval(iv)},250)}
+})();
 </script>

@@ -11111,13 +11111,18 @@ function k5Pre(r, p, a) {
 function k5Clone(orig) {
   const ch = orig.k5ch ? { ...orig.k5ch } : null;
   if (orig.tk) return { u: UID++, id: orig.id, pw: 0, tired: false, tk: { ...orig.tk, p: 2 }, ...(ch ? { k5ch: ch } : {}) };
-  return { u: UID++, id: orig.id, kd: orig.kd, ar: orig.ar, pw: 0, tp: 0, bp: 0, tired: false, k5tkn: 1, ...(ch ? { k5ch: ch } : {}) };
+  return { u: UID++, id: orig.id, kd: orig.kd, ar: orig.ar, pw: 0, tp: 0, bp: 0, tired: false, k5tkn: 1, k5orig: { id: orig.id, kd: orig.kd, ar: orig.ar }, ...(ch ? { k5ch: ch } : {}) };
 }
 function k5Steal(r, o, orig, from) {
   const t = k5Clone(orig); if (!canPlaceAv(r, o, t)) return false;
+  t.k5ow = from;
+  if (!orig.tk) {   // ตัวจริงที่ติดคำสาป: ออกจากโซนเดิม ไปอยู่ Magic Zone ฝั่งผู้ขโมย ซ้อนอยู่หลัง Token ร่างคำสาป
+    r.p.forEach(q => ['hell', 'hand', 'dk', 'deck'].forEach(z => { const k = q[z] ? q[z].indexOf(orig) : -1; if (k >= 0) q[z].splice(k, 1); }));
+    orig.at = t.u; orig.k5ow = from; r.p[o].mg.push(orig);
+  }
   r.p[o].av.push(t); delete orig.k5soul; orig.k5st = 1;
   fx({ k: 'k5', t: 'soul', u: t.u, from: orig.u, fi: from }); fx({ k: 'summon', u: t.u }); vfx(t.u, 'rise', '👻 ร่างคำสาป', '#a855f7');
-  log(r, '👻 ' + nmOf(orig) + ' ที่ติดคำสาปตาย → ย้ายมาฝั่ง ' + r.p[o].name + ' เป็น Token POWER 2 (คงสกิลและโซ่)'); return true; }
+  log(r, '👻 ' + nmOf(orig) + ' ที่ติดคำสาป → ย้ายมาฝั่ง ' + r.p[o].name + ' เป็น Token [ร่างคำสาป] POWER 2 (ตัวจริงซ้อนอยู่หลัง Token ที่ Magic Zone · คงสกิลและโซ่)'); return true; }
 function k5Death(r, f) {
   const c = f.c; if (c.k5tkn) { const h = r.p[f.i].hell, k = h.indexOf(c); if (k >= 0) h.splice(k, 1); return; }
   if (f.z !== 'av' || !c.k5c || c.k5st) return;
@@ -11391,3 +11396,83 @@ function k5LandCheck(r) { const g = r.g; if (!g) return; const L = g.land, cur =
   return true; }; }
 { const _s = k4Sync; k4Sync = function (r) { _s(r); try { r.p.forEach(p => { for (let k = p.mg.length - 1; k >= 0; k--) { const c = p.mg[k]; if (c && !c.tk && c.id === 'KT05-012' && c.k5dm != null && r.g.n > c.k5dm) { p.mg.splice(k, 1); delete c.k5dm; delete c.k5cx; p.deck.push(c); shuf(p.deck); log(r, '🫧 กางอาณาเขตขนาดย่อ หมดเวลา — กลับเข้าเด็ค'); } } }); } catch (e) { console.error('kt5 sync3', e); } }; }
 /* ===== จบ KT05 ขั้น 3 ===== */
+
+/* =====================================================================
+   KT05 ขั้นที่ 4: UI สกิลสั่งใช้ (แสดงครบ · กดไม่ได้พร้อมเหตุผล) · ร่างคำสาปซ้อนหลัง Token · ออกสนามด้วยวิธีอื่นก็ถูกขโมย
+   ===================================================================== */
+const K5USE = {   // สกิลสั่งใช้ของแต่ละใบ (เรียงตามที่แสดง)
+  'KT05-002': ['swap'], 'KT05-003': ['dom_s'], 'KT05-004': ['blue', 'red', 'purple', 'dom_g'], 'KT05-007': ['rika', 'copy', 'wave', 'dom_y'],
+  'KT05-009': ['halt', 'blast'], 'KT05-010': ['harvest', 'dom'], 'KT05-011': ['shiki_rabbit', 'shiki_nue', 'shiki_elephant', 'shiki_dog', 'shiki_maho', 'dom_m'] };
+const K5KEY = { swap: 'ย้ายร่าง', dom_s: 'กางอาณาเขต: มาเลโวลเลนท์ ไชรน์', blue: 'สีฟ้า/แดง/ม่วง', red: 'สีฟ้า/แดง/ม่วง', purple: 'สีฟ้า/แดง/ม่วง', dom_g: 'กางอาณาเขต: มุเรียว คูโช',
+  rika: 'ริกะ', copy: 'คัดลอกอาคม', wave: 'คลื่นพลังไสยเวทระดับพิเศษ', dom_y: 'กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน', halt: 'วาจาคำสาป', blast: 'วาจาคำสาป',
+  harvest: 'เก็บเกี่ยววิญญาณ', dom: 'กางอาณาเขต: จิเฮย์ เอ็นดงกะ', dom_m: 'กางอาณาเขต: คันโก อันเอเท' };
+const K5COSTK = { swap: 7, dom_s: 7, purple: 4, dom_g: 7, rika: 4, wave: 2, dom_y: 7, blast: 2, harvest: 1, dom: 7, dom_m: 6, shiki_rabbit: 1, shiki_nue: 2, shiki_elephant: 3, shiki_dog: 3, shiki_maho: 8 };
+const K5USEDK = { dom: 'dom', dom_s: 'dom', dom_g: 'dom', dom_y: 'dom', dom_m: 'dom', rika: 'rk', copy: 'cp', wave: 'wv', blue: 'col', red: 'col', purple: 'col', halt: 'wj', blast: 'wj' };
+const K5LBL = {
+  swap: '[ย้ายร่าง] (1 ครั้งต่อตัว) Cost 7: ส่งการ์ดฝั่งเรา 1 ใบลงนรก แล้วนำสุคุนะจากมือ/นรกลงแทน',
+  dom_s: '[กางอาณาเขต: มาเลโวลเลนท์ ไชรน์] Cost 7: ส่งการ์ดทุกใบในสนามลงนรก (ยกเว้นสุคุนะ) แล้วสุคุนะติด [หลับ] 2 เทิร์น',
+  blue: '[สีฟ้า] การ์ดฝ่ายตรงข้ามทุกใบ POWER -1 เป็นเวลา 2 เทิร์น (แล้วติด [รอ] 1 เทิร์น)',
+  red: '[สีแดง] ส่งการ์ด 1 ใบที่ POWER ไม่เกินโกะโจ ลงนรก (แล้วติด [รอ] 1 เทิร์น)',
+  purple: '[สีม่วง] Cost 4: ทำลายการ์ดทุกใบในสนาม (ยกเว้นโกะโจ) แล้วติด [รอ] 2 เทิร์น',
+  dom_g: '[กางอาณาเขต: มุเรียว คูโช] Cost 7: การ์ดฝ่ายตรงข้ามทั้งหมดติด [หยุดนิ่ง] จนจบเทิร์นถัดไปของฝ่ายนั้น แล้วโกะโจติด [เหนื่อยล้า] 1 เทิร์น',
+  halt: '[วาจาคำสาป] "จงหยุดนิ่ง": Avatar ฝ่ายตรงข้าม 1 ใบ โจมตี/ใช้สกิลไม่ได้ จนจบเทิร์นถัดไปของฝ่ายนั้น',
+  blast: '[วาจาคำสาป] "จงระเบิด" Cost 2: ส่งการ์ดที่ POWER ไม่เกินใบนี้ลงนรก แล้วติด [เจ็บคอ]',
+  rika: '[ริกะ] จ่าย 4 GEM เรียก Token ริกะลงสนาม',
+  copy: '[คัดลอกอาคม] ก๊อปสกิลของการ์ดบนสนาม 1 ใบ ข้ามเงื่อนไขการใช้ (กางอาณาเขตจ่ายครึ่ง Cost)',
+  wave: '[คลื่นพลังไสยเวทระดับพิเศษ] มีริกะ + จ่าย 2 GEM: ส่งการ์ดฝ่ายตรงข้าม 2 ใบลงนรก POWER +1 (2 เทิร์น) แล้วติด [รอ] 1 เทิร์น',
+  dom_y: '[กางอาณาเขต: รักแท้และคำสาปที่ผูกพัน] Cost 7: การ์ดฝั่งเราทุกใบ POWER +2 เป็นเวลา 2 เทิร์นของเรา',
+  harvest: '[เก็บเกี่ยววิญญาณ] จ่าย Cost 1 ขโมยการ์ดที่ติดสาปซึ่งตายจากนรก เป็น Token POWER 2',
+  dom: '[กางอาณาเขต: จิเฮย์ เอ็นดงกะ] Cost 7 การ์ดฝ่ายตรงข้ามทุกใบติด [คำสาป]',
+  shiki_rabbit: '[ชิกิงามิ] จ่าย 1 GEM เรียก กระต่าย', shiki_nue: '[ชิกิงามิ] จ่าย 2 GEM เรียก นูเอะ (นก)', shiki_elephant: '[ชิกิงามิ] จ่าย 3 GEM เรียก คชสาร (ช้าง)',
+  shiki_dog: '[ชิกิงามิ] จ่าย 3 GEM เรียก สุนัขศักดิ์สิทธิ์ (หมา)', shiki_maho: '[ชิกิงามิ] จ่าย 8 GEM เรียก มโหรากา',
+  dom_m: '[กางอาณาเขต: คันโก อันเอเท] Cost 6: อัญเชิญ คชสาร นูเอะ และกระต่ายลงสนาม ชิกิงามิทุกใบ POWER +1 ถาวร' };
+function k5Why(r, i, x, key) {   // เหตุผลที่สกิลนี้ยังกดไม่ได้ (ใช้แสดงบนปุ่มสีเทา)
+  try {
+    const me = r.p[i], op = r.p[opp(r, i)], gem = k5Gem(r, i), ab = K5KEY[key] || 'ชิกิงามิ', cost = K5COSTK[key] | 0, uk = K5USEDK[key];
+    if (!k5Act(r, x)) return 'ความสามารถถูกปิดอยู่';
+    if (k5L(r, x, ab)) return 'ติด [โซ่] ล็อกสกิลนี้อยู่';
+    if (k5Cant(r, x)) return 'ติด [' + x.k5sl.nm + '] ใช้สกิลไม่ได้';
+    if (uk && k5Used(r, x, uk)) return 'ใช้ไปแล้วในเทิร์นนี้';
+    if (uk && k5Wt(r, x, uk)) return 'ติด [รอ] ใช้ไม่ได้ชั่วคราว';
+    if (key === 'swap' && x.k5o && x.k5o.swap) return 'ใช้ครบ 1 ครั้งต่อตัวแล้ว';
+    if (gem < cost) return 'GEM บนมือไม่พอ (ต้องการ ' + cost + ' · มี ' + gem + ')';
+    switch (key) {
+      case 'swap': return me.av.length ? 'ไม่มีสุคุนะในมือ/นรก' : 'ไม่มีการ์ดฝั่งเราให้ส่งลงนรก';
+      case 'blue': case 'halt': case 'dom_g': return 'ฝ่ายตรงข้ามไม่มี Avatar ให้เป็นเป้า';
+      case 'red': case 'blast': return 'ไม่มีเป้าหมายที่ POWER ไม่เกิน ' + P(r, x);
+      case 'purple': return 'ไม่มีการ์ดอื่นบนสนามให้ทำลาย';
+      case 'rika': return k5Rika(r, i) ? 'ริกะอยู่บนสนามแล้ว' : 'Avatar/Token เต็ม';
+      case 'copy': return 'ไม่มีการ์ดบนสนามที่มีสกิลให้ก๊อป';
+      case 'wave': return k5Rika(r, i) ? 'ไม่มีเป้าหมาย' : 'ต้องมี ริกะ บนสนาม';
+      case 'dom_y': return 'ต้องมี ริกะ บนสนาม';
+      case 'harvest': return 'ไม่มีการ์ดที่ติดสาปซึ่งตายแล้วในนรกฝ่ายตรงข้าม';
+      case 'dom': return 'ไม่มี Avatar ฝ่ายตรงข้ามที่ยังไม่ติดคำสาป';
+      case 'shiki_maho': return me.av.some(a => a.tk && a.id === 'KT05-T03') ? 'มี มโหรากา อยู่บนสนามแล้ว' : 'Avatar/Token เต็ม';
+      case 'dom_m': return 'Avatar/Token เต็ม';
+      default: return key.startsWith('shiki_') ? 'Avatar/Token เต็ม' : 'เงื่อนไขยังไม่ครบ';
+    }
+  } catch (e) { return 'เงื่อนไขยังไม่ครบ'; } }
+// สกิลสั่งใช้ของ KT05 ทุกใบแสดงครบเสมอ — ที่ใช้ไม่ได้ส่ง off (เหตุผล) ไปให้ปุ่มเป็นสีเทา · การใช้งานจริงยังตรวจจาก k5Skills ตามเดิม
+{ const _x = kxXs; kxXs = function (r, i, x) { const a = _x(r, i, x) || [];
+  try { const id = x && !x.tk && k5Base(x.id), L = id && K5USE[id]; if (!L) return a;
+    return a.filter(s => !String(s.k).startsWith('k5:')).concat(L.map(key => a.find(s => s.k === 'k5:' + key) || { k: 'k5:' + key, t: K5LBL[key], off: k5Why(r, i, x, key) }));
+  } catch (e) { console.error('kt5 xs4', e); } return a; }; }
+
+// ---------- ตัวจริงที่ซ้อนหลัง Token: Token หายไป → กลับนรกของเจ้าของเดิม ----------
+{ const _sw = sweep; sweep = function (r) {
+  try { r.p.forEach((p, k) => { for (let j = p.mg.length - 1; j >= 0; j--) { const m = p.mg[j]; if (m && m.k5ow != null && m.at != null && !r.p.some(q => q.av.some(a => a.u === m.at))) {
+    p.mg.splice(j, 1); const ow = r.p[m.k5ow] ? m.k5ow : k; delete m.at; delete m.k5ow; delete m.k5st; delete m.k5soul; r.p[ow].hell.push(m); log(r, '👻 ร่างคำสาปหายไป — ' + nmOf(m) + ' กลับนรกของเจ้าของเดิม'); } } }); } catch (e) { console.error('kt5 sweep4', e); }
+  _sw(r); }; }
+
+// ---------- ออกสนามด้วยวิธีอื่น (ส่งลงนรกด้วยสกิล / ขึ้นมือ / เนรเทศ) ก็ถูกขโมยเหมือนตาย · ตัวจริงที่หลุดไปโซนอื่นของผู้ขโมยให้กลับเจ้าของ ----------
+function k5Watch(r) {
+  const g = r.g; if (!g || g.over) return; const W = g.k5w4 = g.k5w4 || {};
+  Object.keys(W).forEach(u => { const c = W[u], f = find(r, c.u); if (f && f.z === 'av') return; delete W[u];
+    if (!c.k5c || c.k5st || c.tk || c.k5soul || !f) return;
+    const o = c.k5c.o; if (o === f.i || !r.p[o] || !['hand', 'hell', 'dk', 'deck'].includes(f.z)) return;
+    if (!k5Steal(r, o, c, f.i)) { if (f.z === 'hell') { c.k5soul = 1; log(r, '👻 Avatar เต็ม — ' + nmOf(c) + ' ยังติดคำสาปค้างในนรก (มาฮิโตะ [เก็บเกี่ยววิญญาณ] ขโมยได้)'); } } });
+  r.p.forEach(p => p.av.forEach(a => { if (a.k5c && !a.tk && !a.k5tkn && !a.k5st) W[a.u] = a; }));
+  r.p.forEach((p, k) => ['hand', 'hell', 'dk', 'deck'].forEach(z => { for (let j = (p[z] || []).length - 1; j >= 0; j--) { const c = p[z][j];
+    if (c && c.k5ow != null && c.at == null && r.p[c.k5ow] && c.k5ow !== k) { p[z].splice(j, 1); const ow = c.k5ow; delete c.k5ow; delete c.k5st; r.p[ow][z].push(c); } } })); }
+{ const _s = k4Sync; k4Sync = function (r) { try { k5Watch(r); } catch (e) { console.error('kt5 watch', e); } _s(r); }; }
+/* ===== จบ KT05 ขั้น 4 ===== */
