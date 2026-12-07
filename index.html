@@ -1361,7 +1361,7 @@ ${sec('⛔ การ์ดบาป — ห้ามใส่ ('+(BL.ban||[]).le
 ${(BL.pairs||[]).length?sec('🔀 ใส่ได้อย่างใดอย่างหนึ่ง ('+BL.pairs.length+')',BL.pairs.map(p=>`<div class="bvp">${nm(p[0])}<b>/</b>${nm(p[1])}</div>`).join('')):''}
 ${(BL.cond||[]).length?sec('📌 เงื่อนไขพิเศษ ('+BL.cond.length+')',BL.cond.map(c=>`<div class="bvc">• ${e(c.msg)}</div>`).join('')):''}
 <small style="opacity:.65">การ์ดลำเอียงห้ามใช้เสมอ · เด็คที่ติดแบนลิสต์ใช้เล่นได้เฉพาะห้องที่ปิดโหมดแบนลิสต์</small></div>`;o.hidden=false}
-function banV(main){const V=[],BL=ME.ban||{ban:[],lim:{},pairs:[],cond:[]},cnt={};main.forEach(i=>{bNamesOf(C[i]).forEach(n=>{cnt[n]=(cnt[n]||0)+1})});
+function banV(main){const V=[],BL=ME.ban||{ban:[],lim:{},pairs:[],cond:[]},cnt={};main.forEach(i=>{if(['KT05-003','KT05-004','KT05-007','KT05-001','KT05-010'].includes(i))return;bNamesOf(C[i]).forEach(n=>{cnt[n]=(cnt[n]||0)+1})});
 {const nb=new Set((BL.ban||[]).map(bnk)),lm={};Object.entries(BL.lim||{}).forEach(([a,b])=>{lm[bnk(a)]=b});
 Object.keys(cnt).forEach(n=>{const i=main.find(x=>bnk(C[x].n)==n);if(i&&C[i].o=='ลำเอียง')V.push({k:'ban',names:[C[i].n],msg:n+' เป็นการ์ดลำเอียง'});
 if(nb.has(n))V.push({k:'ban',names:[braw(n)],msg:n+' เป็นการ์ดบาป (ห้ามใส่)'});
@@ -1385,7 +1385,7 @@ main.forEach(i=>{bNamesOf(C[i]).forEach(n=>{cnt[n]=(cnt[n]||0)+1})});const mn=ma
 if(mn>50)V.push({k:'hard',t:'m',names:[],msg:'Main เกิน 50 ใบ (ตอนนี้ '+mn+' ใบ)'});
 if(ln>5)V.push({k:'hard',t:'l',names:[],msg:'LIFE เกิน 5 ใบ (ตอนนี้ '+ln+' ใบ)'});
 {const c2={};Object.keys(bd.l).filter(i=>C[i]).forEach(i=>{c2[C[i].n]=(c2[C[i].n]||0)+bd.l[i]});const d=Object.keys(c2).filter(n=>c2[n]>1);if(d.length)V.push({k:'hard',t:'l',names:d,msg:'LIFE ห้ามชื่อซ้ำ: '+d.join(', ')})}
-const ol=[...new Set(main.filter(i=>C[i].o=='Only #1').map(i=>C[i].n))],o1n=main.filter(i=>C[i].o=='Only #1'&&!(C[i].lim>1)).length+(main.some(i=>i=='BT11-056')?1:0);
+const ol=[...new Set(main.filter(i=>C[i].o=='Only #1').map(i=>C[i].n))],o1n=main.filter(i=>C[i].o=='Only #1'&&!(C[i].lim>1)).length+new Set(main.filter(i=>['BT11-056','KT05-003','KT05-004','KT05-007'].includes(i)).map(i=>C[i].n)).size;
 if(o1n>1)V.push({k:'hard',t:'m',names:ol,msg:'ใส่ Only #1 ได้แค่ 1 ใบต่อเด็ค (ตอนนี้ '+o1n+' ใบ: '+ol.join(', ')+')'});
 {const seen={};main.forEach(i=>{bNamesOf(C[i]).forEach((n,k)=>{if(seen[n])return;const l=k?bLimAny(n):LIMN(C[i]);if(cnt[n]>l){seen[n]=1;V.push({k:'hard',t:'m',names:[braw(n)],msg:n+' ใส่ได้สูงสุด '+l+' ใบ (นับรวมชื่อหลักที่ 2 ตอนนี้ '+cnt[n]+' ใบ)'})}})})}
 {const o1=main.filter(i=>C[i].o=='Only #1').length,f=main[0],all50=mn==50&&main.every(i=>bnk(C[i].n)==bnk(C[f].n))&&LIMN(C[f])==50;if(mn==50&&!all50&&o1==0)V.push({k:'hard',t:'m',names:[],msg:'ต้องมี Only #1 1 ใบ (การ์ดที่ใส่ได้ 50 ใบ ใส่ครบ 50 ใบแทนได้)'})}

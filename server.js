@@ -2,15 +2,17 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const CARDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'cards.json'), 'utf8'));
 const B = {}; CARDS.forEach(c => B[c.id] = c);
-const FORCE_ONLY1 = ['SD09-004'];   // การ์ดที่บังคับให้เป็น Only #1: พาลี (SD09-004)
+const FORCE_ONLY1 = ['SD09-004', 'KT05-003', 'KT05-004', 'KT05-007'];   // การ์ดที่บังคับให้เป็น Only #1: พาลี (SD09-004)
 FORCE_ONLY1.forEach(id => { if (B[id]) B[id].o = 'Only #1'; });
-const ONE_SLOT = ['BT11-056'];   // กรณีพิเศษ: การ์ด Only #1 ที่ใส่ได้หลายใบ แต่ทุกใบรวมกันนับเป็น Only #1 ของเด็ค 1 ใบ (พระไตรปิฎก ×3 = Only #1 ของเด็ค)
-const FORCE_LIM = { 'BT11-056': 3 };   // จำนวนสูงสุดต่อเด็ค ที่บังคับ: พระไตรปิฎก (BT11-056) ใส่ได้ 3 ใบ แม้ข้อมูลการ์ดเป็น Only #1
+const ONE_SLOT = ['BT11-056', 'KT05-003', 'KT05-004', 'KT05-007'];   // กรณีพิเศษ: การ์ด Only #1 ที่ใส่ได้หลายใบ แต่ทุกใบรวมกันนับเป็น Only #1 ของเด็ค 1 ใบ (พระไตรปิฎก ×3 = Only #1 ของเด็ค)
+const FORCE_LIM = { 'BT11-056': 3, 'KT05-003': 3, 'KT05-004': 3, 'KT05-007': 3, 'KT05-001': 8, 'KT05-010': 8 };   // จำนวนสูงสุดต่อเด็ค ที่บังคับ: พระไตรปิฎก (BT11-056) ใส่ได้ 3 ใบ แม้ข้อมูลการ์ดเป็น Only #1
+// Only #1/3 (ใส่ได้ 3 ใบ นับเป็น Only #1 ของเด็ค 1 ใบ): สุคุนะ KT05-003 · โกะโจ KT05-004 · ยูตะ KT05-007 | ใส่ได้สูงสุด 8 ใบ: นักล่าคุณไสยระดับล่าง KT05-001 · มาฮิโตะ KT05-010
+const BAN_EXEMPT = ['KT05-003', 'KT05-004', 'KT05-007', 'KT05-001', 'KT05-010'];   // การ์ดที่แบนลิสต์ไม่นับ (ไม่เช็คการ์ดบาป/จำกัดใบ/คู่เลือกอย่างใดอย่างหนึ่ง)
 FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; });
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.17.6';
+const VERSION = process.env.APP_VERSION || 'v1.18.1';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -84,6 +86,10 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.18.1', d: '2026-12-07', items: [
+    'KT05 สุคุนะ · โกะโจ · ยูตะ ปรับเป็น Only #1/3 — ใส่ได้สูงสุด 3 ใบ (ชื่อเดียวกัน) โดยทั้ง 3 ใบนับเป็น Only #1 ของเด็ค 1 ใบ และแบนลิสต์ไม่นับการ์ดเหล่านี้',
+    'KT05 นักล่าคุณไสยระดับล่าง · มาฮิโตะ ปรับให้ใส่ได้สูงสุด 8 ใบต่อเด็ค (แบนลิสต์ไม่นับ)'
+  ] },
   { v: 'v1.18.0', d: '2026-12-07', items: [
     'เพิ่มเด็คสำเร็จรูป KT05 "นักคุณไสย เยือน ตลิ่งชัน" (49 ใบ + LIFE 1 · สีม่วง) + กล่อง KT05 — ขายในแท็บ KT ของร้านค้า',
     'KT05 ขั้นที่ 3: ยูตะ (ริกะ / คัดลอกอาคม / คลื่นพลัง / รักแท้และคำสาปที่ผูกพัน) · เมงุมิ (ชิกิงามิ / คันโก อันเอเท) · กางอาณาเขตขนาดย่อ · ชิบูย่า · LIFE Nah I\'d win · Token ริกะ มโหรากา คชสาร สุนัข นูเอะ กระต่าย พร้อมอนิเมชัน',
@@ -1868,13 +1874,13 @@ function deckViol(main, life) {
   { const np = [...new Set(main.concat(life).filter(i => B[i] && B[i].np).map(i => B[i].n))]; if (np.length) V.push('การ์ดยังไม่เปิดให้ใช้ในเด็ค (รอใส่สกิล): ' + np.slice(0, 3).join(', ')); }
   if (life.length !== 5 || new Set(life.map(i => nk(B[i].n))).size !== life.length) V.push('LIFE ต้อง 5 ใบ ชื่อไม่ซ้ำ');
   main.forEach(i => namesOf(B[i]).forEach((n, k) => { if (seen.has(n)) return; const l = k ? (LIMNAME[n] || 4) : limOf(B[i]); if (cnt[n] > l) { seen.add(n); V.push('ซ้ำเกิน ' + l + ' ใบ: ' + n + (k || cnt[n] !== main.filter(x => nk(B[x].n) === n).length ? ' (นับรวมชื่อหลักที่ 2 = ' + cnt[n] + ')' : '')); } }));
-  const o1 = main.filter(i => B[i].o === 'Only #1' && !(B[i].lim > 1)).length + (main.some(i => ONE_SLOT.includes(i)) ? 1 : 0), f = main[0], all50 = main.length === 50 && main.every(i => nk(B[i].n) === nk(B[f].n)) && limOf(B[f]) === 50;   // การ์ดที่ใส่ได้ 50 ใบ เลือกไม่ใส่ Only#1 ได้
+  const o1 = main.filter(i => B[i].o === 'Only #1' && !(B[i].lim > 1)).length + new Set(main.filter(i => ONE_SLOT.includes(i)).map(i => nk(B[i].n))).size, f = main[0], all50 = main.length === 50 && main.every(i => nk(B[i].n) === nk(B[f].n)) && limOf(B[f]) === 50;   // การ์ดที่ใส่ได้ 50 ใบ เลือกไม่ใส่ Only#1 ได้
   if (!all50 && o1 !== 1) V.push(o1 ? 'ใส่ Only#1 ได้แค่ 1 ใบ (มี ' + o1 + ')' : 'ต้องมี Only#1 1 ใบ');
   return V;
 }
 // กฎแบนลิสต์ → คืนรายการข้อผิดทั้งหมด
 function banViol(main) {
-  const V = [], cnt = countNames(main), lim = {}, bn = new Set(BAN.ban.map(nk));
+  const V = [], cnt = countNames(main.filter(i => !BAN_EXEMPT.includes(i))), lim = {}, bn = new Set(BAN.ban.map(nk));
   Object.entries(BAN.lim).forEach(([n, v]) => { lim[nk(n)] = v; });
   [...new Set(main.filter(i => B[i].o === 'ลำเอียง').map(i => nk(B[i].n)))].forEach(n => V.push('ห้ามใช้การ์ดลำเอียง: ' + n));
   for (const n in cnt) { if (bn.has(n)) V.push('การ์ดบาป ห้ามใส่: ' + n); if (lim[n] && cnt[n] > lim[n]) V.push('จำกัด ' + lim[n] + ' ใบ: ' + n + ' (มี ' + cnt[n] + ')'); }
