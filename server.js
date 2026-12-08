@@ -1832,13 +1832,14 @@ const lifeFx = (r, i, id) => {
 // ===== แบนลิสต์ + กฎการสร้างเด็ค (ตามหนังสือกฎ v3.2) =====
 const nk = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();          // normalize ชื่อ (ช่องว่างซ้ำ/ท้ายชื่อ)
 const CNAME = {}; CARDS.forEach(c => { CNAME[nk(c.n)] = c.n; });                  // ชื่อ normalize -> ชื่อจริงบนการ์ด
+const BAN_GRP = [{ n: ['จดหมายเชิญแห่งสงครามจอกศักดิ์สิทธิ์', 'ทำพันธสัญญาใหม่แห่งจอก'], max: 2 }];   // กลุ่มจำกัดรวม: การ์ดในกลุ่มนับรวมกันใส่ได้ไม่เกิน max ใบ
 const normBan = o => {
   o = o || {}; const nm = s => { const k = nk(s); return CNAME[k] || k; };
   const ban = [...new Set((Array.isArray(o.ban) ? o.ban : []).map(nm).filter(Boolean))];
   const lim = {}; Object.entries(o.lim || {}).forEach(([n, v]) => { v = v | 0; if (v >= 1 && v <= 3) lim[nm(n)] = v; }); ban.forEach(n => delete lim[n]);
   const pairs = (Array.isArray(o.pairs) ? o.pairs : []).filter(p => Array.isArray(p) && p.length === 2 && nk(p[0]) && nk(p[1]) && nk(p[0]) !== nk(p[1])).map(p => [nm(p[0]), nm(p[1])]);
   const cond = (Array.isArray(o.cond) ? o.cond : []).filter(c => c && typeof c === 'object' && c.msg && (c.if || c.ifOnlyName)).map(c => ({ ...c, ...(c.if ? { if: nm(c.if) } : {}), ...(c.ifOnlyName ? { ifOnlyName: nm(c.ifOnlyName) } : {}) }));
-  return { asof: String(o.asof || '').slice(0, 20), ban, lim, pairs, cond, upd: +o.upd || 0 };
+  return { asof: String(o.asof || '').slice(0, 20), ban, lim, pairs, cond, grp: BAN_GRP, upd: +o.upd || 0 };
 };
 const BAN_FILE = path.join(__dirname, 'banlist.json');
 let BAN = normBan(JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')));
@@ -1889,6 +1890,7 @@ function banViol(main) {
   [...new Set(main.filter(i => B[i].o === 'ลำเอียง').map(i => nk(B[i].n)))].forEach(n => V.push('ห้ามใช้การ์ดลำเอียง: ' + n));
   for (const n in cnt) { if (bn.has(n)) V.push('การ์ดบาป ห้ามใส่: ' + n); if (lim[n] && cnt[n] > lim[n]) V.push('จำกัด ' + lim[n] + ' ใบ: ' + n + ' (มี ' + cnt[n] + ')'); }
   for (const [a, b] of BAN.pairs) if (cnt[nk(a)] && cnt[nk(b)]) V.push('เลือกใส่ได้อย่างใดอย่างหนึ่ง: ' + a + ' / ' + b);
+  for (const g of BAN_GRP) { const tot = g.n.reduce((s, n) => s + (cnt[nk(n)] || 0), 0); if (tot > g.max) V.push('จำกัดรวม ' + g.max + ' ใบ: ' + g.n.join(' + ') + ' (มี ' + tot + ')'); }
   const only = main.find(i => B[i].o === 'Only #1'), av = main.filter(i => B[i].t === 'Avatar').map(i => B[i]), fmt = bad => ' — ผิดที่: ' + [...new Set(bad.map(d => nk(d.n)))].slice(0, 3).join(', ');
   for (const c of BAN.cond) {
     if (c.if && cnt[nk(c.if)]) {
@@ -2222,7 +2224,7 @@ function act(r, i, m) {
       if (tk === 'av') { const tgt = op.av.find(x => x.u === m.tg); if (tgt && (kdUntarget(r, opp(r, i), tgt) || bt9AtkBlock(r, a.c, tgt))) E('Avatar นี้ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tgt && k4MGuard(r, tgt)) E('มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); }
       if (tk === 'co') { const tc = op.co.find(x => x.u === m.tg); if (tc && tc.id === 'BT11-074' && bt11Co74(r, opp(r, i))) E('แป้นสกุล อิเล็กทรอนิกส์ ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tc && tc.id === 'BT08-068' && op.av.some(x => B[x.id].n.includes('วอเตอร์แมน'))) E('ยิมทมิฬถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (tc && tc.id === 'BT10-072' && op.av.some(x => nmOf(x).includes('จอมเวทย์'))) E('หอสมุดจอมเวทย์ถูกเลือกเป็นเป้าหมายการโจมตีไม่ได้'); if (op.av.some(x => x.id === 'BT10-026' && linked9(r, x))) E('จอมเวทย์ เดสสึหวา (Link): เลือกเป้าหมายโจมตีอื่นนอกจากการ์ดใบนี้ไม่ได้'); }
       const sup = [...new Set((m.sup || []).map(Number))].filter(u => u !== a.c.u).map(u => { const q = own(u);
-        if (q.z !== 'av' || q.c.tired || q.c.tk) E('สนับสนุนไม่ได้: ' + nmOf(q.c));
+        if (q.z !== 'av' || q.c.tired || (q.c.tk && !K5TKW[q.c.id])) E('สนับสนุนไม่ได้: ' + nmOf(q.c));
         const e = B[q.c.id].e || '';
         if (!/สามัคคี|แทงหลัง/.test(e) && !hasKw(r, q.c, 'สามัคคี')) E('สามัคคี/แทงหลังไม่ได้: ' + nmOf(q.c)); if (bt9SupBlock(r, q.c, a.c)) E('โลกิ ใช้สามัคคีได้เฉพาะให้ "ธอร์"');
         if (!/แทงหลัง/.test(e) && op.co.some(x => x.id === 'SD07-020')) E('ด่านเฮาโลก๋วน: ฝ่ายตรงข้ามใช้สามัคคีไม่ได้');
@@ -10309,7 +10311,7 @@ function chBuild(col, oi, nz, seed) {
   if (!os.length) return null;
   const only = os[0].c, main = [only.id], cnt = {}; namesOf(only).forEach(n => { cnt[n] = 1; });
   const pool = CARDS.filter(c => !c.o && okBase(c) && (c.t === 'Avatar' || c.t === 'Construct' || (c.t === 'Magic' && c.id !== 'BT02-041' && (c.st === 'React' ? (BOT_REACT.has(c.id) || (MG[c.id] && chGood(c.id))) : (MG[c.id] || c.st === 'Modification'))))).map(c => ({ c, s: sc(c) })).sort((a, b) => b.s - a.s);
-  const canAdd = c => namesOf(c).every((n, j) => { const l = j ? (LIMNAME[n] || 4) : limOf(c), x = (cnt[n] || 0) + 1; return x <= l && (!lim[n] || x <= lim[n]) && !(pairs[n] || []).some(p => cnt[p]); });
+  const canAdd = c => namesOf(c).every((n, j) => { const l = j ? (LIMNAME[n] || 4) : limOf(c), x = (cnt[n] || 0) + 1; return x <= l && (!lim[n] || x <= lim[n]) && !(pairs[n] || []).some(p => cnt[p]) && !BAN_GRP.some(g => g.n.map(nk).includes(n) && g.n.reduce((s, m) => s + (cnt[nk(m)] || 0), 0) + 1 > g.max); });
   const Q = { Avatar: 32, Magic: 12, Construct: 4 }, got = { Avatar: 1, Magic: 0, Construct: 0 };   // Only#1 นับเป็น Avatar 1 ใบ
   let big = (only.c || 0) >= 5 ? 1 : 0;
   const bk = c => (c.c || 0) <= 2 ? 0 : c.c === 3 ? 1 : c.c === 4 ? 2 : 3, CAPB = [12, 9, 7, 6], MINB = [8, 7, 5, 0], bc = [0, 0, 0, 0], cp = {}; bc[bk(only)]++; cp[only.id] = 1;
@@ -10985,13 +10987,13 @@ if (process.env.BOT_TEST) module.exports = { chHandRead, chDeep, chTurnBest, chT
 /* =====================================================================
    KT05 นักคุณไสย เยือน ตลิ่งชัน — ขั้นที่ 1: ระบบหลัก (คำสาป · โซ่ · ความชำนาญ · Token ร่างคำสาป) + นักล่า + มาฮิโตะ
    ===================================================================== */
-B['KT05-T01'] = { id: 'KT05-T01', n: 'คชสาร', t: 'Token', c: 3, g: 3, p: 6, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น\n[โล่มนุษย์]', v: ['C'] };
-B['KT05-T02'] = { id: 'KT05-T02', n: 'สุนัขศักดิ์สิทธิ์', t: 'Token', c: 3, g: 3, p: 5, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : การ์ดใบนี้กันเคาน์เตอร์ทุกชนิด\n[โล่มนุษย์]', v: ['C'] };
-B['KT05-T03'] = { id: 'KT05-T03', n: 'มโหรากา', t: 'Token', c: 8, g: 8, p: 9, s: 'คำสาป', col: 'ม่วง', e: '[วงล้อธรรมจักร] ปรับตัวและกันผลสกิลที่รอดมาได้ 100% และทุกครั้งที่ปรับตัว POWER +1 ถาวร\n[โล่มนุษย์]', v: ['C'] };
+B['KT05-T01'] = { id: 'KT05-T01', n: 'คชสาร', t: 'Token', c: 3, g: 3, p: 6, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
+B['KT05-T02'] = { id: 'KT05-T02', n: 'สุนัขศักดิ์สิทธิ์', t: 'Token', c: 3, g: 3, p: 5, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : การ์ดใบนี้กันเคาน์เตอร์ทุกชนิด\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
+B['KT05-T03'] = { id: 'KT05-T03', n: 'มโหรากา', t: 'Token', c: 8, g: 8, p: 9, s: 'คำสาป', col: 'ม่วง', e: '[วงล้อธรรมจักร] ปรับตัวและกันผลสกิลที่รอดมาได้ 100% และทุกครั้งที่ปรับตัว POWER +1 ถาวร\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
 B['KT05-T04'] = { id: 'KT05-T04', n: 'ริกะ', t: 'Token', c: 4, g: 4, p: 7, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [ลูกฮึด] [สามัคคี]\n[พันธสัญญารักแท้] [คำสั่งเสีย] : ถูกทำลายแล้วสวมให้ยูตะ ยูตะ POWER +5', v: ['C'] };
-B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, p: 3, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น และ POWER -1 1 เทิร์น\n[โล่มนุษย์]', v: ['C'] };
-B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น\n[โล่มนุษย์]', v: ['C'] };
-B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', c: 0, g: 0, p: 2, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : คงสกิลและโซ่ของการ์ดที่ถูกขโมย', v: ['C'] };
+B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, p: 3, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น และ POWER -1 1 เทิร์น\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
+B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [สามัคคี] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น', v: ['C'] };
+B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', c: 0, g: 0, p: 2, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : คงสกิลและโซ่ของการ์ดที่ถูกขโมย\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
 if (!ST.KT05) ST.KT05 = { name: 'นักคุณไสย เยือน ตลิ่งชัน', main: [['KT05-001', 8, 'C'], ['KT05-002', 4, 'C'], ['KT05-003', 1, 'UR'], ['KT05-004', 1, 'UR'], ['KT05-005', 4, 'C'], ['KT05-006', 4, 'C'], ['KT05-007', 1, 'UR'], ['KT05-008', 4, 'C'], ['KT05-009', 4, 'C'], ['KT05-010', 8, 'C'], ['KT05-011', 2, 'C'], ['KT05-016', 2, 'C'], ['KT05-012', 2, 'C'], ['KT05-013', 2, 'C'], ['KT05-015', 2, 'C']], life: [['KT05-014', 1, 'C']] };
 
 // ---------- ตัวช่วยพื้นฐาน ----------
@@ -11321,8 +11323,8 @@ function k5Aoi(r, i, f) {
 let K5BYP = false, K5HALF = false;
 const K5T = { rabbit: 'KT05-T06', elephant: 'KT05-T01', dog: 'KT05-T02', nue: 'KT05-T05', maho: 'KT05-T03', rika: 'KT05-T04' };
 const K5SHIKI = new Set(['KT05-T01', 'KT05-T02', 'KT05-T03', 'KT05-T05', 'KT05-T06']);
-const K5TKW = { 'KT05-T04': ['โล่มนุษย์', 'ลูกฮึด', 'สามัคคี'], 'KT05-T06': ['โล่มนุษย์'] };
-{ const _h = hasKw; hasKw = function (r, x, kw) { if (x && x.tk && K5TKW[x.id] && K5TKW[x.id].includes(kw)) return true; return _h(r, x, kw); }; }
+const K5TKW = { 'KT05-T04': ['โล่มนุษย์', 'ลูกฮึด', 'สามัคคี'] }; ['KT05-T01', 'KT05-T02', 'KT05-T03', 'KT05-T05', 'KT05-T06'].forEach(k => { K5TKW[k] = ['โล่มนุษย์', 'สามัคคี']; });   // Token คำสาปทุกตัวมี [โล่มนุษย์] [สามัคคี]
+{ const _h = hasKw; hasKw = function (r, x, kw) { const L = x && ((x.tk && K5TKW[x.id]) || (x.k5tkn && ['โล่มนุษย์', 'สามัคคี'])); if (L && L.includes(kw)) { if (kw === 'โล่มนุษย์') { const f9 = find(r, x.u); if (f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')) return false; } return true; } return _h(r, x, kw); }; }   // ร่างคำสาป (k5tkn) ก็ได้รับสองคีย์เวิร์ดนี้ด้วย
 function k5MkTk(r, i, tid, opt) {
   const b = B[tid], p = r.p[i], t = { u: UID++, id: tid, pw: 0, tired: false, tk: { n: b.n, s: b.s, p: b.p, c: b.c, col: b.col }, ...(opt || {}) };
   if (!canPlaceAv(r, i, t)) return null;
