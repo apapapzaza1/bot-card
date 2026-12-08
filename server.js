@@ -463,8 +463,8 @@ if (!ST.KT03) ST.KT03 = { name: 'ปฏิบัติการลับ เอ�
 if (!ST.KT04) ST.KT04 = { name: 'สงครามจอกศักดิ์สิทธิ์ครั้งที่ 5 ของเหล่าวีรชน', main: [['KT04-001', 4, 'R'], ['KT04-002', 2, 'SR'], ['KT04-003', 4, 'SR'], ['KT04-004', 4, 'R'], ['KT04-005', 2, 'UR'], ['KT04-006', 1, 'UR'], ['KT04-007', 4, 'R'], ['KT04-008', 2, 'SR'], ['KT04-009', 4, 'SR'], ['KT04-010', 4, 'R'], ['KT04-011', 2, 'SR'], ['KT04-012', 4, 'C'], ['KT04-013', 4, 'C'], ['KT04-014', 4, 'C'], ['KT04-015', 4, 'C']], life: [['KT04-016', 1, 'R']] };
 const giveSt = (d, k) => ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) add(d, { id, r }); });
 const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
-// BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 20 ซอง)
-const isCC = set => /^CC/.test(set), CC_PITY = 20;
+// BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 15 ซอง)
+const isCC = set => /^CC/.test(set), CC_PITY = 15;
 const CCW = { SR: 82.97, UR: 10, SEC: 7, PR: .03 }, CCG = { UR: 74.9, SEC: 25, PR: .1 };   // v1.9.2: เรทยากขึ้น · PR ต่อใบยากกว่า SEC ต่อใบเสมอ (ดู capPC)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const add = (d, x) => { const k = x.id + '|' + x.r; d.cards[k] = (d.cards[k] || 0) + 1; };
@@ -814,10 +814,10 @@ function capPC(e, cnt) {
   return o;
 }
 /* RATE UP: ผู้เล่นเลือกการ์ด SEC 1 ใบต่อกล่อง → การ์ดใบนั้น (ระดับ SEC) ถูกถ่วงน้ำหนัก ×2 ตอนสุ่มในระดับเดียวกัน (เรทประมาณ 2 เท่า) */
-const RU_MULT = 2;
+const RU_MULT = 10, RU_CAP = 0.5;   // ใบที่เลือกได้ ×10 ของเรทปกติ (ดึง % จาก SEC ใบอื่นในระดับเดียวกัน) · ถ้า ×10 เกินเพดาน → ใช้เพดาน 50%
 function pickRU(a, ru, rar) {
   if (!ru || rar !== 'SEC' || !a.some(x => x.id === ru)) return pick(a);   // RATE UP เฉพาะการ์ดระดับ SEC
-  const n = a.length, w = n > 2 ? RU_MULT * (n - 1) / (n - RU_MULT) : 50;   // น้ำหนักที่ทำให้โอกาสของใบที่เลือก = 2 เท่าของปกติพอดี (ภายในระดับ SEC)
+  const n = a.length, pp = Math.min(RU_MULT / n, RU_CAP), w = n > 1 ? pp * (n - 1) / (1 - pp) : 1;   // น้ำหนักที่ทำให้โอกาสของใบที่เลือก = 2 เท่าของปกติพอดี (ภายในระดับ SEC)
   const tot = n - 1 + w; let t = Math.random() * tot;
   for (const x of a) { t -= x.id === ru ? w : 1; if (t < 0) return x; }
   return a[a.length - 1];
@@ -1265,11 +1265,11 @@ function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) ret
   if (def.react === 'atkAv') return p.k === 'atk' && p.tk === 'av' && r.p[i].av.some(a => a.u === p.tg);
   if (def.react === 'never') return false;
   return true; }
-const oppTg = (i, S) => S.map(s => s.key === 'tg' && (s.n || 1) === 1 ? { ...s, opts: (...a) => { const r = a[0]; return [...new Set([...s.opts(...a), ...r.p[opp(r, i)].av.filter(x => !protectedFrom(r, i, x, 1)).map(x => x.u)])]; } } : s);   // สวมใส่ให้ Avatar ฝ่ายตรงข้ามได้ทุกใบ (ตัวเราใช้เงื่อนไขเดิม)
+const oppTg = (i, S, tgf) => S.map(s => s.key === 'tg' && (s.n || 1) === 1 ? { ...s, opts: (...a) => { const r = a[0]; return [...new Set([...s.opts(...a), ...r.p[opp(r, i)].av.filter(x => !protectedFrom(r, i, x, 1) && (!tgf || tgf(x))).map(x => x.u)])]; } } : s);   // สวมใส่ให้ Avatar ฝ่ายตรงข้ามได้ทุกใบ (ตัวเราใช้เงื่อนไขเดิม)
 function startCast(r, i, f, c, def, pre) {
   const g = r.g, ctx = { ev: g.pend && g.pend.ev, pend: g.pend, pick: {}, card: f.c };
   if (def.cond && !def.cond(r, i)) E('เงื่อนไขการใช้ไม่ครบ');
-  const steps = bt8CampF(r, i, f.c, bt7WearF(c, ((S0) => def.mod ? bt6WearSteps(r, i, def.own ? S0 : oppTg(i, S0)) : S0)(def.steps || (def.mod ? [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + c.n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && (!def.tgf || def.tgf(a.x))).map(a => a.x.u) }] : []))));
+  const steps = bt8CampF(r, i, f.c, bt7WearF(c, ((S0) => def.mod ? bt6WearSteps(r, i, def.own ? S0 : oppTg(i, S0, def.tgf)) : S0)(def.steps || (def.mod ? [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + c.n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && (!def.tgf || def.tgf(a.x))).map(a => a.x.u) }] : []))));
   for (const s of steps) if (s.opts(r, i, ctx).length < (s.min == null ? (s.n || 1) : s.min)) E('เงื่อนไขการใช้ไม่ครบ');
   if (pre != null) steps.forEach(s => { if (s.key === 'tg' && (s.n || 1) === 1 && s.opts(r, i, ctx).includes(pre)) ctx.pick.tg = [pre]; });   // แตะ/ลากไอเทมไปที่ Avatar ตรงๆ ข้ามขั้นเลือกเป้า
   let k = 0;
@@ -3183,7 +3183,7 @@ wss.on('connection', ws => {
       if (m.t === 'open') {
         const d = await dbGet(ws.user), n = m.n === 10 ? 10 : 1, cc = isCC(String(m.set)), cost = (n === 10 ? 900 : 100) * (cc ? 2 : 1);
         if (!SETS.includes(m.set)) E('ไม่มีชุดนี้'); if (!CARDS.some(c => c.id.startsWith(m.set + '-') && (c.v || []).length)) E('ชุด ' + m.set + ' ยังไม่มีการ์ดในระบบ (cards.json / รูปการ์ดยังไม่ถูกอัปโหลดครบ) — ยังไม่หักเจม'); if (d.gems < cost) E('Gem ไม่พอ'); d.gems -= cost;
-        const ps = [], PKC = { ru: (d.ru || {})[m.set] || null }; const pk = cc ? 'pityCC' : 'pity', lim = cc ? CC_PITY : 50; for (let k = 0; k < n; k++) { d[pk] = (d[pk] || 0) + 1; const p = pack(m.set, d[pk] >= lim, PKC); if (p.some(x => ['UR','SEC','PR','CBR','USEC'].includes(x.r))) d[pk] = 0; p.forEach(x => add(d, x)); ps.push(p); }
+        const ps = [], PKC = { ru: (d.ru || {})[m.set] || null }; const pk = cc ? 'pityCC' : 'pity', lim = cc ? CC_PITY : 30; for (let k = 0; k < n; k++) { d[pk] = (d[pk] || 0) + 1; const p = pack(m.set, d[pk] >= lim, PKC); if (p.some(x => ['UR','SEC','PR','CBR','USEC'].includes(x.r))) d[pk] = 0; p.forEach(x => add(d, x)); ps.push(p); }
         await qCh(); qAdd(d, 'op', n);
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d) })); return;
       }
@@ -4523,7 +4523,7 @@ HAND_HOOKS.push((r, i, c, info) => {   // BT05-026 เฮล่า: ถูกน
     r.g.q.unshift(() => { if (!p.hand.includes(c)) return; ask(r, i, { yn: true, text: 'เฮล่า ถูกนำขึ้นมือ (แอสการ์ดฯ อยู่บนสนาม): อัญเชิญทันทีโดยไม่ต้องจ่าย Cost ไหม?', cb: y => { if (y && p.hand.includes(c) && summonAny(r, i, c.u, 'hand')) { vfx(c.u, 'burst', 'เฮล่า มาแล้ว', '#7c3aed'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });
 });
 HAND_HOOKS.push((r, i, c, info) => {   // BT05-060 เหน็บกินมือ: ฝ่ายตรงข้ามนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ → ยกเลิก
-  if (!info.fromDeck || !info.src) return; const o = opp(r, i), m = r.p[o].hand.find(x => x.id === 'BT05-060'); if (!m || (r.g.noReact && r.g.noReact.who === o)) return;
+  if (!info.fromDeck || r.g.phase === 'mull' || r.g.phase === 'dice') return; const o = opp(r, i), m = r.p[o].hand.find(x => x.id === 'BT05-060'); if (!m || (r.g.noReact && r.g.noReact.who === o)) return;
   r.g.q.unshift(() => { if (!r.p[i].hand.includes(c) || !r.p[o].hand.includes(m)) return;
     ask(r, o, { yn: true, text: 'เหน็บกินมือ: ' + r.p[i].name + ' นำ ' + B[c.id].n + ' จาก Deck ขึ้นมือด้วยความสามารถ — ใช้ยกเลิกไหม?', cb: y => { if (!y) return; const k = r.p[o].hand.indexOf(m), h = r.p[i].hand.indexOf(c); if (k < 0) return;
       r.p[o].hand.splice(k, 1); r.p[o].hell.push(m); if (h >= 0) { r.p[i].hand.splice(h, 1); r.p[i].deck.push(c); } vfx(m.u, 'burst', 'เหน็บกินมือ!', '#ef4444'); fx({ k: 'say', id: 'BT05-060', t: 'ยกเลิก' }); log(r, '🚫 เหน็บกินมือ: ยกเลิกการนำ ' + B[c.id].n + ' ขึ้นมือ (คืนบนสุด Deck)'); } }); });
