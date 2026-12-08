@@ -993,7 +993,7 @@ const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะ
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
 const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || k4MProt(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
-const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001') || (K5SH(L, i) && k5Tag(c))) ? 6 : 4, mx = K5SH(L, i) ? 8 : 6; if (c.tk || c.k5tkn || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < mx; return p.av.filter(x => !x.tk && !x.k5tkn).length < cap && p.av.length < mx; };
+const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (!c.tk && K4M[c.id] && k4CdBlock(r, i, c)) return false; /* KT04 เนิฟ: มาสเตอร์ชื่อเดียวกันลงซ้ำไม่ได้ 2 เทิร์นของเรา (ไม่รวมเทิร์นที่ลง) */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001') || (K5SH(L, i) && k5Tag(c))) ? 6 : 4, mx = K5SH(L, i) ? 8 : 6; if (c.tk || c.k5tkn || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < mx; return p.av.filter(x => !x.tk && !x.k5tkn).length < cap && p.av.length < mx; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
 function endTurnFx(r) {
   const g = r.g; bt10End(r); bt11End(r); ccEnd(r);   // BT10
@@ -2064,7 +2064,7 @@ function payOK(c, pay, me, hg) {   // hg = เจมบนมือ (KT01) ท�
   if (sum < c.c) E('Gem ไม่พอ (' + sum + '/' + c.c + ')');
 }
 function startTurn(r) {
-  const g = r.g, p = r.p[g.turn]; g.used = r.p.map(() => ({})); g.noReact = null;
+  const g = r.g, p = r.p[g.turn]; p.k4tn = (p.k4tn | 0) + 1; g.used = r.p.map(() => ({})); g.noReact = null;
   p.av.forEach(a => { if (!(a.hold && a.hold >= g.n) && !cc19Lock(r, a) && !a.nw48) a.tired = false; });
   const cntOf = () => { let c = g.n === 0 ? 2 : p.hand.length < 3 ? 3 - p.hand.length : (p.av.some(a => a.id === 'BT10-035' && !noFx(r, a)) ? 2 : 1); if (bt10NoDraw(r, p)) c = 0; return c; }; let cnt = cntOf(); const hl = () => p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length;   // BT10-035/057
   const queen = g.n < 2 ? p.deck.find(c => c.id === 'BT01-008') : null;   // Draw Phase แรกของผู้เล่น
@@ -2158,7 +2158,7 @@ function act(r, i, m) {
       if (f.c.id === 'BT04-005') E('ยายกบ 1954 อัญเชิญแบบจ่าย Cost ไม่ได้ (สั่งใช้ จากมือ โดยส่ง กบ ลงนรก)');
       if (f.c.id === 'KD02-001') E('เมฟิสโตเฟเลส อัญเชิญได้ด้วยความสามารถของตัวเองเท่านั้น (สั่งใช้ จากมือ)');
       if (av && g.lim && g.lim[i] && symOf(f.c) !== g.lim[i]) E('เทิร์นนี้อัญเชิญได้เฉพาะ Avatar ' + g.lim[i]);
-      if (av ? !canPlaceAv(r, i, f.c) : me.co.length >= 3) E(av ? 'Avatar เต็ม' : 'Construct เต็ม 3');
+      if (av && k4M(f.c) && k4CdBlock(r, i, f.c)) E('มาสเตอร์ชื่อ ' + B[f.c.id].n + ' เพิ่งลงสนาม — ลงซ้ำไม่ได้ 2 เทิร์น (ไม่รวมเทิร์นที่ลง)'); if (av ? !canPlaceAv(r, i, f.c) : me.co.length >= 3) E(av ? 'Avatar เต็ม' : 'Construct เต็ม 3');
       if (!av && me.co.some(x => B[x.id].n === c.n)) E('Construct ชื่อซ้ำ');
       const ps = pays(), hgU = Math.max(0, m.hg | 0), xs = b12XPay(r, i, f.c, m, ps), ecc = (av || f.c.id === 'BT07-072' || f.c.id === 'BT10-074' || (B[f.c.id].t === 'Construct' && k3Rob(r, i))) ? handCost(r, i, f.c) : null, cEff = ecc != null ? { ...c, c: ecc } : c; if (hgU > (me.hg | 0)) E('เจมบนมือไม่พอ (' + (me.hg | 0) + '/' + hgU + ')'); payOK(cEff, ps.concat(xs), me, hgU); const gsum = hgU + ps.concat(xs).reduce((a, q) => a + (giantG(cEff, B[q.id], me) || B[q.id].g || 0), 0); if (f.c.id === 'PRE0-004' && !(ps.length === 5 && ps.every(q => (B[q.id].g || 0) === 1))) E('ผู้เล่นจำไม อัญเชิญได้โดยการทิ้งการ์ด GEM 1 จำนวน 5 ใบ เท่านั้น'); if (landIs(r, 'PRMO-039') && cEff.c > 0 && gsum !== cEff.c) E('หมู่บ้านพอดี: ต้องทิ้ง GEM ให้พอดีกับ Cost (' + cEff.c + ')'); ps.forEach(q => { if (B[q.id].n === 'ตุ๊กตารัททาทุย' && !(av && isRat(f.c))) E('ตุ๊กตารัททาทุย ใช้จ่ายได้เฉพาะ Avatar รัททาทุย'); if (q.id === 'KD01-004' && !(av && symOf(f.c) === 'เทพ')) E('พระลักษมี ใช้เป็น Cost ได้เฉพาะ Avatar เทพ'); { const cr3 = COST03[q.id]; if (cr3 && !(av && cr3.ok(f.c))) E(cr3.msg); } });
       if (hgU) { ktSpend(r, i, hgU); log(r, '💎 ' + me.name + ': ใช้เจมบนมือ ' + hgU + ' เป็น Cost'); } ps.forEach(p => { take(r, p.u); me.hell.push(p); }); xs.forEach(x => b11Exile(r, i, x, 'hell')); take(r, m.u); me[av ? 'av' : 'co'].push(f.c); if (av) f.c.pc = 1; if (av) heroMk(r, i, f.c); if (av && cEff.c > 0 && gsum === cEff.c) { f.c.jt = 1; log(r, '🎯 พอดี! ' + nmOf(f.c) + ' อัญเชิญด้วย Gem พอดี Cost (' + gsum + ')'); } else delete f.c.jt; if (av) noteSum(r, i, f.c); if (av) bt7Cost(r, i, f.c, ps); if (av) bt10Cost(r, i, f.c, ps); if (av) sd09Cost(r, i, f.c, ps);   // ระบบ พอดี
@@ -10778,6 +10778,8 @@ function chTurnVal(r, k, adds, W, om, lim) {   // ค่าของเทิร
    มาสเตอร์ (001/004/007/010) ⇄ วีรชน (002/005/008/011) : Link = มีมาสเตอร์ของตนอยู่บนสนามฝ่ายเรา (คำนวณสดทุกครั้ง)
    เรย์จู: นับต่อใบ เริ่ม 3 ครั้งเมื่อลงสนาม (c.k4r) · วีรชนไม่มีมาสเตอร์ของตน = ไม่ได้โบนัส Link
    ===================================================================== */
+// เนิฟ Fate: หลังมาสเตอร์ชื่อหนึ่งลงสนาม ชื่อเดียวกันลงซ้ำ (ทุกวิธี รวม Magic อัญเชิญ) ไม่ได้อีก 2 เทิร์นของเจ้าของ ไม่นับเทิร์นที่ลง
+function k4CdBlock(r, i, c) { const p = r.p[i], d = p.k4cd && p.k4cd[B[c.id].n]; return d != null && (p.k4tn | 0) - d <= 2; }
 const K4M = { 'KT04-001': 'KT04-002', 'KT04-004': 'KT04-005', 'KT04-007': 'KT04-008', 'KT04-010': 'KT04-011' };   // มาสเตอร์ → วีรชน
 const K4S = {}; Object.keys(K4M).forEach(m => { K4S[K4M[m]] = m; });                                             // วีรชน → มาสเตอร์
 const K4W = { 'KT04-002': 'KT04-003', 'KT04-005': 'KT04-006', 'KT04-008': 'KT04-009', 'KT04-011': 'KT04-012' };   // วีรชน → อาวุธประจำตัว
@@ -10801,7 +10803,7 @@ function k4Capp(r, x) { return (K4CAP[x.id] || 99) + (x.k4cx === r.g.n ? 1 : 0);
 // ---------- รีเซ็ตเรย์จู 3 ครั้งเมื่อมาสเตอร์ลงสนาม · เมื่อ Link เกิด → สวมอาวุธประจำตัว ----------
 { const _h = heroMk; heroMk = function (r, i, c) { _h(r, i, c); try { k4Enter(r, i, c); } catch (e) { console.error('k4 enter', e); } }; }
 function k4Enter(r, i, c) {
-  if (k4M(c)) { c.k4r = 3; delete c.k4w; } else if (k4S(c)) { delete c.k4d; c.k4en = r.g.n; } else return;
+  if (k4M(c)) { c.k4r = 3; delete c.k4w; const pp = r.p[i]; pp.k4cd = pp.k4cd || {}; pp.k4cd[B[c.id].n] = pp.k4tn | 0; } else if (k4S(c)) { delete c.k4d; c.k4en = r.g.n; } else return;
   r.g.q.push(() => k4Link(r, i));
 }
 function k4Link(r, i) {
@@ -10966,7 +10968,7 @@ MG['KT04-013'] = { run: (r, i) => { const p = r.p[i], L = [...p.deck.filter(k4Hu
     const fin = () => { if (picks.some(x => x.z === 'deck')) shuf(p.deck); };
     ask(r, i, { text: 'เลือก 1 ใบที่จะนำลงสนามทันที (กดข้ามเพื่อขึ้นมือทั้งหมด)', opts: us, cancel: true, onCancel: () => { picks.forEach(toHand); fin(); },
       cb: u1 => { const x = picks.find(q => q.u === u1[0]); if (x && !summonAny(r, i, x.u, x.z, null)) toHand(x); picks.filter(q => q !== x).forEach(toHand); fin(); } }); } }); } };
-MG['KT04-014'] = { run: (r, i) => { const p = r.p[i], L = [...p.hand.filter(k4M), ...p.hell.filter(c => k4M(c) && !c.h40)].filter(c => canPlaceAv(r, i, c)).map(c => c.u);
+MG['KT04-014'] = { cond: (r, i) => { const p = r.p[i]; return [...p.hand.filter(k4M), ...p.hell.filter(c => k4M(c) && !c.h40)].some(c => canPlaceAv(r, i, c)); }, run: (r, i) => { const p = r.p[i], L = [...p.hand.filter(k4M), ...p.hell.filter(c => k4M(c) && !c.h40)].filter(c => canPlaceAv(r, i, c)).map(c => c.u);
   if (!L.length) return log(r, '🏆 ทำพันธสัญญาใหม่แห่งจอก: ไม่มี [มาสเตอร์] ในมือ/นรกที่ลงได้');
   ask(r, i, { text: 'ทำพันธสัญญาใหม่แห่งจอก: เลือก [มาสเตอร์] 1 ใบ จากมือ/นรก ลงสนาม (Link กับวีรชนที่หลุดของตนทันที)', opts: L, cancel: true, cb: us => { const c = p.hand.find(h => h.u === us[0]) || p.hell.find(h => h.u === us[0]); if (!c) return;
     const down = r.p[i].av.filter(s => k4S(s) && s.k4d && K4S[s.id] === c.id).length;
