@@ -67,6 +67,7 @@ function elim(r, i, msg) {   // ผู้เล่น i ตกรอบ: 2 ค�
   if (r.p.length <= 2) { g.over = msg; g.win = opp(r, i); return; }
   const p = r.p[i]; if (p.out) return;
   p.out = 1; (g.rank = g.rank || []).push(i);
+  if (g.ask && g.ask.who === i) g.ask = null; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) g.pend = null;   // อัดมั่ว: ไม่ให้เกมค้างรอคนที่ตกรอบไปแล้ว
   try { [...p.av, ...p.co, ...p.mg].map(c => c.u).forEach(u => sendHell(r, u)); } catch (e) { }   // ตกรอบ: Avatar/Construct/Magic ลงสุสาน
   const alive = r.p.map((_, k) => k).filter(k => !r.p[k].out);
   if (alive.length <= 1) { g.over = msg; g.win = alive.length ? alive[0] : i; if (alive.length) g.rank.push(alive[0]); g.place = g.rank.slice().reverse(); }   // g.place = อันดับ 1..N (คนแรกที่ตกรอบ = อันดับท้ายสุด)
@@ -1317,6 +1318,7 @@ const muayLimit = r => landIs(r, 'BT01-049') && !!(r.g.atkC && r.g.atkC.n === r.
 function hasKw(r, x, kw) {
   if (kw === 'โล่มนุษย์' && kxHuman(r, x)) return true;
   if ((kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && (k3Kw(r, x, kw) || k4Kw(r, x, kw))) return true;   // KT03 / KT04 Link   // KT02 แฟนคลับ 3+
+  if (x.tk && kw === 'โล่มนุษย์' && B[x.id] && B[x.id].t === 'Token' && B[x.id].s === 'คำสาป') { const f9 = find(r, x.u); return !(f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')); }   // Token คำสาป (KT05-T01..T06) ใช้ โล่มนุษย์ ได้
   if (x.tk) return kw === 'ลูกฮึด' && sd09Grant(r, x); if (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') { const f9 = find(r, x.u); if (f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')) return false; }   // BT08-033 Overdose
   if ((B[x.id].e || '').includes(kw) && isAv(x) && !k4S(x) && !(B7NK[x.id] && B7NK[x.id].includes(kw)) && !(kw === 'สามัคคี' && (x.id === 'BT05-004' || x.id === 'BT05-013' || x.id === 'CC03-007')) && !(kw === 'เตะไข่' && x.id === 'BT05-037')) return true;
   const f = find(r, x.u); if (!f || f.z !== 'av') return false;
@@ -2328,7 +2330,7 @@ function act(r, i, m) {
     case 'dmove': { const k = me.deck.findIndex(c => c.u === m.u); if (k < 0) E('ไม่พบ'); if (!['hand','hell','av','mg','co'].includes(m.to)) E('โซนผิด'); const [c] = me.deck.splice(k, 1); me[m.to].push(c); log(r, me.name + ' ย้ายจากเด็ค → ' + m.to); if (!me.deck.length && !g.over) { elim(r, i, me.name + ' เด็คหมด'); } break; }
     case 'dpos': { const k = me.deck.findIndex(c => c.u === m.u); if (k < 0) E('ไม่พบ'); const [c] = me.deck.splice(k, 1); m.top ? me.deck.push(c) : me.deck.unshift(c); log(r, me.name + ' วาง' + (m.top ? 'บน' : 'ใต้') + 'เด็ค'); break; }
     case 'dshuf': shuf(me.deck); log(r, me.name + ' สับเด็ค 🔀'); break;
-    case 'surrender': { if (g.phase === 'dice' || g.phase === 'pick') E('ยังยอมแพ้ไม่ได้'); g.ask = null; g.pend = null; g.q = []; elim(r, i, me.name + ' ยอมแพ้'); log(r, '🏳 ' + me.name + ' ยอมแพ้'); break; }
+    case 'surrender': { if (g.phase === 'dice' || g.phase === 'pick') E('ยังยอมแพ้ไม่ได้'); if (r.p.length <= 2 || g.turn === i) { g.ask = null; g.pend = null; g.q = []; } elim(r, i, me.name + ' ยอมแพ้'); log(r, '🏳 ' + me.name + ' ยอมแพ้'); break; }
     case 'chat': log(r, '💬 ' + me.name + ': ' + String(m.x || '').slice(0, 200)); break;
     default: E('คำสั่งไม่รู้จัก');
   }
@@ -2814,7 +2816,7 @@ wss.on('connection', ws => {
       if (m.t === 'rjff') {
         const q = rjRoom(ws.user); if (!q) E('ไม่มีเกมที่ค้างอยู่');
         const k = seatOf(q, ws.user), g = q.g;
-        g.ask = null; g.pend = null; g.q = []; elim(q, k, ws.user + ' ยอมแพ้'); log(q, '🏳 ' + ws.user + ' ยอมแพ้');
+        if (q.p.length <= 2 || (q.g && q.g.turn === k)) { g.ask = null; g.pend = null; g.q = []; } elim(q, k, ws.user + ' ยอมแพ้'); log(q, '🏳 ' + ws.user + ' ยอมแพ้');
         bc(q); settle(q).catch(() => { }); ws.send(JSON.stringify({ t: 'lost', op: q.p[opp(q, k)].name, self: 1 })); return;
       }
       if (m.t === 'pfclaim') {   // รับรางวัลเลเวลที่ค้างอยู่ทั้งหมด
@@ -4158,7 +4160,7 @@ Object.assign(SUM, {
     } });
   },
   'BT04-025': (r, i, x) => {   // ครูแกง สอนเลข: ผลรวม POWER ฝ่ายไหนเป็นจำนวนเฉพาะ ทำลาย Avatar ทุกตัวฝ่ายนั้น
-    const sums = seats(r).map(k => r.p[k].av.reduce((n, a) => n + P(r, a), 0)); log(r, '🔢 ครูแกง: POWER รวม ' + r.p[0].name + ' = ' + sums[0] + ', ' + r.p[1].name + ' = ' + sums[1]);
+    const sums = seats(r).map(k => r.p[k].av.reduce((n, a) => n + P(r, a), 0)); log(r, '🔢 ครูแกง: POWER รวม ' + seats(r).filter(k => !r.p[k].out).map(k => r.p[k].name + ' = ' + sums[k]).join(', '));
     seats(r).forEach(k => { if (isPrime(sums[k])) { log(r, '💥 ' + sums[k] + ' เป็นจำนวนเฉพาะ: ทำลาย Avatar ทุกตัวของ ' + r.p[k].name); r.p[k].av.slice().forEach(a => { vfx(a.u, 'burst', 'จำนวนเฉพาะ ' + sums[k], '#ef4444'); destroyAv(r, a.u); }); } });
   },
 });
@@ -5168,9 +5170,9 @@ Object.assign(SUM, {
   'BT07-027': (r, i, x) => {   // พี่วัฒน์ BGN (พอดี จุติ)
     if (!x.jt) return log(r, 'พี่วัฒน์ BGN: ไม่ได้อัญเชิญแบบ พอดี — ไม่มีจุติ'); if (b7Used(r, i, 'วัฒน์')) return log(r, 'พี่วัฒน์ BGN: ใช้ความสามารถได้เทิร์นละ 1 ครั้ง'); b7Mark(r, i, 'วัฒน์');
     const hand5 = (k, done) => { const q = r.p[k], n = q.hand.length; if (n < 5) { draw(r, q, 5 - n); log(r, '🃏 ' + q.name + ' จั่ว ' + (5 - n) + ' ใบ'); return done(); } if (n > 5) return ask(r, k, { text: 'พี่วัฒน์ BGN: ทิ้งการ์ดบนมือ ' + (n - 5) + ' ใบ ให้เหลือ 5 ใบ', opts: q.hand.map(c => c.u), n: n - 5, min: n - 5, cb: us => { us.forEach(u => sendHell(r, u)); done(); } }); done(); };
-    hand5(i, () => hand5(opp(r, i), () => { const sm = k => r.p[k].hand.reduce((a, c) => a + (B[c.id].g || 0), 0), s0 = sm(0), s1 = sm(1);
-      seats(r).forEach(k => fx({ k: 'scout', i: k, ids: r.p[k].hand.map(c => c.kd || c.id), ars: r.p[k].hand.map(c => c.ar) })); log(r, '🔎 พี่วัฒน์ BGN: GEM รวมบนมือ ' + r.p[0].name + ' = ' + s0 + ' / ' + r.p[1].name + ' = ' + s1); if (s0 === s1) return log(r, 'GEM เท่ากัน — ไม่มีผู้ได้สิทธิ์');
-      const w = s0 < s1 ? 0 : 1, q = r.p[w];
+    hand5(i, () => hand5(opp(r, i), () => { const sm = k => r.p[k].hand.reduce((a, c) => a + (B[c.id].g || 0), 0), tg5 = opp(r, i), s0 = sm(i), s1 = sm(tg5);
+      seats(r).forEach(k => fx({ k: 'scout', i: k, ids: r.p[k].hand.map(c => c.kd || c.id), ars: r.p[k].hand.map(c => c.ar) })); log(r, '🔎 พี่วัฒน์ BGN: GEM รวมบนมือ ' + r.p[i].name + ' = ' + s0 + ' / ' + r.p[tg5].name + ' = ' + s1); if (s0 === s1) return log(r, 'GEM เท่ากัน — ไม่มีผู้ได้สิทธิ์');
+      const w = s0 < s1 ? i : tg5, q = r.p[w];
       ask(r, w, { text: 'พี่วัฒน์ BGN: คุณมี GEM น้อยกว่า — เลือกปฏิบัติ 1 อย่าง', choices: ['1) นำการ์ด 2 ใบ จากใต้ Deck ขึ้นมือ', '2) Avatar ทุกใบของเรา POWER +2', '3) ควบคุม Avatar ฝ่ายตรงข้าม 1 ใบ จนจบ Draw Phase ถัดไปของเจ้าของ'], cb: k => {
         if (k === 0) { const g = q.deck.splice(0, 2); g.forEach(c => q.hand.push(c)); log(r, '✨ ' + q.name + ' นำการ์ด ' + g.length + ' ใบ จากใต้ Deck ขึ้นมือ'); }
         else if (k === 1) { q.av.forEach(a => { a.pw = (a.pw || 0) + 2; fx({ k: 'buff', u: a.u, v: 2 }); }); log(r, '✨ ' + q.name + ': Avatar ทุกใบ POWER +2'); }
@@ -6093,7 +6095,7 @@ Object.assign(AB, {
     const me = r.p[i], g = r.g; const a = bt6Dice(r, i), b = bt6Dice(r, i); if (a % 2 || b % 2) return log(r, '🎲 บลัดดี้แมรี่: ผลไม่ออกคู่ทั้ง 2 ครั้ง');
     const O = me.hell.filter(isGhost9).map(c => c.u); if (!O.length) return log(r, '🎲 บลัดดี้แมรี่: ออกคู่ 2 ครั้ง แต่ไม่มี วิญญาณร้าย ในนรก');
     ask(r, i, { text: 'บลัดดี้แมรี่: ออกคู่ 2 ครั้ง — เลือก วิญญาณร้าย 1 ใบ จากนรก เนรเทศ', opts: O, cb: us => { const c = fromZone(r, i, 'hell', us[0]); if (!c) return; me.dk.push(c); (g.w50 = g.w50 || [0, 0, 0, 0, 0])[i]++; vfx(cx.card.u, 'burst', '🩸 เนรเทศ ' + g.w50[i] + '/3', '#ef4444'); log(r, '🩸 บลัดดี้แมรี่: เนรเทศ วิญญาณร้าย (' + g.w50[i] + '/3)');
-      if (g.w50[i] >= 3 || me.dk.filter(isGhost9).length >= 3) { g.over = me.name + ' ชนะ! (บลัดดี้แมรี่: วิญญาณร้าย 3 ใบในมิติมืด)'; } } }); } },
+      if (g.w50[i] >= 3 || me.dk.filter(isGhost9).length >= 3) { g.over = me.name + ' ชนะ! (บลัดดี้แมรี่: วิญญาณร้าย 3 ใบในมิติมืด)'; g.win = i; } } }); } },
   'BT09-071F': { z: 'av', can: (r, i, c) => landIs(r, LAND9) && isFruit9(c) && r.p[i].deck.length > 0 && r.p[i].hell.some(isFruit9),   // ป่าพงไพร: ภูติผลไม้ สามัคคี
     steps: [], run: (r, i, cx) => { const p = r.p[i], t = p.deck.pop(); if (!t) return; p.dk.push(t); const O = p.hell.filter(isFruit9).map(c => c.u); log(r, '🍈 ป่าพงไพร: เนรเทศการ์ดบนสุดของ Deck (' + B[t.id].n + ')');
       ask(r, i, { text: 'เลือก "ภูติผลไม้" จากนรก อัญเชิญ (ได้คำสั่งเสีย เนรเทศตัวเอง)', opts: O, cb: us => { const c = p.hell.find(q => q.u === us[0]); if (c && sumH9(r, i, c, 'hell', '🍈 อัญเชิญ', '#22c55e')) { c.k71 = 1; } } }); } },
@@ -7515,13 +7517,13 @@ Object.assign(MG, {
     run: (r, i, cx) => { const tu = cx.pick.t[0]; if (!summonAny(r, i, tu, 'hell')) return log(r, 'ซ่อมบำรุง: อัญเชิญรถถังไม่ได้');
       const t = find(r, tu); if (!t) return; const w = fromZone(r, i, 'hell', cx.pick.w[0]); if (w) wearOn(r, i, t.c, w);
       vfx(tu, 'burst', '🔧 ซ่อมบำรุงเสร็จ', '#f97316'); log(r, '🔧 ซ่อมบำรุงประจำปี: อัญเชิญ ' + nmOf(t.c) + ' และสวมใส่ ' + (w ? nmOf(w) : '-')); r.g.q.unshift(() => fxSummon(r, i, t.c)); } },
-  'CC01-045': { cond: r => r.p[0].av.length > 0 && r.p[1].av.length > 0,
+  'CC01-045': { cond: (r, i) => r.p[i].av.length > 0 && r.p[opp(r, i)].av.length > 0,
     run: (r, i) => {   // กฎร้าน: เทียบ Cost การ์ดใบล่างสุดของ Deck
-      const cost = q => { const c = q.deck[0]; return c && !c.tk && isAv(c) ? (B[c.id].c || 0) : 0; }, nm = q => q.deck[0] ? B[q.deck[0].id].n : '(Deck ว่าง)', v = [cost(r.p[0]), cost(r.p[1])];
-      log(r, '📜 กฎร้าน: ใบล่างสุด ' + r.p[0].name + ' = ' + nm(r.p[0]) + ' (Cost ' + v[0] + ') · ' + r.p[1].name + ' = ' + nm(r.p[1]) + ' (Cost ' + v[1] + ')');
-      r.p.forEach((q, qi) => q.deck[0] && fx({ k: 'say', id: q.deck[0].kd || q.deck[0].id, t: 'Cost ' + v[qi] }));
+      const cost = q => { const c = q.deck[0]; return c && !c.tk && isAv(c) ? (B[c.id].c || 0) : 0; }, nm = q => q.deck[0] ? B[q.deck[0].id].n : '(Deck ว่าง)', v = [cost(r.p[i]), cost(r.p[opp(r, i)])], pq = [i, opp(r, i)];
+      log(r, '📜 กฎร้าน: ใบล่างสุด ' + r.p[pq[0]].name + ' = ' + nm(r.p[pq[0]]) + ' (Cost ' + v[0] + ') · ' + r.p[pq[1]].name + ' = ' + nm(r.p[pq[1]]) + ' (Cost ' + v[1] + ')');
+      pq.forEach((qk, qi) => { const q = r.p[qk]; q.deck[0] && fx({ k: 'say', id: q.deck[0].kd || q.deck[0].id, t: 'Cost ' + v[qi] }); });
       if (v[0] === v[1]) return log(r, '📜 กฎร้าน: Cost เท่ากัน ไม่มีผลใดเกิดขึ้น');
-      const w = v[0] > v[1] ? 0 : 1; log(r, '📜 กฎร้าน: ' + r.p[w].name + ' Cost มากกว่า ได้สิทธิ์เลือกปฏิบัติ');
+      const w = v[0] > v[1] ? pq[0] : pq[1]; log(r, '📜 กฎร้าน: ' + r.p[w].name + ' Cost มากกว่า ได้สิทธิ์เลือกปฏิบัติ');
       const A1 = () => r.p[opp(r, w)].av.filter(a => !protectedFrom(r, w, a, 1)).map(a => a.u), A2 = () => r.p.flatMap(x => x.av).filter(a => a.u && (!a.tk || true) && (find(r, a.u).i === w || !protectedFrom(r, w, a, 1))).map(a => a.u);
       const o1 = () => ask(r, w, { text: 'กฎร้าน: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ส่งลงนรก', opts: A1(), cb: us => { vfx(us[0], 'burst', '☠ ลงนรก', '#ef4444'); sendHell(r, us[0]); } });
       const o2 = () => ask(r, w, { text: 'กฎร้าน: เลือก Avatar 1 ใบบนสนาม กลับเข้า Deck เจ้าของ แล้วสับ', opts: A2(), cb: us => ccToDeck(r, us[0]) });
@@ -9264,11 +9266,11 @@ Object.assign(SUM, {
     if (!L.length) return log(r, 'จุติ พญายม: ไม่มี "นายนิรยบาล" Cost ≤ 4 ในนรก');
     ask(r, i, { text: 'จุติ: เลือก "นายนิรยบาล" Cost ≤ 4 จากนรก อัญเชิญลงสนาม (ยกเลิก = ไม่ใช้)', opts: L, cancel: true, cb: us => { const h = p.hell.find(z => z.u === us[0]); h && cc3Sum(r, i, h, 'hell', x, 'พญายม เรียกพลนรก', '#a855f7'); } }); },
   'CC03-014': (r, i, x) => tutor(r, i, c => !c.tk && B[c.id].t === 'Magic' && /ไอ้นัท|เซอร์นัท/.test(B[c.id].e || ''), 'Magic ที่มี "ไอ้นัท" หรือ "เซอร์นัท" ใน Text Box'),
-  'CC03-016': (r, i, x) => { const res = [0, 0], nm = ['', ''];
-    r.p.forEach((q, k) => { shuf(q.deck); const top = q.deck[q.deck.length - 1]; if (!top) return; fx({ k: 'scout', i: k, ids: [top.kd || top.id], ars: [top.ar] }); const d = B[top.id]; res[k] = d.t === 'Avatar' ? (d.g || 0) * (d.p || 0) + (d.c || 0) : 0; nm[k] = d.n; });
-    log(r, '🧠 ครูแกง Big Brain: ' + r.p[0].name + ' เจอ ' + nm[0] + ' = ' + res[0] + ' · ' + r.p[1].name + ' เจอ ' + nm[1] + ' = ' + res[1]);
+  'CC03-016': (r, i, x) => { const res = [0, 0], nm = ['', ''], pq = [i, opp(r, i)];
+    pq.forEach((k, kk) => { const q = r.p[k]; shuf(q.deck); const top = q.deck[q.deck.length - 1]; if (!top) return; fx({ k: 'scout', i: k, ids: [top.kd || top.id], ars: [top.ar] }); const d = B[top.id]; res[kk] = d.t === 'Avatar' ? (d.g || 0) * (d.p || 0) + (d.c || 0) : 0; nm[kk] = d.n; });
+    log(r, '🧠 ครูแกง Big Brain: ' + r.p[pq[0]].name + ' เจอ ' + nm[0] + ' = ' + res[0] + ' · ' + r.p[pq[1]].name + ' เจอ ' + nm[1] + ' = ' + res[1]);
     if (res[0] === res[1]) return log(r, '🧠 ผลลัพธ์เท่ากัน — ไม่มีอะไรเกิดขึ้น');
-    const w = res[0] > res[1] ? 0 : 1; vfx(x.u, 'ring', '🧠 ' + r.p[w].name + ' ชนะ!', '#a855f7');
+    const w = res[0] > res[1] ? pq[0] : pq[1]; vfx(x.u, 'ring', '🧠 ' + r.p[w].name + ' ชนะ!', '#a855f7');
     r.p[w].av.slice().forEach(a => { addTp(a, 2); vfx(a.u, 'rise', 'POWER +2', '#a855f7'); });
     r.g.q.push(() => { r.p[opp(r, w)].av.slice().forEach(a => { vfx(a.u, 'burst', '💥', '#ef4444'); destroyAv(r, a.u); }); log(r, '💥 ทำลาย Avatar ทุกใบของ ' + r.p[opp(r, w)].name); }); },
   'CC03-017': (r, i, x) => { const p = r.p[i], names = new Set(p.hell.filter(h => cc3Av(h) && cc3Inc(h, 'แบงค์')).map(h => cc3Nm(h)));
@@ -10983,12 +10985,12 @@ if (process.env.BOT_TEST) module.exports = { chHandRead, chDeep, chTurnBest, chT
 /* =====================================================================
    KT05 นักคุณไสย เยือน ตลิ่งชัน — ขั้นที่ 1: ระบบหลัก (คำสาป · โซ่ · ความชำนาญ · Token ร่างคำสาป) + นักล่า + มาฮิโตะ
    ===================================================================== */
-B['KT05-T01'] = { id: 'KT05-T01', n: 'คชสาร', t: 'Token', c: 3, g: 3, p: 6, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น', v: ['C'] };
-B['KT05-T02'] = { id: 'KT05-T02', n: 'สุนัขศักดิ์สิทธิ์', t: 'Token', c: 3, g: 3, p: 5, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : การ์ดใบนี้กันเคาน์เตอร์ทุกชนิด', v: ['C'] };
-B['KT05-T03'] = { id: 'KT05-T03', n: 'มโหรากา', t: 'Token', c: 8, g: 8, p: 9, s: 'คำสาป', col: 'ม่วง', e: '[วงล้อธรรมจักร] ปรับตัวและกันผลสกิลที่รอดมาได้ 100% และทุกครั้งที่ปรับตัว POWER +1 ถาวร', v: ['C'] };
+B['KT05-T01'] = { id: 'KT05-T01', n: 'คชสาร', t: 'Token', c: 3, g: 3, p: 6, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น\n[โล่มนุษย์]', v: ['C'] };
+B['KT05-T02'] = { id: 'KT05-T02', n: 'สุนัขศักดิ์สิทธิ์', t: 'Token', c: 3, g: 3, p: 5, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : การ์ดใบนี้กันเคาน์เตอร์ทุกชนิด\n[โล่มนุษย์]', v: ['C'] };
+B['KT05-T03'] = { id: 'KT05-T03', n: 'มโหรากา', t: 'Token', c: 8, g: 8, p: 9, s: 'คำสาป', col: 'ม่วง', e: '[วงล้อธรรมจักร] ปรับตัวและกันผลสกิลที่รอดมาได้ 100% และทุกครั้งที่ปรับตัว POWER +1 ถาวร\n[โล่มนุษย์]', v: ['C'] };
 B['KT05-T04'] = { id: 'KT05-T04', n: 'ริกะ', t: 'Token', c: 4, g: 4, p: 7, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [ลูกฮึด] [สามัคคี]\n[พันธสัญญารักแท้] [คำสั่งเสีย] : ถูกทำลายแล้วสวมให้ยูตะ ยูตะ POWER +5', v: ['C'] };
-B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, p: 3, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น และ POWER -1 1 เทิร์น', v: ['C'] };
-B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น', v: ['C'] };
+B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, p: 3, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ : ตีติดสตั้น 1 เทิร์น และ POWER -1 1 เทิร์น\n[โล่มนุษย์]', v: ['C'] };
+B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น\n[โล่มนุษย์]', v: ['C'] };
 B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', c: 0, g: 0, p: 2, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : คงสกิลและโซ่ของการ์ดที่ถูกขโมย', v: ['C'] };
 if (!ST.KT05) ST.KT05 = { name: 'นักคุณไสย เยือน ตลิ่งชัน', main: [['KT05-001', 8, 'C'], ['KT05-002', 4, 'C'], ['KT05-003', 1, 'UR'], ['KT05-004', 1, 'UR'], ['KT05-005', 4, 'C'], ['KT05-006', 4, 'C'], ['KT05-007', 1, 'UR'], ['KT05-008', 4, 'C'], ['KT05-009', 4, 'C'], ['KT05-010', 8, 'C'], ['KT05-011', 2, 'C'], ['KT05-016', 2, 'C'], ['KT05-012', 2, 'C'], ['KT05-013', 2, 'C'], ['KT05-015', 2, 'C']], life: [['KT05-014', 1, 'C']] };
 
