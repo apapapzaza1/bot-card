@@ -2915,6 +2915,12 @@ wss.on('connection', ws => {
         const o = String(m.open || '').toUpperCase();
         ws.send(JSON.stringify({ t: 'evbox', any: evAnyRates(mailEv()), sets: EVENT_BOX_SETS.map(evRates), open: o === 'ANY' || EVENT_BOX_SETS.includes(o) ? o : '' })); return;
       }
+      if (m.t === 'evaudit') {   // แอดมิน: ตรวจการ์ดกล่องพิเศษทั้ง 12 กล่อง (รายละเอียดเต็มดูใน log [EVAUDIT])
+        if (ws.user !== ADMIN) E('เฉพาะแอดมิน');
+        const a = auditEventBoxesLog(true); if (!a) E('ตรวจไม่สำเร็จ');
+        const bad = Object.entries(a.sets).filter(([, R]) => R.err.length || R.warn.length).map(([k, R]) => k + ' ERR' + R.err.length + '/WARN' + R.warn.length);
+        ws.send(JSON.stringify({ note: '🔎 ตรวจกล่องพิเศษ ' + a.cards + ' ใบ · ERR ' + a.err + ' · WARN ' + a.warn + (bad.length ? ' — ' + bad.join(', ') : ' — ไม่พบปัญหา') + ' (รายละเอียดใน log [EVAUDIT])' })); return;
+      }
       if (m.t === 'evbox') {   // แอดมิน: ดูเรทกล่องอีเวนต์หลังบ้าน + จำลองเปิด (ไม่บันทึกลงบัญชี)
         if (ws.user !== ADMIN) E('เฉพาะแอดมิน');
         if (!EVENT_BOX_SETS.includes(m.set)) { ws.send(JSON.stringify({ t: 'evbox', any: evAnyRates(mailEv()), sets: EVENT_BOX_SETS.map(evRates), note: 'กล่องอีเวนต์: ' + EVENT_BOX_SETS.join(' / ') })); return; }
@@ -11859,5 +11865,83 @@ K6OXB.push((r, x) => { if (!k6Mine(x) || noFx(r, x)) return 0; const f = find(r,
 { const _P = P; P = function (r, x) { let v = _P(r, x); if (!k6Mine(x)) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v; const life = r.p[f.i].life, lastStand = life.length && life.every(l => l.up);
   if (hasKw(r, x, 'สามัคคี')) v += 1; if (hasKw(r, x, 'ลูกฮึด') && !lastStand) v += 1; return k6IsKoh(x) ? Math.min(v, 15) : v; }; }
 /* ===== จบ KT06 R3 ===== */
+
+/* ===== ตรวจการ์ดกล่องพิเศษ 12 กล่อง (อ่านอย่างเดียว ไม่แก้ข้อมูล) =====
+   รัน: อัตโนมัติ 1 ครั้งตอนเซิร์ฟเวอร์เริ่ม (ดูใน log บรรทัดขึ้นต้น [EVAUDIT]) · หรือแอดมินส่ง {t:'evaudit'} · ตั้ง env AUDIT_EVENTBOX=1 เพื่อพิมพ์รายละเอียดทุกใบ
+   ERR  = พังแน่ (CANON ชี้การ์ดที่ไม่มี / ไม่มีระดับ v จึงสุ่มไม่ออก)
+   WARN = น่าสงสัย (สเตตัส/ข้อความต่างจากใบต้นฉบับที่ใช้สกิลร่วม / มีข้อความสกิลแต่ไม่พบโค้ดสกิลเลย) */
+function auditEventBoxes() {
+  const norm = x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
+  const TB = { SUM, MG, AB, ABIL, BT4A, KD_HAND, B7NK, B9K, COST03, LIFEX, KXTF };
+  let src = ''; try { src = fs.readFileSync(__filename, 'utf8'); } catch (e) { }
+  const idLine = /^\s*(?:'[A-Za-z0-9-]+'\s*,?\s*)+$/, used = new Map();   // รหัสการ์ดที่ถูกอ้างถึงในโค้ดจริง (ตัดบรรทัดที่เป็นลิสต์รหัสล้วนๆ ออก)
+  src.split('\n').forEach(l => { if (idLine.test(l)) return; for (const m of l.matchAll(/'([A-Z0-9]{2,4}-[0-9A-Za-z]{3,4}(?:-\d)?)'/g)) used.set(m[1], (used.get(m[1]) || 0) + 1); });
+  const inTb = id => Object.entries(TB).filter(([, t]) => t && Object.prototype.hasOwnProperty.call(t, id)).map(([k]) => k);
+  const out = { sets: {}, err: 0, warn: 0, cards: 0 };
+  for (const set of EVENT_BOX_SETS) {
+    const R = { cards: 0, err: [], warn: [], ok: 0, noArt: [] };
+    for (const c of CARDS) {
+      if (!c.id.startsWith(set + '-')) continue; R.cards++;
+      const own = norm(c.e), hasTxt = !!own && own !== '-' && own !== '—';
+      if (!c.v || !c.v.length) R.err.push(c.id + ' ' + c.n + ': ไม่มีระดับ (v) — ระดับมาจากไฟล์รูป ID-ระดับ.webp ของใบนี้ ถ้าไม่มีรูปบนเซิร์ฟเวอร์จะสุ่มออกจากกล่องไม่ได้');
+      if (typeof ART_BYID !== 'undefined' && !ART_BYID[c.id]) R.noArt.push(c.id);
+      const eff = CANON[c.id];
+      if (eff) {
+        const t = B[eff];
+        if (!t) { R.err.push(c.id + ' ' + c.n + ': CANON ชี้ไป ' + eff + ' ซึ่งไม่มีใน cards.json → ลงสนาม/ใช้การ์ดแล้วพัง'); continue; }
+        const diff = [];
+        if (c.t !== t.t) diff.push('ชนิด ' + c.t + '≠' + t.t);
+        if ((c.c || 0) !== (t.c || 0)) diff.push('Cost ' + (c.c || 0) + '≠' + (t.c || 0));
+        if ((c.p || 0) !== (t.p || 0)) diff.push('POWER ' + (c.p || 0) + '≠' + (t.p || 0));
+        if (norm(c.e) !== norm(t.e)) diff.push('ข้อความสกิลต่างจากต้นฉบับ');
+        if (diff.length) R.warn.push(c.id + ' ' + c.n + ' (ใช้สกิลของ ' + eff + '): ' + diff.join(' · '));
+        else R.ok++;
+        if (hasTxt && !inTb(eff).length && !used.has(eff) && !(B[eff].e || '').trim()) R.warn.push(c.id + ' → ' + eff + ': ต้นฉบับไม่มีโค้ดสกิล');
+        continue;
+      }
+      if (!hasTxt) { R.ok++; continue; }
+      const tbs = inTb(c.id), txtOnly = c.t === 'Life' ? /^ใน Main Phase ถัดไป จั่วการ์ด \d ใบ$/.test(own) : /^(?:(?:สามัคคี|โล่มนุษย์|ลูกฮึด|เตะไข่)\s*(?:\([^)]*\))?\s*)+(?:#?\s*การ์ดใบนี้[^\n]*ได้มากสุด \d+ ใบ)?$/.test(own) || /^สามารถใส่การ์ดใบนี้ใน Deck ได้มากสุด \d+ ใบ$/.test(own);   // สกิลที่ระบบอ่านจากข้อความการ์ดเอง (คำสกิลล้วน / จำกัดใบในเด็ค / LIFE จั่วใน Main Phase ถัดไป) ไม่ต้องมีโค้ดรายใบ
+      if (tbs.length || used.has(c.id) || txtOnly) { R.ok++; continue; }
+      R.warn.push(c.id + ' ' + c.n + ': มีข้อความสกิลแต่ไม่พบโค้ดสกิล (ไม่ใช่ CANON/ตารางสกิล/ไม่ถูกอ้างในโค้ด) → น่าจะใช้ไม่ได้ · "' + own.slice(0, 70) + '"');
+    }
+    out.sets[set] = R; out.err += R.err.length; out.warn += R.warn.length; out.cards += R.cards;
+  }
+  return out;
+}
+function auditEventBoxesLog(full) {
+  try {
+    const a = auditEventBoxes();
+    console.log('[EVAUDIT] กล่องพิเศษ ' + EVENT_BOX_SETS.length + ' กล่อง · การ์ด ' + a.cards + ' ใบ · ERR ' + a.err + ' · WARN ' + a.warn);
+    for (const [set, R] of Object.entries(a.sets)) {
+      console.log('[EVAUDIT] ' + set + ': ' + R.cards + ' ใบ · ปกติ ' + R.ok + ' · ERR ' + R.err.length + ' · WARN ' + R.warn.length + (R.noArt.length ? ' · ไม่มีรูป ' + R.noArt.length : ''));
+      if (R.err.length || R.warn.length || full) { R.err.forEach(x => console.log('[EVAUDIT]   ERR  ' + x)); R.warn.forEach(x => console.log('[EVAUDIT]   WARN ' + x)); if (full && R.noArt.length) console.log('[EVAUDIT]   ไม่มีรูป: ' + R.noArt.join(', ')); }
+    }
+    return a;
+  } catch (e) { console.log('[EVAUDIT] ตรวจไม่สำเร็จ:', e && e.message); return null; }
+}
+
+/* ===== จับคู่ใบพิมพ์ซ้ำของกล่องพิเศษอัตโนมัติ (เติมเฉพาะใบที่ยังไม่มี CANON) =====
+   ใบในกล่องพิเศษ 12 กล่องที่ "ชื่อ·ชนิด·Cost·POWER·ข้อความสกิล·เผ่า ตรงกับใบต้นฉบับทุกตัวอักษร" แต่ยังไม่ถูกชี้ใน CANON → ชี้ไปใบต้นฉบับที่มีโค้ดสกิลจริง
+   (หลักเดียวกับที่ทำไว้แล้วกับ PRMO/FPRO/ODY1 ที่เหมือน BT04) · ไม่แตะใบที่มี CANON/โค้ดสกิลของตัวเองอยู่แล้ว */
+function evAutoCanon() {
+  const norm = x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim(), isSp = id => EVENT_BOX_SETS.some(q => id.startsWith(q + '-'));
+  const TB = [SUM, MG, AB, ABIL, BT4A, KD_HAND, B7NK, B9K, COST03, LIFEX, KXTF];
+  let src = ''; try { src = fs.readFileSync(__filename, 'utf8'); } catch (e) { return 0; }
+  const idLine = /^\s*(?:'[A-Za-z0-9-]+'\s*,?\s*)+$/, used = new Set();
+  src.split('\n').forEach(l => { if (idLine.test(l)) return; for (const m of l.matchAll(/'([A-Z0-9]{2,4}-[0-9A-Za-z]{3,4}(?:-\d)?)'/g)) used.add(m[1]); });
+  const has = id => TB.some(t => t && Object.prototype.hasOwnProperty.call(t, id)) || used.has(id);
+  const key = c => [norm(c.n), c.t, c.c || 0, c.p || 0, norm(c.e), norm(c.s)].join('|'), idx = new Map();
+  CARDS.forEach(c => { if (isSp(c.id) || !norm(c.e)) return; const k = key(c); (idx.get(k) || idx.set(k, []).get(k)).push(c); });
+  let n = 0;
+  CARDS.forEach(c => {
+    if (!isSp(c.id) || CANON[c.id] || !norm(c.e) || has(c.id)) return;
+    const L = idx.get(key(c)); if (!L) return;
+    const t = L.find(o => has(CANON[o.id] || o.id)); if (!t) return;
+    CANON[c.id] = CANON[t.id] || t.id; n++; console.log('[EVAUDIT] auto-CANON ' + c.id + ' ' + c.n + ' → ' + CANON[c.id] + ' (ใบพิมพ์ซ้ำที่ข้อความ/สเตตัสตรงกันทุกอย่าง)');
+  });
+  return n;
+}
+try { const n = evAutoCanon(); if (n) console.log('[EVAUDIT] จับคู่ใบพิมพ์ซ้ำเพิ่มอัตโนมัติ ' + n + ' ใบ'); } catch (e) { console.log('[EVAUDIT] auto-CANON ไม่สำเร็จ:', e && e.message); }
+setTimeout(() => auditEventBoxesLog(!!process.env.AUDIT_EVENTBOX), 4000);
 
 if (process.env.BOT_TEST) Object.assign(module.exports, { act, P, k6SetDrunk, k6SetDive, k6Oxy, k6Post, endTurnFx, passTurn1, hasKw, k6Linked, k6RespOK, k6Resp, k6Scout3 });
