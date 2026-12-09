@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.19.3';
+const VERSION = process.env.APP_VERSION || 'v1.19.4';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -1284,6 +1284,7 @@ function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) ret
   if (def.react === 'atkTank') return p.k === 'atk' && p.tk === 'av' && r.p[i].av.some(a => a.u === p.tg && isTank(a));
   if (def.react === 'atkPeople') return p.k === 'atk' && p.tk === 'av' && r.p[i].av.some(a => a.u === p.tg && isPeopleF(a));
   if (def.react === 'atkAv') return p.k === 'atk' && p.tk === 'av' && r.p[i].av.some(a => a.u === p.tg);
+  if (def.react === 'fightAv') return p.k === 'atk' && p.tk === 'av' && (r.p[i].av.some(a => a.u === p.tg) || (!!p.a2 && p.ai === i && r.p[i].av.some(a => a.u === p.u)));   // พลังแฝง: Avatar ฝ่ายเราต่อสู้ (ถูกโจมตี หรือ เราเป็นฝ่ายโจมตี)
   if (def.react === 'never') return false;
   return true; }
 const oppTg = (i, S, tgf) => S.map(s => s.key === 'tg' && (s.n || 1) === 1 ? { ...s, opts: (...a) => { const r = a[0]; return [...new Set([...s.opts(...a), ...r.p[opp(r, i)].av.filter(x => !protectedFrom(r, i, x, 1) && (!tgf || tgf(x))).map(x => x.u)])]; } } : s);   // สวมใส่ให้ Avatar ฝ่ายตรงข้ามได้ทุกใบ (ตัวเราใช้เงื่อนไขเดิม)
@@ -2188,7 +2189,8 @@ function act(r, i, m) {
       if (av) { f.c.k3pd = g.n; g.q.push(() => costFx(r, i, ps, f.c)); g.q.push(() => fxSummon(r, i, f.c)); } else g.q.push(() => { if (f.c.id === 'SD08-018') summonRat1(r, i); });
       g.q.push(() => fxPaid(r, i, ps, f.c));
       if (hall) { g.pend.tg = f.c.u; g.pend.tk = 'av'; vfx(f.c.u, 'burst', 'ย้ายเป้าหมาย!', '#a855f7'); fx({ k: 'say', id: f.c.kd || f.c.id, t: 'อัญเชิญตอบโต้' }); log(r, '🛡 นักรบ ฮอล: อัญเชิญตอบโต้ — เปลี่ยนเป้าหมายการโจมตีมาที่ ฮอล'); }
-      ev(r, f.c.kd || f.c.id, f.c.ar); log(r, me.name + (av ? ' อัญเชิญ ' : ' ก่อสร้าง ') + c.n); open(r, { who: opp(r, i), k: 'ev', ev: { k: av ? 'summon' : 'build', u: f.c.u, i, cost: c.c, id: f.c.kd || f.c.id } }); break;
+      ev(r, f.c.kd || f.c.id, f.c.ar); log(r, me.name + (av ? ' อัญเชิญ ' : ' ก่อสร้าง ') + c.n); if (hall) { open(r, g.pend); break; }   // ฮอล: คงหน้าต่างการโจมตีเดิมไว้ (ไม่ถูกแทนด้วยหน้าต่างอัญเชิญ) และไม่นับว่าใช้ React
+      open(r, { who: opp(r, i), k: 'ev', ev: { k: av ? 'summon' : 'build', u: f.c.u, i, cost: c.c, id: f.c.kd || f.c.id } }); break;
     }
     case 'cast': {
       const f = own(m.u), c = B[f.c.id]; if (c.t !== 'Magic') E('ไม่ใช่ Magic'); cc2CastBlock(r, i, c);
@@ -2377,7 +2379,7 @@ const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'at
   if (!noSh && !p.sd && !r.g.ask) shieldList(r, p).forEach(u => L.push(u));   // โล่มนุษย์ ใช้ได้ในช่วงตอบโต้
   return L; };
 const docWin = (r, w) => { const g = r.g, p = g.pend; if (!p || p.who !== w || (p.k === 'atk' && p.tk !== 'av') || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w) || r.p[w].bot || !r.p[w].av.length) return null; return r.p[w].hand.find(isDoc) || null; };   // หมอมาแล้วววว ในช่วงตอบโต้
-let reactList = (r, w, noSh) => ((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []);
+let reactList = (r, w, noSh) => (r.g.pend && r.g.pend.a2 && r.g.pend.who === w) ? ((r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React ? [] : r.p[w].hand.filter(c => c.id === 'BT06-053' && canReact(r, w, c, 1)).map(c => c.u)) : (((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []));
 const hasReact = (r, w) => duoAny(r.p[w], () => reactList(r, w).length > 0);
 const open = (r, p) => { if (r.g.over) return; p.until = Date.now() + (r.cfg.react || 15) * 1000; r.g.pend = p; };
 const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
@@ -2482,7 +2484,13 @@ function resolveAtk(r, p) {
     killSeq(0, []);
   }
 }
-function passReact(r) { CR = r; const p = r.g.pend; if (p && docWin(r, p.who)) r.g.docPass = p.who; r.g.pend = null; if (p && p.k === 'atk') { resolveAtk(r, p); if (r.g.noReact && r.g.noReact.b5) r.g.noReact = null; } runQ(r); }
+function passReact(r) { CR = r; const p = r.g.pend; if (p && docWin(r, p.who)) r.g.docPass = p.who;
+  if (p && p.k === 'atk' && !p.a2 && p.tk === 'av' && !p.cancel && !r.g.over && r.p[p.ai] && !r.p[p.ai].bot && !(r.g.noReact && r.g.noReact.who === p.ai) && !(r.g.used[p.ai] && r.g.used[p.ai].React)) {   // พลังแฝง (BT06-053): ฝั่งโจมตีมีหน้าต่าง React ของตัวเองหลังฝั่งรับผ่านแล้ว (เฉพาะเมื่อมีการ์ดที่ใช้ได้จริง)
+    const q = { ...p, who: p.ai, a2: 1, sd: 1 }; r.g.pend = q;
+    const ok = r.p[p.ai].hand.some(c => c.id === 'BT06-053' && canReact(r, p.ai, c, 1));
+    if (ok) { open(r, q); return; }
+    r.g.pend = p; }
+  r.g.pend = null; if (p && p.k === 'atk') { resolveAtk(r, p); if (r.g.noReact && r.g.noReact.b5) r.g.noReact = null; } runQ(r); }
 function beginDuo(r) {
   r.p.forEach(T => {
     duoEach(T, k => { const M = T.mem[k]; hookHand(M); hookDeck(M); draw({ g: {} }, T, 5); M.m = false; M.dc = null; });
@@ -3116,7 +3124,7 @@ wss.on('connection', ws => {
         if (life.some(i => B[i].t !== 'Life') || main.some(i => B[i].t === 'Life')) E('ประเภทผิด');
         mkDeck([...main, ...life].map(i => i + ' x1').join(' '), 0, false);
         const nm = String(m.name || 'เด็คใหม่').slice(0, 20); d.decks = d.decks || {};
-        if (!d.decks[nm] && Object.keys(d.decks).length >= 20) E('เด็คเต็ม 20'); const art = {}; Object.entries(m.art || {}).forEach(([i, r]) => { if (cnt[i] && B[i] && (d.cards[i + '|' + r] || 0) > 0) art[i] = String(r); }); const vr = {}, vs = {}; Object.entries(m.vr || {}).forEach(([k, n]) => { const [i, r] = String(k).split('|'); n = n | 0; if (n > 0 && cnt[i] && (d.cards[i + '|' + r] || 0) >= n) { vr[i + '|' + r] = n; vs[i] = (vs[i] || 0) + n; } });
+        if (!d.decks[nm] && Object.keys(d.decks).length >= 40) E('เด็คเต็ม 40'); const art = {}; Object.entries(m.art || {}).forEach(([i, r]) => { if (cnt[i] && B[i] && (d.cards[i + '|' + r] || 0) > 0) art[i] = String(r); }); const vr = {}, vs = {}; Object.entries(m.vr || {}).forEach(([k, n]) => { const [i, r] = String(k).split('|'); n = n | 0; if (n > 0 && cnt[i] && (d.cards[i + '|' + r] || 0) >= n) { vr[i + '|' + r] = n; vs[i] = (vs[i] || 0) + n; } });
         for (const i in vs) if (vs[i] > cnt[i]) E('จำนวนระดับเกิน');
         for (const i in cnt) if ((vs[i] || 0) < cnt[i]) { const r = art[i] || (B[i].v || ['C'])[0], k = i + '|' + r; vr[k] = (vr[k] || 0) + cnt[i] - (vs[i] || 0); }
         const tk = [...new Set((m.tk || []).map(String))].filter(i => B[i] && B[i].t === 'Token').slice(0, 10);
@@ -4211,8 +4219,8 @@ Object.assign(AB, {
     const L = p.hand.filter(isAv).map(c => c.u);
     ask(r, i, { text: 'เอเลี่ยนทูต: เลือกแสดง Avatar บนมือกี่ใบก็ได้ (ผลรวม Cost = POWER เป้าหมาย)', opts: L, n: L.length, min: 0, cb: go, none: () => go([]) }); } },
   'BT04-028': { z: 'av', steps: [oneHand(1, 'ทิ้งการ์ดบนมือ 1 ใบ')],   // พญายักษ์ ทศกัณฑ์
-    can: (r, i) => r.p[i].av.filter(a => !a.tk).length < 5 && r.p[i].deck.some(c => isAv(c) && symOf(c) === 'ยักษ์' && B[c.id].p === 3 && !B[c.id].n.includes('ทศกัณฑ์')),
-    run: (r, i, cx) => { const p = r.p[i], L = p.deck.filter(c => isAv(c) && symOf(c) === 'ยักษ์' && B[c.id].p === 3 && !B[c.id].n.includes('ทศกัณฑ์')).map(c => c.u);
+    can: (r, i) => r.p[i].av.filter(a => !a.tk).length < 5 && r.p[i].deck.some(c => isAv(c) && symOf(c) === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n)),
+    run: (r, i, cx) => { const p = r.p[i], L = p.deck.filter(c => isAv(c) && symOf(c) === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n)).map(c => c.u);
       ask(r, i, { text: 'เลือก Avatar {ยักษ์} POWER 3 (ไม่ใช่ทศกัณฑ์) จาก Deck อัญเชิญลงสนาม', opts: L, cb: us => { if (summonAny(r, i, us[0], 'deck')) vfx(us[0], 'burst', 'อัญเชิญยักษ์', '#22c55e'); shuf(p.deck); }, none: () => shuf(p.deck) }); } },
   'BT04-030': wearUse,   // มาติเนซ Tank Ranger: สวมให้รถถัง (ส่วนยกเลิก Magic จากสภาพสวมใส่ อยู่ใน castFinal)
   'BT04-033': { z: 'av', steps: [{ key: 'c', pay: 1, text: 'ทิ้ง Avatar "พนักงานอาบน้ำสัตว์" หรือ Avatar {สัตว์} จากมือ 1 ใบ', opts: handAv(c => B[c.id].n.includes('พนักงานอาบน้ำสัตว์') || symOf(c) === 'สัตว์') },
@@ -4734,7 +4742,7 @@ Object.assign(MG, {
     run: (r, i, cx) => { const p = r.p[i]; mill(r, i, 5, cx.card); if (cx.pend) cx.pend.cancel = 1; vfx(null, 'burst', '🔔 วัลฮัลลา', '#a855f7'); log(r, '🔔 เสียงเรียกแห่งวัลฮัลลา: ยกเลิกการโจมตี');
       r.g.q.unshift(() => { const O = p.hell.filter(bt6Goddess).map(c => c.u); if (!O.length) return;
         ask(r, i, { text: 'เลือก เทพธิดาแห่งวัลฮัลลา สูงสุด 4 ใบ จากนรก อัญเชิญลง Avatar Zone', opts: O, n: Math.min(4, O.length), min: 0, cb: us => us.forEach(u => { const c = p.hell.find(x => x.u === u); if (c && canPlaceAv(r, i, c) && summonAny(r, i, u, 'hell')) { vfx(u, 'burst', 'อัญเชิญ', '#a855f7'); r.g.q.unshift(() => fxSummon(r, i, c)); } }) }); }); } },
-  'BT06-053': { react: 'atkAv', run: (r, i, cx) => { const t = cx.pend && find(r, cx.pend.tg); if (t) { addTp(t.c, 2); vfx(t.c.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '💪 พลังแฝง: ' + nmOf(t.c) + ' POWER +2 จนจบเทิร์น'); } } },
+  'BT06-053': { react: 'fightAv', run: (r, i, cx) => { const mine = u => { const f = u != null && find(r, u); return f && f.i === i && f.z === 'av' ? f : null; }, t = cx.pend && (mine(cx.pend.tg) || mine(cx.pend.u)); if (t) { addTp(t.c, 2); vfx(t.c.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '💪 พลังแฝง: ' + nmOf(t.c) + ' POWER +2 จนจบเทิร์น'); } } },
   'BT06-054': { mod: 1, tgf: a => isAv(a) && nmOf(a).includes('นาค') && (symOf(a) === 'สัตว์มหัศจรรย์' || also9(a, 'สัตว์มหัศจรรย์')) },
   'BT06-055': { mod: 1 },
   'BT06-056': { mod: 1, tgf: a => isAv(a) && (nmOf(a).includes('ทหาร') || nmOf(a).includes('รด.')) },
@@ -7794,9 +7802,9 @@ Object.assign(ABIL, {
     run: (r, i, x) => { x.cx = (x.cx || 0) - 1; const c = costNow(r, x); vfx(x.u, 'ring', 'Cost -1 (เหลือ ' + c + ')', '#22c55e'); const L = r.p[opp(r, i)].av.filter(t => !protectedFrom(r, i, t, 1) && costNow(r, t) <= c).map(t => t.u);
       ask(r, i, { text: 'ราชาใบก้อน: เลือก Avatar ฝ่ายตรงข้าม Cost ไม่เกิน ' + c + ' ทำลาย', opts: L, cb: us => { vfx(us[0], 'slash', '💥 ราชาใบก้อน', '#22c55e'); destroyAv(r, us[0]); } }); } },
   'CC02-039': { zone: 'av', once: 1, label: 'ทิ้งมือ 1 ใบ: อัญเชิญ {ยักษ์} POWER 3 จาก Deck',
-    cond: (r, i) => r.p[i].hand.length > 0 && canPlaceAv(r, i, r.p[i].hand[0]) && r.p[i].deck.some(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !B[c.id].n.includes('ทศกัณฐ์')),
+    cond: (r, i) => r.p[i].hand.length > 0 && canPlaceAv(r, i, r.p[i].hand[0]) && r.p[i].deck.some(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n)),
     run: (r, i, x) => { const p = r.p[i]; ask(r, i, { text: 'ทศกัณฐ์: ทิ้งการ์ดบนมือ 1 ใบ (ยกเลิก = ไม่ใช้)', opts: p.hand.map(h => h.u), cancel: true, onCancel: () => { delete x.ou; }, cb: us => { sendHell(r, us[0]);
-      const L = p.deck.filter(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !B[c.id].n.includes('ทศกัณฐ์') && canPlaceAv(r, i, c)).map(c => c.u);
+      const L = p.deck.filter(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n) && canPlaceAv(r, i, c)).map(c => c.u);
       const fin = u => { if (u != null) { const c = p.deck.find(k => k.u === u); if (c && summonAny(r, i, c.u, 'deck', x)) { vfx(c.u, 'burst', '👹 ทศกัณฐ์เรียก', '#22c55e'); r.g.q.unshift(() => fxSummon(r, i, c)); } } shuf(p.deck); };
       if (!L.length) { shuf(p.deck); return log(r, 'ทศกัณฐ์: ไม่พบ Avatar {ยักษ์} POWER 3 ใน Deck (สับ Deck)'); }
       if (new Set(L.map(u => B[p.deck.find(c => c.u === u).id].n)).size === 1) return fin(L[0]);
