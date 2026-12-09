@@ -135,6 +135,7 @@ const CHANGELOG = [
     'KT03 ป้อมปืนเลเซอร์: ผนึกผู้โจมตีนอน 2 เทิร์น (นับเทิร์นที่ถูกโจมตี + เทิร์นของเจ้าของป้อม) ตื่นเมื่อถึงเทิร์นของตัวเองอีกครั้ง และยกเลิกการโจมตีนั้นทันที',
     'KT03 เด็คสำเร็จรูป เอเรีย 51: ป้อมปืนเลเซอร์ / แคปซูลทดลองฯ อย่างละ 2 ใบ (เตาปฏิกรณ์เป็น Only #1 คงไว้ 1 ใบ)',
     'KT04: มาสเตอร์ที่มีวีรชนของตนอยู่บนสนาม ถูกโจมตี/ถูกเลือกด้วยเอฟเฟกต์ของ Avatar-Construct ฝ่ายตรงข้ามไม่ได้ (Magic ยังใช้ได้)',
+    'KT04 เนิฟ: มาสเตอร์แต่ละใบใช้เรย์จูได้ 1 ครั้งต่อเทิร์น (นับทุกแบบ: ความสามารถ · ค่าโฮกุ · คำสั่งเรย์จู)',
     'KT04: มาสเตอร์ชื่อซ้ำลงสนามได้ 1 ใบต่อสนาม · กิลกาเมชใช้โฮกุได้หลังลงสนามครบ 2 เทิร์น (วีรชนอื่นเท่าเดิม)',
     'KT04: วีรชนที่ไม่มีมาสเตอร์ของตนบนสนาม โจมตีไม่ได้ และใช้โฮกุไม่ได้ · มาสเตอร์ที่มีวีรชนของตนลิงค์อยู่บนสนาม โจมตีไม่ได้'
   ] },
@@ -3764,7 +3765,7 @@ function kdMill(r, i, cs, src) {
    • ถ้ามีทั้งสองใบ: ถามชายก่อน ถ้ากดไม่ใช้ ค่อยถามครั้งที่ 2 ต่อ — และสองฝ่ายตอบโต้กันต่อเนื่องได้จนกว่าจะไม่มีใครใช้ */
 const FUTQ = 'ตอบโต้ด้วยการ์ดยกเลิก:';
 const isFut = c => !c.tk && (c.id === 'SD05-020' || c.id === 'BT01-041');
-const futCard = (r, w) => { const g = r.g; if (!g || g.over || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(isFut) || null; };
+const futCard = (r, w, vsFut) => { const g = r.g; if (!g || g.over || (g.used[w].React && !vsFut) || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(isFut) || null; };
 const kd17Card = (r, w) => { const g = r.g; if (!g || g.over || g.used[w].kd17 || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(h => !h.tk && h.id === 'KD02-017') || null; };
 // actor = ฝ่ายที่ทำสิ่งนั้น (ร่าย React / สั่งใช้สกิล Magic / ผลอัตโนมัติ) ; ฝ่ายตรงข้ามของ actor เป็นผู้ตัดสินใจ
 // what = { text, name, react } (react=true → เป็น React Magic จึงใช้ อย่าให้มีครั้งที่ 2 ได้) ; done(cancelled)
@@ -3779,8 +3780,8 @@ function futChain(r, actor, what, done) {
     log(r, (key === 'fut' ? '⛔ ' : '🚫 ') + me.name + ' ใช้ ' + B[card.id].n + ': ยกเลิก ' + what.name);
     return true;
   };
-  const counter = (card, key) => futChain(r, w, { text: 'ใช้ React Magic "' + B[card.id].n + '"', name: B[card.id].n, react: true }, c => done(!c));   // ฝ่าย actor ตอบโต้กลับได้
-  const f = futCard(r, w), k = what.react ? kd17Card(r, w) : null;
+  const counter = (card, key) => futChain(r, w, { text: 'ใช้ React Magic "' + B[card.id].n + '"', name: B[card.id].n, react: true, fut: key === 'fut' }, c => done(!c));   // ฝ่าย actor ตอบโต้กลับได้
+  const f = futCard(r, w, what.fut), k = what.react ? kd17Card(r, w) : null;   // what.fut: ชายจากอนาคตกันชายจากอนาคตได้เสมอ แม้ใช้ React ไปแล้วในเทิร์นนี้
   if (!f && !k) return done(false);
   const opts = [f, k].filter(Boolean).map(c => c.u);   // หน้าต่างเลือกการ์ด: ชายจากอนาคต / อย่าให้มีครั้งที่ 2 (ถ้ามีในมือ)
   ask(r, w, { text: FUTQ + ' ฝ่ายตรงข้าม' + what.text + ' — เลือกการ์ดที่จะใช้ยกเลิก (' + (f ? 'ชายจากอนาคต' : '') + (f && k ? ' / ' : '') + (k ? 'อย่าให้มีครั้งที่ 2 ยกเลิกผล React ได้ แม้ใช้ React ไปแล้วในเทิร์นนี้ · ใบละ 1 ต่อเทิร์น' : '') + ') หรือกด ยกเลิก เพื่อไม่ใช้', opts, n: 1, min: 1, cancel: true,
@@ -3790,8 +3791,8 @@ function futChain(r, actor, what, done) {
 }
 // ทางเข้าเดิม: React Magic ที่ร่ายแล้ว — go(cancelled)
 function kdReactGate(r, i, c, go) {
-  if (r.g.ask || (!futCard(r, opp(r, i)) && !kd17Card(r, opp(r, i)))) return go(false);
-  futChain(r, i, { text: 'ใช้ React Magic "' + c.n + '"', name: c.n, react: true }, go);
+  const isF = isFut(c); if (r.g.ask || (!futCard(r, opp(r, i), isF) && !kd17Card(r, opp(r, i)))) return go(false);
+  futChain(r, i, { text: 'ใช้ React Magic "' + c.n + '"', name: c.n, react: true, fut: isF }, go);
 }
 // ชายจากอนาคต ยกเลิกสกิล "สั่งใช้" ของ Magic บนสนาม (Land / Modification / Magic Zone / Magic ในนรก)
 function futUseGuard(r, i, f, m) {
@@ -10826,6 +10827,7 @@ const K4CAP = { 'KT04-002': 10, 'KT04-005': 15, 'KT04-008': 10, 'KT04-011': 10 }
 const k4M = c => !!c && !c.tk && !!K4M[c.id];
 const k4S = c => !!c && !c.tk && !!K4S[c.id];
 const k4R = x => x.k4r == null ? 3 : x.k4r;
+const k4Can = (r, x) => k4R(x) > 0 && x.k4ut !== r.g.n;   // เนิฟ: มาสเตอร์แต่ละใบใช้เรย์จูได้ 1 ครั้งต่อเทิร์น (ทุกแบบ: ความสามารถ / ค่าโฮกุ / คำสั่งเรย์จู)
 const k4Ms = (r, i, s) => k4S(s) ? r.p[i].av.filter(a => a.id === K4S[s.id]) : [];   // มาสเตอร์ที่ Link กับวีรชนใบนี้ (ทุกใบของตน)
 const k4Ss = (r, i, m) => k4M(m) ? r.p[i].av.filter(a => a.id === K4M[m.id]) : [];   // วีรชนที่ Link กับมาสเตอร์ใบนี้
 function k4Linked(r, s) { if (!k4S(s)) return false; const f = find(r, s.u); return !!f && f.z === 'av' && k4Ms(r, f.i, s).length > 0; }
@@ -10841,7 +10843,7 @@ function k4Capp(r, x) { return (K4CAP[x.id] || 99) + (x.k4cx === r.g.n ? 1 : 0);
 // ---------- รีเซ็ตเรย์จู 3 ครั้งเมื่อมาสเตอร์ลงสนาม · เมื่อ Link เกิด → สวมอาวุธประจำตัว ----------
 { const _h = heroMk; heroMk = function (r, i, c) { _h(r, i, c); try { k4Enter(r, i, c); } catch (e) { console.error('k4 enter', e); } }; }
 function k4Enter(r, i, c) {
-  if (k4M(c)) { c.k4r = 3; delete c.k4w; const pp = r.p[i]; pp.k4cd = pp.k4cd || {}; pp.k4cd[B[c.id].n] = pp.k4tn | 0; } else if (k4S(c)) { delete c.k4d; c.k4en = r.g.n; } else return;
+  if (k4M(c)) { c.k4r = 3; delete c.k4ut; delete c.k4w; const pp = r.p[i]; pp.k4cd = pp.k4cd || {}; pp.k4cd[B[c.id].n] = pp.k4tn | 0; } else if (k4S(c)) { delete c.k4d; c.k4en = r.g.n; } else return;
   r.g.q.push(() => k4Link(r, i));
 }
 function k4Link(r, i) {
@@ -10876,7 +10878,7 @@ function k4Out(r, f0, byMagic) {   // [อัตโนมัติ] มาสเ
     k4Ss(r, i, f0.c).forEach(s => { if (!k4Ms(r, i, s).some(m => m.u !== f0.c.u)) { s.k4d = true; vfx(s.u, 'aura', '🔗 หลุด Link', '#ef4444'); log(r, '🔗 ' + nmOf(s) + ' หลุดจาก Link (ตีและใช้ความสามารถไม่ได้ จนกว่าจะ Link กับมาสเตอร์ใหม่)'); } });
   } catch (e) { console.error('k4 out', e); }
 }
-function k4Spend(r, m) { m.k4r = Math.max(0, k4R(m) - 1); vfx(m.u, 'aura', '✦ เรย์จู เหลือ ' + m.k4r, '#ef4444'); log(r, '✦ ' + nmOf(m) + ' ใช้เรย์จู (เหลือ ' + m.k4r + ' ครั้ง)'); fx({ k: 'k4r', u: m.u, v: m.k4r }); }
+function k4Spend(r, m) { m.k4r = Math.max(0, k4R(m) - 1); m.k4ut = r.g.n; vfx(m.u, 'aura', '✦ เรย์จู เหลือ ' + m.k4r, '#ef4444'); log(r, '✦ ' + nmOf(m) + ' ใช้เรย์จู (เหลือ ' + m.k4r + ' ครั้ง)'); fx({ k: 'k4r', u: m.u, v: m.k4r }); }
 function k4Restore(r, i, m, n) {   // ฟื้นฟูเรย์จู +n (สูงสุด 3) — ใช้ในขั้น 3 (อาวุธ/LIFE)
   const b = k4R(m), a = Math.min(3, b + n); m.k4r = a; if (a !== b) { vfx(m.u, 'aura', '✦ เรย์จู +' + (a - b) + ' (เหลือ ' + a + ')', '#fbbf24'); log(r, '✦ ' + nmOf(m) + ' ฟื้นฟูเรย์จู +' + (a - b) + ' (เหลือ ' + a + ')'); fx({ k: 'k4r', u: m.u, v: a }); } return a - b;
 }
@@ -10895,8 +10897,8 @@ function k4Opts(r, i, x) {   // ตัวเลือกของ [เรย์�
     k4Spend(r, x); draw(r, p, 1); if (p.hand.length) ask(r, i, { text: 'เรย์จู: ทิ้งการ์ดบนมือ 1 ใบ', opts: p.hand.map(c => c.u), cb: us => sendHell(r, us[0]) }); } });
   return o;
 }
-Object.keys(K4M).forEach(id => { ABIL[id] = { zone: 'av', label: 'ใช้ [เรย์จู]: เลือก 1 (อัญเชิญวีรชน / POW ถาวร / จั่ว 1 ทิ้ง 1)', hint: 'เรย์จูหมด หรือไม่มีตัวเลือกที่ใช้ได้', cond: (r, i, x) => k4R(x) > 0 && !noFx(r, x) && k4Opts(r, i, x).length > 0,
-  run: (r, i, x) => { const o = k4Opts(r, i, x); if (!o.length || k4R(x) <= 0) return; ask(r, i, { text: nmOf(x) + ' — [เรย์จู] เหลือ ' + k4R(x) + ' ครั้ง: เลือก 1 อย่าง', choices: o.map(q => q.t), cancel: true, cb: k => { const q = o[k]; if (q && k4R(x) > 0) q.go(); } }); } }; });
+Object.keys(K4M).forEach(id => { ABIL[id] = { zone: 'av', label: 'ใช้ [เรย์จู]: เลือก 1 (อัญเชิญวีรชน / POW ถาวร / จั่ว 1 ทิ้ง 1)', hint: 'เรย์จูหมด / มาสเตอร์ใบนี้ใช้เรย์จูไปแล้วในเทิร์นนี้ / ไม่มีตัวเลือกที่ใช้ได้', cond: (r, i, x) => k4Can(r, x) && !noFx(r, x) && k4Opts(r, i, x).length > 0,
+  run: (r, i, x) => { const o = k4Opts(r, i, x); if (!o.length || !k4Can(r, x)) return; ask(r, i, { text: nmOf(x) + ' — [เรย์จู] เหลือ ' + k4R(x) + ' ครั้ง: เลือก 1 อย่าง', choices: o.map(q => q.t), cancel: true, cb: k => { const q = o[k]; if (q && k4Can(r, x)) q.go(); } }); } }; });
 /* ===== KT04 ขั้น 3A: โฮกุ 4 ท่า (สั่งใช้ตอนประกาศโจมตี) ===== */
 const K4H = { 'KT04-002': 'excal', 'KT04-005': 'enuma', 'KT04-008': 'ubw', 'KT04-011': 'godhand' };
 const K4HN = { excal: 'เอ็กซ์คาลิเบอร์', enuma: 'เอนูมา เอลิช', ubw: 'อันลิมิเต็ด เบลด เวิร์กส์', godhand: 'ก็อด แฮนด์' };
@@ -10906,12 +10908,12 @@ function k4HokuOK(r, i, a) {   // เงื่อนไขโฮกุ: อย�
   const f = find(r, a.u); if (!f || f.z !== 'av' || f.i !== i || a.k4en === g.n || a.k4hu === g.n) return false;
   if (K4H[a.id] === 'enuma' && g.k4eg && g.k4eg[i]) return false;
   if (K4H[a.id] === 'enuma' && a.k4en != null && g.n < a.k4en + 2 * r.p.length) return false;   // กิลกาเมช: ต้องรอ 2 เทิร์นของตัวเองหลังลงสนาม (วีรชนอื่นรอ 1 เทิร์นเท่าเดิม)
-  return k4Ms(r, i, a).some(m => k4R(m) > 0);
+  return k4Ms(r, i, a).some(m => k4Can(r, m));
 }
 function k4Hoku(r, i, a, m, setTk) {   // เรียกในคิวตอนประกาศโจมตี (ก่อนฝ่ายตรงข้ามตอบโต้)
   if (!k4HokuOK(r, i, a)) return;
-  const kind = K4H[a.id], ms = k4Ms(r, i, a).filter(x => k4R(x) > 0);
-  const run = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || !k4M(mf.c) || k4R(mf.c) <= 0 || !k4HokuOK(r, i, a)) return; k4Spend(r, mf.c); k4Fire(r, i, a, m, setTk, kind); };
+  const kind = K4H[a.id], ms = k4Ms(r, i, a).filter(x => k4Can(r, x));
+  const run = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || !k4M(mf.c) || !k4Can(r, mf.c) || !k4HokuOK(r, i, a)) return; k4Spend(r, mf.c); k4Fire(r, i, a, m, setTk, kind); };
   ask(r, i, { yn: true, text: 'โฮกุ: ' + K4HN[kind] + ' — ใช้ [เรย์จู] ของมาสเตอร์ที่ Link 1 ครั้งเป็นค่าใช้จ่าย แล้วใช้โฮกุเลยไหม?', cb: y => {
     if (!y) return; if (ms.length === 1) return run(ms[0].u);
     ask(r, i, { text: 'เลือกมาสเตอร์ที่จะหักเรย์จู 1 ครั้ง', opts: ms.map(x => x.u), cb: us => run(us[0]) }); } });
@@ -10979,10 +10981,10 @@ function k4React(r, f0, i, u, ns) {   // คำสั่งเรย์จู (R
   if (!f0 || f0.z !== 'av' || ns || !k4S(f0.c) || K4NO === u || r.g.ask || r.g.inB) return false;
   const g = r.g, o = f0.i, p = r.p[o]; if (!(MGX > 0 ? MGWHO !== o : g.turn !== o)) return false;
   if (!k4Linked(r, f0.c) || (g.used && g.used[o] && g.used[o].React) || (g.noReact && g.noReact.who === o)) return false;
-  const hc = p.hand.find(c => c.id === 'KT04-015'), ms = k4Ms(r, o, f0.c).filter(m => k4R(m) > 0); if (!hc || !ms.length) return false;
+  const hc = p.hand.find(c => c.id === 'KT04-015'), ms = k4Ms(r, o, f0.c).filter(m => k4Can(r, m)); if (!hc || !ms.length) return false;
   const dies = () => { K4NO = u; try { return kill(r, i, u, ns); } finally { K4NO = 0; } };
   ask(r, o, { text: 'คำสั่งเรย์จู: ' + nmOf(f0.c) + ' จะถูกทำลาย — ใช้ [เรย์จู] 1 ครั้ง ให้ไม่ถูกทำลายไหม?', opts: [hc.u], n: 1, min: 1, cancel: true, rx: { why: nmOf(f0.c) + ' จะถูกทำลาย' }, onCancel: dies,
-    cb: () => { const go = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || k4R(mf.c) <= 0) return dies(); const h = fromZone(r, o, 'hand', hc.u); if (!h) return dies();
+    cb: () => { const go = mu => { const mf = find(r, mu); if (!mf || mf.z !== 'av' || !k4Can(r, mf.c)) return dies(); const h = fromZone(r, o, 'hand', hc.u); if (!h) return dies();
         p.hell.push(h); g.used[o].React = 1; ev(r, h.kd || h.id, h.ar); k4Spend(r, mf.c); vfx(f0.c.u, 'aura', '🛡 คำสั่งเรย์จู ไม่ถูกทำลาย', '#ef4444'); log(r, '✦ คำสั่งเรย์จู: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); };
       if (ms.length === 1) go(ms[0].u); else ask(r, o, { text: 'เลือกมาสเตอร์ที่จะหักเรย์จู 1 ครั้ง', opts: ms.map(x => x.u), cb: us => go(us[0]) }); } });
   return true;
