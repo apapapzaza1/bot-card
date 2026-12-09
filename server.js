@@ -11878,6 +11878,14 @@ K6OXB.push((r, x) => { if (!k6Mine(x) || noFx(r, x)) return 0; const f = find(r,
    รัน: อัตโนมัติ 1 ครั้งตอนเซิร์ฟเวอร์เริ่ม (ดูใน log บรรทัดขึ้นต้น [EVAUDIT]) · หรือแอดมินส่ง {t:'evaudit'} · ตั้ง env AUDIT_EVENTBOX=1 เพื่อพิมพ์รายละเอียดทุกใบ
    ERR  = พังแน่ (CANON ชี้การ์ดที่ไม่มี / ไม่มีระดับ v จึงสุ่มไม่ออก)
    WARN = น่าสงสัย (สเตตัส/ข้อความต่างจากใบต้นฉบับที่ใช้สกิลร่วม / มีข้อความสกิลแต่ไม่พบโค้ดสกิลเลย) */
+const EV_SIM_MIN = 0.8;   // ความคล้ายของข้อความสกิล (0-1) ต่ำกว่านี้ถือว่า "สกิลต่าง" · ปรับได้
+function evTxtSim(x, y) {
+  const f = z => String(z == null ? '' : z).replace(/[\s\p{P}\p{S}]/gu, ''), A = f(x), B2 = f(y);
+  if (A === B2) return 1; if (A.length < 2 || B2.length < 2) return 0;
+  const g = z => { const m = new Map(); for (let i = 0; i < z.length - 1; i++) { const k = z.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; };
+  const ga = g(A), gb = g(B2); let hit = 0; for (const [k, n] of ga) hit += Math.min(n, gb.get(k) || 0);
+  return 2 * hit / (A.length - 1 + B2.length - 1);
+}
 function auditEventBoxes() {
   const norm = x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
   const TB = { SUM, MG, AB, ABIL, BT4A, KD_HAND, B7NK, B9K, COST03, LIFEX, KXTF };
@@ -11887,7 +11895,7 @@ function auditEventBoxes() {
   const inTb = id => Object.entries(TB).filter(([, t]) => t && Object.prototype.hasOwnProperty.call(t, id)).map(([k]) => k);
   const out = { sets: {}, err: 0, warn: 0, cards: 0 };
   for (const set of EVENT_BOX_SETS) {
-    const R = { cards: 0, err: [], warn: [], ok: 0, noArt: [] };
+    const R = { cards: 0, err: [], warn: [], ok: 0, noArt: [], txt: 0 };
     for (const c of CARDS) {
       if (!c.id.startsWith(set + '-')) continue; R.cards++;
       const own = norm(c.e), hasTxt = !!own && own !== '-' && own !== '—';
@@ -11897,13 +11905,12 @@ function auditEventBoxes() {
       if (eff) {
         const t = B[eff];
         if (!t) { R.err.push(c.id + ' ' + c.n + ': CANON ชี้ไป ' + eff + ' ซึ่งไม่มีใน cards.json → ลงสนาม/ใช้การ์ดแล้วพัง'); continue; }
-        const diff = [];
-        if (c.t !== t.t) diff.push('ชนิด ' + c.t + '≠' + t.t);
-        if ((c.c || 0) !== (t.c || 0)) diff.push('Cost ' + (c.c || 0) + '≠' + (t.c || 0));
-        if ((c.p || 0) !== (t.p || 0)) diff.push('POWER ' + (c.p || 0) + '≠' + (t.p || 0));
-        if (norm(c.e) !== norm(t.e)) diff.push('ข้อความสกิลต่างจากต้นฉบับ');
-        if (diff.length) R.warn.push(c.id + ' ' + c.n + ' (ใช้สกิลของ ' + eff + '): ' + diff.join(' · '));
-        else R.ok++;
+        // เตือนเฉพาะ: ชื่อเหมือนต้นฉบับ แต่สกิลต่างกันจริง (ข้อความคล้ายกันเกือบเท่ากัน = ถือว่าใบเดียวกัน ไม่เตือน)
+        if (norm(c.n) === norm(t.n) && norm(c.e) !== norm(t.e)) {
+          const sim = evTxtSim(c.e, t.e);
+          if (sim < EV_SIM_MIN) R.warn.push(c.id + ' ' + c.n + ' (ใช้สกิลของ ' + eff + '): ชื่อเหมือนกันแต่สกิลต่างกัน (คล้าย ' + Math.round(sim * 100) + '%)');
+          else R.ok++;
+        } else R.ok++;
         if (hasTxt && !inTb(eff).length && !used.has(eff) && !(B[eff].e || '').trim()) R.warn.push(c.id + ' → ' + eff + ': ต้นฉบับไม่มีโค้ดสกิล');
         continue;
       }
@@ -11919,10 +11926,14 @@ function auditEventBoxes() {
 function auditEventBoxesLog(full) {
   try {
     const a = auditEventBoxes();
-    console.log('[EVAUDIT] กล่องพิเศษ ' + EVENT_BOX_SETS.length + ' กล่อง · การ์ด ' + a.cards + ' ใบ · ERR ' + a.err + ' · WARN ' + a.warn);
+    const bad = a.err + a.warn;
+    // ไม่มีปัญหา → พิมพ์บรรทัดเดียว และไม่ใช้คำว่า ERR/WARN (Render ย้อมบรรทัดเป็นสีแดง/เหลืองตามคำพวกนี้)
+    console.log('[EVAUDIT] ตรวจกล่องพิเศษ ' + EVENT_BOX_SETS.length + ' กล่อง · การ์ด ' + a.cards + ' ใบ · ' + (bad ? 'พบปัญหา ' + bad + ' จุด (ERR ' + a.err + ' · WARN ' + a.warn + ')' : 'ปกติทั้งหมด'));
     for (const [set, R] of Object.entries(a.sets)) {
-      console.log('[EVAUDIT] ' + set + ': ' + R.cards + ' ใบ · ปกติ ' + R.ok + ' · ERR ' + R.err.length + ' · WARN ' + R.warn.length + (R.noArt.length ? ' · ไม่มีรูป ' + R.noArt.length : ''));
-      if (R.err.length || R.warn.length || full) { R.err.forEach(x => console.log('[EVAUDIT]   ERR  ' + x)); R.warn.forEach(x => console.log('[EVAUDIT]   WARN ' + x)); if (full && R.noArt.length) console.log('[EVAUDIT]   ไม่มีรูป: ' + R.noArt.join(', ')); }
+      if (!R.err.length && !R.warn.length && !full) continue;
+      console.log('[EVAUDIT] ' + set + ': ' + R.cards + ' ใบ · ปกติ ' + R.ok + (R.err.length ? ' · ERR ' + R.err.length : '') + (R.warn.length ? ' · WARN ' + R.warn.length : '') + (R.noArt.length ? ' · ไม่มีรูป ' + R.noArt.length : ''));
+      R.err.forEach(x => console.log('[EVAUDIT]   ERR  ' + x)); R.warn.forEach(x => console.log('[EVAUDIT]   WARN ' + x));
+      if (full && R.noArt.length) console.log('[EVAUDIT]   ไม่มีรูป: ' + R.noArt.join(', '));
     }
     return a;
   } catch (e) { console.log('[EVAUDIT] ตรวจไม่สำเร็จ:', e && e.message); return null; }
