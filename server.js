@@ -3117,6 +3117,11 @@ wss.on('connection', ws => {
         d.decks[nm] = { main, life, art, vr, tk, ...(cv ? { cv } : {}) };   /* Side เก็บแยกใน d.sides (saveside) */
         await dbPut(ws.user, d); me_(d); return;
       }
+      if (m.t === 'deldeck') {   // ลบเด็ค (เดิมไม่มี handler ฝั่งเซิร์ฟเวอร์ → ปุ่มลบไม่ทำงาน)
+        const d = await dbGet(ws.user), raw = String(m.name || ''); d.decks = d.decks || {};
+        const nm = d.decks[raw] ? raw : raw.trim().slice(0, 20); if (!d.decks[nm]) E('ไม่พบเด็คนี้');
+        delete d.decks[nm]; await dbPut(ws.user, d); me_(d); ws.send(JSON.stringify({ note: 'ลบเด็คแล้ว' })); return;
+      }
       if (m.t === 'saveside') {   // Side deck เป็นชุดของตัวเอง: 10 ใบ + ช่อง Only #1 อีก 1 ใบ (เก็บเป็น 'id|ระดับ') ตั้งชื่อ/เซฟแยกจากเด็คหลัก
         const d = await dbGet(ws.user), nm = String(m.name || '').trim().slice(0, 20); if (!nm) E('ตั้งชื่อ Side ก่อน');
         const side = (m.side || []).map(String), so = m.so ? String(m.so) : null, sc = {}; d.sides = d.sides || {}; d.cards = d.cards || {};
