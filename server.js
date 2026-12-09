@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.18.1';
+const VERSION = process.env.APP_VERSION || 'v1.19.3';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -88,6 +88,26 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.19.3', d: '2026-12-09', items: [
+    'ใต้ทะเลอิซุ: ปิดความสามารถป้องกันทั้งสองฝ่าย (กันเลือกเป้า · กันทำลาย · โล่มนุษย์ · React กันโจมตี)',
+    'KT06 ขั้นที่ 4 (R3): Modification · เป่ายิ้งฉุบถอดเสื้อ · ใต้ทะเลอิซุ (เพลง + กระดานทะเล) · ร้าน Grand Blue · LIFE Grand Blue',
+    'แก้: โทคิตะ & โคโตบุกิ ที่ [เมา] ถาวร ใช้ [React] รอดจากการโจมตีได้ แล้วหายเมา · เพิ่ม [ดำน้ำ] ออกซิเจน +1 ของ Avatar และคายะ [เมา]'
+  ] },
+  { v: 'v1.19.2', d: '2026-12-09', items: [
+    'KT06 ขั้นที่ 3 (R2): Avatar 9 ใบ (อิโอริ · โคเฮย์ · โคเฮย์โอตะNo1 · คายะ · จิสะ · นานากะ · อาซึสะ · ไอนะ · โทคิตะ & โคโตบุกิ) — Link, [สามัคคี]/[ลูกฮึด]/[โล่มนุษย์] ตามเงื่อนไข, POWER, จุติ, สั่งใช้',
+    '[React] อิโอริ [หักหลัง] (ให้โคเฮย์รับแทน) และ [เมา] รอดจากการโจมตี 1 ครั้ง อยู่ในหน้าต่างเคาน์เตอร์รวม',
+    'โคเฮย์เปลี่ยนร่างเป็นโอตะNo1 (จ่าย GEM 5 จากมือ · ไอดอล/อุปกรณ์ย้ายตาม) · คายะจ่าย GEM 4 สวมให้โคเฮย์ได้ 3 ใบ · สอดแนม 3 ของอาซึสะ/โทคิตะนำ Modification+Land ทุกใบที่เจอขึ้นมือ ที่เหลือสอดเข้าเด็คแล้วสับ',
+  ] },
+  { v: 'v1.19.1', d: '2026-12-09', items: [
+    'KT06 ขั้นที่ 2 (R1): ระบบสถานะ [เมา] · [ดำน้ำ]/[ออกซิเจน] · [ถอดเสื้อ] พร้อมอนิเมชัน (เมา / ดำน้ำ / จมน้ำถูกหลุมสีน้ำเงินดูดแล้วคายออกที่นรก / แว่นดำน้ำปล่อยฟอง)',
+    'แตะป้ายสัญลักษณ์บนการ์ดทุกแบบ (รวม POWER, Link, อุปกรณ์, ⚡) เพื่อดูคำอธิบาย',
+    'นี่มันชาอู่หลง (KT06-015) ใช้ได้แล้ว: เลือก Avatar 1 ใบ ติด [เมา]',
+    'รูปกระดาน ใต้ทะเลอิซุ รวมอยู่ใน imgs_skins.zip แล้ว'
+  ] },
+  { v: 'v1.19.0', d: '2026-12-08', items: [
+    'เพิ่มเด็คสำเร็จรูป KT06 "ตามล่าหา Grand Blue" (50 ใบ + LIFE 1 · สีฟ้า) + กล่อง KT06 — ขายในแท็บ KT ของร้านค้า (ขั้นที่ 1: การ์ด · รูป · กล่อง · เด็ค)',
+    'เพิ่มสกินกระดาน "ใต้ทะเลอิซุ (กระดาน)" และธีม "🌊 Blue" พร้อมเพลงเปียโน Blue (ถอดโน้ต Grand Blue Dreaming)'
+  ] },
   { v: 'v1.18.1', d: '2026-12-07', items: [
     'KT05 สุคุนะ · โกะโจ · ยูตะ ปรับเป็น Only #1/3 — แต่ละใบนับ 1/3 ของโควตา Only #1 ใส่ผสมกันได้ (ชื่อละไม่เกิน 3 ใบ) รวมกันต้องครบ 3/3 = Only #1 ของเด็ค 1 ใบ และแบนลิสต์ไม่นับการ์ดเหล่านี้',
     'KT05 นักล่าคุณไสยระดับล่าง · มาฮิโตะ ปรับให้ใส่ได้สูงสุด 8 ใบต่อเด็ค (แบนลิสต์ไม่นับ)'
@@ -991,9 +1011,9 @@ const is016 = x => !!x && !x.tk && (x.id === 'BT04-016' || x.id === 'CC02-029');
 const mg016 = (r, f) => !!(f && f.z === 'av' && MGX > 0 && f.i !== MGWHO && (kx10Has(r, f.c) || ((is016(f.c) || f.c.mgProt >= r.g.n || bt8Rg(r, f.c)) && !noFx(r, f.c))));   // + เกราะกันดราม่า (KT02-010): ไม่รับผล เด้งขึ้นมือ/ส่งลงนรก/ทำลาย จาก Magic/React ฝ่ายตรงข้าม   // Magic ฝ่ายตรงข้ามกำลังจะมีผลกับ 016
 const mgQ = (r, f) => { if (kx10Has(r, f.c)) return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f.c) + ' ไม่รับผลจาก Magic/React ฝ่ายตรงข้าม'); if (is016(f.c) || bt8Rg(r, f.c)) log(r, '🛡 ' + nmOf(f.c) + ' ไม่รับผลจาก Magic ฝ่ายตรงข้าม'); };   // ข้อความเตือนเฉพาะ 016/เณรคู (วีรชนชีวภาพ ฯลฯ ไร้ผลเงียบๆ ไม่บอกฝ่ายตรงข้าม)
 const mgCut = (r, who, cx) => { let cut = 0; if (!cx || !cx.pick) return 0; for (const k of Object.keys(cx.pick)) { const v = cx.pick[k]; if (!Array.isArray(v)) continue; const nv = v.filter(u => { const ff = find(r, u); return !(ff && ff.z === 'av' && ff.c.mgProt >= r.g.n && !is016(ff.c) && ff.i !== who && !noFx(r, ff.c)); }); if (nv.length !== v.length) { cut = 1; cx.pick[k] = nv; } } return cut; };   // ตัดเป้าหมายที่ไม่รับผล Magic ออกเงียบๆ ก่อนทำผล
-const protectedFrom = (r, who, x, mg) => protectedFrom0(r, who, x) || k4MProt(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x));
+const protectedFrom = (r, who, x, mg) => !k6Izu(r) && (protectedFrom0(r, who, x) || k4MProt(r, who, x, mg) || kx10Prot(r, who, x, mg) || bt8Prot(r, who, x, mg) || bt9Prot(r, who, x, mg) || bt10Prot(r, who, x, mg) || bt11Prot(r, who, x, mg) || (who !== undefined && (is016(x) || (x.mgProt >= r.g.n && !(MGSEL > 0))) && (MGX > 0 || mg) && r.p.findIndex(q => q.av.includes(x)) !== who && !noFx(r, x)));
 const allAvT = (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x)).map(a => a.x.u);
-const canPlaceAv = (r, i, c) => { if (bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (!c.tk && K4M[c.id] && k4CdBlock(r, i, c)) return false; /* KT04 เนิฟ: มาสเตอร์ชื่อเดียวกันลงซ้ำไม่ได้ 2 เทิร์นของเรา (ไม่รวมเทิร์นที่ลง) */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001') || (K5SH(L, i) && k5Tag(c))) ? 6 : 4, mx = K5SH(L, i) ? 8 : 6; if (c.tk || c.k5tkn || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < mx; return p.av.filter(x => !x.tk && !x.k5tkn).length < cap && p.av.length < mx; };
+const canPlaceAv = (r, i, c) => { if ((c.id === 'KT06-003' && !c.k6ok) || bt9NoPlace(r, i, c) || cc2NoPlace(r, i, c) || bt11NoPlace(r, i, c) || b12NoPlace(r, i, c)) return false; if (c.id === 'KD02-001' && !c.kdOK) return false; if (r.g.sa5 && r.g.sa5.i === i && r.g.sa5.n === r.g.n && !B[c.id].n.includes('Super Air')) return false; if (c.id === 'BT05-017' && r.p[i].av.some(a => a.id === 'BT05-017')) return false; if (!c.tk && K4M[c.id] && r.p[i].av.some(a => !a.tk && K4M[a.id] && B[a.id].n === B[c.id].n)) return false;   /* KT04: มาสเตอร์ชื่อซ้ำ ลงสนามได้ 1 ใบ */ if (!c.tk && K4M[c.id] && k4CdBlock(r, i, c)) return false; /* KT04 เนิฟ: มาสเตอร์ชื่อเดียวกันลงซ้ำไม่ได้ 2 เทิร์นของเรา (ไม่รวมเทิร์นที่ลง) */ if (c.id === 'BT08-011' && r.p[i].av.some(a => a.id === 'BT08-011')) return false; if (c.id === 'BT06-006' && r.p[i].av.some(a => a.id === 'BT06-006')) return false; const p = r.p[i], L = r.g.land, cap = ((L && L.o === i && L.c.id === 'SD08-017' && p.av.every(isRat) && isRat(c)) || (L && L.o === i && L.c.id === 'BT04-059' && p.av.every(a => symOf(a) === 'รัททาทุย') && symOf(c) === 'รัททาทุย') || (L && L.o === i && L.c.id === 'KT03-001') || (K5SH(L, i) && k5Tag(c))) ? 6 : 4, mx = K5SH(L, i) ? 8 : 6; if (c.tk || c.k5tkn || (B[c.id] && B[c.id].t === 'Token')) return p.av.length < mx; return p.av.filter(x => !x.tk && !x.k5tkn).length < cap && p.av.length < mx; };
 const addHold = (x, v, until) => { (x.hd = x.hd || []).push({ v, until }); if (v > 0) x.bc = (x.bc || 0) + 1; fx({ k: 'buff', u: x.u, v }); };
 function endTurnFx(r) {
   const g = r.g; bt10End(r); bt11End(r); ccEnd(r);   // BT10
@@ -1014,7 +1034,7 @@ function summonAny(r, i, u, from, src) {
   }
   return true;
 }
-function destroyAny(r, u) { const f = find(r, u); if (!f) return; if (f.z === 'av') { const fi = f.i, fu = f.c.u; kill(r, fi, fu); } else { if (f.z === 'mg' && f.c.mgAv && isMTree10(f.c) && r.g.turn !== f.i && r.p[f.i].mg.some(m => m.id === 'BT10-042' && m.mgAv)) return log(r, '🥭 ผู้พิทักษ์แห่งภาคีมะม่วง: ต้นมะม่วงบน Magic Zone ไม่ถูกทำลายจากความสามารถการ์ดฝ่ายตรงข้าม'); take(r, u); if (!f.c.tk) r.p[f.i].hell.push(f.c); log(r, '💥 ทำลาย ' + nmOf(f.c)); } }
+function destroyAny(r, u) { const f = find(r, u); if (!f) return; if (f.z === 'av') { const fi = f.i, fu = f.c.u; kill(r, fi, fu); } else { if (f.z === 'mg' && !k6Izu(r) && f.c.mgAv && isMTree10(f.c) && r.g.turn !== f.i && r.p[f.i].mg.some(m => m.id === 'BT10-042' && m.mgAv)) return log(r, '🥭 ผู้พิทักษ์แห่งภาคีมะม่วง: ต้นมะม่วงบน Magic Zone ไม่ถูกทำลายจากความสามารถการ์ดฝ่ายตรงข้าม'); take(r, u); if (!f.c.tk) r.p[f.i].hell.push(f.c); log(r, '💥 ทำลาย ' + nmOf(f.c)); } }
 function buildFree(r, i, c, from) {
   const p = r.p[i], k = p[from].findIndex(h => h.u === c.u); if (k < 0) return false;
   if (p.co.length >= 3 || (p.co.some(x => B[x.id].n === B[c.id].n) && B[c.id].n.trim() !== 'เรือรบโบราณ')) { log(r, 'ก่อสร้าง ' + B[c.id].n + ' ไม่ได้'); return false; }
@@ -1572,12 +1592,12 @@ function destroyCo(r, u) {
   const i = f.i, p = r.p[i], done = () => { const h = find(r, u); if (!h || h.z !== 'co') return; take(r, u); p.hell.push(h.c); fx({ k: 'die', u, id: h.c.kd || h.c.id, ar: h.c.ar }); log(r, '💥 Construct ' + B[h.c.id].n + ' ถูกทำลาย'); onConDie(r, i, h.c); };
   if (f.c.id === 'SD06-018' && !r.g.used[i].dhamma) {
     const m = [...p.hand, ...p.av].filter(c => c.id === 'SD06-007');
-    if (m.length) return ask(r, i, { yn: true, text: 'อาจารย์ธรรมโชติ: ส่งกลับใต้ Deck เพื่อให้ ค่ายบางระจัน ไม่ถูกทำลาย?', cb: y => { if (!y) return done(); r.g.used[i].dhamma = 1; const c = m[0]; take(r, c.u); p.deck.unshift(c); log(r, '🛡 อาจารย์ธรรมโชติ กลับใต้ Deck — ค่ายบางระจัน ไม่ถูกทำลาย'); } });
+    if (m.length && !k6Izu(r)) return ask(r, i, { yn: true, text: 'อาจารย์ธรรมโชติ: ส่งกลับใต้ Deck เพื่อให้ ค่ายบางระจัน ไม่ถูกทำลาย?', cb: y => { if (!y) return done(); r.g.used[i].dhamma = 1; const c = m[0]; take(r, c.u); p.deck.unshift(c); log(r, '🛡 อาจารย์ธรรมโชติ กลับใต้ Deck — ค่ายบางระจัน ไม่ถูกทำลาย'); } });
   }
   if (bt6ConGuard(r, i, f.c, done)) return;
   done();
 }
-function shieldList(r, p) {   // Avatar ที่ใช้ โล่มนุษย์ ได้กับการโจมตีนี้
+function shieldList(r, p) { if (k6Izu(r)) return [];   // Avatar ที่ใช้ โล่มนุษย์ ได้กับการโจมตีนี้
   const d = r.p[p.who], atkF = find(r, p.u);
   const lipoSide = r.p[p.ai] && r.p[p.ai].av.some(x => x.id === 'SD07-007');
   if (p.tk === 'co' || (atkF && atkF.c.hero === r.g.n) || (atkF && atkF.c.k4 && !noFx(r, atkF.c)) || (atkF && r.p.some(q => q.mg.some(m => m.at === atkF.c.u && m.id === 'BT05-064')))) return [];
@@ -1817,6 +1837,7 @@ function lifeFx2(r, i, id) {
 }
 const lifeFx = (r, i, id) => {
   if (!id) return;   // Life ที่ถูกวางทับ (ดวงเฮง) ไม่มีความสามารถ
+  if (id === 'KT06-019') return k6Life(r, i);
   if (bt11Life(r, i, id)) return;
   if (sd09Life(r, i, id)) return;
   if (bt9Forgive(r, i, id)) return;   // BT09-004 DJ ปีโป้
@@ -1967,15 +1988,16 @@ const take = (r, u) => { const f = find(r, u); if (!f) E('ไม่พบกา�
 let DRNO = 0;
 const isDoc = c => !!c && !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n.trim() === 'หมอมาแล้วววว';
 const kill = (r, i, u, ns) => {
+  if (k6Izu(r)) ns = 1;   // ใต้ทะเลอิซุ: ไม่มีอะไรกันการทำลายได้
   const f0 = find(r, u), nf0 = !!(f0 && f0.z === 'av' && noFx(r, f0.c));
-  if (mg016(r, f0)) return mgQ(r, f0);
+  if (!k6Izu(r) && mg016(r, f0)) return mgQ(r, f0);
   if (!ns && k4Prot(r, f0)) return;   // KT04: อาวุธกันทำลาย
   if (k4React(r, f0, i, u, ns)) return;   // KT04: คำสั่งเรย์จู (React)
-  if (f0 && f0.z === 'av' && MGX > 0 && kx10Has(r, f0.c) && f0.i !== MGWHO) { vfx(f0.c.u, 'aura', '🛡 เกราะกันดราม่า ไม่ถูกทำลาย', '#facc15'); return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากความสามารถของ Magic ฝ่ายตรงข้าม (ไม่เสียแฟนคลับ)'); }   // เกราะทำงานก่อนแฟนคลับรับตายแทน
+  if (!k6Izu(r) && f0 && f0.z === 'av' && MGX > 0 && kx10Has(r, f0.c) && f0.i !== MGWHO) { vfx(f0.c.u, 'aura', '🛡 เกราะกันดราม่า ไม่ถูกทำลาย', '#facc15'); return log(r, '🛡 เกราะกันดราม่า: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากความสามารถของ Magic ฝ่ายตรงข้าม (ไม่เสียแฟนคลับ)'); }   // เกราะทำงานก่อนแฟนคลับรับตายแทน
   if (f0 && f0.z === 'av' && !ns && r.g.docNext === f0.i) { r.g.docNext = null; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }   // ใช้ในหน้าต่างตอบโต้แล้ว → กัน Avatar ใบที่กำลังจะตายตอนนั้น (ไม่ถามซ้ำ)
   if (f0 && f0.z === 'av' && !ns && f0.c.docW) { delete f0.c.docW; vfx(f0.c.u, 'aura', '🩺 ไม่ถูกทำลาย', '#ef4444'); return log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); }
   if (f0 && f0.z === 'av' && !ns && r.g.ask && DRNO !== u && r.g.docPass !== f0.i && !(r.g.used && r.g.used[f0.i] && r.g.used[f0.i].React) && !(r.g.noReact && r.g.noReact.who === f0.i) && r.p[f0.i].hand.some(isDoc)) { r.g.q.push(() => kill(r, i, u, ns)); return; }   // มีหน้าต่างอื่นเปิดอยู่ → รอถามหมอทีหลัง ไม่ข้ามเงียบๆ
-  if (f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) { vfx(f0.c.u, 'aura', '🛡 ไม่ถูกทำลาย', '#64748b'); return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกทำลายจากความสามารถของ Magic Card'); }
+  if (!k6Izu(r) && f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) { vfx(f0.c.u, 'aura', '🛡 ไม่ถูกทำลาย', '#64748b'); return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกทำลายจากความสามารถของ Magic Card'); }
   if (f0 && f0.z === 'av' && !ns && kxFanSave(r, f0, i, u)) return;   // KT02 แฟนคลับ 2+
   if (f0 && f0.z === 'av' && !ns && cc3Kill(r, f0, i)) return;   // CC03: พระนารายณ์/มังกรราชาหิมะ ไม่ถูกทำลายจากความสามารถ · ประกันชั้นผู้น้อย
   if (f0 && f0.z === 'av' && !ns && r.g.ask && b12SaveReady(r, f0)) { r.g.q.push(() => { const x = find(r, u); if (x && x.z === 'av') kill(r, i, u, ns); }); return; }   // ฮิมไลน์ / แอสคาลอน / มาโกะชิลด์: มีหน้าต่างเลือกค้างอยู่ → รอคิวแล้วค่อยกันการทำลาย (ไม่ข้ามเงียบๆ)
@@ -2315,6 +2337,7 @@ function act(r, i, m) {
       if (f.c.id === 'BT11-041') { if (!bt11Mode41OK(r, i, f.c)) E('ใช้ไม่ได้ในตอนนี้'); b11Mode(r, i, f.c, 'BT11-039', 1); break; }
       if (f.c.id === 'BT08-018') { bt8Cho(r, i, f); break; }
       if (f.c.id === 'KT05-008') { k5Aoi(r, i, f); break; }
+      if (typeof f.c.id === 'string' && f.c.id.startsWith('KT06-')) { k6Resp(r, i, f); break; }
       if (f.z !== 'av' || f.c.id !== 'BT05-044' || noFx(r, f.c)) E('ใช้ไม่ได้'); if (f.c.ou === g.n) E('ใช้ได้เทิร์นละครั้ง'); if (p0.tg === f.c.u) E('การโจมตีเล็งการ์ดนี้อยู่แล้ว');
       f.c.ou = g.n; p0.tg = f.c.u; p0.tk = 'av'; vfx(f.c.u, 'burst', '🛡 ย้ายเป้ามาที่นี่', '#22c55e'); fx({ k: 'say', id: f.c.kd || f.c.id, t: 'ย้ายเป้าหมาย' }); log(r, '🛡 อาจารย์หลี: ย้ายเป้าหมายการโจมตีมาที่ตัวเอง'); break;
     }
@@ -2338,7 +2361,7 @@ function act(r, i, m) {
   }
   runQ(r);
 }
-const canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
+let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
 const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
   d.hand.forEach(c => { if (c.id === 'BT05-023' && canPlaceAv(r, w, c) && gem >= 3) L.push(c.u); });   // ฮอล: อัญเชิญตอบโต้
   d.av.forEach(a => { if (a.id === 'BT05-044' && !noFx(r, a) && a.ou !== r.g.n && p.tg !== a.u) L.push(a.u); });
@@ -2347,12 +2370,13 @@ const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'at
   d.co.forEach(c => { if (k3FortOK(r, w, c)) L.push(c.u); });   // KT03-003 ป้อมปืนเลเซอร์ (React)
   d.av.forEach(a => { if (bt6KayOK(r, w, a)) L.push(a.u); });   // BT06-007 เคย์
   d.av.forEach(a => { if (bt8ChoOK(r, w, a)) L.push(a.u); });
-  d.av.forEach(a => { if (k5AoiOK(r, w, a)) L.push(a.u); });   // KT05-008 โทโด บูคี วูโด   // BT08-018 โจโฉ
+  d.av.forEach(a => { if (k5AoiOK(r, w, a)) L.push(a.u); });
+  [...d.av, ...d.mg, ...d.hand].forEach(a => { if (k6RespOK(r, w, a)) L.push(a.u); });   // KT06 หักหลัง / [เมา][React]   // KT05-008 โทโด บูคี วูโด   // BT08-018 โจโฉ
   d.hand.forEach(c => { if (c.id === 'BT11-024' && bt11PengOK(r, w)) L.push(c.u); if (c.id === 'BT11-041' && bt11Mode41OK(r, w, c)) L.push(c.u); });   // BT11-024 / 041
   if (!noSh && !p.sd && !r.g.ask) shieldList(r, p).forEach(u => L.push(u));   // โล่มนุษย์ ใช้ได้ในช่วงตอบโต้
   return L; };
 const docWin = (r, w) => { const g = r.g, p = g.pend; if (!p || p.who !== w || (p.k === 'atk' && p.tk !== 'av') || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w) || r.p[w].bot || !r.p[w].av.length) return null; return r.p[w].hand.find(isDoc) || null; };   // หมอมาแล้วววว ในช่วงตอบโต้
-const reactList = (r, w, noSh) => ((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []);
+let reactList = (r, w, noSh) => ((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []);
 const hasReact = (r, w) => duoAny(r.p[w], () => reactList(r, w).length > 0);
 const open = (r, p) => { if (r.g.over) return; p.until = Date.now() + (r.cfg.react || 15) * 1000; r.g.pend = p; };
 const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
@@ -2426,7 +2450,7 @@ function resolveAtk(r, p) {
     if (pa === pd) { if (pa > 0) { const ta = hasKw(r, a, 'ลูกฮึด'), td = hasKw(r, d, 'ลูกฮึด'); kl = ta && !td ? [d.u] : td && !ta ? [a.u] : [a.u, d.u]; } else log(r, 'เสมอ (0)'); }
     else kl = pa > pd ? [d.u] : [a.u];
     if (a.kdLose) { delete a.kdLose; if (!kl.includes(a.u)) kl.push(a.u); }
-    kl = kl.filter(u => { const m = u === a.u ? a : d, o = u === a.u ? d : a; if (m.id === 'BT03-028' && !noFx(r, m) && costNow(r, o) < costNow(r, m)) { vfx(m.u, 'burst', 'ไม่ถูกทำลาย', '#22c55e'); log(r, '🛡 พระเจ้านิโคไล: ไม่ถูกทำลายจากการต่อสู้กับ Avatar ที่ Cost น้อยกว่า'); return false; }
+    if (!k6Izu(r)) kl = kl.filter(u => { const m = u === a.u ? a : d, o = u === a.u ? d : a; if (m.id === 'BT03-028' && !noFx(r, m) && costNow(r, o) < costNow(r, m)) { vfx(m.u, 'burst', 'ไม่ถูกทำลาย', '#22c55e'); log(r, '🛡 พระเจ้านิโคไล: ไม่ถูกทำลายจากการต่อสู้กับ Avatar ที่ Cost น้อยกว่า'); return false; }
       if (m.id === 'BT06-037' && !noFx(r, m) && (u === a.u ? pd : pa) < 10) { vfx(m.u, 'aura', '🛡 ไม่ถูกทำลาย', '#64748b'); log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกทำลายจากการต่อสู้กับ Avatar ที่ POWER น้อยกว่า 10'); return false; } return true; });
     kl = bt4Guard(r, kl, a, d);
     const finish = (rs) => {
@@ -3050,7 +3074,7 @@ wss.on('connection', ws => {
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · UR+ ที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
-        const SK = { board: { classic: 0, slate: 300, wood: 300, neon: 400, bot1: 2500, dark: 3750, chalk: 3750, adv: 3750, constr: 5000, shrinesky: 5000, ratinv: 5000, hellneon: 6250, space: 6250, warb: 6250, hellgate: 7500, montb: 7500, bankb: 7500, idolb: 7500 }, card: { black: 0, crimson: 300, gold: 400, ocean: 300, blue: 2500, purple: 2500, green: 2500, red: 2500, sun: 2500, violet: 3750, line: 3750, shrine: 3750, soi: 3750, ghost: 5000, galaxy: 5000, holo: 5000, rat: 5000, flame: 6250, dino: 6250, war: 6250, montho: 7500, sweeney: 7500, idol: 7500, bank: 7500 } };
+        const SK = { board: { classic: 0, slate: 300, wood: 300, neon: 400, bot1: 2500, dark: 3750, chalk: 3750, adv: 3750, constr: 5000, shrinesky: 5000, ratinv: 5000, hellneon: 6250, space: 6250, warb: 6250, hellgate: 7500, montb: 7500, bankb: 7500, idolb: 7500, oceanb: 7500 }, card: { black: 0, crimson: 300, gold: 400, ocean: 300, blue: 2500, purple: 2500, green: 2500, red: 2500, sun: 2500, violet: 3750, line: 3750, shrine: 3750, soi: 3750, ghost: 5000, galaxy: 5000, holo: 5000, rat: 5000, flame: 6250, dino: 6250, war: 6250, montho: 7500, sweeney: 7500, idol: 7500, bank: 7500 } };
         const pr = SK[m.k] && SK[m.k][m.id]; if (pr == null) E('ไม่มีสินค้า');
         const d = await dbGet(ws.user), key = m.k + ':' + m.id; d.skins = d.skins || []; d.eq = d.eq || {};
         if (m.t === 'buyskin') { if (pr === 0 || d.skins.includes(key)) E('มีแล้ว'); if (d.gems < pr) E('Gem ไม่พอ'); d.gems -= pr; d.skins.push(key); d.eq[m.k] = m.id; }
@@ -4231,6 +4255,7 @@ function bt4Swap(r, a, d, pa, pd) {   // 052 กลับหลังหัน: 
   return [pa, pd];
 }
 function bt4Guard(r, kl, a, d) {   // 018 รัททาทุย 2 หัว: เทิร์นละครั้ง ถูกทำลายจากการต่อสู้ → POWER -1 แทน
+  if (k6Izu(r)) return kl;
   return kl.filter(u => { const m = u === a.u ? a : d; if (m.id !== 'BT04-018' || noFx(r, m) || m.ou18 === r.g.n || P(r, m) < 1) return true;
     m.ou18 = r.g.n; addPw(m, -1); vfx(m.u, 'burst', 'ไม่ถูกทำลาย POWER -1', '#38bdf8'); log(r, '🛡 รัททาทุย 2 หัว: POWER -1 แทนการถูกทำลาย'); return false; });
 }
@@ -4659,6 +4684,7 @@ function bt6Mill(r, i, c, pg, mgc) {   // BT06-052: ถูกธรณีสู�
   if (c.id === 'BT06-052' && (pg || mgc)) r.g.q.unshift(() => { const k = p.hell.indexOf(c); if (k < 0) return; p.hell.splice(k, 1); p.hand.push(c); vfx(c.u, 'aura', 'ขึ้นมือ', '#a855f7'); log(r, '🔔 เสียงเรียกแห่งวัลฮัลลา ถูกธรณีสูบ — นำขึ้นมือ'); });
 }
 function bt6ConGuard(r, i, d, destroyFn) {   // BT06-050 ช่างมาแล้ววว (React: Construct จะถูกทำลาย)
+  if (k6Izu(r)) return false;
   const g = r.g, p = r.p[i], m = p.hand.find(c => c.id === 'BT06-050');
   if (!m || (g.noReact && g.noReact.who === i) || (g.used && g.used[i] && g.used[i].React) || p.bot) return false;
   ask(r, i, { yn: true, text: 'ช่างมาแล้ววว: ' + B[d.id].n + ' จะถูกทำลาย — ใช้ React ให้ไม่ถูกทำลายไหม?', cb: y => {
@@ -10214,6 +10240,7 @@ function k3Dice(r, i, c, m) {
 const k3Rob = (r, i) => r.p[i].av.some(a => k3Id(a, 'KT03-009') && !noFx(r, a));
 { const _h = handCost; handCost = function (r, i, c) { const v = _h(r, i, c); if (!c || !B[c.id] || (B[c.id].t !== 'Avatar' && B[c.id].t !== 'Construct') || !k3Rob(r, i)) return v; const b = v != null ? v : (B[c.id].c || 0); return b >= 2 ? b - 1 : v; }; }   // cost −1 (ต่ำสุด 1, ไม่ซ้อน)
 function k3Rep(r, u) {
+  if (k6Izu(r)) return false;
   const f = find(r, u); if (!f || f.z !== 'co') return false; const i = f.i, p = r.p[i], T = k3Turn(r.g, 'k3b', r.p.length); if (T.c[i]) return false;
   const hd = p.hand.find(c => k3Id(c, 'KT03-009')), fd = p.av.find(a => k3Id(a, 'KT03-009') && !noFx(r, a)); if (!hd && !fd) return false;
   T.c[i] = 1; const rb = hd || fd;
@@ -10937,6 +10964,7 @@ function k4Prot(r, f0) {   // เอ็กซ์คาลิเบอร์: ไ
 }
 let K4NO = 0;
 function k4React(r, f0, i, u, ns) {   // คำสั่งเรย์จู (React): วีรชนที่ Link จะถูกทำลายจากเอฟเฟกต์ฝ่ายตรงข้าม → จ่ายเรย์จู 1 ครั้ง ไม่ถูกทำลาย
+  if (k6Izu(r)) return false;
   if (!f0 || f0.z !== 'av' || ns || !k4S(f0.c) || K4NO === u || r.g.ask || r.g.inB) return false;
   const g = r.g, o = f0.i, p = r.p[o]; if (!(MGX > 0 ? MGWHO !== o : g.turn !== o)) return false;
   if (!k4Linked(r, f0.c) || (g.used && g.used[o] && g.used[o].React) || (g.noReact && g.noReact.who === o)) return false;
@@ -10997,6 +11025,8 @@ B['KT05-T05'] = { id: 'KT05-T05', n: 'นูเอะ', t: 'Token', c: 2, g: 2, 
 B['KT05-T06'] = { id: 'KT05-T06', n: 'กระต่าย', t: 'Token', c: 1, g: 1, p: 1, s: 'คำสาป', col: 'ม่วง', e: '[โล่มนุษย์] [สามัคคี] [คำสั่งเสีย] : จุติ (กระต่าย 2 ตัว) และปลดคำสั่งเสียกระต่าย 2 ตัวนั้น', v: ['C'] };
 B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', c: 0, g: 0, p: 2, s: 'คำสาป', col: 'ม่วง', e: 'อัตโนมัติ ต่อเนื่อง : คงสกิลและโซ่ของการ์ดที่ถูกขโมย\n[โล่มนุษย์] [สามัคคี]', v: ['C'] };
 if (!ST.KT05) ST.KT05 = { name: 'นักคุณไสย เยือน ตลิ่งชัน', main: [['KT05-001', 8, 'C'], ['KT05-002', 4, 'C'], ['KT05-003', 1, 'UR'], ['KT05-004', 1, 'UR'], ['KT05-005', 4, 'C'], ['KT05-006', 4, 'C'], ['KT05-007', 1, 'UR'], ['KT05-008', 4, 'C'], ['KT05-009', 4, 'C'], ['KT05-010', 8, 'C'], ['KT05-011', 2, 'C'], ['KT05-016', 2, 'C'], ['KT05-012', 2, 'C'], ['KT05-013', 2, 'C'], ['KT05-015', 2, 'C']], life: [['KT05-014', 1, 'C']] };
+// KT06 ตามล่าหา Grand Blue: เด็คสำเร็จรูป 50 ใบ + LIFE 1 (สีฟ้า)
+if (!ST.KT06) ST.KT06 = { name: 'ตามล่าหา Grand Blue', main: [['KT06-001', 4, 'C'], ['KT06-002', 4, 'C'], ['KT06-003', 1, 'UR'], ['KT06-004', 3, 'C'], ['KT06-005', 4, 'C'], ['KT06-006', 2, 'C'], ['KT06-007', 3, 'C'], ['KT06-008', 2, 'C'], ['KT06-009', 2, 'C'], ['KT06-010', 4, 'C'], ['KT06-011', 4, 'C'], ['KT06-012', 3, 'C'], ['KT06-013', 3, 'C'], ['KT06-014', 2, 'C'], ['KT06-015', 2, 'C'], ['KT06-016', 3, 'C'], ['KT06-017', 2, 'C'], ['KT06-018', 2, 'C']], life: [['KT06-019', 1, 'C']] };
 
 // ---------- ตัวช่วยพื้นฐาน ----------
 const K5SORC = new Set(['KT05-001', 'KT05-002', 'KT05-004', 'KT05-005', 'KT05-007', 'KT05-008', 'KT05-009', 'KT05-011', 'KT05-016']);   // [ผู้ใช้คุณไสย]
@@ -11491,3 +11521,347 @@ function k5Watch(r) {
     if (c && c.k5ow != null && c.at == null && r.p[c.k5ow] && c.k5ow !== k) { p[z].splice(j, 1); const ow = c.k5ow; delete c.k5ow; delete c.k5st; r.p[ow][z].push(c); } } })); }
 { const _s = k4Sync; k4Sync = function (r) { try { k5Watch(r); } catch (e) { console.error('kt5 watch', e); } _s(r); }; }
 /* ===== จบ KT05 ขั้น 4 ===== */
+
+/* =====================================================================
+   KT06 ตามล่าหา Grand Blue — รอบ R1: ระบบสถานะ [เมา] · [ดำน้ำ]/[ออกซิเจน] · [ถอดเสื้อ]
+   - สถานะเก็บบนการ์ด: k6d = เมา { l: เทิร์นของเจ้าของที่เหลือ, pm: ถาวร } · k6v = ดำน้ำ { l, o: ออกซิเจนสะสม, own: ลดออกซิเจนเฉพาะเทิร์นเจ้าของ }
+   - "2 เทิร์นฝ่ายเรา" นับเทิร์นของเจ้าของการ์ด (ถ้าติดตอนเทิร์นเจ้าของ นับเทิร์นนั้นด้วย)
+   - ดำน้ำ: จบทุกเทิร์น (ทั้งสองฝ่าย) ออกซิเจน -1 · ออกซิเจนหมดขณะดำน้ำ → ลงนรกทันที · สถานะหมดก่อนออกซิเจน = ไม่จมน้ำ (ออกซิเจนหายไปด้วย)
+   ===================================================================== */
+const K6GEAR = new Set(['KT06-010', 'KT06-011']);                              // อุปกรณ์ดำน้ำ
+const k6Mine = x => !!x && !x.tk && typeof x.id === 'string' && x.id.startsWith('KT06-') && !!B[x.id] && B[x.id].t === 'Avatar';   // Avatar เด็คนี้
+const k6Own = (r, x) => { const f = find(r, x.u); return f ? f.i : -1; };
+const k6OnField = (r, x) => { const f = x && find(r, x.u); return !!f && (f.z === 'av' || f.z === 'co'); };
+const k6Gear = (r, x) => r.p.flatMap(q => q.mg).filter(m => m.at === x.u && K6GEAR.has(m.id));
+const k6Mods = (r, x) => r.p.flatMap(q => q.mg).filter(m => m.at === x.u && !m.tk && B[m.id] && B[m.id].t !== 'Avatar').length + ((x.wr || []).length);
+let K6DRUNKX = [];   // ตัวดึงเพิ่ม (R3: สปิริตัส = ผู้สวมเมาตลอดที่สวม)
+const k6Drunk = (r, x) => !!x && (!!x.k6d || K6DRUNKX.some(fn => { try { return fn(r, x); } catch (e) { return false; } }));
+let K6DIVEX = [];    // ตัวดึงเพิ่ม (R3: ใต้ทะเลอิซุ)
+const k6Diving = (r, x) => !!x && !!x.k6v;
+const k6Shirt = (r, x) => !!x && k6Mods(r, x) === 0;                        // [ถอดเสื้อ] = ไม่ได้สวม Modification เลย
+let K6OXB = [];      // โบนัสออกซิเจนเพิ่มจากการ์ด (R2/R3) : fn(r,x) → number
+function k6Oxy(r, x) {   // ออกซิเจนที่ใช้จริง
+  if (!k6Diving(r, x)) return 0;
+  let v = x.k6v.o | 0;
+  v += 2 * k6Gear(r, x).length;                                             // ชุดดำน้ำ / แทงค์เสริม [ออกซิเจน] +2
+  K6OXB.forEach(fn => { try { v += fn(r, x) | 0; } catch (e) { } });
+  if (k6Drunk(r, x) && !k6Mine(x)) v -= 1;                                  // เมา (เด็คอื่น) ออกซิเจน -1
+  return v;
+}
+// ---------- ใส่สถานะ ----------
+let K6ONDRUNK = [];  // R2: ไอนะ "เมื่อติด [เมา]"
+function k6SetDrunk(r, x, o) {
+  o = o || {}; if (!x || !k6OnField(r, x)) return false;
+  const f = find(r, x.u);
+  if (o.by != null && o.by !== f.i && f.z === 'av' && protectedFrom(r, o.by, x)) { log(r, '🛡 ' + nmOf(x) + ' ไม่ติด [เมา]'); return false; }
+  const had = !!x.k6d, n = o.turns || 2;
+  if (x.k6d) { if (o.pm) x.k6d.pm = 1; x.k6d.l = Math.max(x.k6d.l | 0, n); }
+  else x.k6d = { l: n, pm: o.pm ? 1 : 0 };
+  fx({ k: 'k6', t: 'drunk', u: x.u, pm: o.pm ? 1 : 0, mine: k6Mine(x) ? 1 : 0 });
+  log(r, '🍺 ' + nmOf(x) + ' ติด [เมา]' + (o.pm ? ' ถาวร' : ' 2 เทิร์นของเจ้าของ') + (k6Mine(x) ? ' (Avatar เด็ค Grand Blue: POWER +1)' : ' (POWER -1 · ออกซิเจน -1 · โจมตีต้องทอยเต๋า)'));
+  if (!had) K6ONDRUNK.forEach(fn => { try { fn(r, x); } catch (e) { console.error('k6 ondrunk', e); } });
+  return true;
+}
+function k6SetDive(r, x, o) {
+  o = o || {}; if (!x || !k6OnField(r, x)) return false;
+  const f = find(r, x.u); if (f.z !== 'av') return false;
+  const n = o.turns || 2, oxy = o.oxy != null ? o.oxy : 3;
+  if (x.k6v) { x.k6v.l = Math.max(x.k6v.l | 0, n); x.k6v.o = Math.max(x.k6v.o | 0, oxy); if (o.own) x.k6v.own = 1; }
+  else x.k6v = { l: n, o: oxy, own: o.own ? 1 : 0 };
+  fx({ k: 'k6', t: 'dive', u: x.u, o: k6Oxy(r, x) });
+  log(r, '🤿 ' + nmOf(x) + ' ติด [ดำน้ำ] ' + n + ' เทิร์นของเจ้าของ · ออกซิเจน ' + k6Oxy(r, x) + (k6Mine(x) ? ' (POWER +1)' : ''));
+  return true;
+}
+function k6Drown(r, x) {   // ออกซิเจนหมด → ลงนรกทันที (กฎสถานะ ไม่ผ่านการป้องกัน)
+  const f = find(r, x.u); if (!f || f.z !== 'av') return;
+  fx({ k: 'k6', t: 'drown', u: x.u, i: f.i, id: x.tk ? null : (x.kd || x.id), ar: x.tk ? null : x.ar, nm: x.tk ? x.tk.n : null });
+  log(r, '🫧 ' + nmOf(x) + ' ออกซิเจนหมด! จมน้ำ ลงนรกทันที');
+  delete x.k6v; delete x.k6d;
+  const t = take(r, x.u); t.c.tired = false; if (!t.c.tk) r.p[t.i].hell.push(t.c);
+}
+function k6Check(r) {   // หลังทุกการกระทำ: ใครออกซิเจนหมดขณะดำน้ำ → จมน้ำ
+  const g = r.g; if (!g || g.over) return;
+  r.p.forEach(q => q.av.slice().forEach(a => { if (k6Diving(r, a) && k6Oxy(r, a) <= 0) k6Drown(r, a); }));
+}
+// ---------- จบเทิร์น: นับเวลาสถานะ + ลดออกซิเจน ----------
+function k6EndTick(r) {
+  const g = r.g, prev = g.last;
+  r.p.forEach((q, qi) => {
+    [...q.av, ...q.co].forEach(a => {
+      const own = qi === prev;
+      if (a.k6d && own && !a.k6d.pm) { a.k6d.l = (a.k6d.l | 0) - 1; if (a.k6d.l <= 0) { delete a.k6d; log(r, '😌 ' + nmOf(a) + ' สร่างเมาแล้ว'); fx({ k: 'k6', t: 'sober', u: a.u }); } }
+      if (a.k6v) {
+        if (own) { a.k6v.l = (a.k6v.l | 0) - 1; if (a.k6v.l <= 0) { delete a.k6v; log(r, '🏖 ' + nmOf(a) + ' ขึ้นจากน้ำ ([ดำน้ำ] หมด — ไม่จมน้ำ)'); fx({ k: 'k6', t: 'surface', u: a.u }); return; } }
+        if (!a.k6v.own || own) { a.k6v.o = (a.k6v.o | 0) - 1; fx({ k: 'k6', t: 'oxy', u: a.u, o: k6Oxy(r, a) }); }
+      }
+    });
+  });
+  k6Check(r);
+}
+{ const _e = endTurnFx; endTurnFx = function (r) { _e(r); try { k6EndTick(r); } catch (e) { console.error('kt6 endtick', e); } }; }
+// ---------- POWER: เมา (เด็คนี้ +1 / เด็คอื่น -1) · ดำน้ำ (เด็คนี้ +1) ----------
+{ const _P = P; P = function (r, x) {
+  let v = _P(r, x); if (!x) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v;
+  if (k6Drunk(r, x)) v += k6Mine(x) ? 1 : -1;
+  if (k6Diving(r, x) && k6Mine(x)) v += 1;
+  return v; }; }
+// ---------- เมา (เด็คอื่น): ประกาศโจมตีต้องทอยเต๋า 1-3 โจมตีไม่ได้ ----------
+{ const _a = act; act = function (r, i, m) {
+  if (m && m.t === 'atk' && r.g && !r.g.over) {
+    const me = r.p[i], a = me && me.av.find(x => x.u === m.u);
+    if (a && !a.tired && !r.g.ask && !r.g.pend && k6Drunk(r, a) && !k6Mine(a) && r.g.turn === i) {
+      if (a.k6nf === r.g.n) E(nmOf(a) + ' เมาจนโจมตีไม่ได้ในเทิร์นนี้แล้ว');
+      if (a.k6ok !== r.g.n) {
+        const v = 1 + Math.floor(Math.random() * 6);
+        fx({ k: 'dice', i, v }); fx({ k: 'k6', t: 'stagger', u: a.u, v, ok: v >= 4 ? 1 : 0, dl: 900 });
+        if (v <= 3) { a.k6nf = r.g.n; log(r, '🎲 ' + nmOf(a) + ' [เมา] ทอยเต๋าได้ ' + v + ' — เดินเซ โจมตีไม่ได้ในเทิร์นนี้'); return; }
+        a.k6ok = r.g.n; log(r, '🎲 ' + nmOf(a) + ' [เมา] ทอยเต๋าได้ ' + v + ' — โจมตีได้');
+      }
+    }
+  }
+  const res = _a(r, i, m);
+  try { k6Post(r); } catch (e) { console.error('kt6 post', e); }
+  return res; }; }
+// ---------- หลังทุกการกระทำ: สวมอุปกรณ์ดำน้ำใหม่ → อนิเมชันแว่น/ฟอง · ล้างสถานะการ์ดที่ออกจากสนาม · เช็คจมน้ำ ----------
+function k6Post(r) {
+  const g = r.g; if (!g) return; const seen = g.k6eq = g.k6eq || {}; const now = {};
+  r.p.forEach(q => q.mg.forEach(m => { if (m.at != null && K6GEAR.has(m.id)) { const k = m.u + ':' + m.at; now[k] = 1; if (!seen[k]) { fx({ k: 'k6', t: 'gear', u: m.at, id: m.id }); const w = find(r, m.at); log(r, '🥽 ' + (w ? nmOf(w.c) : '') + ' สวม ' + B[m.id].n + (w && k6Diving(r, w.c) ? ' · ออกซิเจน ' + k6Oxy(r, w.c) : '')); } } }));
+  g.k6eq = now;
+  r.p.forEach(q => ['hand', 'hell', 'deck', 'dk', 'mg'].forEach(z => (q[z] || []).forEach(c => { if (c && (c.k6d || c.k6v || c.k6ok != null || c.k6nf != null)) { delete c.k6d; delete c.k6v; delete c.k6ok; delete c.k6nf; } })));
+  k6Check(r);
+}
+// ---------- ข้อมูลแสดงผลฝั่งเครื่องเล่น (ป้าย 🌀 / 🤿 / 🥽 / 👕) ----------
+{ const _s = k4Sync; k4Sync = function (r) { _s(r); try {
+  r.p.forEach(q => { [...q.av, ...q.co].forEach(a => {
+    const d = k6Drunk(r, a), v = k6Diving(r, a), gr = k6Gear(r, a).length;
+    if (d) a.k6x = { m: k6Mine(a) ? 1 : 0, pm: a.k6d ? (a.k6d.pm ? 1 : 0) : 2, l: a.k6d ? a.k6d.l | 0 : 0 }; else delete a.k6x;
+    if (v) a.k6y = { o: k6Oxy(r, a), l: a.k6v.l | 0, own: a.k6v.own ? 1 : 0, m: k6Mine(a) ? 1 : 0 }; else delete a.k6y;
+    if (gr) a.k6g = gr; else delete a.k6g;
+    if (k6Mine(a) && /\[ถอดเสื้อ\]/.test(B[a.id].e || '') && k6Shirt(r, a)) a.k6s = 1; else delete a.k6s;
+  }); });
+} catch (e) { console.error('kt6 sync', e); } }; }
+// ---------- (ทดสอบระบบเมาก่อน R3) นี่มันชาอู่หลง: เลือก Avatar 1 ใบ ติด [เมา] ----------
+MG['KT06-015'] = { cond: (r, i) => r.p.some((q, qi) => q.av.some(a => qi === i || !protectedFrom(r, i, a))),
+  run: (r, i) => { const L = r.p.flatMap((q, qi) => q.av.filter(a => qi === i || !protectedFrom(r, i, a)).map(a => a.u)); if (!L.length) return log(r, '🍵 นี่มันชาอู่หลง: ไม่มี Avatar ให้เลือก');
+    fx({ k: 'say', id: 'KT06-015', t: 'นี่มันชาอู่หลง!' });
+    ask(r, i, { text: 'นี่มันชาอู่หลง: เลือก Avatar 1 ใบ ติด [เมา]', opts: L, cb: us => { const t = find(r, us[0]); if (t) k6SetDrunk(r, t.c, { by: i }); } }); } };
+/* ===== จบ KT06 R1 ===== */
+
+/* =====================================================================
+   KT06 R2: Avatar 9 ใบ (001–009) — Link · คีย์เวิร์ด · POWER · จุติ · สั่งใช้ · React (เคาน์เตอร์รวม)
+   - อิโอริ [React] หักหลัง / ตัวที่ [เมา] [React] รอดจากการโจมตี 1 ครั้ง อยู่ในหน้าต่างเคาน์เตอร์รวม (atkresp)
+   - โคเฮย์ → โคเฮย์โอตะNo1: เปลี่ยนร่างจากมือ จ่าย Cost 5 (GEM จากมือ) อุปกรณ์/ไอดอลที่สวมย้ายตาม
+   - คายะ: จ่าย 4 GEM สวมให้โคเฮย์/โอตะNo1 ได้ 3 ใบ · ความสามารถ "ใช้ได้ 1 ใบ" = ใบแรกที่สวมบนตัวนั้น
+   ===================================================================== */
+const K6 = { ior: 'KT06-001', koh: 'KT06-002', ota: 'KT06-003', kay: 'KT06-004', chi: 'KT06-005', nan: 'KT06-006', azu: 'KT06-007', ain: 'KT06-008', tok: 'KT06-009' };
+const k6Is = (x, id) => !!x && !x.tk && x.id === id;
+const k6On = (r, x, id) => k6Is(x, id) && !noFx(r, x);
+const k6IsKoh = x => !!x && !x.tk && (x.id === K6.koh || x.id === K6.ota);
+const k6Kay = x => (x && x.wr ? x.wr.filter(w => w.id === K6.kay).length : 0);
+const K6PN = { 'KT06-001': ['KT06-002', 'KT06-003'], 'KT06-002': ['KT06-001'], 'KT06-003': ['KT06-001'], 'KT06-006': ['KT06-005'] };
+const k6Linked = (r, x) => { if (!x || x.tk || !K6PN[x.id] || noFx(r, x)) return false; const f = find(r, x.u); return !!f && f.z === 'av' && r.p[f.i].av.some(y => y.u !== x.u && !y.tk && K6PN[x.id].includes(y.id)); };
+Object.assign(B7NK, { 'KT06-001': ['สามัคคี', 'ลูกฮึด'], 'KT06-002': ['สามัคคี', 'ลูกฮึด'], 'KT06-003': ['สามัคคี', 'ลูกฮึด'], 'KT06-006': ['ลูกฮึด', 'โล่มนุษย์'] });   // ข้อความการ์ดมีคำคีย์เวิร์ด แต่ได้รับเฉพาะตามเงื่อนไข
+WEAR_IDOL.push('KT06-004');
+// ---------- คีย์เวิร์ดตามเงื่อนไข ----------
+{ const _h = hasKw; hasKw = function (r, x, kw) {
+  if (x && !x.tk && k6Mine(x)) {
+    const f = find(r, x.u), id = x.id;
+    if (f && f.z === 'av' && !noFx(r, x)) {
+      if (kw === 'หักหลัง') return id === K6.ior && k6Linked(r, x);
+      if (kw === 'สามัคคี' && [K6.ior, K6.koh, K6.ota].includes(id)) return k6Linked(r, x);
+      if (kw === 'ลูกฮึด') {
+        if (id === K6.ior && k6Shirt(r, x)) return true;
+        if (id === K6.koh && k6Shirt(r, x)) return true;
+        if (k6IsKoh(x) && k6Kay(x) > 0) return true;
+        if (id === K6.nan && k6Linked(r, x)) return true;
+      }
+      if (kw === 'โล่มนุษย์' && id === K6.nan && (k6Linked(r, x) || k6Drunk(r, x))) return true;
+    }
+    if (['สามัคคี', 'ลูกฮึด', 'โล่มนุษย์', 'หักหลัง'].includes(kw) && [K6.ior, K6.koh, K6.ota, K6.nan].includes(id)) return false;
+  }
+  return _h(r, x, kw); }; }
+// ---------- POWER ----------
+{ const _P = P; P = function (r, x) {
+  let v = _P(r, x); if (!x || x.tk) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v;
+  if (k6Mine(x) && !noFx(r, x)) {
+    const id = x.id;
+    if (k6IsKoh(x)) { v += k6Kay(x) * 3; v = Math.min(v, 15); }   // สวมไอดอลทุกใบ +2 (อัตโนมัติ) · คายะแต่ละใบที่สวม +1 · สูงสุด 15
+    if (id === K6.chi) v += k6Gear(r, x).length * (k6Diving(r, x) ? 2 : 1);
+    if (id === K6.nan && k6Linked(r, x)) v += 3;
+    if ((id === K6.azu || id === K6.tok) && k6Shirt(r, x)) v += 1;
+  }
+  const pd = r.g.pend; if (pd && pd.k === 'atk' && pd.u === x.u && pd.tk === 'av') { const t = find(r, pd.tg); if (t && k6On(r, t.c, K6.chi) && k6Drunk(r, t.c)) v -= 1; }   // จิสะ [เมา]: ศัตรูที่โจมตีจิสะ POWER -1
+  return v; }; }
+// ---------- โล่มนุษย์ของนานากะ: ปกติรับแทนจิสะเท่านั้น · ตอนเมาใช้กับใครก็ได้ฝั่งเรา ----------
+{ const _sl = shieldList; shieldList = function (r, p) { return _sl(r, p).filter(u => { const a = find(r, u); if (!a || !k6Is(a.c, K6.nan)) return true; if (k6Drunk(r, a.c)) return true; const t = find(r, p.tg); return !!t && k6Is(t.c, K6.chi); }); }; }
+// ---------- อาซึสะ [เมา]: การ์ดที่ถูกโจมตี POWER -1 ถาวร (ทุกครั้ง สแต็กได้) ----------
+{ const _fa = fxAtk; fxAtk = function (r, i, a, tg, tk) { _fa(r, i, a, tg, tk);
+  try { if (tk === 'av' && k6On(r, a, K6.azu) && k6Drunk(r, a)) { const t = find(r, tg); if (t && t.z === 'av') { t.c.pw = (t.c.pw | 0) - 1; vfx(t.c.u, 'burst', '🍺 POWER -1 ถาวร', '#38bdf8'); log(r, '🍺 อาซึสะ [เมา]: ' + nmOf(t.c) + ' POWER -1 ถาวร'); } } } catch (e) { console.error('k6 azusa', e); } }; }
+// ---------- โอตะNo1: ชนะการต่อสู้ → นอนเป็นตื่น (เทิร์นละครั้ง) · ลงได้ด้วยการเปลี่ยนร่างเท่านั้น (canPlaceAv ถูกแพตช์) ----------
+{ const _bw = bt8Win; bt8Win = function (r, p, a, d, res) { _bw(r, p, a, d, res);
+  try { if (res !== 'win' && res !== 'lose') return; const w = res === 'win' ? a : d; if (k6On(r, w, K6.ota) && find(r, w.u) && w.tired && w.k6wu !== r.g.n) { w.k6wu = r.g.n; w.tired = false; vfx(w.u, 'rise', '💪 ตื่น!', '#38bdf8'); log(r, '💪 โอตะNo1 ชนะการต่อสู้: เปลี่ยนจาก นอน เป็น ตื่น'); } } catch (e) { console.error('k6 ota win', e); } }; }
+// ---------- React ในเคาน์เตอร์รวม ----------
+const k6BetrayTargets = (r, w, p) => r.p[w].av.filter(y => k6IsKoh(y) && y.u !== p.tg);
+function k6RespOK(r, w, a) {
+  const g = r.g, p = g.pend; if (!p || p.k !== 'atk' || p.who !== w || g.ask || !a || a.tk || !k6Mine(a) || noFx(r, a)) return false;
+  if (a.id === K6.ior && k6Linked(r, a) && a.k6bt !== g.n && k6BetrayTargets(r, w, p).length) return true;   // หักหลัง
+  if ([K6.ior, K6.koh, K6.ota, K6.tok].includes(a.id) && p.tk === 'av' && p.tg === a.u && k6Drunk(r, a)) return true;   // เมา: รอดจากการโจมตี
+  return false;
+}
+function k6Resp(r, i, f) {
+  const g = r.g, p0 = g.pend, a = f.c; if (!k6RespOK(r, i, a)) E('ใช้ไม่ได้ในตอนนี้');
+  const surv = [K6.ior, K6.koh, K6.ota, K6.tok].includes(a.id) && p0.tk === 'av' && p0.tg === a.u && k6Drunk(r, a);
+  const betray = () => { const L = k6BetrayTargets(r, i, p0).map(y => y.u); a.k6bt = g.n; p0.until = Math.max(p0.until || 0, Date.now() + (r.cfg.react || 15) * 2000);
+    const go = u => { const t = find(r, u); if (!t || g.pend !== p0) return; fx({ k: 'k6', t: 'betray', u: a.u, to: t.c.u }); p0.tg = t.c.u; p0.tk = 'av'; vfx(t.c.u, 'burst', '🗡 หักหลัง! รับแทน', '#38bdf8'); fx({ k: 'say', id: a.kd || a.id, t: 'หักหลัง' }); log(r, '🗡 อิโอริ [หักหลัง]: ให้ ' + nmOf(t.c) + ' รับการโจมตีแทน'); };
+    if (L.length === 1) return go(L[0]); ask(r, i, { text: 'อิโอริ [หักหลัง]: เลือก โคเฮย์ บนสนาม ให้รับการโจมตีแทน', opts: L, cancel: true, onCancel: () => { a.k6bt = null; }, cb: us => go(us[0]) }); };
+  const live = () => { delete a.k6d; p0.cancel = 1; g.pend = null; fx({ k: 'k6', t: 'sober', u: a.u }); vfx(a.u, 'burst', '🍺 เมาแต่รอด!', '#38bdf8'); fx({ k: 'say', id: a.kd || a.id, t: 'รอดจากการโจมตี' }); log(r, '🍺 ' + nmOf(a) + ' [เมา][React]: รอดจากการโจมตี 1 ครั้ง แล้วหาย [เมา]'); };
+  if (surv && a.id === K6.ior && k6Linked(r, a) && a.k6bt !== g.n && k6BetrayTargets(r, i, p0).length) return ask(r, i, { text: 'อิโอริ: เลือกความสามารถ [React]', choices: ['🗡 หักหลัง (ให้โคเฮย์รับแทน)', '🍺 [เมา] รอดจากการโจมตี'], cb: k => { if (g.pend !== p0) return; if (k === 0) betray(); else if (k === 1) live(); } });
+  if (surv) return live(); betray();
+}
+// ---------- จุติ ----------
+function k6Scout3(r, i, x) {   // สอดแนม 3: นำ Modification และ Land ขึ้นมือทุกใบที่เจอ · ที่เหลือสอดเข้าเด็คแล้วสับ
+  const p = r.p[i], seen = p.deck.slice(-3).reverse(); if (!seen.length) return; fx({ k: 'scout', i, ids: seen.map(c => c.kd || c.id), ars: seen.map(c => c.ar) });
+  let got = seen.filter(c => B[c.id].t === 'Magic' && ['Modification', 'Land'].includes(B[c.id].st)); if (got.length && ccNoAdd(r, i)) { log(r, '🐱 แมวนิค: นำการ์ดขึ้นมือจาก Deck ด้วยความสามารถไม่ได้'); got = []; }
+  got.forEach(c => { p.deck.splice(p.deck.indexOf(c), 1); p.hand.push(c); }); shuf(p.deck);
+  log(r, '🔎 ' + nmOf(x) + ' สอดแนม 3: ' + (got.length ? 'นำ ' + got.map(c => B[c.id].n).join(', ') + ' ขึ้นมือ' : 'ไม่เจอ Modification/Land — สอดเข้าเด็คแล้วสับ'));
+}
+const k6Cards = (r, i) => r.p.flatMap((q, qi) => q.av.filter(a => qi === i || !protectedFrom(r, i, a)).map(a => a.u));   // การ์ดที่เลือกได้ (ฝั่งใดก็ได้)
+function k6Pick(r, i, text, n, o) {   // เลือกการ์ด n ใบ ติด [เมา]
+  const L = k6Cards(r, i).filter(u => !(o.not && o.not.includes(u))); if (!L.length) return log(r, '🍺 ไม่มีการ์ดให้เลือก');
+  ask(r, i, { text, opts: L, n: Math.min(n, L.length), cb: us => us.forEach(u => { const t = find(r, u); t && k6SetDrunk(r, t.c, { by: i, pm: o.pm }); }) });
+}
+SUM['KT06-007'] = (r, i, x) => { k6Scout3(r, i, x); r.g.q.push(() => { const op = r.p[opp(r, i)], L = op.av.filter(a => !protectedFrom(r, i, a)).map(a => a.u); ask(r, i, { text: 'อาซึสะ จุติ: เลือก Avatar ศัตรู 1 ใบ POWER -2 จนจบเทิร์น', opts: L, cb: us => { const t = find(r, us[0]); if (t) { addTp(t.c, -2); log(r, '✨ ' + nmOf(t.c) + ' POWER -2 จนจบเทิร์น'); } } }); }); };
+SUM['KT06-008'] = (r, i, x) => k6Pick(r, i, 'ไอนะ จุติ: เลือกการ์ด 1 ใบ ติด [เมา] ถาวร', 1, { pm: 1 });
+SUM['KT06-009'] = (r, i, x) => { k6Pick(r, i, 'โทคิตะ & โคโตบุกิ จุติ: เลือกการ์ด 2 ใบ (ฝั่งใดก็ได้) ติด [เมา] ถาวร', 2, { pm: 1 }); r.g.q.push(() => k6Scout3(r, i, x)); };
+// ไอนะ [อัตโนมัติ] เมื่อไอนะติด [เมา]: เลือกการ์ด 2 ใบ ติด [เมา]
+K6ONDRUNK.push((r, x) => { if (!k6On(r, x, K6.ain)) return; const f = find(r, x.u); if (!f) return; r.g.q.push(() => k6Pick(r, f.i, 'ไอนะ [อัตโนมัติ]: ไอนะติด [เมา] — เลือกการ์ด 2 ใบ ติด [เมา]', 2, {})); });
+// ---------- สั่งใช้ ----------
+const k6Mg = (r, x) => r.p.flatMap(q => q.mg).filter(m => m.at === x.u && !m.tk && B[m.id] && B[m.id].t !== 'Avatar');
+ABIL['KT06-008'] = { zone: 'av', once: 1, label: 'ย้ายหรือสลับ Modification (ใครก็ได้ ฝั่งใดก็ได้ ไม่เช็คเงื่อนไขการสวม)', cond: r => r.p.some(q => q.mg.some(m => m.at != null && B[m.id] && B[m.id].st === 'Modification')), hint: 'ไม่มี Modification บนสนาม',
+  run: (r, i, x) => { const M = r.p.flatMap(q => q.mg).filter(m => m.at != null && B[m.id] && B[m.id].st === 'Modification').map(m => m.u);
+    ask(r, i, { text: 'ไอนะ: เลือก Modification ที่จะย้าย/สลับ', opts: M, cancel: true, onCancel: () => { x.ou = null; }, cb: us => { const m = r.p.flatMap(q => q.mg).find(q => q.u === us[0]); if (!m) return;
+      const T = r.p.flatMap(q => q.av).filter(a => a.u !== m.at).map(a => a.u); ask(r, i, { text: 'เลือก Avatar ที่จะรับ ' + B[m.id].n, opts: T, cancel: true, cb: u2 => { const t = find(r, u2[0]); if (!t) return; const old = m.at, mine = k6Mg(r, t.c);
+        const done = sw => { m.at = t.c.u; if (sw) sw.at = old; vfx(t.c.u, 'aura', '🔀 ' + B[m.id].n, '#38bdf8'); log(r, '🔀 ไอนะ: ' + (sw ? 'สลับ ' + B[m.id].n + ' กับ ' + B[sw.id].n : 'ย้าย ' + B[m.id].n + ' ไปที่ ' + nmOf(t.c))); };
+        if (!mine.length) return done(null); ask(r, i, { text: 'สลับกับ Modification ของ ' + nmOf(t.c) + ' ไหม? (ยกเลิก = ย้ายอย่างเดียว)', opts: mine.map(q => q.u), cancel: true, onCancel: () => done(null), cb: u3 => done(mine.find(q => q.u === u3[0]) || null) }); } }); } }); } };
+const k6IdolIds = (r, i) => r.p[i].deck.filter(c => !c.tk && B[c.id].t === 'Avatar' && B[c.id].s === 'ไอดอล').map(c => c.u);
+function k6MorphOK(r, i, x) { const p = r.p[i]; if (!k6Is(x, K6.koh) || !k6Kay(x) || x.k6tf === r.g.n) return false; const ota = p.hand.find(c => !c.tk && c.id === K6.ota); return !!ota && p.hand.filter(c => c !== ota).reduce((a, c) => a + (B[c.id].g || 0), 0) >= 5; }
+function k6Morph(r, i, hostU, cardU) {   // เปลี่ยนร่างโคเฮย์ → โอตะNo1 (ไอดอล/อุปกรณ์/สถานะย้ายตาม)
+  const p = r.p[i], h = find(r, hostU), n0 = p.hand.find(c => c.u === cardU); if (!h || !n0 || h.i !== i) return false;
+  const old = h.c, idx = p.av.indexOf(old), nc = fromZone(r, i, 'hand', cardU); if (!nc || idx < 0) return false;
+  nc.un = (old.un || []).concat([kxPure(old)]); nc.wr = old.wr || []; nc.fc = old.fc; nc.tired = !!old.tired; nc.pw = 0; nc.tp = 0; nc.bp = 0; nc.k6tf = r.g.n; nc.k6tu = old.k6tu; nc.k6d = old.k6d; nc.k6v = old.k6v; delete nc.us; delete nc.ou; nc.k6ok = old.k6ok; if (old.ctl != null) nc.ctl = old.ctl;
+  p.av[idx] = nc; r.p.forEach(q => q.mg.forEach(m => { if (m.at === old.u) m.at = nc.u; }));
+  fx({ k: 'summon', u: nc.u }); vfx(nc.u, 'burst', '🔄 เปลี่ยนร่าง!', '#38bdf8'); ev(r, nc.kd || nc.id, nc.ar); log(r, '🔄 ' + p.name + ': ' + nmOf(old) + ' เปลี่ยนร่างเป็น ' + nmOf(nc) + ' (ไอดอล/อุปกรณ์ย้ายตาม)'); return nc;
+}
+ABIL['KT06-002'] = { zone: 'av', label: 'นำไอดอล 1 ใบจากเด็คขึ้นมือ (เทิร์นละครั้ง) · เปลี่ยนร่างเป็นโอตะNo1 (จ่าย Cost 5 เมื่อสวมไอดอล)', cond: (r, i, x) => (x.k6tu !== r.g.n && k6IdolIds(r, i).length > 0) || k6MorphOK(r, i, x), hint: 'ไม่มีไอดอลในเด็ค และเปลี่ยนร่างไม่ได้',
+  run: (r, i, x) => { const p = r.p[i], t1 = x.k6tu !== r.g.n && k6IdolIds(r, i).length > 0, t2 = k6MorphOK(r, i, x);
+    const tut = () => { x.k6tu = r.g.n; tutor(r, i, c => !c.tk && B[c.id].t === 'Avatar' && B[c.id].s === 'ไอดอล', 'ไอดอล'); };
+    const mor = () => { const ota = p.hand.find(c => !c.tk && c.id === K6.ota); payGem9(r, i, 5, ota, () => { const o = k6Morph(r, i, x.u, ota.u); if (!o) log(r, 'เปลี่ยนร่างไม่สำเร็จ'); }, () => log(r, 'ยกเลิกการเปลี่ยนร่าง')); };
+    if (t1 && t2) return ask(r, i, { text: 'โคเฮย์: เลือกความสามารถ [สั่งใช้]', choices: ['📚 นำไอดอล 1 ใบจากเด็คขึ้นมือ', '🔄 เปลี่ยนร่างเป็นโอตะNo1 (จ่าย GEM 5)'], cb: k => { if (k === 0) tut(); else if (k === 1) mor(); } });
+    if (t1) tut(); else mor(); } };
+ABIL['KT06-003'] = { zone: 'av', once: 1, label: 'ดึง แท่งไฟไอดอล จากนรกขึ้นมือ', cond: (r, i) => r.p[i].hell.some(c => !c.tk && c.id === 'KT06-013'), hint: 'ไม่มี แท่งไฟไอดอล ในนรก',
+  run: (r, i) => { const L = r.p[i].hell.filter(c => !c.tk && c.id === 'KT06-013' && !c.h40).map(c => c.u); ask(r, i, { text: 'โอตะNo1: เลือก แท่งไฟไอดอล จากนรก ขึ้นมือ', opts: L, cb: us => { const c = fromZone(r, i, 'hell', us[0]); if (c) { r.p[i].hand.push(c); log(r, '💡 นำ แท่งไฟไอดอล จากนรกขึ้นมือ'); } } }); } };
+// คายะ: จ่าย 4 GEM สวมให้ โคเฮย์/โอตะNo1 (สูงสุด 3 ใบ) — จากมือหรือบนสนาม
+const k6KayHosts = (r, i) => r.p[i].av.filter(a => k6IsKoh(a) && k6Kay(a) < 3);
+function k6KayaWear(r, i, kc) {
+  const p = r.p[i], H = k6KayHosts(r, i).map(a => a.u); if (!H.length) return log(r, 'ไม่มี โคเฮย์ ที่สวมคายะได้');
+  ask(r, i, { text: 'คายะ: เลือก โคเฮย์/โคเฮย์โอตะNo1 ที่จะสวม (สูงสุด 3 ใบ)', opts: H, cancel: true, cb: us => { const host = find(r, us[0]); if (!host) return;
+    payGem9(r, i, 4, kc, () => { const fz = find(r, kc.u); if (!fz) return; let card; if (fz.z === 'av') { card = take(r, kc.u).c; card.tired = false; } else card = fromZone(r, i, fz.z, kc.u); if (!card) return;
+      const first = k6Kay(host.c) === 0; wearOn(r, i, host.c, card); vfx(host.c.u, 'rise', '🎤 สวมไอดอล', '#38bdf8'); fx({ k: 'k6', t: 'idol', u: host.c.u }); log(r, '🎤 ' + nmOf(host.c) + ' สวมไอดอล คายะ: POWER +2 · ได้รับ [ลูกฮึด] · คายะ +1 (สวม ' + k6Kay(host.c) + ' ใบ)');
+      if (first) r.g.q.push(() => { const L = [...r.p[i].deck.filter(c => !c.tk && c.id === K6.ota), ...r.p[i].hell.filter(c => !c.tk && c.id === K6.ota && !c.h40)].map(c => c.u); if (!L.length) return; ask(r, i, { text: 'คายะ [เมื่อสวม]: ค้น โคเฮย์โอตะNo1 จากเด็คหรือนรก ขึ้นมือ', opts: L, cb: u2 => { const inDeck = r.p[i].deck.some(c => c.u === u2[0]), c = fromZone(r, i, inDeck ? 'deck' : 'hell', u2[0]); if (c) { r.p[i].hand.push(c); if (inDeck) shuf(r.p[i].deck); log(r, '🔎 นำ โคเฮย์โอตะNo1 ขึ้นมือ'); } } }); });
+    }, () => log(r, 'ยกเลิกการสวมคายะ')); } });
+}
+const k6KayOK = (r, i, c) => k6KayHosts(r, i).length > 0 && r.p[i].hand.filter(h => h !== c).reduce((a, h) => a + (B[h.id].g || 0), 0) >= 4;
+KD_HAND['KT06-004'] = 1;
+ABIL['KT06-004'] = { zone: 'hand', label: 'จ่าย 4 GEM สวมให้ โคเฮย์ / โอตะNo1', cond: (r, i, c) => k6KayOK(r, i, c), hint: 'ต้องมี โคเฮย์ บนสนาม และ GEM บนมือรวม ≥ 4', run: (r, i, c) => k6KayaWear(r, i, c) };
+Object.assign(AB, { 'KT06-004': { z: 'av', can: (r, i, x) => k6KayOK(r, i, x), steps: [], run: (r, i, cx) => k6KayaWear(r, i, cx.card) } });
+// คายะที่สวม: [สั่งใช้] จั่ว 1 ใบ (เทิร์นละครั้ง · ใช้ได้เฉพาะคายะใบแรกที่สวมบนตัวนั้น) — ปุ่มแสดงที่ตัวผู้สวม
+{ const _ab = ABIL['KT06-002'], _ab3 = ABIL['KT06-003'];
+  const drawOK = (r, x) => k6Kay(x) > 0 && x.k6dr !== r.g.n && r.p[find(r, x.u).i].deck.length > 0;
+  const wrap = (d, id) => { const run0 = d.run, cond0 = d.cond; delete d.once;
+    d.cond = (r, i, x) => cond0(r, i, x) && (id === K6.ota ? x.ou !== r.g.n : true) || drawOK(r, x);
+    d.label += ' · คายะที่สวม: จั่ว 1 ใบ (เทิร์นละครั้ง)';
+    d.run = (r, i, x) => { const can0 = (cond0(r, i, x)) && (id === K6.ota ? x.ou !== r.g.n : true), dr = drawOK(r, x);
+      const doDraw = () => { x.k6dr = r.g.n; const c = r.p[i].deck.pop(); if (c) { r.p[i].hand.push(c); log(r, '🎤 คายะ: จั่ว 1 ใบ'); } };
+      const doMain = () => { if (id === K6.ota) x.ou = r.g.n; run0(r, i, x); };
+      if (can0 && dr) return ask(r, i, { text: nmOf(x) + ': เลือกความสามารถ [สั่งใช้]', choices: ['(ความสามารถของตัวเอง)', '🎤 คายะ: จั่ว 1 ใบ'], cb: k => { if (k === 0) doMain(); else if (k === 1) doDraw(); } });
+      if (dr && !can0) return doDraw(); doMain(); }; };
+  wrap(_ab, K6.koh); wrap(_ab3, K6.ota); ABIL['KT06-003'] = _ab3; ABIL['KT06-002'] = _ab; }
+/* ===== จบ KT06 R2 ===== */
+
+/* ===== KT06 R3: Modification · Magic · Land · ร้าน · Life ===== */
+function k6Izu(r) { const g = r && r.g; return !!g && [g.land, g.land2].some(l => l && l.c.id === 'KT06-017'); }
+function k6Life(r, i) {
+  const p = r.p[i], up = p.life.filter(l => l.up).length;
+  fx({ k: 'k6', t: 'life' });
+  p.av.slice().forEach(a => k6SetDive(r, a, { turns: 2 }));
+  if (up === 1 || up === p.life.length) { for (let n = 0; n < 2 && p.deck.length; n++) p.hand.push(p.deck.pop()); log(r, '🌊 Grand Blue: จั่วเพิ่ม 2 ใบ'); }
+  r.g.q.push(() => { if (!r.g.over && r.g.turn !== i) { r.g.pend = null; log(r, '🌊 Grand Blue: จบเทิร์นฝ่ายตรงข้ามทันที'); passTurn1(r, r.g.turn); } });
+}
+const k6Worn = (r, u, id) => r.p.flatMap(q => q.mg).filter(m => m.at === u && m.id === id);
+const k6Eq = (id, max, ok) => { MG[id] = { mod: 1, own: 1, steps: [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + B[id].n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && k6Worn(r, a.x.u, id).length < max && (!ok || ok(a.x))).map(a => a.x.u) }] }; };
+k6Eq('KT06-010', 1); k6Eq('KT06-011', 2); k6Eq('KT06-012', 9); k6Eq('KT06-013', 2, k6IsKoh); k6Eq('KT06-014', 1);
+{ const _P = P; P = function (r, x) {
+  let v = _P(r, x); if (!x) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v;
+  const n = id => k6Worn(r, x.u, id).length;
+  v += n('KT06-010') + n('KT06-011') + n('KT06-012') * (k6Is(x, K6.ior) ? 2 : 1) + n('KT06-013') * (k6Is(x, K6.ota) ? 2 : 1);
+  return k6IsKoh(x) ? Math.min(v, 15) : v; }; }
+{ const _h = hasKw; hasKw = function (r, x, kw) { return (kw === 'ลูกฮึด' && k6Is(x, K6.ior) && k6Worn(r, x.u, 'KT06-012').length > 0) || _h(r, x, kw); }; }
+K6DRUNKX.push((r, x) => k6Worn(r, x.u, 'KT06-014').length > 0);
+// React: ชุดดำน้ำ (กันโจมตีแล้วถูกถอด) · เป่ายิ้งฉุบ (จากมือ) · ใต้ทะเลอิซุ ทำให้การกันโจมตีไร้ผล
+{ const _ok = k6RespOK, _do = k6Resp;
+  k6RespOK = function (r, w, a) {
+    const p = r.g.pend; if (!p || p.k !== 'atk' || p.who !== w || r.g.ask || !a) return false;
+    if (a.id === 'KT06-016') return r.p[w].hand.includes(a);
+    if (a.id === 'KT06-010') return !k6Izu(r) && p.tk === 'av' && a.at === p.tg;
+    if (!_ok(r, w, a)) return false;
+    return !k6Izu(r) || (a.id === K6.ior && k6Linked(r, a) && a.k6bt !== r.g.n && k6BetrayTargets(r, w, p).length > 0); };
+  k6Resp = function (r, i, f) {
+    const a = f.c, p = r.g.pend; if (!k6RespOK(r, i, a)) E('ใช้ไม่ได้ในตอนนี้');
+    if (a.id === 'KT06-010') { fx({ k: 'k6', t: 'block', u: a.at }); sendHell(r, a.u); p.cancel = 1; r.g.pend = null; log(r, '🤿 ชุดดำน้ำ: กันการโจมตี แล้วถูกถอด'); return; }
+    if (a.id === 'KT06-016') return ask(r, i, { text: 'เป่ายิ้งฉุบถอดเสื้อ: เลือก คู่ / คี่', choices: ['คู่', 'คี่'], cb: k => {
+      sendHell(r, a.u); const v = 1 + Math.floor(Math.random() * 6), lose = v % 2 === k ? opp(r, i) : i; fx({ k: 'dice', i, v }); log(r, '🎲 ได้ ' + v + ' — ' + r.p[lose].name + ' แพ้');
+      const mods = r.p[lose].av.flatMap(x => r.p.flatMap(q => q.mg).filter(m => m.at === x.u)).map(m => m.u), avs = r.p[lose].av.map(x => x.u);
+      const strip = () => ask(r, lose, { text: 'เลือก Modification ที่จะถอด', opts: mods, cb: us => sendHell(r, us[0]) });
+      const drink = () => ask(r, lose, { text: 'เลือก Avatar ของคุณ ติด [เมา]', opts: avs, cb: us => { const t = find(r, us[0]); if (t) k6SetDrunk(r, t.c); } });
+      if (mods.length && avs.length) return ask(r, lose, { text: 'คุณแพ้: เลือก 1 อย่าง', choices: ['👕 ถอด Modification', '🍺 ติด [เมา]'], cb: c => c === 0 ? strip() : drink() });
+      if (mods.length) strip(); else if (avs.length) drink(); } });
+    _do(r, i, f);
+    if (!r.g.pend && !a.k6d) k6Worn(r, a.u, 'KT06-014').forEach(m => sendHell(r, m.u));   // หายเมา = สปิริตัสหลุด
+  }; }
+ABIL['KT06-012'] = { zone: 'hell', label: 'กลับขึ้นมือ (ต้องมีอิโอริ · ใช้แล้วรอ 1 เทิร์นของเรา)', cond: (r, i) => r.p[i].av.some(a => k6Is(a, K6.ior)) && !(r.g.n - r.p[i].k6bk < 4),
+  run: (r, i, c) => { const x = fromZone(r, i, 'hell', c.u); if (x) { r.p[i].k6bk = r.g.n; r.p[i].hand.push(x); log(r, '📕 หนังสือผู้ใหญ่ กลับขึ้นมือ'); } } };
+MG['KT06-017'] = { run: () => { } };
+ABIL['KT06-017'] = { zone: 'land', label: 'ทิ้งการ์ด 1 ใบ: ออกซิเจน +1', cond: (r, i) => r.p[i].hand.length > 0 && r.p.some(q => q.av.some(a => a.k6v)),
+  run: (r, i) => ask(r, i, { text: 'เลือกการ์ดบนมือที่จะทิ้ง', opts: r.p[i].hand.map(c => c.u), cancel: true, cb: h => ask(r, i, { text: 'เลือกการ์ดที่ได้ ออกซิเจน +1', opts: r.p.flatMap(q => q.av.filter(a => a.k6v).map(a => a.u)), cb: us => { const t = find(r, us[0]); if (t && t.c.k6v) { sendHell(r, h[0]); t.c.k6v.o++; fx({ k: 'k6', t: 'oxy', u: t.c.u, o: k6Oxy(r, t.c) }); } } }) }) };
+const k6GearIn = (r, i) => [...r.p[i].deck, ...r.p[i].hell].filter(c => !c.tk && K6GEAR.has(c.id));
+ABIL['KT06-018'] = { zone: 'co', once: 1, label: 'ให้ [ดำน้ำ] 5 เทิร์น หรือ ค้นอุปกรณ์ดำน้ำ', cond: (r, i) => r.p.some(q => q.av.length) || k6GearIn(r, i).length > 0,
+  run: (r, i) => ask(r, i, { text: 'ร้าน Grand Blue: เลือก 1 อย่าง', choices: ['🤿 ให้ [ดำน้ำ]', '🔎 ค้นอุปกรณ์ดำน้ำ'], cb: k => {
+    if (k === 0) { const L = k6Cards(r, i); if (L.length) ask(r, i, { text: 'เลือก Avatar ติด [ดำน้ำ]', opts: L, cb: us => { const t = find(r, us[0]); if (t) k6SetDive(r, t.c, { turns: 5, oxy: 2, own: 1 }); } }); }
+    else { const L = k6GearIn(r, i).map(c => c.u); if (L.length) ask(r, i, { text: 'เลือกอุปกรณ์ดำน้ำ ขึ้นมือ', opts: L, cb: us => { const d = r.p[i].deck.some(c => c.u === us[0]), c = fromZone(r, i, d ? 'deck' : 'hell', us[0]); if (c) { r.p[i].hand.push(c); if (d) shuf(r.p[i].deck); } } }); } } }) };
+// หลังทุกการกระทำ: Land ทะเลให้ดำน้ำต่อเนื่อง · สปิริตัส
+{ const _p = k6Post; k6Post = function (r) {
+  const g = r.g; if (!g) return; const sea = k6Izu(r), seen = g.k6in || {}, now = g.k6in = {}, sp = g.k6sp || {}, spn = g.k6sp = {};
+  r.p.forEach((q, i) => {
+    q.av.forEach(a => {
+      if (sea) { if (!a.k6v) { k6SetDive(r, a); if (a.k6v) a.k6v.land = 1; } else a.k6v.l = Math.max(a.k6v.l, 2); } else if (a.k6v && a.k6v.land) delete a.k6v;
+      now[a.u] = 1;
+      if (!seen[a.u] && [K6.ior, K6.koh, K6.tok].includes(a.id) && q.k6spt !== g.n) { const c = q.hell.find(h => h.id === 'KT06-014'); if (c) { q.k6spt = g.n; q.hell.splice(q.hell.indexOf(c), 1); q.deck.push(c); shuf(q.deck); log(r, '🍾 สปิริตัส กลับเข้ากองเด็ค'); } }
+    });
+    q.mg.forEach(m => { if (m.id !== 'KT06-014') return; spn[m.u] = m.at; const t = sp[m.u] !== m.at && find(r, m.at); if (t) { fx({ k: 'k6', t: 'drunk', u: m.at, mine: k6Mine(t.c) ? 1 : 0 }); K6ONDRUNK.forEach(fn => fn(r, t.c)); } });
+  });
+  _p(r); }; }
+// [ดำน้ำ] ออกซิเจน +1 ของ Avatar แต่ละใบ (นานากะให้จิสะ) · คายะที่สวม: [เมา] โคเฮย์ POWER +1
+K6OXB.push((r, x) => { if (!k6Mine(x) || noFx(r, x)) return 0; const f = find(r, x.u); return (x.id === K6.nan ? 0 : 1) + (x.id === K6.chi && f && r.p[f.i].av.some(a => k6On(r, a, K6.nan)) ? 1 : 0); });
+{ const _P = P; P = function (r, x) { const v = _P(r, x); return k6IsKoh(x) && k6Kay(x) > 0 && k6Drunk(r, x) && find(r, x.u)?.z === 'av' ? Math.min(v + 1, 15) : v; }; }
+// ใต้ทะเลอิซุ: การ์ดตอบโต้ที่เป็นการกัน/ป้องกัน ไม่ถูกเสนอให้ใช้ และกดใช้ไม่ได้
+{ const K6PRT = /ยกเลิกการโจมตี|รับการโจมตี|รอดจากการโจมตี|กันการโจมตี|ไม่ถูกทำลาย|ย้ายเป้า|แทนการถูกทำลาย|ป้องกัน|ไม่ตกเป็นเป้า|ยกเลิก[^\n]{0,30}(Magic|ความสามารถ|ผล|React|การโจมตี|การทำลาย)/;
+  const prot = (r, u) => { const f = find(r, u); return !!f && !!B[f.c.id] && K6PRT.test(B[f.c.id].e || ''); };
+  const _c = canReact; canReact = function (r, w, c, st) { return !(k6Izu(r) && B[c.id] && K6PRT.test(B[c.id].e || '')) && _c(r, w, c, st); };
+  const _l = reactList; reactList = function (r, w, noSh) { const L = _l(r, w, noSh); return k6Izu(r) ? L.filter(u => !prot(r, u)) : L; };
+  const _a = act; act = function (r, i, m) { if (r.g && r.g.pend && k6Izu(r) && m && m.u != null && /resp|react/i.test(m.t) && prot(r, m.u)) E('ใต้ทะเลอิซุ: ความสามารถป้องกันใช้ไม่ได้'); return _a(r, i, m); }; }
+// คีย์เวิร์ดเฉพาะเด็คนี้: [สามัคคี] / [ลูกฮึด] POWER +1 อย่างละครั้ง (ไม่สแต็ก)
+{ const _P = P; P = function (r, x) { let v = _P(r, x); if (!k6Mine(x)) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v; const life = r.p[f.i].life, lastStand = life.length && life.every(l => l.up);
+  if (hasKw(r, x, 'สามัคคี')) v += 1; if (hasKw(r, x, 'ลูกฮึด') && !lastStand) v += 1; return k6IsKoh(x) ? Math.min(v, 15) : v; }; }
+/* ===== จบ KT06 R3 ===== */
+
+if (process.env.BOT_TEST) Object.assign(module.exports, { act, P, k6SetDrunk, k6SetDive, k6Oxy, k6Post, endTurnFx, passTurn1, hasKw, k6Linked, k6RespOK, k6Resp, k6Scout3 });
