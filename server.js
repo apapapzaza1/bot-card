@@ -632,12 +632,19 @@ function qEvRows(q, admin, ch) {
       raw: admin ? { name: e.name || '', desc: e.desc || '', m: e.m, md: e.md, need: e.need, gems: e.gems | 0, dust: e.dust | 0, art: e.art | 0, eb: e.eb || null, cards: (e.cards || []).map(c => ({ id: c.id, r: c.r, n: c.n })), acc: e.acc ? 1 : 0, start: e.start | 0, end: e.end | 0, dur: e.dur | 0, pre: e.pre || '', lim, rep: e.rep ? 1 : 0 } : undefined };
   });
 }
+function xr(L, P, Cl, admin) {   // เควสรายวัน/รายสัปดาห์ที่แอดมินเพิ่มเอง (QEX) → แถวรูปแบบเดียวกับเควสปกติ
+  return (L || []).filter(t => t && !t.off && QT[t.m]).map(t => {
+    const n = Math.max(1, t.need | 0), cl = (Cl || []).includes(t.id);
+    return { id: t.id, tx: qText(t.m, t.md, n), p: Math.min(n, (P || {})[t.m + ':' + t.md] | 0), n, gems: t.gems | 0, dust: t.dust | 0, art: t.art | 0, eb: t.eb || null, cl: cl ? 1 : 0, ex: 1,
+      raw: admin ? { m: t.m, md: t.md, need: n, gems: t.gems | 0, dust: t.dust | 0, art: t.art | 0, eb: t.eb || null } : undefined };
+  });
+}
 function qView(d, admin) {
   const q = qInit(d), T = qTH(), mk = (tx, p, n, o, cl, id) => ({ id, tx, p: Math.min(n, p | 0), n, gems: o.gems | 0, dust: o.dust | 0, art: o.art | 0, eb: o.eb || null, cl: cl ? 1 : 0 });
   const dI = qPick(QD.length, 10, 'D' + T.day), wI = qPick(QW.length, 30, 'W' + T.wk);
   const dl = dI.map(i => { const t = QD[i]; return mk(qText(t[0], t[1], t[2]), q.dp[t[0] + ':' + t[1]], t[2], { gems: t[3], dust: t[4], art: t[5] }, q.dc.includes(i), i); }).sort((a, b) => a.gems - b.gems);
   const wl = wI.map(i => { const t = QW[i]; return mk(qText(t[0], t[1], t[2]), q.wp[t[0] + ':' + t[1]], t[2], { gems: t[3], dust: t[4], art: t[5] }, q.wc.includes(i), i); }).sort((a, b) => a.gems - b.gems);
-  dl.push(...xr(QEX.d, q.dp, q.dc)); wl.push(...xr(QEX.w, q.wp, q.wc));
+  dl.push(...xr(QEX.d, q.dp, q.dc, admin)); wl.push(...xr(QEX.w, q.wp, q.wc, admin));
   const cl = (QCH || []).map(c => Object.assign(mk((c.name ? c.name + ' — ' : '') + qText(c.m, c.md, c.need), q.cp[c.id], c.need, c, q.ch.includes(c.id), c.id), { lim: c.lim | 0, cn: c.cn | 0, full: (c.lim | 0) > 0 && (c.cn | 0) >= (c.lim | 0) && !q.ch.includes(c.id) ? 1 : 0 }));
   const al = QACH.map(a => {
     const cur = a.m === 'st' ? ((d.pf && d.pf.st && d.pf.st.b) | 0) : (q.lt[a.m + ':' + a.md] | 0), t = q.ac[a.id] | 0;
