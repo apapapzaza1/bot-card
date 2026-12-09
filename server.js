@@ -392,7 +392,7 @@ const srv = http.createServer((q, r) => {
   const isBox = BOX_RE.test(f); if (isBox) { if (fs.existsSync(path.join(BOXDIR, f))) dir = BOXDIR; else if (fs.existsSync(path.join(IMG, f))) dir = IMG; }   // รูปกล่องจาก zip มาก่อนไฟล์เก่าที่ค้างในโฟลเดอร์ราก
   if (!fs.existsSync(path.join(dir, f)) && fs.existsSync(path.join(IMG, f))) dir = IMG;
   if (!MT[path.extname(f)] || f === 'package.json' || !fs.existsSync(path.join(dir, f))) { f = 'index.html'; dir = __dirname; }
-  r.writeHead(200, (path.extname(f) === '.webp' || path.extname(f) === '.png') ? { 'Content-Type': MT[path.extname(f)], 'Cache-Control': isBox ? 'no-cache' : 'public, max-age=86400' } : { 'Content-Type': MT[path.extname(f)] });
+  r.writeHead(200, (path.extname(f) === '.webp' || path.extname(f) === '.png') ? { 'Content-Type': MT[path.extname(f)], 'Cache-Control': isBox ? 'no-cache' : 'public, max-age=86400' } : { 'Content-Type': MT[path.extname(f)], 'Cache-Control': 'no-cache' });   // html/json โหลดตัวล่าสุดเสมอ (กันหน้าเก่าค้างแคช)
   fs.createReadStream(path.join(dir, f)).pipe(r);
 });
 const crypto = require('crypto');
@@ -637,7 +637,6 @@ function qView(d, admin) {
   const dI = qPick(QD.length, 10, 'D' + T.day), wI = qPick(QW.length, 30, 'W' + T.wk);
   const dl = dI.map(i => { const t = QD[i]; return mk(qText(t[0], t[1], t[2]), q.dp[t[0] + ':' + t[1]], t[2], { gems: t[3], dust: t[4], art: t[5] }, q.dc.includes(i), i); }).sort((a, b) => a.gems - b.gems);
   const wl = wI.map(i => { const t = QW[i]; return mk(qText(t[0], t[1], t[2]), q.wp[t[0] + ':' + t[1]], t[2], { gems: t[3], dust: t[4], art: t[5] }, q.wc.includes(i), i); }).sort((a, b) => a.gems - b.gems);
-  const xr = (arr, Pg, Cl) => (arr || []).filter(t => !t.off).map(t => Object.assign(mk(qText(t.m, t.md, t.need), Pg[t.m + ':' + t.md], t.need, t, Cl.includes(t.id), t.id), { ex: 1, raw: admin ? { m: t.m, md: t.md, need: t.need, gems: t.gems | 0, dust: t.dust | 0, art: t.art | 0, eb: t.eb || null } : undefined }));
   dl.push(...xr(QEX.d, q.dp, q.dc)); wl.push(...xr(QEX.w, q.wp, q.wc));
   const cl = (QCH || []).map(c => Object.assign(mk((c.name ? c.name + ' — ' : '') + qText(c.m, c.md, c.need), q.cp[c.id], c.need, c, q.ch.includes(c.id), c.id), { lim: c.lim | 0, cn: c.cn | 0, full: (c.lim | 0) > 0 && (c.cn | 0) >= (c.lim | 0) && !q.ch.includes(c.id) ? 1 : 0 }));
   const al = QACH.map(a => {
@@ -914,11 +913,7 @@ function mailApply(d, x, out) {   // ใส่ของในจดหมาย�
     const K = KS[set] = KS[set] || {}, p = EVENT_BOX_SETS.includes(set) ? evPack(set, K) : pack(set, false, K); p.forEach(c => { add(d, c); out.push(c); }); } });
 }
 const mailView = d => (d.mail || []).map(x => ({ id: x.id, t: x.t, from: x.from, title: x.title, body: x.body, gems: x.gems | 0, dust: x.dust | 0, art: x.art | 0, cards: x.cards || [], boxes: x.boxes || [], rd: x.rd ? 1 : 0, cl: x.cl ? 1 : 0, has: mailHas(x) ? 1 : 0 }));
-async function mailSend(n, o) {   // ส่งจดหมายให้ผู้เล่น (บันทึกลงบัญชี + แจ้งคนที่ออนไลน์อยู่)
-  const d = await dbGet(n); mailAdd(d, o); await dbPut(n, d);
-  userWs(n).forEach(w => { try { w.send(JSON.stringify({ t: 'me', me: prof(n, d), note: '✉️ มีจดหมายใหม่: ' + String(o.title || '') })); } catch (e) { } });
-  return d;
-}
+
 function qMiss(d, q, kind) {   // รางวัลเควสรายวัน/สัปดาห์ที่ทำครบแต่ไม่ได้กดรับตอนรีเซ็ต → ส่งเข้ากล่องจดหมาย
   const D = kind === 'd', TB = D ? QD : QW, I = qPick(TB.length, D ? 10 : 30, D ? 'D' + q.day : 'W' + q.wk), P = (D ? q.dp : q.wp) || {}, Cl = (D ? q.dc : q.wc) || [];
   const o = { gems: 0, dust: 0, art: 0, boxes: [] }, put = r => { o.gems += r.gems | 0; o.dust += r.dust | 0; o.art += r.art | 0; if (r.eb && r.eb.n > 0) o.boxes.push({ set: r.eb.set === 'ANY' ? 'EV' : r.eb.set, n: r.eb.n }); };
@@ -926,7 +921,6 @@ function qMiss(d, q, kind) {   // รางวัลเควสรายวั�
   ((QEX && QEX[kind]) || []).forEach(t => { if (t && !t.off && (P[t.m + ':' + t.md] | 0) >= t.need && !Cl.includes(t.id)) put(t); });
   if (o.gems || o.dust || o.art || o.boxes.length) mailAdd(d, { from: 'ระบบเควส', title: '📋 รางวัลเควส' + (D ? 'รายวัน' : 'รายสัปดาห์') + 'ที่ยังไม่ได้รับ', body: 'เควสทำครบแล้วแต่ยังไม่ได้กดรับก่อนรีเซ็ต จึงส่งมาไว้ที่นี่ให้', ...o });
 }
-const inst2 = (id, art) => { const c = inst(id); if (art && art[id]) c.ar = art[id]; return c; };
 function deckInsts(d) { const left = {}; Object.entries(d.vr || {}).forEach(([k, n]) => { const [i, r] = k.split('|'); (left[i] = left[i] || []).push(...Array(Math.max(0, n | 0)).fill(r)); });
   const mk = id => { const c = inst(id), a = (left[id] && left[id].shift()) || (d.art && d.art[id]); if (a) c.ar = a; return c; };
   return { deck: shuf(d.main.map(mk)), life: shuf(d.life.map(id => ({ ...mk(id), up: 0 }))) }; }
@@ -4090,7 +4084,6 @@ Object.assign(AB, {
 
 /* ===== BT04 ชุด 2 (batch 1): จุติ / สั่งใช้ / คำสั่งเสีย / Magic พื้นฐาน ===== */
 const isPet = c => isAv(c) && symOf(c) === 'สัตว์' && /^(หมา|แมว)/.test(B[c.id].n);   // Avatar "หมา" หรือ "แมว" ที่มี {Symbol สัตว์}
-const bt4Say = (x, t, c) => { fx({ k: 'say', id: x.id, t }); vfx(x.u, 'aura', t, c || '#38bdf8'); };
 Object.assign(SUM, {
   'BT04-014': (r, i, x) => {   // มาวิน เซียนเบ็ด: ทิ้ง {แมลง}/"เหยื่อ" จากมือ → อัญเชิญ {ปลา} จากนรก
     const p = r.p[i], D = p.hand.filter(c => isAv(c) && (symOf(c) === 'แมลง' || B[c.id].n.includes('เหยื่อ'))).map(c => c.u);
@@ -5615,7 +5608,6 @@ const nm9 = c => (B[c.id].n || '').replace(/\s+/g, ' ').trim();
 const onAv9 = (r, x) => { const f = find(r, x.u); return !!(f && f.z === 'av'); };
 const isFruit9 = c => !c.tk && isAv(c) && nm9(c).startsWith('ภูติผลไม้');
 const isHoHua9 = x => isAv(x) && nmOf(x).includes('แห่หัว');
-const PJ9 = 'พี่โปจิ';   // ใบที่ถูกอัญเชิญด้วยความสามารถของ พี่โปจิ จะมี flag x.pj9 = 1 (ล้างเมื่อเห็นว่าออกจากสนามแล้ว)
 const LAND9 = 'BT09-071';  // ป่าพงไพร เผ่าพงศ์พันธุ์
 const sumFx9 = (r, i, c, from, src, txt, col) => { if (!summonAny(r, i, c.u, from, src)) return false; vfx(c.u, 'burst', txt || 'อัญเชิญ', col || '#38bdf8'); r.g.q.unshift(() => fxSummon(r, i, c)); return true; };
 
@@ -6060,7 +6052,6 @@ const runMg9 = (r, i, card, def, done) => {   // ใช้ความสาม�
     const s = steps[k++], used = Object.values(ctx.pick).flat(); ask(r, i, { text: s.text, opts: s.opts(r, i, ctx).filter(u => !used.includes(u)), n: s.n || 1, min: s.min, cancel: true, onCancel: () => done(false), cb: us => { ctx.pick[s.key] = us; next(); }, none: next }); };
   next();
 };
-const isPeopleFruit = c => isFruit9(c);
 
 /* ---------- ห่อ fxAtk : 010 เมย์ แวมไพร์โกธิค (สั่งใช้จากมือ เมื่อ เพมมุ/สไปรท์ ต่อสู้) ---------- */
 const _fa94 = fxAtk;
@@ -6385,7 +6376,6 @@ function bt10NinjaSwap(r, i, x, need, auto) {
     if (summonAny(r, i, x.u, 'hand')) { if (x.id === 'BT10-004') x.g4 = 1; vfx(x.u, 'burst', 'อัญเชิญ (ความสามารถตัวเอง)', '#8b5cf6'); r.g.q.unshift(() => fxSummon(r, i, x)); auto && r.g.q.push(() => auto(r, i, x)); }
   } });
 }
-const bt10Hell = (r, i) => r.p[i].hell.map(c => c.u);
 
 Object.assign(SUM, {
   // BT10-005 ฮันโซ — จุติ: นำ "วิชานินจา" 1 ใบจาก Deck ขึ้นมือ แล้วสับ
@@ -6484,7 +6474,6 @@ function bt10End(r) {
    ===================================================================== */
 const bt10Sums = (r, i) => { const s = r.g.b10s; return s && s.n === r.g.n ? s.l[i] : []; };
 function bt10Note(r, i, c) { const g = r.g; if (!g.b10s || g.b10s.n !== g.n) g.b10s = { n: g.n, l: [[], [], [], [], []] }; c && c.id && g.b10s.l[i].push(c.id); }
-const bt10Co = (r, i, id) => r.p[i].co.some(c => c.id === id);
 const bt10Mage = (r, i) => r.p[i].av.filter(a => isAv(a) && nmOf(a).includes('จอมเวทย์'));
 const bt10Kaatha = c => !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n.includes('คาถา');
 const bt10Unp = (r, i, a) => !protectedFrom(r, i, a);
@@ -6608,7 +6597,6 @@ const bt10Die2 = (r, f) => { const c = f.c; if (c.id !== 'BT10-048') return; r.g
 const PART10 = { 'BT10-014': 'วอเตอร์แมน' };   // คู่หู ที่ข้อความการ์ดไม่มีวงเล็บ [ ]
 const isTree10 = c => !!c && !c.tk && isAv(c) && nm9(c).includes('มะม่วง') && symOf(c) === 'ต้นไม้';
 const isMTree10 = c => isTree10(c) && nm9(c).includes('ต้นมะม่วง');
-const trees10 = (r, i) => r.p[i].mg.filter(m => m.mgAv && isTree10(m));
 const mTrees10 = (r, i) => r.p[i].mg.filter(m => m.mgAv && isMTree10(m));
 const banks10 = (r, i) => new Set(r.p[i].hell.filter(c => !c.tk && isAv(c) && B[c.id].n.includes('แบงค์')).map(c => nm9(c))).size;
 const valh10 = c => !!c && !c.tk && isAv(c) && B[c.id].n.includes('เทพธิดาแห่งวัลฮัลลา');
@@ -7983,7 +7971,6 @@ const isWpn = c => isMod11(c) && B[c.id].n.startsWith('อาวุธนคร'
 const isMonk = c => b11Av(c) && ['BT11-013', 'BT11-025', 'BT11-035', 'BT11-047'].includes(c.id);   // พระถังซัมจั๋ง / ชุนหงอคง / ตือโป๊ยก่าย / ซัวเจ๋ง
 const isTree11 = c => b11Av(c) && B[c.id].n.includes('มะม่วง') && symOf(c) === 'ต้นไม้';
 const b11Say = (x, t, c) => { fx({ k: 'say', id: x.kd || x.id, t }); vfx(x.u, 'aura', t, c || '#38bdf8'); };
-const b11Once = (r, i, key) => { const g = r.g; g.b11u = g.b11u || {}; const k = i + ':' + key; if (g.b11u[k] === g.n) return false; g.b11u[k] = g.n; return true; };
 const b11Hand = (r, i, ex) => r.p[i].hand.filter(c => !ex || c.u !== ex.u).map(c => c.u);
 const b11Summon = (r, i, c, from, src, fxS, col) => { if (!c || !summonAny(r, i, c.u, from, src)) return false; vfx(c.u, 'burst', 'อัญเชิญ', col || '#38bdf8'); if (fxS !== false) r.g.q.unshift(() => fxSummon(r, i, c)); return true; };
 // เนรเทศ (ไป มิติมืด) จากโซน from ของผู้เล่น i
@@ -8526,7 +8513,6 @@ const _hk11 = hasKw; hasKw = function (r, x, kw) { if (bt11Kw(r, x, kw)) return 
    ===== BT12 รอบ A — Avatar (POWER ต่อเนื่อง / ต่อสู้ / จุติ / สั่งใช้ / คำสั่งเสีย) =====
    ใช้ตาราง SUM / AB / ABIL เดิม + ตัวช่วยของ BT11 (b11*)  (วางก่อนบรรทัด srv.listen)
    ===================================================================== */
-const b12On = (r, i, id) => r.p[i].av.some(a => a.id === id && !noFx(r, a));
 const b12Dk = (r, i, id) => r.p[i].av.some(a => a.id === id) || r.p[i].dk.some(c => c.id === id);   // บน Avatar Zone หรือ มิติมืด
 const isAGK = c => b11Av(c) && B[c.id].n.includes('กองทัพปีศาจ');
 const b12Pick = (r, i, text, opts, cb, onNone) => { if (!opts.length) { onNone && onNone(); return; } ask(r, i, { text, opts, cancel: true, cb, onCancel: onNone }); };
@@ -9414,7 +9400,6 @@ const cc3Nut = c => cc3Av(c) && cc3Nm(c).startsWith('ไอ้นัท');
 const cc3Sword = c => !!c && !c.tk && B[c.id] && B[c.id].id === 'BT11-064' || (!!c && !c.tk && B[c.id] && cc3Nm(c) === 'ดาบแห่งแสงอรุณ & นัทคาลิเบอร์');
 const cc3O41a = (r, i) => !r.g.used[i].Modification && r.p[i].av.some(cc3Nut) && r.p[i].deck.some(c => cc3Av(c) && cc3Mim(c)) && r.p[i].deck.some(cc3Sword);
 const cc3O41b = (r, i) => r.p[i].av.some(a => cc3Inc(a, 'ชาช่า')) && r.p[i].hell.some(h => cc3Av(h) && !h.h40 && (cc3Nm(h).startsWith('ไอ้นัท') || cc3Nm(h).startsWith('เซอร์นัท')));
-const cc3Hand = (r, i) => r.p[i].hand.map(c => c.u);
 Object.assign(MG, {
   'CC03-041': { cond: (r, i) => cc3O41a(r, i) || cc3O41b(r, i), steps: [],
     run: (r, i, cx) => { const p = r.p[i];
@@ -11535,7 +11520,6 @@ function k5Watch(r) {
    ===================================================================== */
 const K6GEAR = new Set(['KT06-010', 'KT06-011']);                              // อุปกรณ์ดำน้ำ
 const k6Mine = x => !!x && !x.tk && typeof x.id === 'string' && x.id.startsWith('KT06-') && !!B[x.id] && B[x.id].t === 'Avatar';   // Avatar เด็คนี้
-const k6Own = (r, x) => { const f = find(r, x.u); return f ? f.i : -1; };
 const k6OnField = (r, x) => { const f = x && find(r, x.u); return !!f && (f.z === 'av' || f.z === 'co'); };
 const k6Gear = (r, x) => r.p.flatMap(q => q.mg).filter(m => m.at === x.u && K6GEAR.has(m.id));
 const k6Mods = (r, x) => r.p.flatMap(q => q.mg).filter(m => m.at === x.u && !m.tk && B[m.id] && B[m.id].t !== 'Avatar').length + ((x.wr || []).length);
