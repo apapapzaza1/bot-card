@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.19.4';
+const VERSION = process.env.APP_VERSION || 'v1.19.6';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -88,6 +88,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.19.6', d: '2026-12-09', items: [
+    'แก้: งี่เง่า และ งอแง (BT06-031) เลือกข้อ 2 รับ เตะไข่ แล้วโจมตี LIFE ได้ปกติ ไม่ต้องทำลาย Avatar ฝ่ายเราก่อนตี (เดิมโดนบังคับทำลาย Avatar ฝ่ายเรา เลยตายทันที/ตีไม่ได้) · จะตายใน End Phase ตามการ์ด · ก่อนเลือกข้อ 2 จะไม่มีเตะไข่ติดตัวเองอีกต่อไป'
+  ] },
+  { v: 'v1.19.5', d: '2026-12-09', items: [
+    'สกินกระดานใหม่ 5 แบบ: สนามทางการ BoT (3,750) · แก๊งสัตว์เมฆม่วง (5,000) · Psycho Engine (6,250) · ราชาปีศาจนรกแดง (7,500) · พระนารายณ์ทองคำ (7,500)'
+  ] },
   { v: 'v1.19.3', d: '2026-12-09', items: [
     'ใต้ทะเลอิซุ: ปิดความสามารถป้องกันทั้งสองฝ่าย (กันเลือกเป้า · กันทำลาย · โล่มนุษย์ · React กันโจมตี)',
     'KT06 ขั้นที่ 4 (R3): Modification · เป่ายิ้งฉุบถอดเสื้อ · ใต้ทะเลอิซุ (เพลง + กระดานทะเล) · ร้าน Grand Blue · LIFE Grand Blue',
@@ -2150,7 +2156,7 @@ function act(r, i, m) {
   if (me.out && !['chat', 'vw', 'dcvote'].includes(m.t)) E('ตกรอบแล้ว');
   if (g.drawWin === g.n && (['summon', 'build', 'cast', 'atk'].includes(m.t) || (m.t === 'use' && !(find(r, m.u) && find(r, m.u).c.id === 'BT06-070')))) g.drawWin = -1;
   if (g.ask) { if (!['chat', 'pick', 'surrender'].includes(m.t)) E('รอเลือกให้เสร็จก่อน'); if (m.t === 'pick' && g.ask.who !== i) E('รออีกฝ่ายเลือก'); }
-  else if (g.pend && !['chat','pass','surrender'].includes(m.t) && !(i === g.pend.who && ['dview','dmove','dpos','dshuf','cast','discard','atkresp','doc','shield'].includes(m.t))) E('รอ React ก่อน');
+  else if (g.pend && !['chat','pass','surrender'].includes(m.t) && !(i === g.pend.who && ['dview','dmove','dpos','dshuf','cast','discard','atkresp','doc','shield'].includes(m.t)) && !(m.t === 'summon' && i === g.pend.who && g.pend.k === 'atk' && (f => f && f.z === 'hand' && f.i === i && f.c.id === 'BT05-023')(find(r, m.u)))) E('รอ React ก่อน');   // นักรบ ฮอล: อัญเชิญตอบโต้จากมือได้ระหว่างหน้าต่าง React ของการโจมตี
   const mainOnly = () => { if (!mine || g.phase !== 'main') E('เฉพาะ Main Phase'); };
   const own = u => { const f = find(r, u); if (!f || f.i !== i) E('ไม่ใช่การ์ดของเรา'); return f; };
   const pays = () => (m.pay || []).map(u => { if (u === m.u) E('ใช้การ์ดใบนี้เป็น Cost ของตัวเองไม่ได้'); const f = own(u); if (f.z !== 'hand') E('ต้องจ่ายด้วยการ์ดในมือ'); return f.c; });
@@ -2268,7 +2274,7 @@ function act(r, i, m) {
       if (g.land && g.land.c.id === 'SD08-017' && isRat(a.c)) { a.c.bp = (a.c.bp || 0) + 2; fx({ k: 'buff', u: a.c.u, v: 2 }); log(r, '🏠 พิภพรัททาทุย: POWER +2'); }
       });
       a.c.tired = true; log(r, nmOf(a.c) + ' โจมตี ' + (tk === 'life' ? 'LIFE' : tk === 'co' ? 'Construct' : 'Avatar')); if (!g.atkC || g.atkC.n !== g.n) g.atkC = { n: g.n, c: 0 }; g.atkC.c++;
-      if ((a.c.id === 'SD06-002' || a.c.k31 === g.n) && tk === 'life' && op.av.length) g.q.push(() => ask(r, i, { text: 'เตะไข่: เลือก Avatar ฝ่ายเรา 1 ใบ ทำลาย', opts: me.av.map(x => x.u), cb: us => destroyAv(r, us[0]) }));
+      if (a.c.id === 'SD06-002' && tk === 'life' && op.av.length) g.q.push(() => ask(r, i, { text: 'เตะไข่: เลือก Avatar ฝ่ายเรา 1 ใบ ทำลาย', opts: me.av.map(x => x.u), cb: us => destroyAv(r, us[0]) }));
       g.atkN = (g.atkN && g.atkN.n === g.n) ? { n: g.n, c: g.atkN.c + 1 } : { n: g.n, c: 1 };
       futHide(r, () => {
       bt6Atk(r, i, a.c, m.tg, tk);
@@ -3090,7 +3096,7 @@ wss.on('connection', ws => {
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · UR+ ที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
-        const SK = { board: { classic: 0, slate: 300, wood: 300, neon: 400, bot1: 2500, dark: 3750, chalk: 3750, adv: 3750, constr: 5000, shrinesky: 5000, ratinv: 5000, hellneon: 6250, space: 6250, warb: 6250, hellgate: 7500, montb: 7500, bankb: 7500, idolb: 7500, oceanb: 7500 }, card: { black: 0, crimson: 300, gold: 400, ocean: 300, blue: 2500, purple: 2500, green: 2500, red: 2500, sun: 2500, violet: 3750, line: 3750, shrine: 3750, soi: 3750, ghost: 5000, galaxy: 5000, holo: 5000, rat: 5000, flame: 6250, dino: 6250, war: 6250, montho: 7500, sweeney: 7500, idol: 7500, bank: 7500 } };
+        const SK = { board: { classic: 0, slate: 300, wood: 300, neon: 400, bot1: 2500, dark: 3750, chalk: 3750, adv: 3750, constr: 5000, shrinesky: 5000, ratinv: 5000, hellneon: 6250, space: 6250, warb: 6250, hellgate: 7500, montb: 7500, bankb: 7500, idolb: 7500, oceanb: 7500, zonemat: 3750, catsb: 5000, psyb: 6250, devilb: 7500, narayanab: 7500 }, card: { black: 0, crimson: 300, gold: 400, ocean: 300, blue: 2500, purple: 2500, green: 2500, red: 2500, sun: 2500, violet: 3750, line: 3750, shrine: 3750, soi: 3750, ghost: 5000, galaxy: 5000, holo: 5000, rat: 5000, flame: 6250, dino: 6250, war: 6250, montho: 7500, sweeney: 7500, idol: 7500, bank: 7500 } };
         const pr = SK[m.k] && SK[m.k][m.id]; if (pr == null) E('ไม่มีสินค้า');
         const d = await dbGet(ws.user), key = m.k + ':' + m.id; d.skins = d.skins || []; d.eq = d.eq || {};
         if (m.t === 'buyskin') { if (pr === 0 || d.skins.includes(key)) E('มีแล้ว'); if (d.gems < pr) E('Gem ไม่พอ'); d.gems -= pr; d.skins.push(key); d.eq[m.k] = m.id; }
@@ -4976,7 +4982,7 @@ Object.assign(ABIL, {
 });
 
 /* ===== BT07 รอบ 1: Avatar (เฉพาะใบที่ใช้กลไกเดิมของ engine) ===== */
-const B7NK = { 'BT07-023': ['สามัคคี', 'เตะไข่', 'โล่มนุษย์'], 'BT07-025': ['เตะไข่'], 'BT07-033': ['โล่มนุษย์'], 'BT07-037': ['ลูกฮึด', 'โล่มนุษย์'] };   // ข้อความมีคำ keyword แต่ไม่ได้ "มี" keyword นั้นเอง
+const B7NK = { 'BT06-031': ['เตะไข่'], 'BT07-023': ['สามัคคี', 'เตะไข่', 'โล่มนุษย์'], 'BT07-025': ['เตะไข่'], 'BT07-033': ['โล่มนุษย์'], 'BT07-037': ['ลูกฮึด', 'โล่มนุษย์'] };   // ข้อความมีคำ keyword แต่ไม่ได้ "มี" keyword นั้นเอง
 ATK_TRIG.add('BT07-010'); ATK_TRIG.add('BT07-035');
 const isGar = c => !c.tk && ((isAv(c) && B[c.id].n.includes('ครุฑ')) || B[c.id].n.trim() === 'ขนมณี แฟลร์');
 const isGarAv = c => isAv(c) && B[c.id].n.includes('ครุฑ') && B[c.id].c <= 4;
