@@ -2365,7 +2365,7 @@ function act(r, i, m) {
     case 'dmove': { const k = me.deck.findIndex(c => c.u === m.u); if (k < 0) E('ไม่พบ'); if (!['hand','hell','av','mg','co'].includes(m.to)) E('โซนผิด'); const [c] = me.deck.splice(k, 1); me[m.to].push(c); log(r, me.name + ' ย้ายจากเด็ค → ' + m.to); if (!me.deck.length && !g.over) { elim(r, i, me.name + ' เด็คหมด'); } break; }
     case 'dpos': { const k = me.deck.findIndex(c => c.u === m.u); if (k < 0) E('ไม่พบ'); const [c] = me.deck.splice(k, 1); m.top ? me.deck.push(c) : me.deck.unshift(c); log(r, me.name + ' วาง' + (m.top ? 'บน' : 'ใต้') + 'เด็ค'); break; }
     case 'dshuf': shuf(me.deck); log(r, me.name + ' สับเด็ค 🔀'); break;
-    case 'surrender': { if (g.phase === 'dice' || g.phase === 'pick') E('ยังยอมแพ้ไม่ได้'); if (r.p.length <= 2 || g.turn === i) { g.ask = null; g.pend = null; g.q = []; } elim(r, i, me.name + ' ยอมแพ้'); log(r, '🏳 ' + me.name + ' ยอมแพ้'); break; }
+    case 'surrender': { if (g.phase === 'dice' || g.phase === 'pick') E('ยังยอมแพ้ไม่ได้'); if (r.p.length <= 2 || g.turn === i) { g.ask = null; g.pend = null; g.q = []; } g.surr = 1; elim(r, i, me.name + ' ยอมแพ้'); log(r, '🏳 ' + me.name + ' ยอมแพ้'); break; }
     case 'chat': log(r, '💬 ' + me.name + ': ' + String(m.x || '').slice(0, 200)); break;
     default: E('คำสั่งไม่รู้จัก');
   }
@@ -10322,10 +10322,15 @@ const chWr = (x, pri, k) => ((x ? x.w : 0) + (pri || 2) * .5) / ((x ? x.g : 0) +
 // ---------- ค่าน้ำหนักการตัดสินใจ (arms) ----------
 const chMut = w => { const o = {}; for (const k of CHKEYS) { const v = w && w[k] != null ? w[k] : CHW0[k]; o[k] = (k === 'tr' || k === 'th') ? Math.max(-2.5, Math.min(2.5, v + (Math.random() - .5))) : Math.max(.4, Math.min(2.5, v * Math.exp((Math.random() - .5) * .7))); } return o; };
 const chBest = () => CH.arms.filter(x => x.g >= 3).sort((a, b) => (b.k + 1) / (b.g + 2) - (a.k + 1) / (a.g + 2))[0] || CH.arms[0];
-function chArmPick() {
+function chArmPick(col) {   // col = สีหลักของเด็คที่บอทใช้ในเกมนี้: เลือก arm ตามผลที่ได้กับเด็คสีนั้นเป็นหลัก (ผสมผลรวมเพื่อกันข้อมูลน้อย)
   while (CH.arms.length < 6) CH.arms.push({ id: ++CH.gen, w: CH.arms.length ? chMut((chBest() || { w: CHW0 }).w) : { ...CHW0 }, g: 0, k: 0 });
   const N = CH.arms.reduce((a, x) => a + x.g, 0) + 1; let best = null, bs = -1;
-  CH.arms.forEach(x => { const s = x.g ? x.k / x.g + .5 * Math.sqrt(Math.log(N) / x.g) : 9 + Math.random(); if (s > bs) { bs = s; best = x; } });
+  const ck = col || 'x', M = 4;
+  CH.arms.forEach(x => {
+    const c = x.c && x.c[ck], cg = c ? c.g : 0, ck2 = c ? c.k : 0, gr = x.g ? x.k / x.g : .5;
+    const s = x.g ? (ck2 + M * gr) / (cg + M) + .5 * Math.sqrt(Math.log(N) / (cg + 1)) : 9 + Math.random();
+    if (s > bs) { bs = s; best = x; }
+  });
   return best;
 }
 function chEvolve() {
@@ -10509,20 +10514,40 @@ function pdFix(e) {
   } catch (err) { console.error('pdFix', err); }
   PUBFIX.set(key, res); if (PUBFIX.size > 600) PUBFIX.clear(); return res;
 }
-function pubCands(mode, noKt) {
+/* เด็คสตาร์ทเตอร์ (SD / KD / KT): ตัดเฉพาะเด็คที่ตรงกับเด็คใน starters.json แบบ 100% (การ์ดหลัก + LIFE ครบเหมือนทุกใบ) */
+const PD_STARTER_RX = /^(SD|KD|KT)/, PD_STARTER_CACHE = new Map();
+function pdIsStarter(f) {
+  const h = chHash(f); if (PD_STARTER_CACHE.has(h)) return PD_STARTER_CACHE.get(h);
+  let res = false;
+  try {
+    const cnt = chCnt(f.main), lf = f.life.slice().sort().join(',');
+    for (const k of Object.keys(ST)) {
+      if (!PD_STARTER_RX.test(k)) continue; const x = ST[k], sm = {}; (x.main || []).forEach(([id, c]) => { sm[id] = (sm[id] | 0) + c; });
+      const ids = Object.keys(sm); if (ids.length !== Object.keys(cnt).length || ids.some(id => cnt[id] !== sm[id])) continue;
+      if ((x.life || []).map(([id]) => id).sort().join(',') !== lf) continue;
+      res = true; break;
+    }
+  } catch (e) { }
+  PD_STARTER_CACHE.set(h, res); if (PD_STARTER_CACHE.size > 1500) PD_STARTER_CACHE.clear(); return res;
+}
+function pubCands(mode, noKt, noStarter) {
   const out = [], seen = new Set();
-  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; if (((mode && KTOFF[mode]) || noKt) && ktIn([...f.main, ...f.life])) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
+  for (const e of PUBD.list || []) { const f = pdFix(e); if (!f) continue; if (((mode && KTOFF[mode]) || noKt) && ktIn([...f.main, ...f.life])) continue; if (noStarter && pdIsStarter(f)) continue; const d = { main: f.main.slice(), life: f.life.slice(), vr: f.vr, src: 'pub', pname: e.name, powner: e.owner }, h = chHash(d); if (seen.has(h)) continue; seen.add(h); d.col = chDeckInfo(d).col; out.push(d); }
   return out;
 }
-// ผสม: ส่วนใหญ่เลือกเด็คที่สวนเด็คผู้เล่นได้ดีสุด (เดาจากประวัติเด็คที่ผู้เล่นเคยใช้) ส่วนหนึ่งสุ่มเพื่อไม่ให้ซ้ำซาก
+// สุ่มเล่นทุกเด็คในเด็คสาธารณะ (ไม่รวมเด็คสตาร์ทเตอร์ SD/KD/KT) — ไม่เน้นเด็คไหน: น้ำหนักสุ่ม = 1/(1+จำนวนครั้งที่เคยเล่น) เพื่อให้ทุกเด็คได้เล่นเท่าๆ กัน บอทจะได้ฝึกครบทุกเด็ค
 function chalDeck(name, r) {
   try {
-    const cands = pubCands('bot', !!(r && r.cfg && r.cfg.kt === false));
+    const cands = pubCands('bot', !!(r && r.cfg && r.cfg.kt === false), true);
     if (cands.length) {
-      chMem(); const pred = chPredict(name);
-      if (cands.length > 1 && Math.random() < .25) return cands[Math.floor(Math.random() * cands.length)];
-      cands.forEach(d => { d.sc = chScoreDeck(d, name, pred) + Math.random() * .5; });
-      cands.sort((a, b) => b.sc - a.sc); return cands[0];
+      chMem(); if (!CH.pp) CH.pp = {};
+      const hs = new Set(); cands.forEach(d => { d.h = chHash(d); hs.add(d.h); });
+      { const ks = Object.keys(CH.pp); if (ks.length > 1500) ks.forEach(k => { if (!hs.has(k)) delete CH.pp[k]; }); }
+      const wt = cands.map(d => 1 / (1 + ((CH.pp[d.h] && CH.pp[d.h].n) | 0)));
+      let x = Math.random() * wt.reduce((a, b) => a + b, 0), pick = cands[cands.length - 1];
+      for (let i = 0; i < cands.length; i++) { x -= wt[i]; if (x <= 0) { pick = cands[i]; break; } }
+      const q = CH.pp[pick.h] || (CH.pp[pick.h] = { n: 0, g: 0, w: 0 }); q.n++;
+      return pick;
     }
   } catch (e) { console.error('chalDeck pub', e); }
   return chalDeckBuild(name);
@@ -10531,7 +10556,7 @@ function chalPrep(r) {
   const k = botIdx(r), hu = r.p[opp(r, k)], bt = r.bot, bp = r.p[k];
   const d = chalDeck(hu.name, r);   // เล่นแฟร์: ไม่แตะ hu.deck / hu.life ของเกมนี้
   { const y = deckInsts({ main: d.main, life: d.life, vr: d.vr || {}, art: {} }); bp.deck = y.deck; bp.life = y.life; }
-  const arm = chArmPick(); bt.arm = arm.id; bt.w = chAdapt(arm.w, hu.name); bt.dcol = d.col || ''; bt.dsrc = d.src || ''; bt.dname = d.pname || ''; bt.ot = 0; bt.otn = -1; bt.played = []; bt.cmb = chCombos(hu.name);
+  const arm = chArmPick(d.col || ''); bt.arm = arm.id; bt.dh = d.h || chHash(d); bt.w = chAdapt(arm.w, hu.name); bt.dcol = d.col || ''; bt.dsrc = d.src || ''; bt.dname = d.pname || ''; bt.ot = 0; bt.otn = -1; bt.played = []; bt.cmb = chCombos(hu.name);
 }
 // ---------- hook: เริ่มเกม (สแนปช็อตเด็ค) / นับพฤติกรรม / จบเกม (เรียนรู้) ----------
 const _beginCH = begin;
@@ -10600,24 +10625,34 @@ function chTune(r, k, opts) {
     if (o.sc >= 900) return;
     let ty; if (o.tg === 'life') ty = 'L'; else { const d = op.av.find(x => x.u === o.tg); if (d) { const pa = P(r, o.a), pd = P(r, d); ty = pa > pd ? 'W' : pa === pd ? 'T' : 'X'; } else ty = 'C'; }
     if (o.sup && o.sup.length) ty += 'S';
-    o.sc += chBon(CH.tk.at[ty + '|' + oa + '|' + mb], 12, 3) - rr * botCv(r, o.a) * .8;
+    o.sc += chBon(CH.tk.at[ty + '|' + oa + '|' + mb], 8, 3) - rr * botCv(r, o.a) * .8;
   });
 }
+/* ลอกแผนเปิดเกมของผู้เล่นที่ "ชนะ" ด้วยเด็คเดียวกันกับที่บอทใช้ (เทียบด้วย hash ของเด็ค) — เก็บ ≤300 เด็ค */
+function chPlaybook(r, w) {
+  const T = r.g && r.g.tk; if (!T || !r.snap) return; CH.pb = CH.pb || {};
+  const p = r.p[w]; if (!p || p.bot || !T[w] || !r.snap[w] || (r.snap[w].main || []).length < 30) return;
+  const h = chHash(r.snap[w]), b = CH.pb[h] || (CH.pb[h] = { g: 0, op: {}, t: 0 });
+  b.g++; b.t = Date.now(); new Set(T[w].op || []).forEach(k => { b.op[k] = (b.op[k] | 0) + 1; });
+  const ks = Object.keys(CH.pb); if (ks.length > 300) ks.sort((a, c) => CH.pb[a].t - CH.pb[c].t).slice(0, ks.length - 300).forEach(x => delete CH.pb[x]);
+}
+const chPbBonus = (r, h) => { const bt = r.bot, b = bt && bt.dh && CH.pb && CH.pb[bt.dh]; if (!b || b.g < 2 || bt.ot > 3) return 0; return Math.min(2.5, 3 * ((b.op[bt.ot + '|' + h.id] | 0) / b.g)); };
 // บอทท้าทาย: โบนัสตอนลงการ์ด = ลำดับเปิดเกมที่ผู้ชนะใช้ + คอมโบคู่ที่ชนะบ่อย
 function chMainBonus(r, k, h) {
   const bt = r.bot; if (!bt || bt.lv !== 4) return 0; const g = r.g;
   if (bt.otn !== g.n) { bt.otn = g.n; bt.ot = (bt.ot | 0) + 1; }
-  let b = 0; if (bt.ot <= 3) b += chBon(CH.tk.op[bt.ot + '|' + h.id], 8, 4);
-  const seen = new Set(); [...(bt.played || []), ...r.p[k].hand.filter(x => x.u !== h.u).map(x => x.id)].forEach(i2 => { if (seen.has(i2)) return; seen.add(i2); b += chBon(CH.tk.cb[chPair(h.id, i2)], 10, 3) * .6; });
+  let b = 0; if (bt.ot <= 3) b += chBon(CH.tk.op[bt.ot + '|' + h.id], 5, 4); try { b += chPbBonus(r, h); } catch (e) { }
+  const seen = new Set(); [...(bt.played || []), ...r.p[k].hand.filter(x => x.u !== h.u).map(x => x.id)].forEach(i2 => { if (seen.has(i2)) return; seen.add(i2); b += chBon(CH.tk.cb[chPair(h.id, i2)], 6, 3) * .6; });
   return Math.max(-2, Math.min(3, b));
 }
 // บอทท้าทาย: ปรับการตัดสินใจใช้ React ตามสถิติ (ยกเลิกถ้าผู้ชนะใช้แล้วแพ้บ่อย / ใช้เพิ่มถ้าผู้ชนะใช้แล้วชนะบ่อย)
 function chReactTune(r, p, id, go) {
-  const x = CH.tk.rc[id + '>' + chTrig(p)]; if (!x || x.g < 8) return go;
+  const x = CH.tk.rc[id + '>' + chTrig(p)]; if (!x || x.g < 6) return go;
   const wr = chWr(x, 6); if (go && wr < .4) return false; if (!go && wr >= .65 && x.g >= 12) return true; return go;
 }
 async function chLearn(r) {
   const g = r.g; if (!g || g.win == null || (g.n | 0) < 4 || !r.snap) return;
+  if (g.surr || /ยอมแพ้/.test(String(g.over || ''))) return;   // ใครกดยอมแพ้ (คนหรือบอท) = ไม่นับเกมนั้นในการเรียนรู้ทุกอย่าง
   if (g.botStuck || (r.bot && g.over && g.win !== r.p.findIndex(p => p.bot) && /ยอมแพ้/.test(String(g.over)) && String(g.over).startsWith(r.p.find(p => p.bot).name))) return;   // บอทยอมแพ้เอง (ค้าง/บัค) = ไม่ใช่ผลแพ้ชนะจริง ไม่เอาไปสอนบอท
   const w = g.win, hs = g.hs || [{}, {}], info = r.snap.map(chDeckInfo);
   r.p.forEach((p, k) => {
@@ -10630,11 +10665,13 @@ async function chLearn(r) {
       o.tn += g.n | 0; q.t = Date.now(); if (win && r.bot) q.w++; chTech(g.tk && g.tk[k], win, q);
     }
   });
+  try { chPlaybook(r, w); } catch (e) { console.error('chPlaybook', e); }
   try { chDeckLearn(r, w); } catch (e) { console.error('chDeckLearn', e); }   // รอบ 11: จำเด็คผู้เล่น/เด็คผู้ชนะ/ผลเด็คบอท
   CH.n++;
   if (r.bot && r.bot.lv === 4) {
     const bw = r.p[w].bot ? 1 : 0; CH.bn++; CH.bw += bw;
-    const arm = CH.arms.find(x => x.id === r.bot.arm); if (arm) { arm.g++; arm.k += bw; }
+    const arm = CH.arms.find(x => x.id === r.bot.arm); if (arm) { arm.g++; arm.k += bw; const ck = r.bot.dcol || 'x'; arm.c = arm.c || {}; const c = arm.c[ck] || (arm.c[ck] = { g: 0, k: 0 }); c.g++; c.k += bw; }
+    try { if (r.bot.dh && CH.pp && CH.pp[r.bot.dh]) { CH.pp[r.bot.dh].g++; CH.pp[r.bot.dh].w += bw; } } catch (e) { }
     if (CH.bn % 10 === 0) chEvolve();
   }
   const ks = Object.keys(CH.pl); if (ks.length > 400) ks.sort((a, b) => CH.pl[a].t - CH.pl[b].t).slice(0, ks.length - 400).forEach(k => delete CH.pl[k]);
