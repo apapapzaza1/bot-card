@@ -2182,7 +2182,7 @@ function act(r, i, m) {
       break;
     case 'discard': { const f = own(m.u); if (f.z !== 'hand') E('ทิ้งได้เฉพาะมือ'); take(r, m.u); me.hell.push(f.c); log(r, me.name + ' ทิ้ง ' + B[f.c.id].n); break; }
     case 'summon': case 'build': {
-      const f = own(m.u), c = B[f.c.id], av = m.t === 'summon', hall0 = av && f.z === 'hand' && f.c.stl && E('การ์ดที่ขโมยมา ใช้เป็น Cost อัญเชิญ Avatar ได้เท่านั้น'), hall = av && f.c.id === 'BT05-023' && f.z === 'hand' && g.pend && g.pend.who === i && g.pend.k === 'atk' && !me.bot; if (!hall) mainOnly();
+      const f = own(m.u), c = B[f.c.id], av = m.t === 'summon', hall0 = av && f.z === 'hand' && f.c.stl && E('การ์ดที่ขโมยมา ใช้เป็น Cost อัญเชิญ Avatar ได้เท่านั้น'), hall = av && f.c.id === 'BT05-023' && f.z === 'hand' && g.pend && g.pend.who === i && g.pend.k === 'atk'; if (!hall) mainOnly();
       if (f.z !== 'hand' || c.t !== (av ? 'Avatar' : 'Construct')) E('ประเภทผิด');
       if (f.c.id === 'SD03-003') E('การ์ดนี้ลงสนามจากบนมือไม่ได้'); if (f.c.id === 'KT05-003') E('สุคุนะลงได้เฉพาะจากสิงสู่หรือย้ายร่างของยูจิ');
       if (!hospOK(r, i, f.c)) E('โรงบาล: เทิร์นนี้อัญเชิญการ์ดชื่อนี้ไม่ได้');
@@ -7218,8 +7218,35 @@ function botStep(r, k) {
   if (g.phase === 'end') return botEnd(r, k);
 }
 const BOT_REACT = new Set(['BT03-047', 'SD01-017', 'BT01-039', 'BT02-049', 'SD06-014', 'BT02-054', 'SD07-016', 'SD05-020', 'BT01-041']);
+// ===== บอทตอบโต้การโจมตีด้วยความสามารถที่ไม่ใช่ Magic: นักรบ ฮอล (จากมือ) / อาจารย์หลี (บนสนาม) =====
+function botHall(r, k, p) {
+  const g = r.g, me = r.p[k], T = r.bot.tried, key = 'hall' + p.u;
+  if (!p || p.k !== 'atk' || p.who !== k || T.has(key) || (g.noReact && g.noReact.who === k)) return false;
+  const h = me.hand.find(c => c.id === 'BT05-023'); if (!h || !canPlaceAv(r, k, h) || !hospOK(r, k, h)) return false;
+  const pay = botPay(r, k, h); if (!pay) return false;
+  const atF = find(r, p.u), tgF = p.tk === 'av' ? find(r, p.tg) : null; if (!atF) return false;
+  const aP = P(r, atF.c), hallP = B[h.id].p, bonus = 1.2 + (hallP >= aP ? 1.5 : 0);   // จั่ว 1 จากคำสั่งเสีย + ฮอลชนะ/เสมอ
+  let go = false;
+  if (p.tk === 'av') go = !!tgF && tgF.i === k && aP >= P(r, tgF.c) && botCv(r, tgF.c) + bonus >= pay.keep + botCv(r, h) * .5 + .3;   // เป้าจะตาย และคุ้มกว่าการเสียการ์ดจ่าย Cost + ตัวฮอลเอง
+  else if (p.tk === 'life') go = !botBait(r, k, true) && me.life.filter(l => !l.up).length <= 2 && pay.keep <= 6 + bonus;   // LIFE เหลือน้อย ยอมจ่ายเพื่อรับแทน
+  if (!go) return false;
+  T.add(key); return botAct(r, k, { t: 'summon', u: h.u, pay: pay.us });
+}
+function botLi(r, k, p) {
+  const g = r.g, me = r.p[k], T = r.bot.tried;
+  if (!p || p.k !== 'atk' || p.who !== k || (g.noReact && g.noReact.who === k)) return false;
+  const li = me.av.find(a => a.id === 'BT05-044' && !noFx(r, a) && a.ou !== g.n && p.tg !== a.u); if (!li || T.has('li' + p.u)) return false;
+  const atF = find(r, p.u), tgF = p.tk === 'av' ? find(r, p.tg) : null; if (!atF) return false;
+  const aP = P(r, atF.c), lP = P(r, li);
+  let go = false;
+  if (p.tk === 'av') go = !!tgF && tgF.i === k && aP >= P(r, tgF.c) && (lP > aP || botCv(r, tgF.c) >= botCv(r, li) + .8);   // เป้าจะตาย: ให้อาจารย์หลีรับแทนถ้ารอดหรือเสียน้อยกว่า
+  else if (p.tk === 'life') go = !botBait(r, k, true) && me.life.filter(l => !l.up).length <= 2 && lP > aP;
+  if (!go) return false;
+  T.add('li' + p.u); return botAct(r, k, { t: 'atkresp', u: li.u });
+}
 function botReact(r, k) {
   const g = r.g, p = g.pend, me = r.p[k], T = r.bot.tried;
+  if (botHall(r, k, p)) return true; if (botLi(r, k, p)) return true;   // ฮอล/อาจารย์หลี (ไม่นับเป็น React Magic)
   if (p && p.k === 'atk' && p.who === k && !T.has('peng' + p.u)) { try { if (bt11PengOK(r, k)) { const h = me.hand.find(c => c.id === 'BT11-024'); T.add('peng' + p.u); if (h && botAct(r, k, { t: 'atkresp', u: h.u })) return true; } } catch (e) { } }   // เพนกวิ้น ฮัท: สาหัสแล้วโดนตี LIFE → ใช้ (บอทใช้ไม่เป็นมาก่อน)
   if (g.used[k].React) return false;
   const atF = p.k === 'atk' ? find(r, p.u) : null, tgF = p.k === 'atk' && p.tk === 'av' ? find(r, p.tg) : null;
