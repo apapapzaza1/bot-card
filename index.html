@@ -869,7 +869,7 @@ body[data-tm=sk].tm-tx:is(:not(.ing),.tm-in) #tt h1{color:#222;text-shadow:3px 3
 .mlb button.big,.mlb button.pri.big,.mlb button.atkb.big{display:block;width:100%;max-width:none;min-width:0;min-height:48px;margin:0;padding:8px 6px;font-size:.95em;font-weight:700;line-height:1.25;border-radius:12px;box-shadow:0 3px 0 #0005;aspect-ratio:auto;overflow:visible;white-space:nowrap;box-sizing:border-box}
 .plr.mp{flex-wrap:wrap;gap:8px}.plr.mp .pc2{flex:1 1 44%}
 #mpb{position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(env(safe-area-inset-top,0px) + 3px) 6px 3px;background:#000b;backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:3px;font-size:12px}
-#mpb .mpr{display:flex;gap:4px;overflow-x:auto}
+#mpb .mpr{display:flex;gap:4px;overflow-x:auto}#mpb .mpf{flex:0 0 auto;padding:3px 8px;border-radius:10px;border:2px solid #8886;background:#222;color:#eee;font-size:11px;line-height:1.2}#mpb .mpf.on{border-color:#38bdf8;background:#0c2a3a}
 #mpb .mpc{flex:1 0 auto;min-width:72px;padding:3px 8px;border-radius:10px;border:2px solid #8886;background:#222;color:#eee;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 #mpb .mpc.on{border-color:#f59e0b;background:#3a2a05}
 #mpb .mpc.tn{box-shadow:0 0 0 2px #22c55e inset}
@@ -1203,7 +1203,7 @@ if(m.t=='rj'){if(RJ){RJ.until=Date.now()+m.left;RJ.exp=0;RJ.room=m.room;RJ.op=m.
 if(m.t=='lost'){if(!(S&&S.over&&!$('game').hidden))lostUI(m)}
 if(m.t=='wk'){if(m.rnd)WKR=m;else WKS=m;if(m.note)toast(m.note);wkSub();wkRender();return}if(m.t=='lobby'){if(m.code)cur=m.code;$('lobby').hidden=true;$('md').hidden=true;$('md').dataset.pg='';$('room').hidden=false;RM=m;RMX=m.exp?Date.now()+m.exp:0;roomUI();if(INV){send({t:'finv',name:INV,room:cur});INV=null;toast('ส่งคำเชิญแล้ว')}}
 if(m.t=='s'){RJ=null;$('rj').hidden=true;S=m.s;sgClose();sel=mode=atk=null;pay=[];supl=[];$('lobby').hidden=true;$('room').hidden=true;$('md').hidden=true;$('game').hidden=false;document.body.classList.add('ing');render()}}}
-let SENT=0;const send=m=>{if(ws&&ws.readyState==1){if(WKRND&&m&&typeof m.t=='string'&&m.t.slice(0,2)=='wk')m.rnd=1;if(typeof S!='undefined'&&S&&S.pl&&m&&m.tp==null&&!/^(vw|tg|dcvote)$/.test(m.t))m.tp=S.vs;SENT++;ws.send(JSON.stringify(m));return 1}};
+var AUTOVW=false,FKEY='';let SENT=0;const send=m=>{if(ws&&ws.readyState==1){if(WKRND&&m&&typeof m.t=='string'&&m.t.slice(0,2)=='wk')m.rnd=1;if(typeof S!='undefined'&&S&&S.pl&&m&&m.tp==null&&!/^(vw|tg|dcvote)$/.test(m.t))m.tp=(AUTOVW&&S.pl[S.i]&&S.pl[S.i].tgt>=0?S.pl[S.i].tgt:S.vs);SENT++;ws.send(JSON.stringify(m));return 1}};
 function go(){if(!rm.value)return alert('ใส่รหัสห้อง');music();wake();cur=rm.value;send({t:'join',room:rm.value})}
 function mkroom(){const c=Math.random().toString(36).slice(2,6).toUpperCase();music();wake();cur=c;send({t:'join',room:c,create:1})}
 function copyCode(){try{navigator.clipboard.writeText(cur)}catch(e){}toast('คัดลอกรหัสห้องแล้ว')}
@@ -1992,15 +1992,20 @@ const ld=b.res=='lose'||b.res=='both',rd=b.res=='win'||b.res=='both',L=cv(b.aid,
 if(b.tg=='life'){const a=b.cid?art(b.cid,b.car):'';R=`<div class="bk2 ra"><div class="bcd${a?'':' nt'}" style="${a}">${a?'':esc(b.cid?(C[b.cid]||{}).n||'LIFE':'LIFE')}</div><s class="bp">LIFE</s></div>`;t=b.res=='ko'?'LIFE หมด! จบเกม':b.res=='life'?esc(b.an)+' ทำให้ LIFE หงาย!':'Power 0 ไม่สร้างความเสียหาย'}
 else{R=cv(b.did,b.dn,b.pd,'ra'+(rd?' dead':''),b.dar);t={win:esc(b.an)+' ชนะ!',lose:esc(b.an)+' พ่ายแพ้',both:'ตายทั้งคู่!',none:'เสมอ ไม่มีใครตาย'}[b.res]}
 const e=$('bt2');e.innerHTML=`<div class="bw"><div class="bs2">${L}<div class="vs">⚔</div>${R}</div><div class="tx">${t}</div></div>`;{const bdg=(who,cl)=>{const p=who==S.i?S.me:S.op,k=e.querySelector('.bk2.'+cl);if(k&&p)k.insertAdjacentHTML('afterbegin','<div class="bpf">'+pav(p.pic,/^บอท/.test(p.name),'md')+'<small>'+esc(p.name)+'</small></div>')};bdg(b.ai,'la');bdg(1-b.ai,'ra')}e.hidden=false;clearTimeout(btl.t);btl.t=setTimeout(()=>e.hidden=true,2400)}
-function vwTo(k){if(!S||!S.pl)return;send({t:'vw',k});send({t:'tg',k})}
+function vwTo(k){if(!S||!S.pl)return;AUTOVW=false;send({t:'vw',k});send({t:'tg',k})}
+var FOLLOW=(()=>{try{return localStorage.getItem('ffaFollow')!='0'}catch(e){return true}})();
+function vwBack(){const me=S&&S.pl&&S.pl[S.i];AUTOVW=false;if(me&&me.tgt>=0&&me.tgt!=S.i&&S.vs!=me.tgt)send({t:'vw',k:me.tgt})}
+function ffaFollow(){if(!FOLLOW||!S||!S.pl||S.spec||S.over)return;const me=S.pl[S.i];if(!me||me.out)return;const t=S.trn,key=S.tn+':'+t;if(t==null||!S.pl[t]||key==FKEY)return;FKEY=key;
+ if(t!=S.i){if(!S.pl[t].out&&S.vs!=t){AUTOVW=true;send({t:'vw',k:t})}}else if(AUTOVW)vwBack()}
+function toggleFollow(){FOLLOW=!FOLLOW;try{localStorage.setItem('ffaFollow',FOLLOW?'1':'0')}catch(e){}FKEY='';if(!FOLLOW&&AUTOVW)vwBack();else ffaFollow();mpBar()}
 function spvTo(k,low){if(!S||!S.spec||!S.pl)return;if(low)send({t:'spv',a:k,b:S.pl[S.spa]&&S.spa!=k?S.spa:null});else send({t:'spv',b:k})}
 function mpBar(){let e=$('mpb');if(!S||!S.pl){if(e)e.remove();document.body.classList.remove('mpg');return}
  if(!e){e=document.createElement('div');e.id='mpb';document.body.appendChild(e)}
- document.body.classList.add('mpg');
+ document.body.classList.add('mpg');ffaFollow();
  const me=S.pl[S.i]||{},alive=S.pl.filter(p=>!p.out).length,nm=k=>(S.pl[k]||{}).name||'?',sp=!!S.spec;
  const lab=p=>{if(p.out)return'';let t='';if(p.tgt>=0&&p.tgt!=p.k)t+=`<em class="tg">⚔ ${esc(nm(p.tgt))}</em>`;if(p.vwk!=null&&p.vwk!=p.k&&p.vwk!=p.tgt)t+=`<em class="vw">👁 ${esc(nm(p.vwk))}</em>`;else if(p.vwk!=null&&p.vwk==p.tgt&&p.tgt!=p.k)t+='';return t};
  const chip=p=>`<button class="mpc${sp?(p.k==S.vs?' on':''):(p.k==S.vs?' on':'')}${sp&&p.k==S.spa?' lo':''}${p.out?' out':''}${p.k==S.trn?' tn':''}" onclick="${sp?`spvTo(${p.k},0)`:`vwTo(${p.k})`}"><b>${esc(p.name)}${sp&&p.k==S.spa?' ⬇':sp&&p.k==S.vs?' ⬆':''}</b><small>LIFE ${p.lf} · ${p.hn} \u0e43\u0e1a${p.out?' · \u0e15\u0e01\u0e23\u0e2d\u0e1a':''}${p.dc&&!p.out?' · \u0e2b\u0e25\u0e38\u0e14 '+Math.ceil(p.dc/1000)+' \u0e27\u0e34':''}</small>${lab(p)}${sp&&p.k!=S.spa?`<i class="lw" onclick="event.stopPropagation();spvTo(${p.k},1)" title="ดูเป็นกระดานล่าง">⬇</i>`:''}</button>`;
- let h='<div class="mpr">'+S.pl.filter(p=>sp||p.k!=S.i).map(chip).join('')+'</div>';
+ let h='<div class="mpr">'+S.pl.filter(p=>sp||p.k!=S.i).map(chip).join('')+(sp?'':`<button class="mpf${FOLLOW?' on':''}" onclick="toggleFollow()">👁 ${FOLLOW?'ยกเลิกดู<br>ตามเทิร์น':'เปิดดู<br>ตามเทิร์น'}</button>`)+'</div>';
  if(sp)h+=`<div class="mpo">👁 กำลังดูกระดานสด: <b>${esc(S.me.name)}</b> (ล่าง) ⚔ <b>${esc(S.op.name)}</b> (บน) · เทิร์นของ ${esc(nm(S.spt))} · แตะชื่อ = ดูเป็นกระดานบน · ⬇ = ดูเป็นกระดานล่าง${me.out?' · คุณตกรอบแล้ว (เหลือ '+alive+' คน)':''}</div>`;
  else if(me.out)h+='<div class="mpo">\u0e04\u0e38\u0e13\u0e15\u0e01\u0e23\u0e2d\u0e1a\u0e41\u0e25\u0e49\u0e27 \u2014 \u0e14\u0e39\u0e40\u0e01\u0e21\u0e15\u0e48\u0e2d\u0e44\u0e14\u0e49 (\u0e40\u0e2b\u0e25\u0e37\u0e2d '+alive+' \u0e04\u0e19)</div>';
  if(!sp&&!me.out)S.pl.forEach(p=>{if(p.k==S.i||p.out||!p.dc)return;const vs=S.pl.filter(q=>q.k!=p.k&&!q.out&&!q.dc).length,need=Math.floor(vs/2)+1;
