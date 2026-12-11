@@ -1313,11 +1313,13 @@ function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) ret
   if (def.react === 'fightAv') return p.k === 'atk' && p.tk === 'av' && (r.p[i].av.some(a => a.u === p.tg) || (!!p.a2 && p.ai === i && r.p[i].av.some(a => a.u === p.u)));   // พลังแฝง: Avatar ฝ่ายเราต่อสู้ (ถูกโจมตี หรือ เราเป็นฝ่ายโจมตี)
   if (def.react === 'never') return false;
   return true; }
+// โหมดบอส: สวมใส่อาวุธให้เพื่อนร่วมทีมได้ — การ์ดที่จำกัดเป้าหมายไว้ที่ Avatar ฝั่งเรา (อัศวินโต๊ะกลม / People / ฯลฯ) ใช้เงื่อนไขเดียวกันกับ Avatar ของเพื่อน
+const mateTg = (r, i, def, S) => (!bossOn(r) || i === r.p.length - 1 || def.own) ? S : S.map(s => s.key === 'tg' && (s.n || 1) === 1 && typeof s.opts === 'function' ? { ...s, opts: (...a) => { const R = a[0], base = s.opts(...a), extra = []; R.p.forEach((q, j) => { if (j === i || j === R.p.length - 1 || q.out) return; try { s.opts(R, j, a[2]).forEach(u => extra.push(u)); } catch (e) { } }); return [...new Set([...base, ...extra.filter(u => { const f = find(R, u); return f && f.z === 'av' && !protectedFrom(R, i, f.c, 1); })])]; } } : s);
 const oppTg = (i, S, tgf) => S.map(s => s.key === 'tg' && (s.n || 1) === 1 ? { ...s, opts: (...a) => { const r = a[0]; return [...new Set([...s.opts(...a), ...r.p[opp(r, i)].av.filter(x => !protectedFrom(r, i, x, 1) && (!tgf || tgf(x))).map(x => x.u)])]; } } : s);   // สวมใส่ให้ Avatar ฝ่ายตรงข้ามได้ทุกใบ (ตัวเราใช้เงื่อนไขเดิม)
 function startCast(r, i, f, c, def, pre) {
   const g = r.g, ctx = { ev: g.pend && g.pend.ev, pend: g.pend, pick: {}, card: f.c };
   if (def.cond && !def.cond(r, i)) E('เงื่อนไขการใช้ไม่ครบ');
-  const steps = bt8CampF(r, i, f.c, bt7WearF(c, ((S0) => def.mod ? bt6WearSteps(r, i, def.own ? S0 : oppTg(i, S0, def.tgf)) : S0)(def.steps || (def.mod ? [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + c.n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && (!def.tgf || def.tgf(a.x))).map(a => a.x.u) }] : []))));
+  const steps = bt8CampF(r, i, f.c, bt7WearF(c, mateTg(r, i, def, ((S0) => def.mod ? bt6WearSteps(r, i, def.own ? S0 : oppTg(i, S0, def.tgf)) : S0)(def.steps || (def.mod ? [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + c.n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && (!def.tgf || def.tgf(a.x))).map(a => a.x.u) }] : [])))));
   for (const s of steps) if (s.opts(r, i, ctx).length < (s.min == null ? (s.n || 1) : s.min)) E('เงื่อนไขการใช้ไม่ครบ');
   if (pre != null) steps.forEach(s => { if (s.key === 'tg' && (s.n || 1) === 1 && s.opts(r, i, ctx).includes(pre)) ctx.pick.tg = [pre]; });   // แตะ/ลากไอเทมไปที่ Avatar ตรงๆ ข้ามขั้นเลือกเป้า
   let k = 0;
@@ -1987,7 +1989,7 @@ function rjStatus(ws) {
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
   CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
-  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
+  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = (KD_HAND[c.id] || (ABIL[c.id] && ABIL[c.id].zone === 'hand')) ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
 const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู้ที่ตกรอบ: h.spK = ที่นั่งเพื่อนที่ตามดู, h.spA/h.spB = กระดานล่าง/บนที่เลือกเอง (ว่าง = ตามเทิร์น/เป้าโจมตีแบบเรียลไทม์)
   const g = r.g, n = r.p.length, ok = k => k != null && r.p[k]; let a = 0, b = null;
@@ -1998,10 +2000,13 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
   v.spec = 1; v.evw = null; v.mine = false; v.tp = g.turn === a ? 0 : 1; v.me.hn = r.p[a].hand.length; v.me.hand = []; v.ru = 1; v.spa = a; v.spt = g.turn;
   if (v.ask) v.ask = { ...v.ask, mine: false, opts: [], cards: null }; if (v.pend) v.pend = { ...v.pend, mine: false }; return v;
 };
+// สลับมุมมองตามเจ้าของเทิร์น (เฉพาะโหมดบอส / อัดมั่ว): ไม่ใช่เทิร์นเรา และไม่มีอะไรให้เราตอบ → กระดานล่าง = เจ้าของเทิร์น, กระดานบน = เป้าหมายที่เขาเลือก
+const flipOK = (r, i) => { const g = r.g, p = r.p[i]; if (!g || g.over || r.p.length <= 2 || !p || p.mem || p.out || p.noflip || g.turn === i) return false; const t = r.p[g.turn]; if (!t || t.out) return false; if (g.phase === 'mull' || g.phase === 'pick' || g.phase === 'dice') return false; if (g.ask && (g.ask.who === i || g.ask.ai === i)) return false; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) return false; return true; };
+const sviewFlip = (r, i) => { const v = sview(r, {}); v.flip = 1; v.fln = r.p[i].name; v.fli = i; return v; };
 const bc = r => { (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
-  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
+  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 });
 const log = (r, s) => r.g.log.push(s);
 const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
@@ -2160,9 +2165,10 @@ function passTurn1(r, i) {
   r.p.forEach(q => q.av.forEach(a => { a.tp = 0; a.bp = 0; a.bs = null; })); g.last = i; g.turn = nextAlive(r, i); g.n++; endTurn456(r); endTurnFx(r); loki03(r, i); startTurn(r);
 }
 function mpMsg(r, i, m) {   // คำสั่งหลายคนที่ใช้ได้ทุกเมื่อ แม้มี ask/pend ค้างอยู่ (เปลี่ยนกระดานบน, เลือกเป้า, โหวตตัดสิทธิ์ผู้หลุด)
-  if (!['vw', 'tg', 'dcvote'].includes(m.t)) return false;
+  if (!['vw', 'tg', 'dcvote', 'flip'].includes(m.t)) return false;
   const g = r.g, me = r.p[i]; if (g.over) return true;
-  if (m.t === 'vw') { const t = +m.k; if (t !== i && r.p[t]) (g.vw = g.vw || {})[i] = t; }
+  if (m.t === 'flip') { me.noflip = !m.on; }
+  else if (m.t === 'vw') { const t = +m.k; if (t !== i && r.p[t]) (g.vw = g.vw || {})[i] = t; }
   else if (m.t === 'tg') { if (bossOn(r) && i !== r.p.length - 1) return true; const t = +m.k; if (!me.out && t !== i && r.p[t] && !r.p[t].out) (g.tg = g.tg || {})[i] = t; }
   else { const k = +m.k, q = r.p[k]; if (!q || !q.dc || k === i || q.out || me.out) E(''); ((g.dcv = g.dcv || {})[k] = g.dcv[k] || {})[me.name] = m.v === 'kick' ? 1 : 0; dcCheck(r); }
   return true;
@@ -7207,6 +7213,20 @@ function botMain(r, k) {
       if (T.has('u' + x.u) || !abOf(r, k, x, z) || (bt.lv === 4 && !chAbilOK(r, k, x))) continue;
       T.add('u' + x.u); if (botAct(r, k, { t: 'use', u: x.u })) return true;
     }
+    // บอส: ใช้สกิลเสริมของการ์ด KT (xuse: คุณไสย KT05 / KT06 ฯลฯ) — เดิมบอทไม่เคยส่ง xuse เลย บอสเลยไม่ใช้สกิล
+    if (bossOn(r) && k === r.p.length - 1) {
+      const foe = r.p[opp(r, k)], mine = me.av.length + me.co.length, theirs = foe.av.length + foe.co.length;
+      const RISKY = new Set(['dom_s', 'k5:dom_s', 'purple', 'k5:purple', 'swap', 'k5:swap']);   // ล้างสนามตัวเอง/จ่ายหนัก: ใช้เมื่อฝ่ายตรงข้ามมีของมากกว่าเรา
+      for (const x of me.av.slice()) {
+        let sk = []; try { sk = extraSk(r, k, x) || []; } catch (e) { sk = []; }
+        for (const s of sk) {
+          if (!s || !s.k || s.k === 'unwear' || s.k === 'kxg' || s.off) continue;
+          const key = 'x' + x.u + s.k; if (T.has(key)) continue;
+          if (RISKY.has(s.k) && theirs <= mine) continue;
+          T.add(key); if (botAct(r, k, { t: 'xuse', u: x.u, k: s.k })) return true;
+        }
+      }
+    }
   }
   return botAct(r, k, { t: 'next' });
 }
@@ -7379,6 +7399,12 @@ function botTick() {
     bt.at = now + (bt.lv >= 3 ? 500 : 800) + Math.random() * 500;
     CR = r; if (bt.tn !== g.n) { bt.tn = g.n; bt.tried = new Set(); bt.played = []; if (bossOn(r) && g.turn === k) { const al = r.p.map((q, z) => z).filter(z => z !== k && !r.p[z].out); if (al.length) (g.tg = g.tg || {})[k] = al[Math.floor(Math.random() * al.length)]; } }
     try { botStep(r, k); } catch (e) { console.error('bot', e); bt.fail++; bt.le = (e && e.message) || String(e); }
+    // กันบอทค้างเงียบ ๆ: ถึงตาบอท/ต้องให้บอทตอบ แต่สถานะไม่ขยับเลยหลายรอบ (ไม่มี error) → ใช้ระบบไถลไปต่อเดียวกับตอนติด error
+    try {
+      const resp = !['mull', 'pick', 'dice'].includes(g.phase) && ((g.ask && g.ask.who === k) || (g.pend && g.pend.who === k) || (!g.ask && !g.pend && g.turn === k));
+      const sig = [g.n, g.turn, g.phase, g.ask ? g.ask.text + '/' + g.ask.who : '', g.pend ? g.pend.k + '/' + g.pend.who : '', g.log.length, r.p[k].hand.length].join('|');
+      if (resp && sig === bt.sig) { bt.same = (bt.same || 0) + 1; if (bt.same >= 12 && !g.over) { bt.same = 0; bt.fail = Math.max(bt.fail, 10); bt.le = bt.le || 'ไม่มีความคืบหน้า (บอทนิ่ง)'; } } else { bt.sig = sig; bt.same = 0; }
+    } catch (e) { }
     if (bt.fail >= 10 && !g.over) {   // ติดขัด: ไม่ยอมแพ้ทันที — พยายามไถลไปต่อ (ตอบ/Pass/ข้าม Phase) ยอมแพ้เฉพาะเมื่อติดซ้ำหลายรอบจริงๆ
       bt.fail = 0; bt.esc = (bt.esc || 0) + 1;
       console.error('bot stuck', c, 'esc', bt.esc, 'last error:', bt.le);
@@ -12141,4 +12167,4 @@ function evAutoCanon() {
 try { const n = evAutoCanon(); if (n) console.log('[EVAUDIT] จับคู่ใบพิมพ์ซ้ำเพิ่มอัตโนมัติ ' + n + ' ใบ'); } catch (e) { console.log('[EVAUDIT] auto-CANON ไม่สำเร็จ:', e && e.message); }
 setTimeout(() => auditEventBoxesLog(!!process.env.AUDIT_EVENTBOX), 4000);
 
-if (process.env.BOT_TEST) Object.assign(module.exports, { act, P, k6SetDrunk, k6SetDive, k6Oxy, k6Post, endTurnFx, passTurn1, hasKw, k6Linked, k6RespOK, k6Resp, k6Scout3 });
+if (process.env.BOT_TEST) Object.assign(module.exports, { extraSk, act, P, k6SetDrunk, k6SetDive, k6Oxy, k6Post, endTurnFx, passTurn1, hasKw, k6Linked, k6RespOK, k6Resp, k6Scout3 });

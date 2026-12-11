@@ -2010,9 +2010,9 @@ const e=$('bt2');e.innerHTML=`<div class="bw"><div class="bs2">${L}<div class="v
 function vwTo(k){if(!S||!S.pl)return;AUTOVW=false;send({t:'vw',k});send({t:'tg',k})}
 var FOLLOW=(()=>{try{return localStorage.getItem('ffaFollow')!='0'}catch(e){return true}})();
 function vwBack(){const me=S&&S.pl&&S.pl[S.i];AUTOVW=false;if(me&&me.tgt>=0&&me.tgt!=S.i&&S.vs!=me.tgt)send({t:'vw',k:me.tgt})}
-function ffaFollow(){if(!FOLLOW||!S||!S.pl||S.spec||S.over)return;const me=S.pl[S.i];if(!me||me.out)return;const t=S.trn,key=S.tn+':'+t;if(t==null||!S.pl[t]||key==FKEY)return;FKEY=key;
+var FLIPSENT=false;function ffaFollow(){if(!FLIPSENT&&S&&S.pl&&!FOLLOW){FLIPSENT=true;send({t:'flip',on:0})}if(!FOLLOW||!S||!S.pl||S.spec||S.over)return;const me=S.pl[S.i];if(!me||me.out)return;const t=S.trn,key=S.tn+':'+t;if(t==null||!S.pl[t]||key==FKEY)return;FKEY=key;
  if(t!=S.i){if(!S.pl[t].out&&S.vs!=t){AUTOVW=true;send({t:'vw',k:t})}}else if(AUTOVW)vwBack()}
-function toggleFollow(){FOLLOW=!FOLLOW;try{localStorage.setItem('ffaFollow',FOLLOW?'1':'0')}catch(e){}FKEY='';if(!FOLLOW&&AUTOVW)vwBack();else ffaFollow();mpBar()}
+function toggleFollow(){FOLLOW=!FOLLOW;FLIPSENT=true;send({t:'flip',on:FOLLOW?1:0});try{localStorage.setItem('ffaFollow',FOLLOW?'1':'0')}catch(e){}FKEY='';if(!FOLLOW&&AUTOVW)vwBack();else ffaFollow();mpBar()}
 function spvTo(k,low){if(!S||!S.spec||!S.pl)return;if(low)send({t:'spv',a:k,b:S.pl[S.spa]&&S.spa!=k?S.spa:null});else send({t:'spv',b:k})}
 function mpBar(){let e=$('mpb');if(!S||!S.pl){if(e)e.remove();document.body.classList.remove('mpg');return}
  if(!e){e=document.createElement('div');e.id='mpb';document.body.appendChild(e)}
@@ -2131,6 +2131,7 @@ function hell(w){md.className='';const p=w?S.op:S.me;$('md').innerHTML=`<div cla
 function dkView(w){md.className='';const p=w?S.op:S.me,a=p.dk||[];$('md').innerHTML=`<div class="in"><button onclick="md.hidden=true">ปิด</button> มิติมืด (${a.length}) — การ์ดที่ถูกเนรเทศ<div class="r">${a.map(x=>cd(x,'hell',w)+(!w&&x.hab?`<button onclick="md.hidden=true;send({t:'use',u:${x.u}})">⚡ ใช้ความสามารถ</button>`:'')).join('')||'<p>ยังไม่มีการ์ด</p>'}</div></div>`;$('md').hidden=false}
 function bar(){bar0();if(S&&!S.spec&&!S.over&&S.phase!='dice'&&S.phase!='pick'&&(S.tr||S.pl)){const m=$('bar').firstChild;if(m){const x=document.createElement('button');x.textContent='🏳 ยอมแพ้';x.className='surb';x.onclick=surr;m.append(x)}}}
 function bar0(){const b=$('bar');b.innerHTML='<div class="bm"></div><div class="br2"></div>';const BM=b.children[0],BR=b.children[1];const A=(t,f,p)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;(p||BM).append(e);return e};
+if(S.flip){A('🔄 กำลังดูเทิร์นของ '+((S.pl&&S.pl[S.spa])?S.pl[S.spa].name:'ผู้เล่น')+' — กดเพื่อปิดโหมดนี้',()=>toggleFollow());return}
 if(S.spec){A('👁 กำลังรับชม — กดเพื่อออก',()=>location.reload());return}
 if(S.over){A('📊 ผลการแข่ง',()=>{endHide=false;endUI()});if(!S.tr)A(MYRM?'⏳ รออีกฝ่าย…':'เล่นซ้ำ',()=>{if(!MYRM){MYRM=1;send({t:'rm'});endUI()}});return A('กลับหน้าหลัก',()=>location.reload())}
 if(S.phase=='dice'||S.phase=='pick')return;
