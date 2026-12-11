@@ -13,11 +13,19 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.20.0';
+const VERSION = process.env.APP_VERSION || 'v1.21.0';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
-function opp(r, i) { if (r.p.length <= 2) return 1 - i; const t = r.g && r.g.tg && r.g.tg[i]; return t != null && t !== i && !r.p[t].out ? t : nextAlive(r, i); }   // 2 คน = 1 - i / 3+ คน = เป้าที่เลือก (g.tg[i]) หรือคนถัดไป
+/* ===== โหมดบอส KT (รอบ 1: เซิร์ฟเวอร์) — ผู้เล่น 2–4 คน (ที่นั่ง 0..n-1) ร่วมทีมสู้บอสบอท (ที่นั่งสุดท้าย) · ใช้เครื่องเกมหลายคนของอัดมั่ว
+   ทุกคนมีสนาม/LIFE/เด็คของตัวเอง · วนเทิร์น ผู้เล่น 1 → 2 → … → บอส · ผู้เล่นตีได้เฉพาะบอส · บอสสุ่มเป้าทุกเทิร์น · เพื่อนใช้ React ช่วยตอนบอสโจมตีได้ ===== */
+const BOSS_KEYS = ['KT01', 'KT02', 'KT03', 'KT04', 'KT05', 'KT06'];
+const BOSS_LIFE = { 2: 8, 3: 10, 4: 12 };   // LIFE ของบอส ตามจำนวนผู้เล่น (ผู้เล่นคนละ 5)
+const bossOn = r => !!(r && r.boss && r.boss.on);
+const bossSeatOf = r => r.p.length - 1;
+function bossInfo(r) { if (!r || !r.boss) return null; const k = r.boss.k; return { k, n: ST[k] ? ST[k].name : k, max: r.boss.max, on: r.boss.on ? 1 : 0, seat: r.boss.on ? r.p.length - 1 : -1, rw: (r.g && r.g.brw) || null }; }
+function bossLife(r) { const bd = preDeck(r.boss.k), n = BOSS_LIFE[r.p.length - 1] || 10, ids = bd.life.slice(); while (ids.length < n) ids.push(bd.life[ids.length % bd.life.length]); return shuf(ids.slice(0, n).map(id => ({ ...inst(id), up: 0 }))); }
+function opp(r, i) { if (bossOn(r)) { const b = r.p.length - 1; if (i !== b) return r.p[b].out ? nextAlive(r, i) : b; const t = r.g && r.g.tg && r.g.tg[i]; return t != null && t !== i && r.p[t] && !r.p[t].out ? t : nextAlive(r, i); } if (r.p.length <= 2) return 1 - i; const t = r.g && r.g.tg && r.g.tg[i]; return t != null && t !== i && !r.p[t].out ? t : nextAlive(r, i); }   // 2 คน = 1 - i / 3+ คน = เป้าที่เลือก (g.tg[i]) หรือคนถัดไป
 /* ===== DUO (ทีมละ 2 คน): ทีม = 1 ที่นั่งในเครื่องเกม (สนาม/LIFE/นรก/Zone ร่วมกัน) · สมาชิกแต่ละคนมี มือ + เด็ค แยกกัน · seat.cur = สมาชิกที่กำลังลงมือ (accessor hand/deck ชี้ไปที่คนนั้น) ===== */
 const DUO_LIFE_EACH = 4;   // LIFE ร่วมของทีม = 4 + 4 ใบ จากเด็คของสมาชิกแต่ละคน (รวม 8)
 function duoMem(name) { return { name, deck: null, life: [], hand: [], ws: null, pic: null, lv: 0, eq: {}, go: 0, m: false, dc: null, last: null }; }
@@ -70,10 +78,11 @@ function elim(r, i, msg) {   // ผู้เล่น i ตกรอบ: 2 ค�
   if (g.ask && g.ask.who === i) g.ask = null; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) g.pend = null;   // อัดมั่ว: ไม่ให้เกมค้างรอคนที่ตกรอบไปแล้ว
   try { [...p.av, ...p.co, ...p.mg].map(c => c.u).forEach(u => sendHell(r, u)); } catch (e) { }   // ตกรอบ: Avatar/Construct/Magic ลงสุสาน
   const alive = r.p.map((_, k) => k).filter(k => !r.p[k].out);
-  if (alive.length <= 1) { g.over = msg; g.win = alive.length ? alive[0] : i; if (alive.length) g.rank.push(alive[0]); g.place = g.rank.slice().reverse(); }   // g.place = อันดับ 1..N (คนแรกที่ตกรอบ = อันดับท้ายสุด)
+  const bsx = bossOn(r) ? r.p.length - 1 : -1, hax = alive.filter(k => k !== bsx);   // โหมดบอส: บอสหมด LIFE = ทีมชนะ / ผู้เล่นตกรอบหมดทุกคน = บอสชนะ
+  if (bsx >= 0 ? (r.p[bsx].out || !hax.length) : alive.length <= 1) { g.over = bsx >= 0 ? (r.p[bsx].out ? '🏆 ทีมปราบ ' + r.p[bsx].name.replace('👹 ', '') + ' สำเร็จ!' : r.p[bsx].name.replace('👹 ', '') + ' ชนะ — ผู้เล่นตกรอบครบทุกคน') : msg; g.win = bsx >= 0 ? (r.p[bsx].out ? (hax.length ? hax[0] : 0) : bsx) : (alive.length ? alive[0] : i); if (bsx >= 0) alive.forEach(k => g.rank.push(k)); else if (alive.length) g.rank.push(alive[0]); g.place = g.rank.slice().reverse(); }   // g.place = อันดับ 1..N (คนแรกที่ตกรอบ = อันดับท้ายสุด)
   else { log(r, p.name + ' ตกรอบ'); if (g.turn === i) { g.phase = 'x'; g.pend = null; g.ask = null; g.q = []; g.last = i; g.turn = nextAlive(r, i); g.n++; try { startTurn(r); } catch (e) { } } }
 }
-const noAtkTurn = r => r.p.length > 2 ? r.g.n < r.p.length - 1 : r.g.n === 0;   // เทิร์นที่ยังโจมตีไม่ได้: 2 คน = เทิร์นแรก / 3+ คน = รอบแรกของเกม เหลือแต่คนสุดท้ายที่โจมตีได้
+const noAtkTurn = r => bossOn(r) ? r.g.n < r.p.length : r.p.length > 2 ? r.g.n < r.p.length - 1 : r.g.n === 0;   // เทิร์นที่ยังโจมตีไม่ได้: 2 คน = เทิร์นแรก / 3+ คน = รอบแรกของเกม เหลือแต่คนสุดท้ายที่โจมตีได้
 const vsOf = (r, i) => { const t = r.g && r.g.vw && r.g.vw[i]; return r.p.length > 2 && t != null && t !== i && r.p[t] ? t : opp(r, i); };   // ที่นั่งที่ i เปิดดูอยู่ในกระดานบน
 const DC_MS_N = 90000;   // 3+ คน: รอผู้หลุด 1 นาทีครึ่ง
 function dcCheck(r) {   // 3+ คน: ถ้าผู้เล่นที่เหลือโหวตตัดสิทธิ์เกินครึ่ง ตัดคนที่หลุดทันที
@@ -916,6 +925,9 @@ function mailPrune(d) {
   const now = Date.now(); d.mail = (d.mail || []).filter(x => !(x.cl && now - (x.ct || x.t) > MAIL_KEEP));
   while (d.mail.length > MAIL_MAX) { let k = -1; for (let i = d.mail.length - 1; i >= 0; i--) if (d.mail[i].cl || !mailHas(d.mail[i])) { k = i; break; } if (k < 0) break; d.mail.splice(k, 1); }
 }
+// รางวัลปราบบอส KT: ทุกคนในทีมที่ชนะได้สุ่มการ์ดระดับ SEC ขึ้นไป 1 ใบ (ส่งเข้ากล่องจดหมาย ใช้ตารางสุ่มเดียวกับเควสต์) · เล่นได้หลายรอบต่อวัน ได้รางวัลทุกครั้งที่ชนะ (ไม่จำกัด)
+function bossReward(r, d) { const k = r.boss.k;
+  mailAdd(d, { from: 'บอส ' + k, title: '🏆 ปราบบอส ' + k + ' สำเร็จ!', body: 'ทีมของคุณชนะ ' + (ST[k] ? ST[k].name : k) + ' — กดรับเพื่อสุ่มการ์ดระดับ SEC ขึ้นไปฟรี 1 ใบ', art: 1 }); return 1; }
 function mailAdd(d, o) {
   const m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), from: String(o.from || 'ระบบ').slice(0, 40), title: String(o.title || 'จดหมาย').slice(0, 80), body: String(o.body || '').slice(0, 500),
     gems: Math.max(0, o.gems | 0), dust: Math.max(0, o.dust | 0), art: Math.max(0, o.art | 0),
@@ -975,10 +987,10 @@ async function pickDeck0(m, user, ban) {
   return mkDeck(m.text || '', m.rand, m.skip, ban);
 }
 const EV_END_BOT = 0.10, EV_END_PVP = 0.25;   // โอกาสได้กล่องอีเวนต์พิเศษ 1 ซอง หลังเล่นจบ: เล่นกับบอท 10% · เล่นกับเพื่อน (PvP) 25% — ปรับตรงนี้ที่เดียว
-async function settle(r) { const g = r.g; if (!g.over || g.paid || g.win == null) return; g.paid = 1; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
+async function settle(r) { const g = r.g; if (!g.over || g.paid || g.win == null) return; g.paid = 1; const WON = k => bossOn(r) ? ((g.win === r.p.length - 1) === (k === r.p.length - 1)) : k === g.win; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
   await qCh().catch(() => { });
-  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (k === g.win ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (k === g.win ? 750 : 250); const d = await dbGet(w.user); d.gems += gn; let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
- try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, k === g.win, !!r.bot, r.p[opp(r, k)].name); try { qGame(d, r, k, k === g.win); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: gn, pfx, box })); } }
+  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user); d.gems += gn; if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
+ try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: gn, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : undefined })); } }
 const wss = new WebSocketServer({ server: srv });
 const rooms = {}; let UID = 1, DRN = 0, BTN = 0, DCN = 0;
 const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1974,7 +1986,7 @@ function rjStatus(ws) {
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
   CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
-  return { tr: r.tour ? 1 : 0, i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
+  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = KD_HAND[c.id] ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(r.p.length > 2 ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
 const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู้ที่ตกรอบ: h.spK = ที่นั่งเพื่อนที่ตามดู, h.spA/h.spB = กระดานล่าง/บนที่เลือกเอง (ว่าง = ตามเทิร์น/เป้าโจมตีแบบเรียลไทม์)
   const g = r.g, n = r.p.length, ok = k => k != null && r.p[k]; let a = 0, b = null;
@@ -1988,7 +2000,7 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
 const bc = r => { (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
-  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, max: r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
+  if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && r.p.length > 2 && !r.g.over) ? sview(r, p) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 });
 const log = (r, s) => r.g.log.push(s);
 const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
@@ -2150,13 +2162,13 @@ function mpMsg(r, i, m) {   // คำสั่งหลายคนที่ใ�
   if (!['vw', 'tg', 'dcvote'].includes(m.t)) return false;
   const g = r.g, me = r.p[i]; if (g.over) return true;
   if (m.t === 'vw') { const t = +m.k; if (t !== i && r.p[t]) (g.vw = g.vw || {})[i] = t; }
-  else if (m.t === 'tg') { const t = +m.k; if (!me.out && t !== i && r.p[t] && !r.p[t].out) (g.tg = g.tg || {})[i] = t; }
+  else if (m.t === 'tg') { if (bossOn(r) && i !== r.p.length - 1) return true; const t = +m.k; if (!me.out && t !== i && r.p[t] && !r.p[t].out) (g.tg = g.tg || {})[i] = t; }
   else { const k = +m.k, q = r.p[k]; if (!q || !q.dc || k === i || q.out || me.out) E(''); ((g.dcv = g.dcv || {})[k] = g.dcv[k] || {})[me.name] = m.v === 'kick' ? 1 : 0; dcCheck(r); }
   return true;
 }
 function act(r, i, m) {
   CR = r; if (r.p.length > 2 && m && mpMsg(r, i, m)) return;
-  if (r.p.length > 2 && m && m.tp != null) { const t = +m.tp; if (t !== i && r.p[t] && !r.p[t].out) (r.g.tg = r.g.tg || {})[i] = t; }   // 3+ คน: ผู้เล่นเลือกเป้า (m.tp = ที่นั่งเป้าหมาย)
+  if (r.p.length > 2 && m && m.tp != null && !(bossOn(r) && i !== r.p.length - 1)) { const t = +m.tp; if (t !== i && r.p[t] && !r.p[t].out) (r.g.tg = r.g.tg || {})[i] = t; }   // 3+ คน: ผู้เล่นเลือกเป้า (m.tp = ที่นั่งเป้าหมาย)
   const g = r.g, me = r.p[i], op = r.p[opp(r, i)], mine = g.turn === i; g.inB = 0;
   if (g.over && m.t !== 'chat') E('เกมจบแล้ว');
   if (me.out && !['chat', 'vw', 'dcvote'].includes(m.t)) E('ตกรอบแล้ว');
@@ -2499,6 +2511,10 @@ function resolveAtk(r, p) {
   }
 }
 function passReact(r) { CR = r; const p = r.g.pend; if (p && docWin(r, p.who)) r.g.docPass = p.who;
+  if (p && bossOn(r) && p.k === 'atk' && !p.a2 && p.ai === r.p.length - 1 && !r.g.over) {   // โหมดบอส: บอสโจมตีเพื่อน → เพื่อนร่วมทีมที่ถือ React ใช้ช่วยได้ (วนถามทีละคน)
+    const seen = p.hs = p.hs || {}; seen[p.who] = 1; const w0 = p.w0 != null ? p.w0 : p.who;
+    for (let k = 0; k < r.p.length - 1; k++) { if (seen[k] || r.p[k].out) continue; seen[k] = 1;
+      const q = { ...p, who: k, hs: seen, w0 }; r.g.pend = q; let ok = false; try { ok = reactList(r, k).length > 0; } catch (e) { } if (ok) { open(r, q); return; } r.g.pend = p; } }
   if (p && r.p.length > 2 && p.k === 'ev' && p.ev && p.ev.k === 'summon' && p.ev.i != null && !p.a2 && !r.g.over) {   // อัดมั่ว: ผู้เล่นคนอื่นที่ถือ React (เช่น อุบัติเหตุ!!!) ก็ใช้ตอนมีการอัญเชิญได้ ไม่ใช่แค่คนที่ถูกเล็ง
     const seen = p.ffs = p.ffs || {}; seen[p.who] = 1;
     for (let d = 1; d < r.p.length; d++) { const k = (p.ev.i + d) % r.p.length; if (k === p.ev.i || seen[k] || r.p[k].out) continue; seen[k] = 1;
@@ -2508,7 +2524,7 @@ function passReact(r) { CR = r; const p = r.g.pend; if (p && docWin(r, p.who)) r
     const ok = r.p[p.ai].hand.some(c => c.id === 'BT06-053' && canReact(r, p.ai, c, 1));
     if (ok) { open(r, q); return; }
     r.g.pend = p; }
-  r.g.pend = null; if (p && p.k === 'atk') { resolveAtk(r, p); if (r.g.noReact && r.g.noReact.b5) r.g.noReact = null; } runQ(r); }
+  r.g.pend = null; if (p && p.k === 'atk') { resolveAtk(r, p.w0 != null ? { ...p, who: p.w0, w0: undefined } : p); if (r.g.noReact && r.g.noReact.b5) r.g.noReact = null; } runQ(r); }
 function beginDuo(r) {
   r.p.forEach(T => {
     duoEach(T, k => { const M = T.mem[k]; hookHand(M); hookDeck(M); draw({ g: {} }, T, 5); M.m = false; M.dc = null; });
@@ -2519,14 +2535,20 @@ function beginDuo(r) {
   r.g = { turn: t0, phase: 'mull', pend: null, ask: null, q: [], n: 0, used: [{}, {}], land: null, log: ['เริ่มเกมดูโอ้!'], over: null, dw: null };
   log(r, 'โหมดดูโอ้: ' + r.p[0].name + ' vs ' + r.p[1].name + ' · LIFE ทีมละ ' + r.p[0].life.length + ' · ทีมที่เริ่มก่อน ' + r.p[t0].name);
 }
+// เสกบอสเข้าที่นั่งสุดท้าย (เด็คสำเร็จรูป KT ตามที่เลือก · LIFE ตามจำนวนผู้เล่น)
+function bossSeatUp(r) {
+  if (r.boss.on) return; const k = r.boss.k, bd = preDeck(k);
+  const bp = { name: '👹 บอส ' + k, deck: shuf(bd.main.map(inst)), hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [], bot: 1, eq: {} };
+  r.p.push(bp); r.boss.on = 1; bp.life = bossLife(r);
+}
 function begin(r) {
   if (r.duo) return beginDuo(r);
   r.p.forEach(x => { hookHand(x); hookDeck(x); });
   r.p.forEach(x => { draw({ g: {} }, x, 5); x.t = (r.cfg.clock || 0) * 60000; x.rm = 0; x.dc = null; x.m = false; x.fd = 0; x.ban = null; x.out = 0; x.spA = x.spB = null; });
   r.g = { turn: 0, phase: 'dice', pend: null, ask: null, q: [], n: 0, used: [{}, {}], land: null, log: ['เริ่มเกม!'], over: null };
   if (r.p.length > 2) {   // อัดมั่ว 3+ คน: สุ่มคนเริ่ม วนตามเข็ม ข้ามการทอยเต๋า LIFE 5
-    const g = r.g; g.turn = Math.floor(Math.random() * r.p.length); g.phase = 'mull'; g.dw = null; g.used = r.p.map(() => ({})); g.tg = {}; g.vw = {}; g.dcv = {}; g.rank = [];
-    r.p.forEach(x => { if (x.life && x.life.length > 5) x.life = x.life.slice(0, 5); }); log(r, 'โหมดอัดมั่ว ' + r.p.length + ' คน เริ่มที่ ' + r.p[g.turn].name);
+    const g = r.g; g.turn = Math.floor(Math.random() * (bossOn(r) ? r.p.length - 1 : r.p.length)); g.phase = 'mull'; g.dw = null; g.used = r.p.map(() => ({})); g.tg = {}; g.vw = {}; g.dcv = {}; g.rank = [];
+    r.p.forEach(x => { if (x.life && x.life.length > 5 && !(bossOn(r) && x.bot)) x.life = x.life.slice(0, 5); }); log(r, bossOn(r) ? '👹 โหมดบอส ' + r.boss.k + ': ' + (r.p.length - 1) + ' คนรวมทีมสู้ ' + r.p[r.p.length - 1].name + ' (LIFE บอส ' + r.p[r.p.length - 1].life.length + ') เริ่มที่ ' + r.p[g.turn].name : 'โหมดอัดมั่ว ' + r.p.length + ' คน เริ่มที่ ' + r.p[g.turn].name);
   }
   /* TEMP debug: แสดงใน Log เกม ว่ากุ่ย/ฮอล/นาย อยู่ในเด็ค/มือกี่ใบ */
   r.p.forEach(x => { try { const t = c => ['กุ่ย', 'ฮอล', 'นาย'].includes(B[c.id].n); r.g.log.push('🔎 ตรวจเด็ค ' + x.name + ': เด็ค ' + x.deck.length + ' ใบ · กุ่ย/ฮอล/นาย ในเด็ค ' + x.deck.filter(t).length + ' · ในมือ ' + x.hand.filter(t).length); } catch (e) { } });
@@ -2534,7 +2556,7 @@ function begin(r) {
 async function rematch(r, i) {
   r.p[i].rm = 1; r.p.forEach(x => x.bot && (x.rm = 1)); if (!r.rmT) r.rmT = Date.now();
   if (r.p.every(x => x.rm)) {
-    for (const x of r.p) { const d = x.bot ? botDeck() : await pickDeck(x.last, x.name, r.cfg.ban, r); { const y = deckInsts(d); x.deck = y.deck; x.life = y.life; } x.hand = []; x.hell = []; x.av = []; x.mg = []; x.co = []; x.dk = []; x.lf = []; x.noCost = []; x.hg = 0; x.hgo = 0; x.ktMute = 0; }
+    for (const x of r.p) { const d = x.bot ? (bossOn(r) ? preDeck(r.boss.k) : botDeck()) : await pickDeck(x.last, x.name, r.cfg.ban, r); { const y = deckInsts(d); x.deck = y.deck; x.life = (x.bot && bossOn(r)) ? bossLife(r) : y.life; } x.hand = []; x.hell = []; x.av = []; x.mg = []; x.co = []; x.dk = []; x.lf = []; x.noCost = []; x.hg = 0; x.hgo = 0; x.ktMute = 0; }
     r.rmT = 0; if (r.bot) { r.bot.tn = -1; r.bot.fail = 0; } begin(r);
   } else { const o = r.p[opp(r, i)].ws; o && o.readyState === 1 && o.send(JSON.stringify({ t: 'rmq' })); }
   bc(r);
@@ -3298,6 +3320,17 @@ wss.on('connection', ws => {
         r.p[0].ws = ws; { const ud = await dbGet(ws.user); r.p[0].eq = (ud && ud.eq) || {}; r.p[0].sv = ud && ud.decks ? Object.values(ud.decks).filter(x => x && x.main && x.main.length >= 30).map(x => x.main.slice()) : null; r.p[0].pic = (ud && ud.pic) || null; r.p[0].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; }
         bc(r); return;
       }
+      if (m.t === 'boss') {   // สร้างห้องบอส KT: m.boss = KT01..KT06, m.max = 2..4 (คนอื่นเข้าด้วยรหัสห้องผ่าน join เดิม)
+        if (rjRoom(ws.user)) E('มีเกมค้างอยู่ กดกลับเข้าเกมก่อน');
+        const bk = String(m.boss || '').toUpperCase(); if (!BOSS_KEYS.includes(bk) || !ST[bk]) E('ไม่พบบอสนี้');
+        if (KTOFF.bot) E('แอดมินปิดการ์ด KT ในโหมดเล่นกับบอทอยู่ — โหมดบอส KT ใช้ไม่ได้ตอนนี้');
+        const mx = Math.min(4, Math.max(2, (m.max | 0) || 4));
+        Object.keys(rooms).filter(c => rooms[c].boss && !rooms[c].g && rooms[c].p[0] && rooms[c].p[0].name === ws.user).forEach(c => dropRoom(c));
+        const code = 'BS' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        r = rooms[code] = { p: [{ name: ws.user, deck: null, hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [] }], g: null, code, exp: Date.now() + 6e5, cfg: { clock: 0, react: 0, ban: true, kt: false }, bot: { lv: 3, tried: new Set(), at: 0, fail: 0, tn: -1, w: null, arm: null }, boss: { k: bk, max: mx, on: 0 } };
+        i = 0; r.p[0].ws = ws; { const ud = await dbGet(ws.user); r.p[0].eq = (ud && ud.eq) || {}; r.p[0].pic = (ud && ud.pic) || null; r.p[0].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; }
+        bc(r); return;
+      }
       if (m.t === 'join') {
         const code = String(m.room || '').toUpperCase().slice(0, 8), name = ws.user;
         if (!code) E('ใส่รหัสห้อง');
@@ -3312,10 +3345,10 @@ wss.on('connection', ws => {
         }
         if (!r) { if (!m.create) E('ไม่พบห้อง'); r = rooms[code] = { p: [], g: null, code, exp: Date.now() + 18e4, cfg: { clock: [5,10,20].includes(+m.clock) ? +m.clock : 0, react: [10,20,30].includes(+m.react) ? +m.react : 0, ban: String(m.ban) !== '0' } }; }
         i = r.p.findIndex(p => p.name === name);
-        if (i < 0) { if (r.p.length >= (r.tour && r.tour.allow ? r.tour.allow.length : 2)) E('ห้องเต็ม'); i = r.p.length; r.p.push({ name, deck: null, hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [] }); }
+        if (i < 0) { if (r.boss && r.boss.on) E('ห้องนี้เริ่มสู้บอสไปแล้ว'); if (r.p.length >= (r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2)) E('ห้องเต็ม'); i = r.p.length; r.p.push({ name, deck: null, hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [] }); }
         if (r.tour && r.tour.bot && !r.p.some(x => x.bot)) await wkSeatBot(r);
         if (r.tour && r.tour.rnd && !r.p[i].deck) await rndAssign(r, i, ws);   // สุ่มเด็คสาธารณะให้เองตอนเข้าห้อง
-        r.p[i].ws = ws; delete LOST[name]; { const ud = await dbGet(name); r.p[i].eq = (ud && ud.eq) || {}; r.p[i].pic = (ud && ud.pic) || null; r.p[i].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; } if (r.p.length === 2) r.exp = 0; if (r.p[i].dc) { r.p[i].dc = null; if (r.g) log(r, '✔ ' + name + ' กลับมา'); } bc(r);
+        r.p[i].ws = ws; delete LOST[name]; { const ud = await dbGet(name); r.p[i].eq = (ud && ud.eq) || {}; r.p[i].pic = (ud && ud.pic) || null; r.p[i].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; } if (r.boss) r.exp = Date.now() + 6e5; else if (r.p.length === 2) r.exp = 0; if (r.p[i].dc) { r.p[i].dc = null; if (r.g) log(r, '✔ ' + name + ' กลับมา'); } bc(r);
       } else if (m.t === 'deck') {
         if (!r || r.g) E('ตั้งเด็คไม่ได้'); if (r.tour && r.tour.rnd) E('โหมดสุ่มเด็ค: ระบบสุ่มเด็คให้แล้ว เปลี่ยนเองไม่ได้');
         const d = await pickDeck(m, ws.user, r.cfg.ban, r), p = r.duo ? r.p[i].mem[mi] : r.p[i];
@@ -3326,13 +3359,17 @@ wss.on('connection', ws => {
         if (m.clock != null) r.cfg.clock = [5, 10, 20].includes(+m.clock) ? +m.clock : 0;
         if (m.react != null) r.cfg.react = [10, 20, 30].includes(+m.react) ? +m.react : 0;
         if (m.ban != null) { const nb = String(m.ban) !== '0'; if (nb !== r.cfg.ban) r.p.forEach(x => { if (!x.bot) x.deck = null; }); r.cfg.ban = nb; }
-        if (m.kt != null) { const nk = String(m.kt) !== '0'; if (nk !== (r.cfg.kt !== false)) r.p.forEach(x => { if (!x.bot) x.deck = null; }); r.cfg.kt = nk; }
+        if (m.kt != null && !r.boss) { const nk = String(m.kt) !== '0'; if (nk !== (r.cfg.kt !== false)) r.p.forEach(x => { if (!x.bot) x.deck = null; }); r.cfg.kt = nk; }
         bc(r);
       } else if (m.t === 'start' && r && r.duo) {
         if (r.g) E('เริ่มเกมไปแล้ว'); const M = r.p[i].mem[mi]; if (!M.deck) E('เลือกเด็คก่อน');
         M.go = 1; const all = r.p.flatMap(T => T.mem);
         if (all.every(x => x.deck && x.go && x.ws && x.ws.readyState === 1)) { all.forEach(x => { x.go = 0; }); begin(r); }
         bc(r);
+      } else if (m.t === 'start' && r && r.boss) {   // โหมดบอส: เจ้าห้องกดเริ่ม (2–4 คน เลือกเด็คครบ ออนไลน์ครบ) → เสกบอสนั่งที่ท้ายสุด แล้วเริ่มเกม
+        if (r.g) E('เริ่มเกมไปแล้ว'); if (i !== 0) E('เฉพาะเจ้าห้องเริ่มเกมได้');
+        if (r.p.length < 2 || !r.p.every(x => x.deck && x.ws && x.ws.readyState === 1)) E('ต้องมีผู้เล่น 2–4 คน เลือกเด็คครบ และออนไลน์อยู่ทุกคน');
+        bossSeatUp(r); r.exp = 0; begin(r); bc(r);
       } else if (m.t === 'start' && r && r.tour) {
         const need = r.tour.allow.length; if (r.g) E('เริ่มเกมไปแล้ว'); if (r.p.length < need || !r.p[i].deck) E('เลือกเด็คก่อน');
         r.p[i].go = 1; if (r.p.length === need && r.p.every(x => x.deck && x.go)) { r.p.forEach(x => x.go = 0); begin(r); }
@@ -7317,10 +7354,10 @@ function botTick() {
   const now = Date.now();
   for (const c in rooms) {
     const r = rooms[c], g = r.g; if (!r.bot || !g || g.over || g.evw) continue;
-    const bt = r.bot, k = botIdx(r), hu = r.p[opp(r, k)];
+    const bt = r.bot, k = botIdx(r), hu = bossOn(r) ? (r.p.find((q, z) => z !== k && !q.out && q.ws && q.ws.readyState === 1 && !q.dc) || r.p[opp(r, k)]) : r.p[opp(r, k)];
     if (!hu.ws || hu.ws.readyState !== 1 || hu.dc || now < bt.at) continue;
     bt.at = now + (bt.lv >= 3 ? 500 : 800) + Math.random() * 500;
-    CR = r; if (bt.tn !== g.n) { bt.tn = g.n; bt.tried = new Set(); bt.played = []; }
+    CR = r; if (bt.tn !== g.n) { bt.tn = g.n; bt.tried = new Set(); bt.played = []; if (bossOn(r) && g.turn === k) { const al = r.p.map((q, z) => z).filter(z => z !== k && !r.p[z].out); if (al.length) (g.tg = g.tg || {})[k] = al[Math.floor(Math.random() * al.length)]; } }
     try { botStep(r, k); } catch (e) { console.error('bot', e); bt.fail++; bt.le = (e && e.message) || String(e); }
     if (bt.fail >= 10 && !g.over) {   // ติดขัด: ไม่ยอมแพ้ทันที — พยายามไถลไปต่อ (ตอบ/Pass/ข้าม Phase) ยอมแพ้เฉพาะเมื่อติดซ้ำหลายรอบจริงๆ
       bt.fail = 0; bt.esc = (bt.esc || 0) + 1;
@@ -10694,7 +10731,7 @@ function chReactTune(r, p, id, go) {
   const wr = chWr(x, 6); if (go && wr < .4) return false; if (!go && wr >= .65 && x.g >= 12) return true; return go;
 }
 async function chLearn(r) {
-  const g = r.g; if (!g || g.win == null || (g.n | 0) < 4 || !r.snap) return;
+  const g = r.g; if (!g || g.win == null || (g.n | 0) < 4 || !r.snap || r.boss) return;
   if (g.surr || /ยอมแพ้/.test(String(g.over || ''))) return;   // ใครกดยอมแพ้ (คนหรือบอท) = ไม่นับเกมนั้นในการเรียนรู้ทุกอย่าง
   if (g.botStuck || (r.bot && g.over && g.win !== r.p.findIndex(p => p.bot) && /ยอมแพ้/.test(String(g.over)) && String(g.over).startsWith(r.p.find(p => p.bot).name))) return;   // บอทยอมแพ้เอง (ค้าง/บัค) = ไม่ใช่ผลแพ้ชนะจริง ไม่เอาไปสอนบอท
   const w = g.win, hs = g.hs || [{}, {}], info = r.snap.map(chDeckInfo);
