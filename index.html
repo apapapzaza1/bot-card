@@ -1201,7 +1201,7 @@ if(m.t=='lbd'){LBD=m;if(!md.hidden&&md.dataset.pg=='lb')lbPg(1,1)}if(m.t=='evbox
 if(m.t=='fprof')fpPage(m);if(m.t=='fst'){FST=m.l;const e=$('frl');e&&(e.innerHTML=frHtml())}if(m.t=='inv'&&!inRoomNow())showInv(m.from,m.room);if(m.t=='specend'){alert('การแข่งจบแล้ว');location.reload()}
 if(m.t=='rj'){if(RJ){RJ.until=Date.now()+m.left;RJ.exp=0;RJ.room=m.room;RJ.op=m.op;rjShow()}else if(m.room!=cur){RJ={until:Date.now()+m.left,room:m.room,op:m.op};rjShow()}}
 if(m.t=='lost'){if(!(S&&S.over&&!$('game').hidden))lostUI(m)}
-if(m.t=='wk'){if(m.rnd)WKR=m;else WKS=m;if(m.note)toast(m.note);wkSub();wkRender();return}if(m.t=='lobby'){if(m.code)cur=m.code;$('lobby').hidden=true;$('md').hidden=true;$('md').dataset.pg='';$('room').hidden=false;RM=m;RMX=m.exp?Date.now()+m.exp:0;roomUI();if(INV){send({t:'finv',name:INV,room:cur});INV=null;toast('ส่งคำเชิญแล้ว')}}
+if(m.t=='wk'){if(m.rnd)WKR=m;else WKS=m;if(m.note)toast(m.note);wkSub();wkRender();return}if(m.t=='lobby'){if(m.code)cur=m.code;if(S){S=null;endUI();['game','end'].forEach(k=>$(k).hidden=true);document.body.classList.remove('ing')}$('lobby').hidden=true;$('md').hidden=true;$('md').dataset.pg='';$('room').hidden=false;RM=m;RMX=m.exp?Date.now()+m.exp:0;roomUI();if(INV){send({t:'finv',name:INV,room:cur});INV=null;toast('ส่งคำเชิญแล้ว')}}
 if(m.t=='s'){RJ=null;$('rj').hidden=true;S=m.s;sgClose();sel=mode=atk=null;pay=[];supl=[];$('lobby').hidden=true;$('room').hidden=true;$('md').hidden=true;$('game').hidden=false;document.body.classList.add('ing');render()}}}
 var AUTOVW=false,FKEY='';let SENT=0;const send=m=>{if(ws&&ws.readyState==1){if(WKRND&&m&&typeof m.t=='string'&&m.t.slice(0,2)=='wk')m.rnd=1;if(typeof S!='undefined'&&S&&S.pl&&m&&m.tp==null&&!/^(vw|tg|dcvote)$/.test(m.t))m.tp=(AUTOVW&&S.pl[S.i]&&S.pl[S.i].tgt>=0?S.pl[S.i].tgt:S.vs);SENT++;ws.send(JSON.stringify(m));return 1}};
 function go(){if(!rm.value)return alert('ใส่รหัสห้อง');music();wake();cur=rm.value;send({t:'join',room:rm.value})}
@@ -2196,8 +2196,9 @@ function sgClose(){const e=$('sgw');if(e){e.hidden=true;e.innerHTML=''}}
 function sgShow(u,cb){const L=S.me.av.filter(x=>x.u!=u&&!x.tired&&(!x.tk||x.sg)&&(/สามัคคี/.test(info(x).e||'')||x.sg));if(!L.length){cb([]);return}
 let pk=[];const e=$('sgw'),a=find(u),ap=a?sgP(a.x):0;
 const dr=()=>{const sum=L.filter(x=>pk.includes(x.u)).reduce((t,x)=>t+sgP(x),0);
-e.innerHTML=`<div class="sgb"><h4>🤝 สามัคคี</h4><div class="sgt">${a?esc(info(a.x).n):''} Power ${ap}${pk.length?' + '+sum+' = <b>'+(ap+sum)+'</b>':''}<br><small>แตะการ์ดที่จะให้เสริมพลัง (ตัวที่ช่วยจะนอน)</small></div><div class="sgr">${L.map(x=>`<div class="sgi${pk.includes(x.u)?' on':''}" data-sg="${x.u}">${cd(x,'av',0)}<span>${pk.includes(x.u)?'✔ ':''}+${sgP(x)}</span></div>`).join('')}</div><div class="sgk"><button class="yes">ยืนยัน (${pk.length})</button><button class="no">ข้าม</button></div></div>`;
+e.innerHTML=`<div class="sgb"><h4>🤝 สามัคคี</h4><div class="sgt">${a?esc(info(a.x).n):''} Power ${ap}${pk.length?' + '+sum+' = <b>'+(ap+sum)+'</b>':''}<br><small>แตะการ์ดที่จะให้เสริมพลัง (ตัวที่ช่วยจะนอน)</small></div><div class="sgr">${L.map(x=>`<div class="sgi${pk.includes(x.u)?' on':''}" data-sg="${x.u}">${cd(x,'av',0)}<span>${pk.includes(x.u)?'✔ ':''}+${sgP(x)}</span></div>`).join('')}</div><div class="sgk"><button class="yes">ยืนยัน (${pk.length})</button><button class="no">ข้าม</button><button class="no sgx">ยกเลิกตี</button></div></div>`;
 e.querySelector('.yes').onclick=()=>{supl=pk.slice();sgClose();cb(pk.slice())};e.querySelector('.no').onclick=()=>{supl=[];sgClose();cb([])};
+e.querySelector('.sgx').onclick=()=>{supl=[];atk=null;mode=null;sgClose();render()};
 e.querySelectorAll('[data-sg]').forEach(n=>n.onclick=ev=>{ev.stopPropagation();const q=+n.dataset.sg;pk.includes(q)?pk.splice(pk.indexOf(q),1):pk.push(q);dr()})};
 dr();e.hidden=false}
 let lastSc=-1;
