@@ -6174,7 +6174,7 @@ bt6Bs = function (r) {   // เริ่ม Battle Phase: กัณหา POWER 
 const _e94 = bt7End;
 bt7End = function (r, i) {   // เข้า End Phase ของเรา
   _e94(r, i); r.p[i].av.forEach(a => { if (a.id === 'BT09-009' && !noFx(r, a) && linked9(r, a)) {   // สไปรท์ (End Phase): เลือก 1 อย่าง — เปลี่ยนเป็นสภาพตื่น หรือ POWER +2 จนถึง Draw Phase ถัดไป
-    const pow = () => { (a.hd = a.hd || []).push({ v: 2, until: r.g.n + 1 }); vfx(a.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '🐶 สไปรท์: End Phase — POWER +2 จนถึง Draw Phase ถัดไป'); };
+    const pow = () => { (a.hd = a.hd || []).push({ v: 2, until: r.g.n + 2 }); vfx(a.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '🐶 สไปรท์: End Phase — POWER +2 จนถึง Draw Phase ถัดไป'); };
     r.g.q.push(() => { const f = find(r, a.u); if (!f || f.z !== 'av' || noFx(r, a)) return;
       if (!a.tired || soupLk(r, a)) { if (a.tired) log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' ยังตื่นไม่ได้ — สไปรท์จึงเลือกตื่นไม่ได้'); return pow(); }   // ตื่นอยู่แล้ว / ตื่นไม่ได้ → ไม่มีอะไรให้เลือก ได้ POWER +2 เลย
       ask(r, f.i, { text: 'สไปรท์ (End Phase): เลือก 1 อย่าง', choices: ['☀ เปลี่ยนเป็นสภาพตื่น', '💪 POWER +2 จนถึง Draw Phase ถัดไป'], cb: k => { const q = find(r, a.u); if (!q || q.z !== 'av') return;
