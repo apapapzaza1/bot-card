@@ -405,6 +405,11 @@ console.log('art files:', Object.keys(ART_FILES).length, '| ระดับ CBR:
 const srv = http.createServer((q, r) => {
   if (q.url.split('?')[0] === '/health') { r.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); return r.end('ok'); }   // ใช้ให้บริการ ping (เช่น UptimeRobot) ยิงกันเซิร์ฟเวอร์หลับ
   { const u0 = q.url.split('?')[0];
+    if (u0.startsWith('/av/')) {   // รูปโปรไฟล์ที่ผู้เล่นอัปโหลดเอง (เก็บใน d.av เป็น data URL) — ?v= เปลี่ยนทุกครั้งที่อัปรูปใหม่ จึงแคชยาวได้
+      let nm = ''; try { nm = decodeURIComponent(u0.slice(4)); } catch (e) { }
+      dbGet(nm).then(d => { const mt = d && typeof d.av === 'string' && /^data:image\/(webp|jpeg|png);base64,/.exec(d.av); if (!mt) { r.writeHead(404); return r.end(); }
+        r.writeHead(200, { 'Content-Type': 'image/' + mt[1], 'Cache-Control': /[?&]v=/.test(q.url) ? 'public, max-age=31536000, immutable' : 'public, max-age=300' }); r.end(Buffer.from(d.av.slice(mt[0].length), 'base64')); }).catch(() => { r.writeHead(500); r.end(); });
+      return; }
     if (u0 === '/changelog.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' }); return r.end(JSON.stringify(CHOV ? { v: CHOV.v, log: CHOV.log } : { v: VERSION, log: CHANGELOG })); }
     if (u0 === '/version.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' }); return r.end(JSON.stringify({ v: CHOV ? CHOV.v : VERSION, t: Math.round(Math.max(BUILD_AT(), CHOV ? CHOV.t : 0)) })); }
     if (u0 === '/boxinfo.json') { const o = {}; for (const [n, v] of Object.entries(BOXSRC)) { let live = null; try { live = fs.statSync(path.join(fs.existsSync(path.join(BOXDIR, n)) ? BOXDIR : IMG, n)).size; } catch (e) { } o[n] = { ...v, live }; } r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-store' }); return r.end(JSON.stringify(o, null, 1)); }   // ไว้เช็กว่าเซิร์ฟเวอร์ถือรูปกล่องไฟล์ไหนอยู่
@@ -451,7 +456,7 @@ function mig(d) {
   if (d.sides) for (const k of Object.keys(d.sides)) { const x = d.sides[k]; if (!x || typeof x !== 'object') { delete d.sides[k]; continue; }
     x.side = toArr(x.side).map(String).map(kk => { const [i, r] = kk.split('|'); return i + '|' + fixR(i, r); }).filter(kk => CI.has(kk.split('|')[0]));
     if (x.so) { const [i, r] = String(x.so).split('|'); x.so = CI.has(i) ? i + '|' + fixR(i, r) : null; } else x.so = null; }
-  if (typeof d.pic === 'string' && d.pic.includes('|')) { const [i, r] = d.pic.split('|'); d.pic = i + '|' + fixR(i, r); }
+  if (typeof d.pic === 'string' && d.pic.includes('|') && !d.pic.startsWith('up|')) { const [i, r, ...rest] = d.pic.split('|'); d.pic = [i, fixR(i, r), ...rest].join('|'); }
   return d;
 }
 const dbGet = async n => { if (!SB) return mig(mem[n]); const a = await (await fetch(`${SB}/rest/v1/users?name=eq.${encodeURIComponent(n)}&select=d`, { headers: H })).json(); return mig(a[0] && a[0].d); };
@@ -2971,9 +2976,19 @@ wss.on('connection', ws => {
         } finally { ws.pfBusy = 0; }
         return;
       }
-      if (m.t === 'setpic') {   // เปลี่ยนรูปโปรไฟล์ (ต้องมีการ์ดใบนั้นจริง) ; k = 'id|rarity' หรือ '' = ไม่ใช้รูป
-        const d = await dbGet(ws.user), k = String(m.k || ''); if (k) { const id = k.split('|')[0]; if (!B[id] || !((d.cards || {})[k] > 0)) E('คุณไม่มีการ์ดใบนี้'); }
-        d.pic = k || null; await dbPut(ws.user, d); Object.values(rooms).forEach(q => q.p.forEach(p => { if (p.mem) p.mem.forEach(x => { if (x.name === ws.user) x.pic = d.pic; }); else if (p.name === ws.user) p.pic = d.pic; }));
+      if (m.t === 'setpic' || m.t === 'setavatar') {   // เปลี่ยนรูปโปรไฟล์ / ปรับตำแหน่งรูป / อัปโหลดรูปจากเครื่อง
+        const d = await dbGet(ws.user), num = (x, lo, hi, df) => { x = parseFloat(x); return isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x * 10) / 10)) : df; };
+        if (m.t === 'setavatar') {   // รูปจากเครื่อง: ฝั่งผู้เล่นย่อ/บีบเป็น webp (ยาวสุด 512px) มาแล้ว · เก็บไว้ที่ d.av
+          const img = String(m.img || ''); if (!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(img) || img.length > 140000) E('รูปไม่ถูกต้องหรือใหญ่เกินไป');
+          d.av = img; d.avv = Date.now(); d.avasp = num(m.asp, 0.2, 5, 1);
+          d.pic = ['up', encodeURIComponent(ws.user), d.avv, d.avasp, num(m.x, 0, 100, 50), num(m.y, 0, 100, 50), num(m.z, 100, 400, 100)].join('|');
+        } else {
+          const a = String(m.k || '').slice(0, 200).split('|');
+          if (!a[0]) d.pic = null;
+          else if (a[0] === 'up') { if (!d.av || !d.avv) E('ยังไม่มีรูปที่อัปโหลด'); d.pic = ['up', encodeURIComponent(ws.user), d.avv, d.avasp || 1, num(a[4], 0, 100, 50), num(a[5], 0, 100, 50), num(a[6], 100, 400, 100)].join('|'); }
+          else { const k = a[0] + '|' + a[1]; if (!B[a[0]] || !((d.cards || {})[k] > 0)) E('คุณไม่มีการ์ดใบนี้'); d.pic = a.length >= 5 ? [k, num(a[2], 0, 100, 50), num(a[3], 0, 100, 24), num(a[4], 100, 500, 230)].join('|') : k; }
+        }
+        await dbPut(ws.user, d); Object.values(rooms).forEach(q => q.p.forEach(p => { if (p.mem) p.mem.forEach(x => { if (x.name === ws.user) x.pic = d.pic; }); else if (p.name === ws.user) p.pic = d.pic; }));
         ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: 'เปลี่ยนรูปโปรไฟล์แล้ว' })); return;
       }
       if (m.t === 'fstat') { ws.fr = new Set(((await dbGet(ws.user)).fr) || []); pushFst(ws, true); return; }
