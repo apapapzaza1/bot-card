@@ -2,7 +2,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const CARDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'cards.json'), 'utf8'));
 const B = {}; CARDS.forEach(c => B[c.id] = c);
-const FORCE_ONLY1 = ['SD09-004', 'KT05-003', 'KT05-004', 'KT05-007'];   // การ์ดที่บังคับให้เป็น Only #1: พาลี (SD09-004)
+const FORCE_ONLY1 = ['SD09-004', 'KT05-003', 'KT05-004', 'KT05-007', 'BT09-071'];   // การ์ดที่บังคับให้เป็น Only #1: พาลี (SD09-004)
 FORCE_ONLY1.forEach(id => { if (B[id]) B[id].o = 'Only #1'; });
 const ONE_SLOT = ['BT11-056'];   // กรณีพิเศษ: การ์ด Only #1 ที่ใส่ได้หลายใบ แต่ทุกใบรวมกันนับเป็น Only #1 ของเด็ค 1 ใบ (พระไตรปิฎก ×3 = Only #1 ของเด็ค)
 const FORCE_LIM = { 'BT11-056': 3, 'KT05-003': 3, 'KT05-004': 3, 'KT05-007': 3, 'KT05-001': 8, 'KT05-010': 8 };   // จำนวนสูงสุดต่อเด็ค ที่บังคับ: พระไตรปิฎก (BT11-056) ใส่ได้ 3 ใบ แม้ข้อมูลการ์ดเป็น Only #1
@@ -1923,7 +1923,7 @@ const normBan = o => {
 const BAN_FILE = path.join(__dirname, 'banlist.json');
 let BAN = normBan(JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')));
 (async () => { try { const c = await dbGet('sys:changelog'); if (c && Array.isArray(c.log) && c.v) { CHOV = c; console.log('changelog: โหลดรายการอัปเดตที่แอดมินแก้', c.v); } } catch (e) { } })();
-(async () => { try { const e = await dbGet('sys:cardedit'); if (e && e.m) { CEDIT = e.m; Object.keys(CEDIT).forEach(id => B[id] && Object.assign(B[id], CEDIT[id])); Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; }); console.log('cardedit: โหลดการแก้การ์ดจากแอดมิน', Object.keys(CEDIT).length); } } catch (e) { } })();
+(async () => { try { const e = await dbGet('sys:cardedit'); if (e && e.m) { CEDIT = e.m; Object.keys(CEDIT).forEach(id => B[id] && Object.assign(B[id], CEDIT[id])); FORCE_ONLY1.forEach(id => { if (B[id]) B[id].o = 'Only #1'; }); Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; }); console.log('cardedit: โหลดการแก้การ์ดจากแอดมิน', Object.keys(CEDIT).length); } } catch (e) { } })();
 (async () => { try { const s = await dbGet('sys:banlist'); if (s && Array.isArray(s.ban)) { BAN = normBan(s); console.log('banlist: โหลดจากฐานข้อมูล (แอดมินแก้ไว้)', BAN.asof); } } catch (e) { console.log('banlist load error', e); } })();
 const pushBan = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ban', ban: BAN })); });
 // ===== สวิตช์เปิด/ปิด KT (แอดมิน) — ปิด = ใช้เด็ค/การ์ด KT ไม่ได้ในทุกโหมด (บอท · เพื่อน · Event · สุ่มเด็ค) =====
