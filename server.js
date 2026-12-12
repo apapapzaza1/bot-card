@@ -1327,6 +1327,7 @@ const hasRishi = (r, i) => r.p[i].av.some(a => a.id === 'BT05-011' && !noFx(r, a
 function reactOK(r, i, c, def) { if (def && def.react === 'bp5') { const p = r.g.pend; return !!(p && p.who === i && p.k === 'atk' && r.g.atkN && r.g.atkN.n === r.g.n && r.g.atkN.c === 1 && !(r.g.noReact && r.g.noReact.who === i)); } if (reactOK0(r, i, c, def)) return true;   // BT05-011 ฤๅษี: เพิ่มเงื่อนไข React ฤษี
   const p = r.g.pend; return !!(p && p.who === i && c.s === 'ฤษี' && hasRishi(r, i) && r.g.turn !== i && !(r.g.noReact && r.g.noReact.who === i) && (p.k === 'atk' || (p.ev && (p.ev.k === 'use' || p.ev.k === 'cast')))); }
 function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) return false; if (r.g.noReact && r.g.noReact.who === i) return false;
+  if (p.a2 && ['atkav', 'tako', 'atkTank', 'atkPeople', 'atkAv'].includes(def.react)) return false;   // หน้าต่าง React ฝั่งผู้โจมตี: เงื่อนไข "ถูกโจมตี" ใช้ไม่ได้
   if (def.react === 'summon') return !!(p.ev && p.ev.k === 'summon');
   if (def.react === 'cast') return !!(p.ev && p.ev.k === 'cast');
   if (def.react === 'use') return !!(p.ev && p.ev.k === 'use');
@@ -2468,7 +2469,7 @@ const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'at
   if (!noSh && !p.sd && !r.g.ask) shieldList(r, p).forEach(u => L.push(u));   // โล่มนุษย์ ใช้ได้ในช่วงตอบโต้
   return L; };
 const docWin = (r, w) => { const g = r.g, p = g.pend; if (!p || p.who !== w || (p.k === 'atk' && p.tk !== 'av') || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w) || r.p[w].bot || !r.p[w].av.length) return null; return r.p[w].hand.find(isDoc) || null; };   // หมอมาแล้วววว ในช่วงตอบโต้
-let reactList = (r, w, noSh) => (r.g.pend && r.g.pend.a2 && r.g.pend.who === w) ? ((r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React ? [] : r.p[w].hand.filter(c => c.id === 'BT06-053' && canReact(r, w, c, 1)).map(c => c.u)) : (((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []));
+let reactList = (r, w, noSh) => (r.g.pend && r.g.pend.a2 && r.g.pend.who === w) ? ((r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)) : (((!r.g.pend || (r.g.noReact && r.g.noReact.who === w) || r.g.used[w].React) ? [] : r.p[w].hand.filter(c => canReact(r, w, c, 1)).map(c => c.u)).concat(atkRespList(r, w, noSh), docWin(r, w) ? [docWin(r, w).u] : []));
 const hasReact = (r, w) => duoAny(r.p[w], () => reactList(r, w).length > 0);
 const open = (r, p) => { if (r.g.over) return; p.until = Date.now() + (r.cfg.react || 15) * 1000; r.g.pend = p; };
 const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
@@ -2584,7 +2585,7 @@ function passReact(r) { CR = r; const p = r.g.pend; if (p && docWin(r, p.who)) r
       const q = { ...p, who: k, ffs: seen }; r.g.pend = q; let ok = false; try { ok = reactList(r, k).length > 0; } catch (e) { } if (ok) { open(r, q); return; } r.g.pend = p; } }
   if (p && p.k === 'atk' && !p.a2 && p.tk === 'av' && !p.cancel && !r.g.over && r.p[p.ai] && !r.p[p.ai].bot && !(r.g.noReact && r.g.noReact.who === p.ai) && !(r.g.used[p.ai] && r.g.used[p.ai].React)) {   // พลังแฝง (BT06-053): ฝั่งโจมตีมีหน้าต่าง React ของตัวเองหลังฝั่งรับผ่านแล้ว (เฉพาะเมื่อมีการ์ดที่ใช้ได้จริง)
     const q = { ...p, who: p.ai, a2: 1, sd: 1 }; r.g.pend = q;
-    const ok = r.p[p.ai].hand.some(c => c.id === 'BT06-053' && canReact(r, p.ai, c, 1));
+    const ok = r.p[p.ai].hand.some(c => canReact(r, p.ai, c, 1));
     if (ok) { open(r, q); return; }
     r.g.pend = p; }
   r.g.pend = null; if (p && p.k === 'atk') { resolveAtk(r, p.w0 != null ? { ...p, who: p.w0, w0: undefined } : p); if (r.g.noReact && r.g.noReact.b5) r.g.noReact = null; } runQ(r); }
@@ -4472,7 +4473,7 @@ Object.assign(MG, {
   'BT04-051': { react: 1, cond: r => mods(r, 0).length > 0 && mods(r, 1).length > 0,   // ลดราคาล้นตลาด
     steps: [{ key: 'a', text: 'เลือก Modification Magic ของเรา 1 ใบ ส่งลงนรก', opts: (r, i) => mods(r, i) }, { key: 'b', text: 'เลือก Modification Magic ของฝ่ายตรงข้าม 1 ใบ ส่งลงนรก', opts: (r, i) => mods(r, opp(r, i)) }],
     run: (r, i, cx) => { destroyAny(r, cx.pick.a[0]); destroyAny(r, cx.pick.b[0]); log(r, '🏷 ลดราคาล้นตลาด: Modification ฝ่ายละ 1 ใบ ลงนรก'); } },
-  'BT04-052': { react: 'atkav', steps: [{ key: 't', text: 'เลือก Avatar ที่กำลังต่อสู้ 1 ใบ (สลับ Cost↔POWER จนจบการต่อสู้)', opts: (r, i, cx) => [cx.pend.u, cx.pend.tg].filter(u => { const f = find(r, u); return f && f.z === 'av'; }) }],   // กลับหลังหัน !!!
+  'BT04-052': { react: 'fightAv', steps: [{ key: 't', text: 'เลือก Avatar ที่กำลังต่อสู้ 1 ใบ (สลับ Cost↔POWER จนจบการต่อสู้)', opts: (r, i, cx) => [cx.pend.u, cx.pend.tg].filter(u => { const f = find(r, u); return f && f.z === 'av'; }) }],   // กลับหลังหัน !!!
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (t) { t.c.sw = 1; vfx(t.c.u, 'aura', 'กลับหลังหัน!', '#f97316'); log(r, '🔄 กลับหลังหัน: ' + nmOf(t.c) + ' สลับ Cost↔POWER'); } } },
   'BT04-055': { mod: 1 },   // ดาบพิฆาตสวรรค์: Cost +2 (costNow) / ถ้า Cost ≥ 6 POWER +1 (mod04)
   'BT04-056': { mod: 1, tgf: x => (nmOf(x).includes('ทหาร') || nmOf(x).includes('รด.')) && symOf(x) === 'คน' },   // ปืนเล็กยาว: POWER +3 (ใน P)
@@ -8063,8 +8064,9 @@ Object.assign(MG, {
       ask(r, o, { text: 'สิงสู่เพื่อสู่สม: เลือก Avatar ของตนเอง 1 ใบ — ฝ่ายตรงข้ามจะสวมใส่การ์ดนี้และยึดการควบคุม', opts: L, cb: us => { const t = find(r, us[0]), k = me.hell.indexOf(card); if (!t || t.z !== 'av' || k < 0) return;
         me.hell.splice(k, 1); card.at = t.c.u; me.mg.push(card); t.c.cc45 = card.u; const ok = stealCard(r, i, t.c.u); vfx(t.c.u, 'aura', '👻 สิงสู่!', '#a855f7'); vfx(t.c.u, 'beam', '', '#a855f7');
         log(r, '👻 สิงสู่เพื่อสู่สม: ' + nmOf(t.c) + ' ถูกสวมใส่' + (ok ? ' และเปลี่ยนการควบคุมมาอยู่ฝั่ง ' + me.name : ' (เปลี่ยนการควบคุมไม่ได้)')); } }); } },
-  'CC02-046': { react: 'atkav', steps: [{ key: 't', text: 'กาจอก: เลือก Avatar ของเราที่กำลังต่อสู้อยู่ 1 ใบ', opts: (r, i, cx) => [cx.pend && cx.pend.tk === 'av' && cx.pend.tg].filter(u => u && find(r, u) && find(r, u).z === 'av' && find(r, u).i === i) }],
-    run: (r, i, cx) => { const p = cx.pend, f = p && find(r, p.u); if (!f || f.z !== 'av') return log(r, 'กาจอก: ไม่พบ Avatar ที่ต่อสู้ด้วย');
+  'CC02-046': { react: 'fightAv', steps: [{ key: 't', text: 'กาจอก: เลือก Avatar ของเราที่กำลังต่อสู้อยู่ 1 ใบ', opts: (r, i, cx) => cx.pend ? [cx.pend.u, cx.pend.tg].filter(u => { const f = u != null && find(r, u); return f && f.z === 'av' && f.i === i; }) : [] }],
+    run: (r, i, cx) => { const p = cx.pend, mine = find(r, cx.pick.t[0]); if (!p || !mine || mine.z !== 'av') return log(r, 'กาจอก: ไม่พบ Avatar ของเราที่ต่อสู้');
+      const ou = [p.u, p.tg].find(u => u != null && u !== mine.c.u), f = ou != null && find(r, ou); if (!f || f.z !== 'av' || f.i === i) return log(r, 'กาจอก: ไม่พบ Avatar อีกฝ่ายที่ต่อสู้ด้วย');
       if (f.c.tired) { vfx(f.c.u, 'ring', 'กาจอก: ไม่อยู่ในสภาพตื่น', '#64748b'); return log(r, '🦅 กาจอก: ' + nmOf(f.c) + ' อยู่ในสภาพนอน — ไม่ทำลาย'); }
       vfx(f.c.u, 'slash', '🦅 กาจอก!', '#ef4444'); log(r, '🦅 กาจอก: ' + nmOf(f.c) + ' ที่ต่อสู้อยู่ในสภาพตื่น — ทำลาย'); destroyAv(r, f.c.u); } },
   'CC02-047': { react: 'atk', cond: (r, i) => { const p = r.g.pend; return !!(p && p.k === 'atk' && p.tg === 'life' && r.g.bd && r.g.bd[i] === r.g.n); },
