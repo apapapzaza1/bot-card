@@ -1217,9 +1217,9 @@ function primalSave(r, f0, retry) {
   } });
   return true;
 }
-const sendHell = (r, u) => { const f0 = find(r, u); if (f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกส่งลงนรกจาก Magic'); if (f0 && f0.z === 'hand') (r.g.dh9 = r.g.dh9 || {})[f0.i] = r.g.n; if (f0 && f0.z === 'hand' && f0.c.id === 'BT12-019' && b12D19(r, f0)) return; if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => sendHell(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { sendHell(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n && !r.g.inB) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (f0 && f0.z === 'av' && f0.c.mgImm >= r.g.n && !r.g.inB && r.g.turn !== f0.i) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic'); if (primalSave(r, f0, () => sendHell(r, u))) return; const f = take(r, u); f.c.tired = false; if (!f.c.tk) r.p[f.i].hell.push(f.c); };
+const sendHell = (r, u) => { const f0 = find(r, u); if (f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกส่งลงนรกจาก Magic'); if (f0 && f0.z === 'hand') (r.g.dh9 = r.g.dh9 || {})[f0.i] = r.g.n; if (f0 && f0.z === 'hand' && f0.c.id === 'BT12-019' && b12D19(r, f0)) return; if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => sendHell(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { sendHell(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n && !r.g.inB) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (f0 && f0.z === 'av' && f0.c.mgImm >= r.g.n && !r.g.inB && r.g.turn !== f0.i) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic'); if (docSave(r, u, () => sendHell(r, u))) return; if (primalSave(r, f0, () => sendHell(r, u))) return; const f = take(r, u); f.c.tired = false; if (!f.c.tk) r.p[f.i].hell.push(f.c); };
 const destroyAv = (r, u) => { const f = find(r, u); if (f && f.z === 'av') kill(r, f.i, u); };
-const bounce = (r, u) => { const f0 = find(r, u); if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => bounce(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { bounce(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (primalSave(r, f0, () => bounce(r, u))) return; const f = take(r, u); fx({ k: 'bounce', u }); if (!f.c.tk) { f.c.pw = 0; f.c.tp = 0; f.c.bp = 0; f.c.tired = false; r.p[f.i].hand.push(f.c); } };
+const bounce = (r, u) => { const f0 = find(r, u); if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => bounce(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { bounce(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (docSave(r, u, () => bounce(r, u))) return; if (primalSave(r, f0, () => bounce(r, u))) return; const f = take(r, u); fx({ k: 'bounce', u }); if (!f.c.tk) { f.c.pw = 0; f.c.tp = 0; f.c.bp = 0; f.c.tired = false; r.p[f.i].hand.push(f.c); } };
 function summonFree(r, i, c) {
   const p = r.p[i]; if (!canPlaceAv(r, i, c)) { log(r, 'Avatar เต็ม อัญเชิญไม่ได้'); return false; }
   const k = p.hell.findIndex(h => h.u === c.u); if (k < 0) return false; p.hell.splice(k, 1);
@@ -2051,6 +2051,22 @@ const take = (r, u) => { const f = find(r, u); if (!f) E('ไม่พบกา�
  delete f.c.at; delete f.c.cx; delete f.c.jt; delete f.c.fh; if (f.z === 'hand') delete f.c.stl; if (f.z === 'av' && f.c.id === 'BT05-054A') { f.c.id = 'BT05-054'; delete f.c.kd; } return f; };
 let DRNO = 0;
 const isDoc = c => !!c && !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n.trim() === 'หมอมาแล้วววว';
+// หมอมาแล้วววว: กัน Avatar ถูกย้ายออกจากสนาม (นรก/มือ/Deck/เนรเทศ) โดยฝ่ายตรงข้าม 1 ครั้ง — การทำลายจัดการใน kill()
+// เฉพาะฝ่ายตรงข้าม เพื่อไม่ให้ใช้กันการส่ง Avatar ตัวเองเป็น Cost ; force = รู้แน่ว่าเป็นผลของฝ่ายตรงข้าม
+function docSave(r, u, redo, force) {
+  const f = find(r, u); if (!f || f.z !== 'av' || DRNO === u) return false;
+  if (!force && r.g.turn === f.i && !(MGX > 0 && MGWHO !== f.i)) return false;
+  const saved = () => { vfx(u, 'aura', '🩺 ไม่ถูกย้าย', '#ef4444'); log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f.c) + ' ไม่ออกจากสนาม'); };
+  if (r.g.docNext === f.i || f.c.docW) { if (f.c.docW) delete f.c.docW; else r.g.docNext = null; saved(); return true; }
+  const can = !(r.g.used && r.g.used[f.i] && r.g.used[f.i].React) && !(r.g.noReact && r.g.noReact.who === f.i) && r.g.docPass !== f.i, dc = can && r.p[f.i].hand.find(isDoc);
+  if (!dc) return false;
+  const go = () => { DRNO = u; try { redo(); } finally { DRNO = 0; } };
+  if (r.g.ask) { r.g.q.push(() => { const x = find(r, u); if (x && x.z === 'av' && !docSave(r, u, redo, 1)) go(); }); return true; }
+  ask(r, f.i, { text: 'หมอมาแล้วววว: ' + nmOf(f.c) + ' จะออกจากสนาม — เลือกการ์ดเพื่อใช้ React หรือกด Pass', opts: [dc.u], n: 1, min: 1, cancel: true, rx: { why: nmOf(f.c) + ' จะออกจากสนาม' }, onCancel: go,
+    cb: () => { const h = fromZone(r, f.i, 'hand', dc.u); if (!h) return go(); r.p[f.i].hell.push(h); r.g.used[f.i].React = 1; ev(r, h.kd || h.id, h.ar);
+      kdReactGate(r, f.i, B[h.id], canc => canc ? go() : saved()); } });
+  return true;
+}
 const kill = (r, i, u, ns) => {
   if (k6Izu(r)) ns = 1;   // ใต้ทะเลอิซุ: ไม่มีอะไรกันการทำลายได้
   const f0 = find(r, u), nf0 = !!(f0 && f0.z === 'av' && noFx(r, f0.c));
@@ -2463,8 +2479,8 @@ function resolveAtk(r, p) {
   if (p.tk === 'av') { const d0 = op.av.find(x => x.u === p.tg); if (d0 && d0.id === 'SD03-002') { mill(r, opp(r, p.ai), 2, d0); addTp(d0, 1); log(r, '✨ พ่อจีจ้า POWER +1'); } }
   if (p.tk === 'av') { const d1 = op.av.find(x => x.u === p.tg); if (d1 && d1.id === 'SD05-001') { const n = tiredCnt(r); addTp(d1, n); log(r, '✨ คุณจิระ POWER +' + n); } }
   if (p.tk === 'av') { const d1 = op.av.find(x => x.u === p.tg), t41 = x => isTank(x) && (x.wr || []).some(w => w.id === 'BT05-041');
-    if (d1 && t41(a) && (symOf(d1) === 'ต่างชาติ' || also9(d1, 'ต่างชาติ'))) { vfx(d1.u, 'burst', 'ใต้ Deck!', '#22c55e'); log(r, '🪖 จ่ายุทธ Tank Ranger: ' + nmOf(d1) + ' ถูกนำเข้าใต้ Deck'); const w = take(r, d1.u); op.deck.unshift(w.c); return; }
-    if (d1 && t41(d1) && (symOf(a) === 'ต่างชาติ' || also9(a, 'ต่างชาติ'))) { vfx(a.u, 'burst', 'ใต้ Deck!', '#22c55e'); log(r, '🪖 จ่ายุทธ Tank Ranger: ' + nmOf(a) + ' ถูกนำเข้าใต้ Deck'); const w = take(r, a.u); me.deck.unshift(w.c); return; } }   // BT05-041
+    if (d1 && t41(a) && (symOf(d1) === 'ต่างชาติ' || also9(d1, 'ต่างชาติ'))) { vfx(d1.u, 'burst', 'ใต้ Deck!', '#22c55e'); log(r, '🪖 จ่ายุทธ Tank Ranger: ' + nmOf(d1) + ' ถูกนำเข้าใต้ Deck'); const mv = () => { const w = take(r, d1.u); op.deck.unshift(w.c); }; if (!docSave(r, d1.u, mv)) mv(); return; }
+    if (d1 && t41(d1) && (symOf(a) === 'ต่างชาติ' || also9(a, 'ต่างชาติ'))) { vfx(a.u, 'burst', 'ใต้ Deck!', '#22c55e'); log(r, '🪖 จ่ายุทธ Tank Ranger: ' + nmOf(a) + ' ถูกนำเข้าใต้ Deck'); const mv = () => { const w = take(r, a.u); me.deck.unshift(w.c); }; if (!docSave(r, a.u, mv, 1)) mv(); return; } }   // BT05-041
   if (a.id === 'BT05-021' && p.tk === 'av' && !noFx(r, a)) { const d0 = op.av.find(x => x.u === p.tg); if (d0 && symOf(d0) === 'นรก') { vfx(d0.u, 'burst', 'นรกสเลเยอร์!', '#38bdf8'); fx({ k: 'say', id: a.id, t: 'ทำลายเป้าหมาย' }); log(r, '⚔ นีโม่ นรกสเลเยอร์: ทำลาย ' + nmOf(d0) + ' (Avatar {นรก} ที่เป็นเป้า)'); destroyAv(r, d0.u); return; } }   // BT05-021
   if (r.g.over) return;
   r.g.inB = 1;
@@ -3703,7 +3719,7 @@ Object.assign(MG, {
   'BT03-045': { steps: [{ key: 't', text: 'เลือก Avatar {สัตว์} 1 ใบ POWER +6 (ถูกทำลายตอน End Phase)', opts: (r, i) => allAvT(r, i).filter(u => symOf(find(r, u).c) === 'สัตว์') }],
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (t) { addPw(t.c, 6); t.c.endDie = 1; vfx(t.c.u, 'aura', 'POWER +6', '#f97316'); log(r, '🍖 ซุปเปอร์สแน็ค: ' + nmOf(t.c) + ' POWER +6 (ตายตอน End Phase)'); } } },
   'BT03-046': { run: (r, i) => { const back = (w, cb) => { const L = r.p[w].av.map(a => a.u); if (!L.length) return cb();
-      ask(r, w, { text: 'จมน้ำ: เลือก Avatar ของเรา 1 ใบ กลับเข้าใต้ Deck', opts: L, cb: us => { const f = take(r, us[0]); fx({ k: 'bounce', u: us[0] }); if (!f.c.tk) { f.c.pw = 0; f.c.tp = 0; f.c.bp = 0; r.p[f.i].deck.unshift(f.c); } log(r, '🌊 จมน้ำ: ' + nmOf(f.c) + ' กลับใต้ Deck'); cb(); } }); };
+      ask(r, w, { text: 'จมน้ำ: เลือก Avatar ของเรา 1 ใบ กลับเข้าใต้ Deck', opts: L, cb: us => { const mv = () => { const f = take(r, us[0]); fx({ k: 'bounce', u: us[0] }); if (!f.c.tk) { f.c.pw = 0; f.c.tp = 0; f.c.bp = 0; r.p[f.i].deck.unshift(f.c); } log(r, '🌊 จมน้ำ: ' + nmOf(f.c) + ' กลับใต้ Deck'); }; if (!docSave(r, us[0], mv, 1)) mv(); cb(); } }); };
     back(i, () => back(opp(r, i), () => { })); } },
   'BT03-047': { react: 'summon', run: (r, i, cx) => { const t = find(r, cx.ev.u); if (t && t.z === 'av') { t.c.tired = true; vfx(t.c.u, 'aura', 'ยังไม่พร้อม', '#94a3b8'); log(r, '😴 ไม่เจ้ายังไม่พร้อม: ' + nmOf(t.c) + ' เปลี่ยนเป็นสภาพนอน'); } } },
   'BT03-048': { steps: [{ key: 'c', text: 'เลือกการ์ดบนมือ 1 ใบ นำกลับเข้า Deck แล้วสับ', opts: handOpts },
@@ -3804,6 +3820,7 @@ const costOf = x => x.tk ? 0 : (B[x.id].c || 0);
 function exileAv(r, u) {
   const f = find(r, u); if (!f || f.z !== 'av') return;
   if (f.c.hero === r.g.n && !r.g.inB) return log(r, '🛡 ' + nmOf(f.c) + ' ไม่รับผลความสามารถ');
+  if (docSave(r, u, () => exileAv(r, u))) return;
   if (primalSave(r, f, () => exileAv(r, u))) return;
   fx({ k: 'exile', u, id: f.c.tk ? null : (f.c.kd || f.c.id), ar: f.c.tk ? null : f.c.ar, nm: f.c.tk ? f.c.tk.n : null });
   take(r, u); if (!f.c.tk) r.p[f.i].dk.push(f.c);
@@ -4741,7 +4758,7 @@ Object.assign(MG, {
       const fin = field => { if (field && summonAny(r, i, c.u, 'deck')) { vfx(c.u, 'burst', 'อัญเชิญ', '#38bdf8'); r.g.q.unshift(() => fxSummon(r, i, c)); } else { p.deck.splice(p.deck.indexOf(c), 1); p.hand.push(c); } restBottom(r, i, seen); };
       if (B[c.id].c <= 2 && canPlaceAv(r, i, c)) ask(r, i, { yn: true, text: 'Cost ≤ 2: อัญเชิญ ' + B[c.id].n + ' ลง Avatar Zone แทนการขึ้นมือไหม?', cb: y => fin(y) }); else fin(false); } }); } },
   'BT05-051': { steps: [{ key: 't', text: 'เลือก Avatar ที่อยู่ในสภาพนอน 1 ใบ นำกลับเข้า Deck', opts: (r, i) => allAvT(r, i).filter(u => { const f = find(r, u); return f && f.c.tired; }) }],
-    run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (!t) return; const o = r.p[t.i], w = take(r, t.c.u); if (!w.c.tk) { o.deck.push(w.c); shuf(o.deck); draw(r, o, 1); vfx(w.c.u, 'burst', 'ไปนอนใน Deck', '#a855f7'); log(r, '😴 ง่วงมากก็ไปนอน: ' + nmOf(w.c) + ' กลับเข้า Deck — ' + o.name + ' จั่ว 1'); } } },
+    run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (!t) return; const mv = () => { const o = r.p[t.i], w = take(r, t.c.u); if (!w.c.tk) { o.deck.push(w.c); shuf(o.deck); draw(r, o, 1); vfx(w.c.u, 'burst', 'ไปนอนใน Deck', '#a855f7'); log(r, '😴 ง่วงมากก็ไปนอน: ' + nmOf(w.c) + ' กลับเข้า Deck — ' + o.name + ' จั่ว 1'); } }; if (!docSave(r, t.c.u, mv)) mv(); } },
   'BT05-052': { steps: [{ key: 'd', pay: 1, text: 'ทิ้งการ์ดจากมือ 1 ใบ', opts: (r, i, cx) => r.p[i].hand.filter(c => !cx || !cx.card || c.u !== cx.card.u).map(c => c.u) }],
     run: (r, i) => { const p = r.p[i]; if (!p.deck.length) return; const c = p.deck[Math.floor(Math.random() * p.deck.length)]; vfx(c.u, 'aura', '👻 Jump Scare', '#a855f7');
       if (isAv(c) && B[c.id].c <= 5) { if (summonAny(r, i, c.u, 'deck')) { vfx(c.u, 'burst', 'อัญเชิญ', '#a855f7'); r.g.q.unshift(() => fxSummon(r, i, c)); log(r, '👻 Jump Scare: สุ่มได้ ' + B[c.id].n + ' อัญเชิญลงสนาม'); } }
@@ -5220,7 +5237,7 @@ Object.assign(MG, {
   'BT07-048': { cond: (r, i) => r.p[i].av.some(isPolice), steps: [{ key: 'h', text: 'แสดง Avatar "ตำรวจ" บนมือ 1 ใบ ให้ฝ่ายตรงข้ามดู', opts: (r, i) => r.p[i].hand.filter(c => isAv(c) && B[c.id].n.includes('ตำรวจ')).map(c => c.u) },
       { key: 't', text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ นำไปไว้บนสุดของ Deck เจ้าของ', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a, 1)).map(a => a.u) }],
     run: (r, i, cx) => { const h = r.p[i].hand.find(c => c.u === cx.pick.h[0]); if (h) { fx({ k: 'scout', i, ids: [h.kd || h.id], ars: [h.ar] }); log(r, '🔎 ' + r.p[i].name + ' แสดง ' + B[h.id].n); }
-      const t = find(r, cx.pick.t[0]); if (!t || t.z !== 'av') return; const f = take(r, t.c.u); vfx(t.c.u, 'aura', '👮 หยุด!! → บนสุดของ Deck', '#38bdf8'); if (!f.c.tk) { Object.assign(f.c, { pw: 0, tp: 0, bp: 0, tired: false }); r.p[f.i].deck.push(f.c); } log(r, '👮 หยุด!! นี่ตำรวจ: ' + nmOf(f.c) + ' ไปไว้บนสุดของ Deck เจ้าของ'); } },
+      const t = find(r, cx.pick.t[0]); if (!t || t.z !== 'av') return; const mv = () => { const f = take(r, t.c.u); vfx(t.c.u, 'aura', '👮 หยุด!! → บนสุดของ Deck', '#38bdf8'); if (!f.c.tk) { Object.assign(f.c, { pw: 0, tp: 0, bp: 0, tired: false }); r.p[f.i].deck.push(f.c); } log(r, '👮 หยุด!! นี่ตำรวจ: ' + nmOf(f.c) + ' ไปไว้บนสุดของ Deck เจ้าของ'); }; if (!docSave(r, t.c.u, mv)) mv(); } },
   'BT07-050': { run: (r, i) => { const p = r.p[i], L = p.deck.filter(c => isAv(c) && B[c.id].n.includes('ทหารหิมะ')).map(c => c.u);
     const fin = () => { shuf(p.deck); if (p.hell.filter(h => isAv(h) && B[h.id].n.includes('หิมะ')).length >= 10) { draw(r, p, 1); log(r, '❄ ราคาชาติที่คุณขาย: นรกมี Avatar "หิมะ" ≥ 10 ใบ จั่ว 1 ใบ'); } };
     if (!L.length) { log(r, 'ราคาชาติที่คุณขาย: ไม่มี "ทหารหิมะ" ใน Deck'); return fin(); }
@@ -9655,7 +9672,7 @@ Object.assign(MG, {
     steps: [{ key: 's', text: 'กรุงเทพ-ดวงจันทร์: เลือก "เครื่องบิน Super Air" บน Avatar Zone เรา เพื่อทำลาย', opts: (r, i) => r.p[i].av.filter(a => cc3Is(a, 'เครื่องบิน Super Air')).map(a => a.u) },
       { key: 't', text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ วางไว้บนสุดของ Deck ฝ่ายตรงข้าม', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a, 1)).map(a => a.u) }],
     run: (r, i, cx) => { const p = r.p[i]; vfx(cx.pick.s[0], 'burst', '💥 ทำลาย', '#22c55e'); destroyAv(r, cx.pick.s[0]);
-      const t = find(r, cx.pick.t[0]); if (t && t.z === 'av') { const c = t.c; vfx(c.u, 'burst', '🚀 ขึ้นดวงจันทร์', '#22c55e'); take(r, c.u); if (!c.tk) { Object.assign(c, { pw: 0, tp: 0, bp: 0, tired: false }); r.p[t.i].deck.push(c); } log(r, '🚀 กรุงเทพ-ดวงจันทร์: ' + nmOf(c) + ' ไปอยู่บนสุดของ Deck ' + r.p[t.i].name); }
+      const t = find(r, cx.pick.t[0]); if (t && t.z === 'av') { const c = t.c, mv = () => { vfx(c.u, 'burst', '🚀 ขึ้นดวงจันทร์', '#22c55e'); take(r, c.u); if (!c.tk) { Object.assign(c, { pw: 0, tp: 0, bp: 0, tired: false }); r.p[t.i].deck.push(c); } log(r, '🚀 กรุงเทพ-ดวงจันทร์: ' + nmOf(c) + ' ไปอยู่บนสุดของ Deck ' + r.p[t.i].name); }; if (!docSave(r, c.u, mv)) mv(); }
       r.g.q.push(() => { const L = p.hand.filter(h => cc3Av(h) && cc3Inc(h, 'Super Air') && canPlaceAv(r, i, h)).map(h => h.u); if (!L.length) return;
         ask(r, i, { text: 'กรุงเทพ-ดวงจันทร์: อัญเชิญ Avatar "Super Air" จากมือ 1 ใบ (ยกเลิก = ไม่อัญเชิญ)', opts: L, cancel: true, cb: us => { const h = p.hand.find(z => z.u === us[0]); h && cc3Sum(r, i, h, 'hand', cx.card, 'Super Air', '#22c55e'); } }); }); } },
   'CC03-045': { react: 'mill', cond: (r, i) => r.p[opp(r, i)].hell.some(h => !h.tk && !h.h40),
