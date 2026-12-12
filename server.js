@@ -12215,12 +12215,13 @@ const RK_PRIZE = [
   { gems: 200000, dust: 50000, c: { PR: 1, USEC: 5, SEC: 10 } },
   { gems: 150000, dust: 25000, c: { USEC: 5, SEC: 10 } },
   { gems: 100000, dust: 10000, c: { SEC: 10 } }];
-function rkCards() {   // สุ่มการ์ดประจำซีซั่น (ไม่ซ้ำใบในระดับเดียวกัน)
+function rkCards(old) {   // การ์ดประจำซีซั่น: สุ่มเฉพาะใบที่มีไฟล์รูปของระดับนั้นจริง · ใบเดิมที่มีรูปคงไว้ เติม/เปลี่ยนเฉพาะใบที่ไม่มีรูป
   const out = {};
   for (const [r, n] of Object.entries(RK_PRIZE[0].c)) {
-    const pool = CARDS.filter(c => (c.v || []).includes(r) || (ART_BYID[c.id] && ART_BYID[c.id].has(r))).map(c => c.id);
-    out[r] = []; const left = [...pool];
-    while (pool.length && out[r].length < n) { if (!left.length) left.push(...pool); out[r].push(left.splice(Math.floor(Math.random() * left.length), 1)[0]); }
+    const pool = CARDS.filter(c => ART_BYID[c.id] && ART_BYID[c.id].has(r)).map(c => c.id);
+    out[r] = ((old && old[r]) || []).filter(id => pool.includes(id)).slice(0, n);
+    let left = pool.filter(id => !out[r].includes(id));
+    while (pool.length && out[r].length < n) { if (!left.length) left = [...pool]; out[r].push(left.splice(Math.floor(Math.random() * left.length), 1)[0]); }
   }
   return out;
 }
@@ -12232,7 +12233,7 @@ async function rkLoad() {
     d = { season: rkMonth(), pl: {}, cards: rkCards(), due: ((d && d.due) || []).concat(top.map((x, k) => ({ name: x.name, k, cards: old }))), last: d ? { season: d.season, top: top.map(x => x.name) } : null };
     await dbPut('sys:rank', d);
   }
-  if (!d.cards) { d.cards = rkCards(); await dbPut('sys:rank', d); }
+  { const c = rkCards(d.cards); if (JSON.stringify(c) !== JSON.stringify(d.cards)) { d.cards = c; await dbPut('sys:rank', d); } }
   while (d.due && d.due.length) {   // แจกทีละคน บันทึกหลังแจก (ถ้าล้มกลางทาง รอบหน้าแจกต่อ)
     const q = d.due[0], u = await dbGet(q.name), P = RK_PRIZE[q.k];
     if (u) {
