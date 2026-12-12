@@ -370,7 +370,12 @@ CARDS.forEach(patchGem);
 
 const MT={'.json':'application/json','.html':'text/html;charset=utf-8','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg'};
 const IMG = path.join(require('os').tmpdir(), 'bot-img');
-const ART_VER = Date.now().toString(36);   // เปลี่ยนทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต/deploy → ไคลเอนต์ต่อท้าย ?v= กันเบราว์เซอร์ค้างรูปการ์ดเก่า
+const ART_VER = (() => { try { return require('crypto').createHash('md5').update(fs.readdirSync(__dirname).filter(n => /^imgs.*\.zip$/i.test(n)).sort().map(n => n + ':' + fs.statSync(path.join(__dirname, n)).size).join('|')).digest('hex').slice(0, 8); } catch (e) { return Date.now().toString(36); } })();   // เปลี่ยนเฉพาะตอนไฟล์ imgs*.zip เปลี่ยน (ไม่เปลี่ยนทุก deploy แล้ว) → เบราว์เซอร์จำรูปได้ยาว
+const CDN_LIST = String(process.env.CDN_URL || '').split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);   // ใส่ได้ 1 ลิงก์ หรือหลายลิงก์คั่นด้วย , (เรียงตามชุดที่ 1,2,3,...)
+const cdnH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };   // ต้องเหมือนใน index.html และ make-cdn.js
+const cdnBase = n => CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ใส่ลิงก์ Cloudflare Pages ใน Environment (เช่น https://bot-cards.pages.dev) ถ้าเว้นว่าง = ส่งรูปจากเซิร์ฟเวอร์นี้เหมือนเดิม
+console.log('CDN_URL:', CDN_LIST.length ? CDN_LIST.join(' , ') : '(ไม่ได้ตั้ง — ส่งรูปจากเซิร์ฟเวอร์เอง)', '| ART_VER:', ART_VER);
+const HTML_CACHE = {};   // index.html ที่แทนค่า __CDN__ / __ARTV__ แล้ว (เก็บตามเวลาแก้ไฟล์)   // เปลี่ยนทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต/deploy → ไคลเอนต์ต่อท้าย ?v= กันเบราว์เซอร์ค้างรูปการ์ดเก่า
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
 const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปกล่องจาก imgs_boxes.zip แยกโฟลเดอร์ ไม่ให้ไฟล์อื่นทับ
 (function unzipImgs() {
@@ -413,7 +418,12 @@ const srv = http.createServer((q, r) => {
   const isBox = BOX_RE.test(f); if (isBox) { if (fs.existsSync(path.join(BOXDIR, f))) dir = BOXDIR; else if (fs.existsSync(path.join(IMG, f))) dir = IMG; }   // รูปกล่องจาก zip มาก่อนไฟล์เก่าที่ค้างในโฟลเดอร์ราก
   if (!fs.existsSync(path.join(dir, f)) && fs.existsSync(path.join(IMG, f))) dir = IMG;
   if (!MT[path.extname(f)] || f === 'package.json' || !fs.existsSync(path.join(dir, f))) { f = 'index.html'; dir = __dirname; }
-  r.writeHead(200, (path.extname(f) === '.webp' || path.extname(f) === '.png') ? { 'Content-Type': MT[path.extname(f)], 'Cache-Control': isBox ? 'no-cache' : 'public, max-age=86400' } : { 'Content-Type': MT[path.extname(f)], 'Cache-Control': 'no-cache' });   // html/json โหลดตัวล่าสุดเสมอ (กันหน้าเก่าค้างแคช)
+  if (f === 'index.html' && dir === __dirname) {   // แทนที่ __CDN__ (ที่อยู่รูป) และ __ARTV__ (เลขเวอร์ชันรูป) ก่อนส่งให้เบราว์เซอร์
+    try { const fp = path.join(dir, f), mt = fs.statSync(fp).mtimeMs; if (!HTML_CACHE.h || HTML_CACHE.mt !== mt) { HTML_CACHE.mt = mt; HTML_CACHE.h = fs.readFileSync(fp, 'utf8').replace(/__CDNL__/g, JSON.stringify(CDN_LIST)).replace(/__CDN__\/([A-Za-z0-9_.\-]+\.(?:webp|png))/g, (m, n) => cdnBase(n) + '/' + n).replace(/__ARTV__/g, ART_VER); }
+      r.writeHead(200, { 'Content-Type': MT['.html'], 'Cache-Control': 'no-cache' }); return r.end(HTML_CACHE.h); } catch (e) { }
+  }
+  const isImgF = path.extname(f) === '.webp' || path.extname(f) === '.png', verQ = /[?&]v=/.test(q.url);   // รูปที่มี ?v= (เลขเวอร์ชัน) เก็บแคชได้ยาว 1 ปี ถ้าไม่มี ?v= เก็บ 1 ชั่วโมง
+  r.writeHead(200, isImgF ? { 'Content-Type': MT[path.extname(f)], 'Cache-Control': verQ ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' } : { 'Content-Type': MT[path.extname(f)], 'Cache-Control': 'no-cache' });   // html/json โหลดตัวล่าสุดเสมอ (กันหน้าเก่าค้างแคช)
   fs.createReadStream(path.join(dir, f)).pipe(r);
 });
 const crypto = require('crypto');
@@ -8021,6 +8031,8 @@ const sdWanC9 = c => !c.tk && B[c.id] && B[c.id].t === 'Avatar' && B[c.id].n.inc
 const sdWanHell9 = (r, i) => r.p[i].hell.filter(sdWanC9);
 const sdTokN9 = (r, i) => r.p[i].av.filter(a => a.tk && a.tk.n === 'วานร').length;
 const sdMyWan9 = (r, i) => r.p[i].av.filter(sdIsWan9);
+// หนุมาน/นิลพัท (สั่งใช้จากมือ): โหมดบอสนับ Avatar วานรของเพื่อนร่วมทีมด้วย (ฝั่งเรา = ทีมผู้เล่น)
+const sdTeamWan9 = (r, i) => { const a = sdMyWan9(r, i); if (!bossOn(r) || i === r.p.length - 1) return a; r.p.forEach((q, j) => { if (j !== i && j !== r.p.length - 1 && !q.out) q.av.filter(sdIsWan9).forEach(x => a.push(x)); }); return a; };
 function sdMkTk9(r, i, why) {
   const p = r.p[i], t = { u: UID++, id: 'SD09-026', pw: 0, tired: false, tk: { n: 'วานร', s: 'สัตว์', p: 1, c: 1, col: 'เขียว' } };
   if (!canPlaceAv(r, i, t)) { log(r, '🐒 Avatar เต็ม อัญเชิญ Token วานรไม่ได้'); return null; }
@@ -8092,9 +8104,9 @@ Object.assign(SUM, {
 });
 // สั่งใช้จากมือ 001/002 + 009
 const sdHand9 = (name) => ({ zone: 'hand', label: 'ทำลายวานร 2 ใบ แล้วอัญเชิญจากมือ', hint: 'ต้องมี Avatar "วานร" 2 ใบบน Avatar Zone',
-  cond: (r, i) => sdMyWan9(r, i).length >= 2,
+  cond: (r, i) => sdTeamWan9(r, i).length >= 2,
   run: (r, i, c) => { const p = r.p[i], cu = c.u;
-    ask(r, i, { text: name + ': เลือก Avatar "วานร" 2 ใบ ที่จะทำลาย (ยกเลิก = ไม่ใช้)', opts: sdMyWan9(r, i).map(a => a.u), n: 2, min: 2, cancel: true, cb: us => {
+    ask(r, i, { text: name + ': เลือก Avatar "วานร" 2 ใบ ที่จะทำลาย (ยกเลิก = ไม่ใช้)', opts: sdTeamWan9(r, i).map(a => a.u), n: 2, min: 2, cancel: true, cb: us => {
       us.forEach(u => { vfx(u, 'slash', '💥', '#ef4444'); destroyAv(r, u); });
       const m = p.hand.find(h => h.u === cu); if (m && summonAny(r, i, cu, 'hand')) { vfx(cu, 'burst', '🐵 ' + name, '#22c55e'); vfx(cu, 'ring', '', '#fde047'); } } }); } });
 Object.assign(ABIL, {
