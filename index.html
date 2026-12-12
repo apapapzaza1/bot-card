@@ -1766,7 +1766,7 @@ main=srt(main);life=srt(life);md.className='dvw';md.dataset.pg='';
 $('md').innerHTML=`<div class="in wide"><div class="bh1" style="display:flex;align-items:center;gap:8px"><button class="xb" onclick="vBack()">←</button><b style="flex:1">👁 ${esc(title)}</b><button class="xb" onclick="md.hidden=true">✕</button></div>
 <h3>Main · ${tot(main)} ใบ</h3><div class="vg">${main.map(tl).join('')}</div><h3>LIFE · ${tot(life)} ใบ</h3><div class="vg">${life.map(tl).join('')}</div><small style="opacity:.7">แตะการ์ดเพื่อดูรายละเอียด</small></div>`;md.hidden=false;md.scrollTop=0}
 const vBack=()=>{VB=='shop'?shop():VB=='pick'?deckPicker():VB=='pub'?pubPg():md.hidden=true};
-const frHtml=()=>{const m={};FST.forEach(f=>m[f.name]=f);return ME.fr.map(n=>{const f=m[n]||{},tx=f.st=='play'?'🎮 กำลังแข่ง':f.st=='room'?'🚪 อยู่ในห้อง':f.on?'🟢 ออนไลน์':'⚫ ออฟไลน์';return`<div class="join" style="margin:4px 0;flex-wrap:wrap"><b style="flex:1;min-width:120px">👤 ${esc(n)}<br><small>${tx}</small></b><button data-n="${esc(n)}" onclick="send({t:'fprof',name:this.dataset.n})">👤 โปรไฟล์</button><button class="pri" ${f.on&&!f.st?'':'disabled'} data-n="${esc(n)}" onclick="invF(this.dataset.n)">🎮 เชิญ</button><button ${f.st=='play'?'':'disabled'} data-n="${esc(n)}" onclick="send({t:'spec',name:this.dataset.n})">👁 ดู</button></div>`}).join('')||'<small>ยังไม่มีเพื่อน</small>'};
+const frHtml=()=>{const m={};FST.forEach(f=>m[f.name]=f);return ME.fr.map(n=>{const f=m[n]||{},tx=f.st=='play'?'🎮 กำลังแข่ง':f.st=='room'?'🚪 อยู่ในห้อง':f.on?'🟢 ออนไลน์':'⚫ ออฟไลน์';return`<div class="join" style="margin:4px 0;flex-wrap:wrap"><span style="flex:1;min-width:140px;display:flex;align-items:center;gap:10px">${pav(f.pic,0,'md')}<b style="line-height:1.3">${esc(n)}<br><small>${tx}</small></b></span><button data-n="${esc(n)}" onclick="send({t:'fprof',name:this.dataset.n})">👤 โปรไฟล์</button><button class="pri" ${f.on&&!f.st?'':'disabled'} data-n="${esc(n)}" onclick="invF(this.dataset.n)">🎮 เชิญ</button><button ${f.st=='play'?'':'disabled'} data-n="${esc(n)}" onclick="send({t:'spec',name:this.dataset.n})">👁 ดู</button></div>`}).join('')||'<small>ยังไม่มีเพื่อน</small>'};
 const invF=n=>{INV=n;mkroom()};
 const showInv=(from,code)=>{const e=$('inv');e.innerHTML=`<b>${esc(from)}</b> ชวนเล่นห้อง <b>${esc(code)}</b><br><button class="pri" onclick="acceptInv('${esc(code)}')">เข้าร่วม</button><button onclick="clearTimeout(invT);$('inv').hidden=true">ไม่ไป</button>`;e.hidden=false;sfx('turn');clearTimeout(invT);invT=setTimeout(()=>{e.hidden=true},45000)};
 const inRoomNow=()=>!$('room').hidden||(!$('game').hidden&&S&&!S.over);
@@ -2869,6 +2869,25 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 #rkrow{display:flex;width:max-content;transition:transform 3s cubic-bezier(.1,.7,.15,1)}
 #rkrow b{width:84px;margin:0 4px;height:70px;line-height:70px;border-radius:8px;font-size:30px;background:#3b6ef5}#rkrow b.o{background:#e0456b}
 #rkdie{font-size:90px;line-height:1}
+#rkmf{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#2a1458f5,#0b0820fa 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;overflow:hidden;animation:rkmin .3s ease-out both}
+#rkmf .rkmt{font-size:26px;font-weight:800;color:#ffd766;text-shadow:0 0 18px #ffb300aa;animation:rkmt .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+#rkmf .rkmv{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,34px);width:100%}
+#rkmf .rkmp{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:38vw}
+#rkmf .rkmp .pav{width:min(30vw,128px);height:min(30vw,128px);border:4px solid #ffd766;box-shadow:0 0 24px #ffd766aa;line-height:120px;font-size:54px}
+#rkmf .rkmp b{font-size:18px;word-break:break-all}#rkmf .rkmp small{opacity:.85}
+#rkmf .rkmp em{font-style:normal;font-size:12px;padding:2px 10px;border-radius:99px;background:#fff2}
+#rkmf .rkmp.L{animation:rkml .7s .25s cubic-bezier(.2,.9,.25,1.05) both}
+#rkmf .rkmp.R{animation:rkmr .7s .25s cubic-bezier(.2,.9,.25,1.05) both}
+#rkmf .rkmp.R .pav{border-color:#ff5d7d;box-shadow:0 0 24px #ff5d7daa}
+#rkmf .rkmx{font-size:54px;font-weight:900;color:#ff5d7d;text-shadow:0 0 22px #ff5d7d;animation:rkmx .5s .85s cubic-bezier(.2,1.6,.4,1) both}
+#rkmf .rkmh{opacity:0;font-size:15px;animation:rkmh .4s 1.5s forwards}
+@keyframes rkmin{from{opacity:0}to{opacity:1}}
+@keyframes rkmt{from{opacity:0;transform:translateY(-30px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes rkml{from{opacity:0;transform:translateX(-100vw)}to{opacity:1;transform:none}}
+@keyframes rkmr{from{opacity:0;transform:translateX(100vw)}to{opacity:1;transform:none}}
+@keyframes rkmx{from{opacity:0;transform:scale(4)}to{opacity:1;transform:scale(1)}}
+@keyframes rkmh{to{opacity:.8}}
+@media (prefers-reduced-motion:reduce){#rkmf,#rkmf *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style><script>
 const RKN=['ผู้เยาว์','นักเลงซอย','ขาประจำ','ยอดฝีมือ','เซียนการ์ด','มาสเตอร์','แกรนด์มาสเตอร์','ตำนานตลิ่งชัน','คิง ออฟ ตลิ่งชัน'];
 let RKT=0,RKS=0,RKD=null,RKSEEN='';
@@ -2893,7 +2912,11 @@ setTimeout(()=>q('#rkrow').style.transform=`translateX(${q('#rkwin').clientWidth
 setTimeout(()=>{q('#rkmsg').innerHTML=`คุณได้ <b>${even?'คู่':'คี่'}</b> · คู่แข่งได้ <b>${even?'คี่':'คู่'}</b>`;const t=setInterval(()=>q('#rkdie').textContent=F[Math.random()*6|0],90);
 setTimeout(()=>{clearInterval(t);q('#rkdie').textContent=F[k.d-1];q('#rkmsg').innerHTML+=`<br>เต๋าออก ${k.d} → <b>${win?'คุณ':'คู่แข่ง'}เริ่มก่อน</b>`},1400)},3200);
 setTimeout(()=>o.remove(),6500)}
+function rkFound(m){const o0=$('rkmf');o0&&o0.remove();const me=ME||{},mi=m.mi||{},oi=m.oi||{},tt=p=>{const l=rkLv(p|0);return l+'. '+RKN[l-1]};
+const o=document.createElement('div');o.id='rkmf';
+o.innerHTML=`<div class="rkmt">⚔️ พบคู่แข่งแล้ว!</div><div class="rkmv"><div class="rkmp L">${pav(mi.pic||me.pic,0,'hg')}<b>${esc(me.name||'คุณ')}</b><small>${tt(mi.pt)}${mi.lv?' · Lv.'+mi.lv:''}</small><em>คุณ</em></div><div class="rkmx">VS</div><div class="rkmp R">${pav(oi.pic,0,'hg')}<b>${esc(m.op)}</b><small>${tt(oi.pt)}${oi.lv?' · Lv.'+oi.lv:''}</small><em>คู่แข่ง</em></div></div><div class="rkmh">กำลังเข้าห้องแข่ง…</div>`;
+document.body.appendChild(o);try{sfx('turn')}catch(e){}setTimeout(()=>{try{sfx('hit')}catch(e){}},1100)}
 function rkMsg(m){if(m.t=='rkd'){RKD=m;if(!md.hidden&&md.dataset.pg=='rank')rkDraw();return 1}
-if(m.t=='rkm'){rkStop();toast('✅ ได้คู่แล้ว! พบกับ '+m.op);const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';setTimeout(()=>{md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room})},1200);return 1}
+if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);setTimeout(()=>{const f=$('rkmf');f&&f.remove();md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room})},3200);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop();return 0}
 </script>

@@ -98,6 +98,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.21.0', d: '2026-12-12', items: [
+    'รายชื่อเพื่อน: แสดงรูปโปรไฟล์ของเพื่อนข้างชื่อ',
+    'แรงค์: เมื่อกดจับคู่ได้แล้ว มีอนิเมชัน VS แสดงว่าได้เจอกับใคร (รูปโปรไฟล์ ชื่อ แรงค์) ก่อนเข้าห้อง',
+    'สไปรท์: ตอน End Phase ต้องเลือก 1 อย่าง — เปลี่ยนเป็นสภาพตื่น หรือ POWER +2 (เดิมได้ทั้งสองอย่างอัตโนมัติ)',
+    'น้ำชูกำลังสูตรฤาษี: เมื่อจบเทิร์นเรา Avatar ที่สวมใส่จะเปลี่ยนเป็นสภาพตื่น',
+  ] },
   { v: 'v1.20.0', d: '2026-12-10', items: [
     'Event: แอดมินเพิ่ม \"บอทท้าทาย\" เข้าทัวร์ได้เรื่อยๆ ก่อนกดเริ่ม (➕ 1 / 2 / 4 / 8 · ➖ เอาออก) — ใช้ได้กับ ขาใหญ่ และ สุ่มเด็ค (แพ้คัดออก / พบกันหมด) · บอทไม่เสียค่าสมัคร ไม่รับรางวัล · บอทปะทะบอทระบบจับสลากผลให้ · ผู้เล่นจริงที่ไม่ลงแข่งเจอบอทภายในเวลาที่กำหนดถือว่าแพ้ · แมตช์กับบอทไม่ให้เจม/กล่องท้ายเกม',
     'Event: ทุกโหมดมีช่องเลือกรูปแบบการแข่งก่อนกดสร้างรอบและก่อนกดเริ่ม — ขาใหญ่ (แพ้คัดออก / พบกันหมด) · สุ่มเด็ค (จบตาเดียว / แพ้คัดออก / พบกันหมด) · อัดมั่ว และ คู่หูดูโอ้ มีรูปแบบเพิ่มเติมแสดงเป็น \"เร็วๆ นี้\"',
@@ -1999,8 +2005,11 @@ function mkDeck(text, rand, skip, ban) {
 }
 const DC_MS = 180000, LOST = {};
 const userWs = n => [...wss.clients].filter(w => w.user === n && w.readyState === 1);
-const friendStat = w => [...(w.fr || [])].map(n => { const q = Object.values(rooms).find(x => x.p.some(p => pHas(p, n) && p.ws && p.ws.readyState === 1)); return { name: n, on: userWs(n).length > 0, st: q ? (q.g && !q.g.over ? 'play' : 'room') : '' }; });
-const pushFst = (w, force) => { if (!w.user || !w.fr || w.readyState !== 1) return; const L = friendStat(w), s = JSON.stringify(L); if (force || s !== w.lastF) { w.lastF = s; w.send(JSON.stringify({ t: 'fst', l: L })); } };
+const PICC = {}, PICP = {};   // แคชรูปโปรไฟล์ของเพื่อน (ชื่อ -> { p: pic, t: เวลาที่โหลด }) โหลดใหม่ทุก 60 วิ · PICP = กำลังโหลดอยู่ (กันยิงฐานข้อมูลซ้ำ)
+const picWarm = names => Promise.all(names.map(n => { const c = PICC[n]; if (c && Date.now() - c.t < 6e4) return null;
+  return PICP[n] || (PICP[n] = dbGet(n).then(d => { PICC[n] = { p: (d && d.pic) || null, t: Date.now() }; }).catch(() => { PICC[n] = { p: c ? c.p : null, t: Date.now() }; }).then(() => { delete PICP[n]; })); }));
+const friendStat = w => [...(w.fr || [])].map(n => { const q = Object.values(rooms).find(x => x.p.some(p => pHas(p, n) && p.ws && p.ws.readyState === 1)); return { name: n, pic: (PICC[n] && PICC[n].p) || null, on: userWs(n).length > 0, st: q ? (q.g && !q.g.over ? 'play' : 'room') : '' }; });
+const pushFst = async (w, force) => { try { if (!w.user || !w.fr || w.readyState !== 1) return; await picWarm([...w.fr]); if (w.readyState !== 1) return; const L = friendStat(w), s = JSON.stringify(L); if (force || s !== w.lastF) { w.lastF = s; w.send(JSON.stringify({ t: 'fst', l: L })); } } catch (e) { } };
 const pushMe = async (n, note) => { const ws_ = userWs(n); if (!ws_.length) return; const d = await dbGet(n); ws_.forEach(w => { w.fr = new Set(d.fr || []); w.send(JSON.stringify({ t: 'me', me: prof(n, d), ...(note ? { note } : {}) })); pushFst(w, true); }); };
 const rjRoom = n => Object.values(rooms).find(q => q.g && !q.g.over && q.p.some(p => pHas(p, n) && !p.out));   // ผู้เล่นที่ตกรอบ/ยอมแพ้แล้ว (อัดมั่ว) ไม่ต้องรีจอย
 function rjStatus(ws) {
@@ -2991,7 +3000,7 @@ wss.on('connection', ws => {
           else { const k = a[0] + '|' + a[1]; if (!B[a[0]] || !((d.cards || {})[k] > 0)) E('คุณไม่มีการ์ดใบนี้'); d.pic = a.length >= 5 ? [k, num(a[2], 0, 100, 50), num(a[3], 0, 100, 24), num(a[4], 100, 500, 230)].join('|') : k; }
         }
         await dbPut(ws.user, d); Object.values(rooms).forEach(q => q.p.forEach(p => { if (p.mem) p.mem.forEach(x => { if (x.name === ws.user) x.pic = d.pic; }); else if (p.name === ws.user) p.pic = d.pic; }));
-        ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: 'เปลี่ยนรูปโปรไฟล์แล้ว' })); return;
+        PICC[ws.user] = { p: d.pic || null, t: Date.now() }; ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: 'เปลี่ยนรูปโปรไฟล์แล้ว' })); return;
       }
       if (m.t === 'fstat') { ws.fr = new Set(((await dbGet(ws.user)).fr) || []); pushFst(ws, true); return; }
       if (m.t === 'fprof') {   // ดูโปรไฟล์/ประวัติของเพื่อน (เฉพาะคนที่เป็นเพื่อนกัน)
@@ -6164,7 +6173,12 @@ bt6Bs = function (r) {   // เริ่ม Battle Phase: กัณหา POWER 
 };
 const _e94 = bt7End;
 bt7End = function (r, i) {   // เข้า End Phase ของเรา
-  _e94(r, i); r.p[i].av.forEach(a => { if (a.id === 'BT09-009' && !noFx(r, a) && linked9(r, a)) { if (a.tired && !soupLk(r, a)) { a.tired = false; vfx(a.u, 'aura', '☀ ตื่น', '#38bdf8'); } else if (a.tired) log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' ยังตื่นไม่ได้ — ข้ามการตื่นของสไปรท์'); (a.hd = a.hd || []).push({ v: 2, until: r.g.n + 1 }); vfx(a.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '🐶 สไปรท์: End Phase — ' + (soupLk(r, a) ? '' : 'เปลี่ยนเป็นสภาพตื่น และ ') + 'POWER +2 จนถึง Draw Phase ถัดไป'); } });
+  _e94(r, i); r.p[i].av.forEach(a => { if (a.id === 'BT09-009' && !noFx(r, a) && linked9(r, a)) {   // สไปรท์ (End Phase): เลือก 1 อย่าง — เปลี่ยนเป็นสภาพตื่น หรือ POWER +2 จนถึง Draw Phase ถัดไป
+    const pow = () => { (a.hd = a.hd || []).push({ v: 2, until: r.g.n + 1 }); vfx(a.u, 'aura', 'POWER +2', '#38bdf8'); log(r, '🐶 สไปรท์: End Phase — POWER +2 จนถึง Draw Phase ถัดไป'); };
+    r.g.q.push(() => { const f = find(r, a.u); if (!f || f.z !== 'av' || noFx(r, a)) return;
+      if (!a.tired || soupLk(r, a)) { if (a.tired) log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' ยังตื่นไม่ได้ — สไปรท์จึงเลือกตื่นไม่ได้'); return pow(); }   // ตื่นอยู่แล้ว / ตื่นไม่ได้ → ไม่มีอะไรให้เลือก ได้ POWER +2 เลย
+      ask(r, f.i, { text: 'สไปรท์ (End Phase): เลือก 1 อย่าง', choices: ['☀ เปลี่ยนเป็นสภาพตื่น', '💪 POWER +2 จนถึง Draw Phase ถัดไป'], cb: k => { const q = find(r, a.u); if (!q || q.z !== 'av') return;
+        if (k === 0 && a.tired && !soupLk(r, a)) { a.tired = false; vfx(a.u, 'aura', '☀ ตื่น', '#38bdf8'); log(r, '🐶 สไปรท์: End Phase — เลือกเปลี่ยนเป็นสภาพตื่น'); } else pow(); } }); }); } });
 };
 const _be94 = bt6End;
 bt6End = function (r, prev) {   // นับ End Phase สำหรับ กระสอบ / สวนกล้วยหนีภาษี
@@ -9654,9 +9668,14 @@ Object.assign(MG, {
 
 // ================= hooks =================
 { const _w = bt8Wear; bt8Wear = function (r, i, card, t) { _w(r, i, card, t);
-    if (card.id === 'CC03-046') { addTp(t, 3); vfx(t.u, 'aura', '🍵 POWER +3', '#22c55e'); log(r, '🍵 น้ำชูกำลังสูตรฤาษี: ' + nmOf(t) + ' POWER +3 จนจบเทิร์น'); }
+    if (card.id === 'CC03-046') { addTp(t, 3); vfx(t.u, 'aura', '🍵 POWER +3', '#22c55e'); log(r, '🍵 น้ำชูกำลังสูตรฤาษี: ' + nmOf(t) + ' POWER +3 จนจบเทิร์น และจะเปลี่ยนเป็นสภาพตื่นทุกครั้งที่จบเทิร์นเรา'); }
     if (card.id === 'CC03-049') { const L = r.p[opp(r, i)].mg.map(m => m.u); if (L.length) r.g.q.push(() => ask(r, i, { text: 'แคนเซอร์บลาสเตอร์: ทำลายการ์ดบน Magic Zone ฝ่ายตรงข้าม 1 ใบ (ยกเลิก = ไม่ใช้)', opts: r.p[opp(r, i)].mg.map(m => m.u), cancel: true, cb: us => { const f = find(r, us[0]); if (!f) return; vfx(us[0], 'burst', '💥 ทำลาย', '#ef4444'); if (f.c.mgAv) mgOut(r, f.c, 'hell'); else { take(r, us[0]); r.p[f.i].hell.push(f.c); } log(r, '💥 แคนเซอร์บลาสเตอร์: ทำลาย ' + B[f.c.id].n + ' บน Magic Zone'); } })); }
   }; }
+{ const _e46 = bt7End; bt7End = function (r, i) {   // CC03-046 น้ำชูกำลังสูตรฤาษี: เมื่อจบเทิร์นเรา ผู้สวมใส่เปลี่ยนเป็นสภาพตื่น (ทุกเทิร์นที่ยังสวมอยู่)
+  _e46(r, i);
+  r.p[i].mg.filter(m => m.id === 'CC03-046' && m.at != null).forEach(m => { const f = find(r, m.at); if (!f || f.z !== 'av' || !f.c.tired) return;
+    if (soupLk(r, f.c)) return log(r, '🍲 น้ำซุปชาบู: ' + nmOf(f.c) + ' ยังตื่นไม่ได้ — ข้ามการตื่นของน้ำชูกำลัง');
+    f.c.tired = false; vfx(f.c.u, 'aura', '🍵 ตื่น', '#22c55e'); log(r, '🍵 น้ำชูกำลังสูตรฤาษี: จบเทิร์น — ' + nmOf(f.c) + ' เปลี่ยนเป็นสภาพตื่น'); }); }; }
 { const _mill = mill; mill = function (r, i, n, src) { const p = r.p[i], h0 = p.hell.length; const res = _mill(r, i, n, src);
     try { const add = p.hell.length - h0; if (add > 0 && r.g.ex45 === r.g.n) { const ex = p.hell.splice(h0); p.dk.push(...ex); log(r, '🚫 การ์ดร่วงก็เอาไปทิ้ง: เนรเทศการ์ดที่ธรณีสูบ ' + ex.length + ' ใบแทนลงนรก'); }
       else if (add > 0 && r.p[opp(r, i)] && r.p[opp(r, i)].hand.some(c => c.id === 'CC03-045') && !r.g.pend && !(r.g.used && r.g.used[opp(r, i)] && r.g.used[opp(r, i)].React) && !r.g.over) r.g.q.push(() => { if (!r.g.pend && !r.g.over && r.p[opp(r, i)].hand.some(c => c.id === 'CC03-045')) open(r, { who: opp(r, i), k: 'ev', ev: { k: 'mill', i } }); });
@@ -12261,7 +12280,10 @@ async function rkMsg(ws, m) {
   const ow = RKQ.get(op); RKQ.delete(op); RKQ.delete(n);
   let code; do code = 'RK' + crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms[code]);
   rooms[code] = { p: [], g: null, code, exp: Date.now() + 18e4, cfg: { clock: 0, react: 0, ban: true }, rank: [n, op] };
-  out(ws, { t: 'rkm', room: code, op }); out(ow, { t: 'rkm', room: code, op: n });
+  const I = {};   // ข้อมูลโชว์ในอนิเมชัน "พบคู่แข่ง": รูปโปรไฟล์ / แต้มแรงค์ / เลเวล (ถ้าโหลดไม่ได้ ก็ส่งค่าว่าง ไม่กระทบการจับคู่)
+  try { const [a, b, d] = await Promise.all([dbGet(n), dbGet(op), rkLock(rkLoad)]), v = (x, u) => ({ pic: (u && u.pic) || null, pt: ((d.pl[x] || {}).pt) | 0, lv: u ? pfLv(u.pf && u.pf.xp).lv : 1 }); I[n] = v(n, a); I[op] = v(op, b); } catch (e) { }
+  const inf = x => I[x] || { pic: null, pt: 0, lv: 1 };
+  out(ws, { t: 'rkm', room: code, op, oi: inf(op), mi: inf(n) }); out(ow, { t: 'rkm', room: code, op: n, oi: inf(n), mi: inf(op) });
 }
 /* เริ่มเกมแรงค์: สุ่มคู่/คี่ให้แต่ละฝั่ง แล้วทอยเต๋าเลือกคนเริ่ม */
 const rkBegin0 = begin;
