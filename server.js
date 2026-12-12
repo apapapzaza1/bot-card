@@ -3468,7 +3468,7 @@ function autoGuard(r, o, card, kind, fn) {
 // เชาว์ปัญญาลิง (KD03-017 / BT04-050): ฝ่ายตรงข้ามใช้ความสามารถของ Avatar บนสนาม (จุติ / อัตโนมัติ / เตะไข่ / สั่งใช้) → Avatar ใบนั้นสูญเสียความสามารถทั้งหมด จนจบเทิร์น
 // ยกเว้น ต่อเนื่อง และ คำสั่งเสีย (ไม่ผ่านประตูนี้)
 const monkeyCard = (r, w) => { const g = r.g; if (!g || g.over || !g.used || !g.used[w] || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(h => !h.tk && h.id === 'KD03-017') || null; };
-function monkeyGate(r, o, card, why, fn, nofn) {   // o = เจ้าของ Avatar ที่จะใช้ความสามารถ; fn = ทำต่อ (ถ้าไม่ใช้/ถูกยกเลิก); nofn = ทำถ้าไม่มีลิง (คืน true ถ้าจัดการเอง)
+function monkeyGate(r, o, card, why, fn, after) {   // o = เจ้าของ Avatar ที่จะใช้ความสามารถ; fn = ทำต่อ (ถ้าไม่ใช้/ถูกยกเลิก); after = ทำต่อหลังยกเลิกความสามารถสำเร็จ (ถ้ามี)
   const g = r.g, w = opp(r, o); if (!card || card.tk || g.ask || g.over || noFx(r, card) || card.hero === g.n) return false;
   const f = find(r, card.u); if (!f || f.z !== 'av') return false;
   const m = monkeyCard(r, w); if (!m) return false;
@@ -3481,6 +3481,7 @@ function monkeyGate(r, o, card, why, fn, nofn) {   // o = เจ้าของ 
       take(r, h2.u); r.p[w].hell.push(h2); g.used[w].React = 1; ev(r, h2.kd || h2.id, h2.ar);
       card.nf = g.n; fx({ k: 'say', id: 'KD03-017', t: 'สูญเสียความสามารถ!' }); vfx(card.u, 'burst', 'สูญเสียความสามารถ', '#a3e635');
       log(r, '🐒 ' + r.p[w].name + ' ใช้ เชาว์ปัญญาลิง: ' + nmOf(card) + ' สูญเสียความสามารถทั้งหมด จนจบเทิร์น (' + why + ' ถูกยกเลิก)');
+      if (after) after();
     }); } });
   return true;
 }
@@ -10079,6 +10080,15 @@ function kxScream(r, i, f) {   // 004 อัตโนมัติ เมื่�
   } });
 }
 { const _ra = resolveAtk; resolveAtk = function (r, p) { const f = find(r, p.u), x = f && f.c; try { return _ra(r, p); } finally { if (x) delete x.k4; } }; }
+// เชาว์ปัญญาลิง แก้ความสามารถอัตโนมัติของ จอมหักกระดูก (BT04-001) ก่อนคำนวณการต่อสู้ — ต้องห่อ resolveAtk ไว้นอกสุด
+{ const _rm = resolveAtk; resolveAtk = function (r, p) {
+  for (const u of p.tk === 'av' ? [p.u, p.tg] : []) {
+    const f = find(r, u); if (!f || f.c.id !== 'BT04-001' || (p.mk1 || []).includes(u)) continue;
+    const go = () => resolveAtk(r, { ...p, mk1: [...(p.mk1 || []), u] });
+    if (monkeyGate(r, f.i, f.c, 'อัตโนมัติ (POWER กลับเป็นค่าตั้งต้น)', go, go)) return;
+  }
+  return _rm(r, p);
+}; }
 // ---------- SUM / TF / AB ----------
 Object.assign(SUM, {
   'KT02-001': (r, i, x) => {   // อัตโนมัติ ลงสนาม: เปิดบน 5 ใบ เลือก [แฟนคลับ] 1 + [อุปกรณ์] 1 ขึ้นมือ ที่เหลือกลับเด็คแล้วสับ
