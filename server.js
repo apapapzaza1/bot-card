@@ -12219,7 +12219,7 @@ function rkCards(old) {   // การ์ดประจำซีซั่น: �
   const out = {};
   for (const [r, n] of Object.entries(RK_PRIZE[0].c)) {
     const pool = CARDS.filter(c => ART_BYID[c.id] && ART_BYID[c.id].has(r)).map(c => c.id);
-    out[r] = ((old && old[r]) || []).filter(id => pool.includes(id)).slice(0, n);
+    out[r] = ((old && old[r]) || []).slice(0, n);
     let left = pool.filter(id => !out[r].includes(id));
     while (pool.length && out[r].length < n) { if (!left.length) left = [...pool]; out[r].push(left.splice(Math.floor(Math.random() * left.length), 1)[0]); }
   }
@@ -12229,11 +12229,11 @@ const rkSort = pl => Object.entries(pl).map(([name, v]) => ({ name, ...v })).sor
 async function rkLoad() {
   let d = await dbGet('sys:rank');
   if (!d || d.season !== rkMonth()) {   // ขึ้นเดือนใหม่: จดคิวแจกรางวัลของซีซั่นเก่า แล้วรีเซ็ตคะแนน + สุ่มการ์ดใหม่
-    const top = d ? rkSort(d.pl).filter(x => x.w > 0).slice(0, 3) : [], old = d && (d.cards || rkCards());
-    d = { season: rkMonth(), pl: {}, cards: rkCards(), due: ((d && d.due) || []).concat(top.map((x, k) => ({ name: x.name, k, cards: old }))), last: d ? { season: d.season, top: top.map(x => x.name) } : null };
+    const top = d ? rkSort(d.pl).filter(x => x.w > 0).slice(0, 3) : [], old = d && (d.prize || rkCards());
+    d = { season: rkMonth(), pl: {}, prize: rkCards(), due: ((d && d.due) || []).concat(top.map((x, k) => ({ name: x.name, k, cards: old }))), last: d ? { season: d.season, top: top.map(x => x.name) } : null };
     await dbPut('sys:rank', d);
   }
-  { const c = rkCards(d.cards); if (JSON.stringify(c) !== JSON.stringify(d.cards)) { d.cards = c; await dbPut('sys:rank', d); } }
+  { const c = rkCards(d.prize); if (JSON.stringify(c) !== JSON.stringify(d.prize)) { d.prize = c; delete d.cards; await dbPut('sys:rank', d); } }   // ล็อกรางวัลไว้ทั้งซีซั่น (ห้ามตั้งชื่อ cards: mig() จะล้าง)
   while (d.due && d.due.length) {   // แจกทีละคน บันทึกหลังแจก (ถ้าล้มกลางทาง รอบหน้าแจกต่อ)
     const q = d.due[0], u = await dbGet(q.name), P = RK_PRIZE[q.k];
     if (u) {
@@ -12252,7 +12252,7 @@ async function rkMsg(ws, m) {
   if (m.t === 'rkget') {
     const d = await rkLock(rkLoad), all = rkSort(d.pl);
     const k = all.findIndex(x => x.name === n);
-    return out(ws, { t: 'rkd', season: d.season, cards: d.cards, last: d.last, top: all.slice(0, 10), me: k < 0 ? { pt: 0, w: 0, l: 0, no: 0 } : { ...all[k], no: k + 1 } });
+    return out(ws, { t: 'rkd', season: d.season, cards: d.prize, last: d.last, top: all.slice(0, 10), me: k < 0 ? { pt: 0, w: 0, l: 0, no: 0 } : { ...all[k], no: k + 1 } });
   }
   if (Object.values(rooms).some(q => q.g && !q.g.over && q.p.some(p => p.name === n))) E('คุณยังมีเกมที่เล่นค้างอยู่');
   for (const [name, w] of RKQ) if (w.readyState !== 1) RKQ.delete(name);
