@@ -12328,11 +12328,14 @@ settle = async function (r) {
   await rkSettle0(r);
   if (first) await rkLock(async () => {
     const d = await rkLoad();
+    const RES = [];   // แต้มก่อน/หลัง ส่งให้ client ทำอนิเมชันแรงค์อัพ
     r.p.forEach((p, k) => {
-      const v = d.pl[p.name] || (d.pl[p.name] = { pt: 0, w: 0, l: 0 });
+      const v = d.pl[p.name] || (d.pl[p.name] = { pt: 0, w: 0, l: 0 }), b = v.pt | 0;
       if (k === g.win) { v.w++; v.pt += 3; } else { v.l++; if (v.pt >= RK_STEP * 2) v.pt = Math.max(RK_STEP * 2, v.pt - 2); }
+      RES[k] = { t: 'rku', b, a: v.pt | 0, w: k === g.win };
     });
     await dbPut('sys:rank', d);
+    r.p.forEach((p, k) => { try { if (p.ws && p.ws.readyState === 1 && RES[k]) p.ws.send(JSON.stringify(RES[k])); } catch (e) { } });
   }).catch(e => console.log('rank save err', e));
 };
 setInterval(() => rkLock(rkLoad).catch(e => console.log('rank tick', e)), 6e5);   // เช็กขึ้นซีซั่นใหม่ทุก 10 นาที

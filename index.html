@@ -2863,12 +2863,71 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 .rkc{background:rgba(20,16,40,.88);color:#fff;border-radius:16px;padding:14px;margin:10px 0;border:1px solid #ffd76655}
 .rkc table{width:100%;border-collapse:collapse}.rkc td{padding:6px 4px;border-bottom:1px solid #fff2}.rkc tr.on{background:#ffd76633}
 #rkq{width:100%;padding:18px;font-size:22px;font-weight:700;border:0;border-radius:16px;background:linear-gradient(135deg,#ffd766,#ff8a3d);color:#2a1600}
-#rkfx{position:fixed;inset:0;z-index:99999;background:#0b0820f2;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;font-size:20px}
-#rkwin{width:min(90vw,420px);overflow:hidden;position:relative;border:2px solid #ffd766;border-radius:14px;padding:10px 0}
-#rkwin:after{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 46px);width:88px;border:3px solid #fff;border-radius:10px}
-#rkrow{display:flex;width:max-content;transition:transform 3s cubic-bezier(.1,.7,.15,1)}
-#rkrow b{width:84px;margin:0 4px;height:70px;line-height:70px;border-radius:8px;font-size:30px;background:#3b6ef5}#rkrow b.o{background:#e0456b}
-#rkdie{font-size:90px;line-height:1}
+#rkfx{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#2b1670 0,#120a38 46%,#05030f 100%);color:#fff;display:flex;flex-direction:column;gap:2vh;align-items:center;justify-content:center;text-align:center;overflow:hidden;user-select:none;-webkit-user-select:none;animation:rkmin .35s ease-out both}
+#rkfx .rkrays,#rkup .rkrays{position:absolute;left:50%;top:44%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c,#ffd766) 16%,transparent) 0 5deg,transparent 5deg 15deg);animation:rkspin 26s linear infinite;pointer-events:none;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 52%);mask-image:radial-gradient(circle,#000 0,transparent 52%)}
+#rkfx .rkt{position:relative;font-size:clamp(20px,5.4vw,32px);font-weight:900;color:#ffd766;text-shadow:0 0 18px #ffb300aa;letter-spacing:.04em;min-height:1.3em;animation:rkmt .6s cubic-bezier(.2,1.4,.4,1) both}
+#rkfx .rkstg{position:relative;width:min(92vw,460px);height:min(46vh,380px);display:flex;align-items:center;justify-content:center;--s:clamp(112px,27vmin,176px);--h:calc(var(--s)/2)}
+#rkfx .rkoe{position:relative;width:min(62vw,270px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#7ea2ff,#3b6ef5 55%,#1b2f8a);box-shadow:0 0 46px #3b6ef588,inset 0 -14px 30px #0006,inset 0 10px 24px #fff4;border:6px solid #ffd766;transition:transform .55s cubic-bezier(.6,0,.9,.4),opacity .5s,background .1s,box-shadow .1s}
+#rkfx .rkoe[data-v=o]{background:radial-gradient(circle at 35% 28%,#ff9fb6,#e0456b 55%,#8c1637);box-shadow:0 0 46px #e0456b88,inset 0 -14px 30px #0006,inset 0 10px 24px #fff4}
+#rkfx .rkoe b{font-size:clamp(54px,17vw,96px);font-weight:900;text-shadow:0 4px 0 #0005,0 0 22px #fff8;pointer-events:none}
+#rkfx .rkoe b.tk{animation:rktick var(--tk,.12s) ease-out}
+#rkfx .rkring{position:absolute;inset:-22px;border-radius:50%;border:4px dashed #ffd766aa;animation:rkspin 1.1s linear infinite;pointer-events:none}
+#rkfx .rkoe.slow .rkring{animation-duration:7s}
+#rkfx .rkoe.lock{animation:rklock .7s cubic-bezier(.2,1.5,.4,1)}
+#rkfx .rkoe.out{transform:scale(.15) rotate(260deg);opacity:0}
+#rkfx .rkdz{position:absolute;inset:0;perspective:950px;display:flex;align-items:center;justify-content:center}
+#rkfx .rkdw{position:relative;width:var(--s);height:var(--s);will-change:transform;perspective:800px}
+#rkfx .rkcb{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(20deg) rotateY(-30deg);will-change:transform}
+#rkfx .rkdw.land{filter:drop-shadow(0 0 18px #ffd766) drop-shadow(0 0 36px #ffb30088)}
+#rkfx .rkf{position:absolute;inset:0;border-radius:11%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;background:linear-gradient(145deg,#fff,#efe9da 55%,#cfc7b2);box-shadow:inset 0 0 0 2px #fffa,inset 0 0 22px #0003}
+#rkfx .rkf i{place-self:center;width:68%;height:68%;border-radius:50%}
+#rkfx .rkf i.p{background:radial-gradient(circle at 36% 30%,#555,#0d0d0d 72%);box-shadow:inset 0 3px 4px #000c,0 1px 0 #fff}
+#rkfx .rkf i.r{width:92%;height:92%;background:radial-gradient(circle at 36% 30%,#ff8686,#c4161c 70%);box-shadow:inset 0 3px 5px #5008,0 1px 0 #fff}
+#rkfx .rkf1{transform:translateZ(var(--h))}#rkfx .rkf2{transform:rotateY(90deg) translateZ(var(--h))}#rkfx .rkf5{transform:rotateY(-90deg) translateZ(var(--h))}#rkfx .rkf3{transform:rotateX(90deg) translateZ(var(--h))}#rkfx .rkf4{transform:rotateX(-90deg) translateZ(var(--h))}#rkfx .rkf6{transform:rotateY(180deg) translateZ(var(--h))}
+#rkfx .rksh{position:absolute;left:50%;top:calc(50% + var(--s)/2 + 2px);width:var(--s);height:calc(var(--s)*.2);margin-left:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(#000d,#0000 70%);transform:scale(.3);opacity:.1}
+#rkfx .rkpl{position:relative;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:42px}
+#rkfx .rkpl span{padding:8px 18px;border-radius:99px;background:#ffffff1a;border:2px solid #fff3;font-weight:800;font-size:clamp(15px,4vw,20px);opacity:0;transform:translateY(14px) scale(.9);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
+#rkfx .rkpl span.on{opacity:1;transform:none}
+#rkfx .rkpl span.pl{background:#ffd76633;border-color:#ffd766;box-shadow:0 0 24px #ffd766aa;transform:scale(1.12)}
+#rkfx .rkpl em{font-style:normal;color:#ffd766;margin-left:4px}
+#rkfx .rkmsg{position:relative;min-height:3.6em;font-size:clamp(16px,4.2vw,22px);line-height:1.5;opacity:0;transition:opacity .5s}
+#rkfx .rkmsg.on{opacity:1}
+#rkfx .rkgo{font-size:clamp(28px,8.5vw,50px);font-weight:900;margin-top:4px;background:linear-gradient(180deg,#fff,#ffd766 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ffb300);animation:rkx2 .6s cubic-bezier(.2,1.5,.4,1) both}
+#rkfx .rkgo.lo{background:linear-gradient(180deg,#fff,#9ec3ff 60%,#4a7bff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px #4a7bff)}
+#rkfx .rkskip{position:absolute;bottom:3vh;left:0;right:0;font-size:14px;opacity:.7;animation:rkblink 1.4s infinite}
+#rkfx .rkwv{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;border:4px solid #ffd766;pointer-events:none}
+#rkfx.shk .rkstg{animation:rkshk .3s}
+@keyframes rkspin{to{transform:rotate(360deg)}}
+@keyframes rktick{0%{transform:scale(.7) rotateX(80deg);opacity:.3}60%{transform:scale(1.12) rotateX(-10deg);opacity:1}100%{transform:none}}
+@keyframes rklock{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes rkx2{from{opacity:0;transform:scale(3)}to{opacity:1;transform:none}}
+@keyframes rkblink{50%{opacity:.25}}
+@keyframes rkshk{0%,100%{transform:none}20%{transform:translate(-7px,5px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(3px,3px)}}
+#rkup{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 50% 45%,#2a1458,#06030f 74%);color:#fff;display:flex;flex-direction:column;gap:2vh;align-items:center;justify-content:center;text-align:center;overflow:hidden;animation:rkmin .4s both}
+#rkup .rkt{position:relative;font-size:clamp(20px,5.4vw,30px);font-weight:900;color:#ffd766;text-shadow:0 0 18px #ffb300aa}
+#rkup .rkemw{position:relative;display:flex;justify-content:center}
+.rkem{position:relative;width:clamp(130px,34vmin,200px);aspect-ratio:1;filter:drop-shadow(0 0 24px var(--c))}
+.rkem>i{position:absolute;inset:0;clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000))}
+.rkem>i+i{inset:7%;background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 38%,#222),#14102a 82%)}
+.rkem>b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(46px,12vmin,72px);line-height:1}
+.rkem>b small{font-size:clamp(12px,3vmin,16px);margin-top:6px;font-weight:900;color:var(--c);letter-spacing:.12em}
+.rkem.nw{animation:rkemin 1.1s cubic-bezier(.2,1.3,.4,1) both}
+.rkem.sk{animation:rkemsk .5s}
+#rkup .rkrn{position:relative;font-size:clamp(20px,5.4vw,30px);font-weight:900}
+#rkup .rkbar{position:relative;width:min(78vw,380px);height:16px;border-radius:99px;background:#fff2;overflow:hidden;box-shadow:inset 0 2px 6px #0008}
+#rkup .rkbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffd766,#ff8a3d);border-radius:99px;box-shadow:0 0 14px #ffb300}
+#rkup .rkpt{position:relative;font-size:clamp(22px,6vw,32px);font-weight:900}
+#rkup .rkpt u{text-decoration:none;display:inline-block;margin-left:10px;font-size:.8em;color:#5dff9a;animation:rkx2 .5s cubic-bezier(.2,1.6,.4,1) both}
+#rkup .rkpt u.n{color:#ff6b86}
+#rkup .rkru{position:relative;min-height:1.2em;font-size:clamp(36px,11vw,70px);font-weight:900;letter-spacing:.06em;filter:drop-shadow(0 0 16px #ffb300)}
+#rkup .rkru span{display:inline-block;background:linear-gradient(180deg,#fff,#ffd766 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rkdrop .6s cubic-bezier(.2,1.6,.4,1) both}
+#rkup .rkhint{position:absolute;bottom:3vh;left:0;right:0;font-size:14px;opacity:.7;animation:rkblink 1.4s infinite}
+#rkup .rkfl{position:absolute;inset:0;background:#fff;pointer-events:none;animation:rkfl .7s ease-out forwards}
+@keyframes rkfl{from{opacity:.95}to{opacity:0}}
+@keyframes rkdrop{from{opacity:0;transform:translateY(-70px) scale(2.2)}to{opacity:1;transform:none}}
+@keyframes rkemin{0%{transform:scale(0) rotateY(720deg);opacity:0}60%{transform:scale(1.25) rotateY(0);opacity:1}100%{transform:scale(1)}}
+@keyframes rkemsk{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#rkmf{background:radial-gradient(circle at 50% 45%,#2a1458,#0b0820 70%)!important}
 #rkmf{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#2a1458f5,#0b0820fa 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;overflow:hidden;animation:rkmin .3s ease-out both}
 #rkmf .rkmt{font-size:26px;font-weight:800;color:#ffd766;text-shadow:0 0 18px #ffb300aa;animation:rkmt .6s .1s cubic-bezier(.2,1.4,.4,1) both}
 #rkmf .rkmv{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,34px);width:100%}
@@ -2904,19 +2963,73 @@ md.innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="rk
 <div class="rkc"><h3>🎁 รางวัลท็อป 3 ประจำซีซั่น ${d?d.season:''}</h3><table><tr><td>🥇</td><td>เพชร 200,000 · ผงม่วง 50,000<br>PR 1 · USEC 5 · SEC 10</td></tr><tr><td>🥈</td><td>เพชร 150,000 · ผงม่วง 25,000<br>USEC 5 · SEC 10</td></tr><tr><td>🥉</td><td>เพชร 100,000 · ผงม่วง 10,000<br>SEC 10</td></tr></table><small>แจกอัตโนมัติเมื่อขึ้นเดือนใหม่ · การ์ดสุ่มใหม่ทุกซีซั่น<br>อันดับ 1 ได้ครบทุกใบด้านล่าง · อันดับ 2 ได้ USEC + SEC · อันดับ 3 ได้ SEC · แตะการ์ดเพื่อดูใบใหญ่</small>${rkCardRow(d&&d.cards)}${d&&d.last&&d.last.top.length?`<p>แชมป์ซีซั่น ${d.last.season}: ${d.last.top.map((n,i)=>['🥇','🥈','🥉'][i]+' '+esc(n)).join(' · ')}</p>`:''}</div>
 <div class="rkc"><h3>👑 ตารางอันดับ</h3><table>${d&&d.top.length?d.top.map((p,i)=>`<tr class="${p.name==ME.name?'on':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${RKN[rkLv(p.pt)-1]}</td><td>${p.pt}</td></tr>`).join(''):'<tr><td>ยังไม่มีผู้เล่นในซีซั่นนี้</td></tr>'}</table></div>
 <div class="rkc"><h3>ระดับแรงค์</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)</small></div></div>`;rkBtn()}
+const RKF=n=>`<div class="rkf rkf${n}">${[0,1,2,3,4,5,6,7,8].map(j=>`<i class="${PIPS[n].includes(j)?(n==1?'r':'p'):''}"></i>`).join('')}</div>`,RKC=['#9aa4b2','#c98b4b','#7bd88f','#4aa3ff','#a06bff','#ff7ad9','#ffb02e','#ff5a3c','#ffe45e'],RKI=['🌱','🥉','🥈','🥇','💠','💎','🔥','⚡','👑'];
+function rkBurst(o,x,y,cols,n,r,dur){for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=r*(.4+Math.random()*.8),sz=5+Math.random()*9;p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*(Math.random()>.5?1:.45)}px;background:${cols[i%cols.length]};border-radius:2px;pointer-events:none;z-index:3`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+r*.35}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove()}}
+function rkRain(o,cols,n){const w=o.clientWidth,h=o.clientHeight;for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,x=Math.random()*w;p.style.cssText=`position:absolute;left:${x}px;top:-20px;width:${sz}px;height:${sz*1.6}px;background:${cols[i%cols.length]};pointer-events:none;z-index:3;border-radius:2px`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.random()*160-80}px,${h+40}px) rotate(${Math.random()*1080}deg)`,opacity:.9}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'cubic-bezier(.3,.2,.6,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
 function rkFx(){const k=S&&S.rk;if(!k||S.spec||S.phase!='mull'||RKSEEN==k.id)return;RKSEEN=k.id;
-const even=k.even==S.i,win=k.first==S.i,o=document.createElement('div');o.id='rkfx';
-o.innerHTML=`<div>กำลังสุ่มคู่ / คี่</div><div id="rkwin"><div id="rkrow">${Array.from({length:32},(_,i)=>{const e=i==28?even:i%2==0;return`<b class="${e?'':'o'}">${e?'คู่':'คี่'}</b>`}).join('')}</div></div><div id="rkmsg"></div><div id="rkdie"></div>`;document.body.appendChild(o);
-const q=s=>o.querySelector(s),F=['⚀','⚁','⚂','⚃','⚄','⚅'];
-setTimeout(()=>q('#rkrow').style.transform=`translateX(${q('#rkwin').clientWidth/2-(28*92+46)}px)`,60);
-setTimeout(()=>{q('#rkmsg').innerHTML=`คุณได้ <b>${even?'คู่':'คี่'}</b> · คู่แข่งได้ <b>${even?'คี่':'คู่'}</b>`;const t=setInterval(()=>q('#rkdie').textContent=F[Math.random()*6|0],90);
-setTimeout(()=>{clearInterval(t);q('#rkdie').textContent=F[k.d-1];q('#rkmsg').innerHTML+=`<br>เต๋าออก ${k.d} → <b>${win?'คุณ':'คู่แข่ง'}เริ่มก่อน</b>`},1400)},3200);
-setTimeout(()=>o.remove(),6500)}
+const even=k.even==S.i,win=k.first==S.i,dv=k.d|0,TG=even?'คู่':'คี่',OT=even?'คี่':'คู่',T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},
+nt=(f,l,v,ty)=>{try{if(cfg.snd)note(f,l,v,ty)}catch(e){}};
+const o=document.createElement('div');o.id='rkfx';
+o.innerHTML=`<div class="rkrays"></div><div class="rkt" id="rkt1">🏆 แรงค์ · สุ่มคู่ / คี่</div><div class="rkstg" id="rkstg"><div class="rkoe" id="rkoe" data-v="e"><i class="rkring"></i><b id="rkoet">?</b></div><div class="rkdz" id="rkdz" hidden><div class="rksh" id="rksh"></div><div class="rkdw" id="rkdw"><div class="rkcb" id="rkcb">${[1,2,3,4,5,6].map(RKF).join('')}</div></div></div></div><div class="rkpl"><span id="rkp0">คุณ <em>${TG}</em></span><span id="rkp1">คู่แข่ง <em>${OT}</em></span></div><div class="rkmsg" id="rkmsg"></div><div class="rkskip" id="rkskip" hidden>แตะเพื่อข้าม</div>`;
+document.body.appendChild(o);const f0=$('rkmf');f0&&f0.remove();
+const q=s=>o.querySelector(s);let done=0,gone=0;
+const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);o.style.transition='opacity .45s';o.style.opacity=0;setTimeout(()=>o.remove(),480)};
+o.onclick=()=>{if(done)close()};
+/* ช่วงที่ 1: คู่/คี่ หมุนเร็วก่อน แล้วค่อยๆ ช้าลงจนหยุดที่ผลของเรา */
+const seq=[];{let dl=40;while(dl<470){seq.push(dl);dl*=1.13}}const N=seq.length,first=((N-1)%2==0)?TG:OT,oe=q('#rkoe'),et=q('#rkoet');
+let t=420;seq.forEach((dl,i)=>{const lab=i%2==0?first:OT==first?TG:OT;tm(()=>{et.textContent=lab;oe.dataset.v=lab=='คู่'?'e':'o';et.style.setProperty('--tk',Math.min(.22,dl*.0011)+'s');et.classList.remove('tk');void et.offsetWidth;et.classList.add('tk');nt(1100-i*34,.05,.035,'square')},t);t+=dl});
+tm(()=>{oe.classList.add('slow','lock');et.textContent=TG;oe.dataset.v=even?'e':'o';q('#rkt1').textContent='ผลสุ่มของคุณ';
+const w=document.createElement('i');w.className='rkwv';q('#rkstg').appendChild(w);w.animate([{transform:'scale(.7)',opacity:.9},{transform:'scale(2.6)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>w.remove();
+const r=oe.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,['#ffd766','#fff','#ff8a3d'],26,150,900);
+nt(523,.25,.08);nt(784,.5,.08)},t+250);
+tm(()=>{q('#rkp0').classList.add('on');q('#rkp1').classList.add('on');q('#rkmsg').innerHTML=`คุณได้ <b>${TG}</b> · คู่แข่งได้ <b>${OT}</b>`;q('#rkmsg').classList.add('on')},t+650);
+/* ช่วงที่ 2: ทอยเต๋า 3 มิติ */
+const T2=t+2300;
+tm(()=>{q('#rkt1').textContent='🎲 ทอยเต๋าตัดสินคนเริ่ม';q('#rkmsg').classList.remove('on');oe.classList.add('out')},T2-500);
+tm(()=>{oe.style.display='none';const dz=q('#rkdz');dz.hidden=false;const cb=q('#rkcb'),dw=q('#rkdw'),sh=q('#rksh'),[rx,ry]=ROT[dv];
+cb.style.transform=`rotateX(${Math.random()*360|0}deg) rotateY(${Math.random()*360|0}deg) rotateZ(${Math.random()*80-40|0}deg)`;
+const D=2000,e1='cubic-bezier(.2,.6,.4,1)',e2='cubic-bezier(.55,0,.9,.5)';
+dw.animate([{transform:'translateY(-54vh) scale(1.7)',offset:0,easing:e2},{transform:'translateY(0) scale(1)',offset:.36,easing:e1},{transform:'translateY(-9vh) scale(1.05)',offset:.52,easing:e2},{transform:'translateY(0)',offset:.64,easing:e1},{transform:'translateY(-3.6vh)',offset:.74,easing:e2},{transform:'translateY(0)',offset:.83,easing:e1},{transform:'translateY(-1.2vh)',offset:.9,easing:e2},{transform:'translateY(0)',offset:1}],{duration:D,fill:'forwards'});
+sh.animate([{transform:'scale(.25)',opacity:.05,offset:0,easing:e2},{transform:'scale(1)',opacity:.6,offset:.36},{transform:'scale(.7)',opacity:.35,offset:.52},{transform:'scale(1)',opacity:.6,offset:.64},{transform:'scale(.9)',opacity:.5,offset:.74},{transform:'scale(1)',opacity:.6,offset:.83},{transform:'scale(.96)',opacity:.55,offset:.9},{transform:'scale(1)',opacity:.6,offset:1}],{duration:D,fill:'forwards'});
+requestAnimationFrame(()=>requestAnimationFrame(()=>{cb.style.transition=`transform ${D}ms cubic-bezier(.1,.65,.2,1)`;cb.style.transform=`rotateX(${rx+1080}deg) rotateY(${ry+1440}deg) rotateZ(0deg)`}));
+const imp=(ms,s)=>tm(()=>{o.classList.remove('shk');void o.offsetWidth;if(s)o.classList.add('shk');nt(s?110:150,.22,s?.16:.09,'triangle');nt(s?70:90,.3,s?.12:.06,'sine');const r=dw.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height,['#ffd766','#fff'],s?18:7,s?120:60,700);const w=document.createElement('i');w.className='rkwv';q('#rkstg').appendChild(w);w.animate([{transform:`scale(.8)`,opacity:s?.8:.35},{transform:`scale(${s?3:1.8})`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>w.remove()},ms);
+imp(D*.36,1);imp(D*.64,0);imp(D*.83,0);
+tm(()=>{dw.classList.add('land');nt(523,.2,.08);nt(659,.25,.08);nt(784,.5,.09);
+const mine=win;q('#rkmsg').innerHTML=`เต๋าออก <b style="font-size:1.4em;color:#ffd766">${dv}</b> = <b>${dv%2?'คี่':'คู่'}</b>`+`<div class="rkgo${mine?'':' lo'}">${mine?'🎉 คุณเริ่มก่อน!':'คู่แข่งเริ่มก่อน'}</div>`;q('#rkmsg').classList.add('on');
+const mp=q(win?'#rkp0':'#rkp1');mp.classList.add('pl');
+const r=cb.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,mine?['#ffd766','#ff8a3d','#fff','#ff5d7d']:['#9ec3ff','#4a7bff','#fff'],mine?44:22,mine?240:150,1300);
+if(mine){rkRain(o,['#ffd766','#ff8a3d','#ff5d7d','#7bd88f','#6aa8ff'],46);nt(1047,.6,.09)}
+tm(()=>{done=1;q('#rkskip').hidden=false},500)},D+120);
+tm(close,D+3300)},T2);
+setTimeout(()=>{if(!gone)close()},T2+9000)}
+function rkUp(m){const b=m.b|0,a=m.a|0,lb=rkLv(b),la=rkLv(a),up=la>lb;if(!up&&a==b)return;const old=$('rkup');old&&old.remove();
+const o=document.createElement('div');o.id='rkup';const T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},nt=(f,l,v,ty)=>{try{if(cfg.snd)note(f,l,v,ty)}catch(e){}};
+let ok=0,gone=0;const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(()=>o.remove(),420)};
+const em=l=>`<div class="rkem" style="--c:${RKC[l-1]}"><i></i><i></i><b>${RKI[l-1]}<small>LV.${l}</small></b></div>`,pr=(p,l)=>l>=9?100:(p%15)/15*100;
+o.innerHTML=`<div class="rkrays" id="rkur" style="--c:${RKC[lb-1]}"></div><div class="rkt">${m.w?'🏆 ชนะแมตช์แรงค์':'💥 แพ้แมตช์แรงค์'}</div><div class="rkemw" id="rkue">${em(lb)}</div><div class="rkrn" id="rkurn">${lb}. ${RKN[lb-1]}</div><div class="rkbar"><i id="rkubar" style="width:${pr(b,lb)}%"></i></div><div class="rkpt"><span id="rkupt">${b}</span> แต้ม<u id="rkud" class="${a<b?'n':''}" hidden>${a>b?'+':''}${a-b}</u></div><div class="rkru" id="rkuru"></div><div class="rkhint" id="rkuh" hidden>แตะเพื่อปิด</div>`;
+document.body.appendChild(o);o.onclick=()=>{if(ok)close()};const q=s=>o.querySelector(s),bar=q('#rkubar'),pt=q('#rkupt');
+const cnt=(f,t,ms)=>{const s0=performance.now(),st=()=>{const x=Math.min(1,(performance.now()-s0)/ms);pt.textContent=Math.round(f+(t-f)*(1-Math.pow(1-x,3)));if(x<1&&!gone)requestAnimationFrame(st)};st()};
+const fill=(w,ms)=>{bar.style.transition=`width ${ms}ms cubic-bezier(.3,.7,.2,1)`;bar.style.width=w+'%'};
+nt(440,.15,.05);
+if(!up){tm(()=>{fill(pr(a,la),1000);cnt(b,a,1000);q('#rkud').hidden=false;nt(a>b?660:260,.3,.07)},500);tm(()=>{ok=1;q('#rkuh').hidden=false},1800);tm(close,5500);return}
+tm(()=>{fill(100,1000);cnt(b,la*15-15,1000);nt(523,.2,.06);nt(659,.2,.06)},500);
+tm(()=>{const e=q('.rkem');e.classList.add('sk');nt(110,.4,.15,'triangle')},1500);
+tm(()=>{const r=q('.rkem').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+const fl=document.createElement('div');fl.className='rkfl';o.appendChild(fl);setTimeout(()=>fl.remove(),800);
+rkBurst(o,cx,cy,[RKC[lb-1],'#fff',RKC[lb-1]],30,230,1100);
+q('#rkue').innerHTML=em(la).replace('class="rkem"','class="rkem nw"');q('#rkur').style.setProperty('--c',RKC[la-1]);
+q('#rkurn').innerHTML=`${lb}. ${RKN[lb-1]} <span style="color:#ffd766">→</span> <b style="color:${RKC[la-1]}">${la}. ${RKN[la-1]}</b>`;
+bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;cnt(la*15-15,a,1000);fill(pr(a,la),1000);q('#rkud').hidden=false;
+q('#rkuru').innerHTML=[...'RANK UP!'].map((c,i)=>`<span style="animation-delay:${i*70}ms">${c==' '?'&nbsp;':c}</span>`).join('');
+setTimeout(()=>{const r2=q('.rkem').getBoundingClientRect();rkBurst(o,r2.left+r2.width/2,r2.top+r2.height/2,[RKC[la-1],'#ffd766','#fff'],40,320,1500);rkRain(o,[RKC[la-1],'#ffd766','#fff','#ff5d7d'],70)},350);
+[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>nt(f,.5,.09),i*120));nt(65,.6,.18,'triangle')},2150);
+tm(()=>{ok=1;q('#rkuh').hidden=false},4300);tm(close,14000)}
 function rkFound(m){const o0=$('rkmf');o0&&o0.remove();const me=ME||{},mi=m.mi||{},oi=m.oi||{},tt=p=>{const l=rkLv(p|0);return l+'. '+RKN[l-1]};
 const o=document.createElement('div');o.id='rkmf';
 o.innerHTML=`<div class="rkmt">⚔️ พบคู่แข่งแล้ว!</div><div class="rkmv"><div class="rkmp L">${pav(mi.pic||me.pic,0,'hg')}<b>${esc(me.name||'คุณ')}</b><small>${tt(mi.pt)}${mi.lv?' · Lv.'+mi.lv:''}</small><em>คุณ</em></div><div class="rkmx">VS</div><div class="rkmp R">${pav(oi.pic,0,'hg')}<b>${esc(m.op)}</b><small>${tt(oi.pt)}${oi.lv?' · Lv.'+oi.lv:''}</small><em>คู่แข่ง</em></div></div><div class="rkmh">กำลังเข้าห้องแข่ง…</div>`;
 document.body.appendChild(o);try{sfx('turn')}catch(e){}setTimeout(()=>{try{sfx('hit')}catch(e){}},1100)}
 function rkMsg(m){if(m.t=='rkd'){RKD=m;if(!md.hidden&&md.dataset.pg=='rank')rkDraw();return 1}
-if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);setTimeout(()=>{const f=$('rkmf');f&&f.remove();md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room})},3200);return 1}
+if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);setTimeout(()=>{md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room})},3200);setTimeout(()=>{const f=$('rkmf');f&&f.remove()},16000);return 1}
+if(m.t=='rku'){setTimeout(()=>rkUp(m),1800);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop();return 0}
 </script>
