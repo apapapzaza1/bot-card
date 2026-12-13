@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.21.0';
+const VERSION = process.env.APP_VERSION || 'v1.22.0';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -98,6 +98,14 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.22.0', d: '2026-12-13', items: [
+    'แลกผงวิเศษเป็น Gem: ปรับเป็น 4 ผง = 1 Gem',
+    'เล่นกับเพื่อน: ชนะ 200 / แพ้ 100 Gem · ได้ Gem วันละไม่เกิน 10 เกม และเจอคนเดิมไม่เกิน 3 เกม (อีเวนต์และแรงค์เท่าเดิม)',
+    'ซื้อเด็คสำเร็จรูปและสกินมีหน้าต่างยืนยันก่อนซื้อ',
+    'พื้นหลังธีมเคลื่อนไหวเปลี่ยนเป็นวิดีโอ ลดอาการแล็ก และเล่นต่อระหว่างเกม',
+    'การ์ดอาร์ทสุ่ม: SEC 92% / PR 6% / CBR 2%',
+    'ราคาเด็คสำเร็จรูป SD / KD / KT เป็น 15,000 Gem และสกินกระดาน/หลังการ์ดเพิ่มเป็น 10 เท่า (กล่อง BT, CC และกล่องพิเศษราคาเดิม)',
+  ] },
   { v: 'v1.21.0', d: '2026-12-12', items: [
     'รายชื่อเพื่อน: แสดงรูปโปรไฟล์ของเพื่อนข้างชื่อ',
     'แรงค์: เมื่อกดจับคู่ได้แล้ว มีอนิเมชัน VS แสดงว่าได้เจอกับใคร (รูปโปรไฟล์ ชื่อ แรงค์) ก่อนเข้าห้อง',
@@ -382,6 +390,8 @@ const CDN_LIST = String(process.env.CDN_URL || '').split(',').map(x => x.trim().
 const cdnH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };   // ต้องเหมือนใน index.html และ make-cdn.js
 const cdnBase = n => CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ใส่ลิงก์ Cloudflare Pages ใน Environment (เช่น https://bot-cards.pages.dev) ถ้าเว้นว่าง = ส่งรูปจากเซิร์ฟเวอร์นี้เหมือนเดิม
 console.log('CDN_URL:', CDN_LIST.length ? CDN_LIST.join(' , ') : '(ไม่ได้ตั้ง — ส่งรูปจากเซิร์ฟเวอร์เอง)', '| ART_VER:', ART_VER);
+const BG_CDN = String(process.env.BG_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของวิดีโอพื้นหลัง (ไฟล์ใน bg_cdn.zip) เว้นว่าง = ส่งจากเซิร์ฟเวอร์นี้
+console.log('BG_CDN:', BG_CDN || '(ไม่ได้ตั้ง — ส่งวิดีโอพื้นหลังจากเซิร์ฟเวอร์เอง)');
 const HTML_CACHE = {};   // index.html ที่แทนค่า __CDN__ / __ARTV__ แล้ว (เก็บตามเวลาแก้ไฟล์)   // เปลี่ยนทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต/deploy → ไคลเอนต์ต่อท้าย ?v= กันเบราว์เซอร์ค้างรูปการ์ดเก่า
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
 const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปกล่องจาก imgs_boxes.zip แยกโฟลเดอร์ ไม่ให้ไฟล์อื่นทับ
@@ -396,7 +406,7 @@ const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปก�
       while (n-- > 0 && b.readUInt32LE(p) === 0x02014b50) {
         const m = b.readUInt16LE(p + 10), cs = b.readUInt32LE(p + 20), nl = b.readUInt16LE(p + 28), xl = b.readUInt16LE(p + 30), cl = b.readUInt16LE(p + 32), lo = b.readUInt32LE(p + 42);
         const name = path.basename(b.toString('utf8', p + 46, p + 46 + nl)).replace(/-C(\.(?:webp|png))$/i, '$1').replace(/-SCR(\.(?:webp|png))$/i, '-SEC$1'); p += 46 + nl + xl + cl;   // ชุดใหม่ใช้ -C = ระดับ C (ไม่มีคำต่อท้าย) และ -SCR = SEC
-        if (!/\.(webp|json|png)$/i.test(name)) continue;
+        if (!/\.(webp|json|png|mp4)$/i.test(name)) continue;
         const d = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28), raw = b.subarray(d, d + cs);
         const out = m === 8 ? require('zlib').inflateRawSync(raw) : raw; fs.writeFileSync(path.join(/^imgs_boxes/i.test(zf) ? BOXDIR : IMG, name), out); ok++;
         if (BOX_RE.test(name)) BOXSRC[name] = { zip: zf, dir: /^imgs_boxes/i.test(zf) ? 'box' : 'img', size: out.length };
@@ -431,8 +441,19 @@ const srv = http.createServer((q, r) => {
   if (!fs.existsSync(path.join(dir, f)) && fs.existsSync(path.join(IMG, f))) dir = IMG;
   if (!MT[path.extname(f)] || f === 'package.json' || !fs.existsSync(path.join(dir, f))) { f = 'index.html'; dir = __dirname; }
   if (f === 'index.html' && dir === __dirname) {   // แทนที่ __CDN__ (ที่อยู่รูป) และ __ARTV__ (เลขเวอร์ชันรูป) ก่อนส่งให้เบราว์เซอร์
-    try { const fp = path.join(dir, f), mt = fs.statSync(fp).mtimeMs; if (!HTML_CACHE.h || HTML_CACHE.mt !== mt) { HTML_CACHE.mt = mt; HTML_CACHE.h = fs.readFileSync(fp, 'utf8').replace(/__CDNL__/g, JSON.stringify(CDN_LIST)).replace(/__CDN__\/([A-Za-z0-9_.\-]+\.(?:webp|png))/g, (m, n) => cdnBase(n) + '/' + n).replace(/__ARTV__/g, ART_VER); }
+    try { const fp = path.join(dir, f), mt = fs.statSync(fp).mtimeMs; if (!HTML_CACHE.h || HTML_CACHE.mt !== mt) { HTML_CACHE.mt = mt; HTML_CACHE.h = fs.readFileSync(fp, 'utf8').replace(/__CDNL__/g, JSON.stringify(CDN_LIST)).replace(/__CDN__\/([A-Za-z0-9_.\-]+\.(?:webp|png))/g, (m, n) => cdnBase(n) + '/' + n).replace(/__ARTV__/g, ART_VER).replace(/__BGCDN__/g, () => BG_CDN.replace(/['\\<>]/g, '')); }
       r.writeHead(200, { 'Content-Type': MT['.html'], 'Cache-Control': 'no-cache' }); return r.end(HTML_CACHE.h); } catch (e) { }
+  }
+  if (path.extname(f) === '.mp4') {   // วิดีโอพื้นหลัง: รองรับ Range (Safari / iPhone ไม่เล่นถ้าไม่มี)
+    const fp = path.join(dir, f), size = fs.statSync(fp).size, m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || '');
+    const h = { 'Content-Type': MT['.mp4'], 'Accept-Ranges': 'bytes', 'Cache-Control': /[?&]v=/.test(q.url) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' };
+    let a = 0, b = size - 1, code = 200;
+    if (m && (m[1] || m[2])) {
+      if (m[1]) { a = +m[1]; if (m[2]) b = Math.min(+m[2], b); } else a = Math.max(0, size - +m[2]);
+      if (a > b) { r.writeHead(416, { 'Content-Range': 'bytes */' + size }); return r.end(); }
+      code = 206; h['Content-Range'] = 'bytes ' + a + '-' + b + '/' + size;
+    }
+    h['Content-Length'] = b - a + 1; r.writeHead(code, h); return fs.createReadStream(fp, { start: a, end: b }).pipe(r);
   }
   const isImgF = path.extname(f) === '.webp' || path.extname(f) === '.png', verQ = /[?&]v=/.test(q.url);   // รูปที่มี ?v= (เลขเวอร์ชัน) เก็บแคชได้ยาว 1 ปี ถ้าไม่มี ?v= เก็บ 1 ชั่วโมง
   r.writeHead(200, isImgF ? { 'Content-Type': MT[path.extname(f)], 'Cache-Control': verQ ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' } : { 'Content-Type': MT[path.extname(f)], 'Cache-Control': 'no-cache' });   // html/json โหลดตัวล่าสุดเสมอ (กันหน้าเก่าค้างแคช)
@@ -535,7 +556,7 @@ const RT = ART_R;   // ลำดับระดับ ต่ำ→สูง (ใ
 // ระบบคราฟ/ย่อย: ผงวิเศษ
 const DUST = { C: 50, R: 100, SR: 150, UR: 200, SEC: 250, PR: 250, CBR: 250, USEC: 250 };   // ผงที่ได้ตอนย่อย (ต่อใบ)
 const CRAFT_R = ['C', 'R', 'SR', 'UR'];   // คราฟได้เฉพาะระดับนี้ (SEC ขึ้นไปคราฟไม่ได้)
-const DUST_PER_GEM = 2;   // แลกผงวิเศษเป็น Gem: 2 ผง = 1 Gem
+const DUST_PER_GEM = 4;   // แลกผงวิเศษเป็น Gem: 4 ผง = 1 Gem
 const CRAFT_OWN = 1000, CRAFT_NEW_DUST = 1500, CRAFT_NEW_GEM = 2500, DUST_KEEP = 4;   // ย่อยได้เฉพาะใบที่เกิน 4
 /* ===================== ระบบเควส (รายวัน / รายสัปดาห์ / ชาเลนจ์ / ความสำเร็จ) =====================
    - ตัวนับ (metric): g เล่นครบ, w ชนะ, wf ชนะภายใน 12 เทิร์น, sm อัญเชิญ Avatar, bd ก่อสร้าง Construct, mg ใช้ Magic,
@@ -607,7 +628,7 @@ function qEx() { if (!QEXL) QEXL = dbGet('sys:qextra').then(o => { if (o) { QEX.
 const qExSave = () => dbPut('sys:qextra', { d: QEX.d, w: QEX.w, a: QACH.filter(a => a.ex).map(a => ({ id: a.id, ic: a.ic, name: a.name, m: a.m, md: a.md, tiers: a.tiers, ex: 1 })) });
 setTimeout(() => qEx().catch(() => { }), 0);
 const qAchR = (t, md) => ({ gems: gK((100 + 125 * t) * 2 * (md === 'pvp' ? 1.5 : 1)), dust: t >= 1 ? 200 * t : 0, art: (t >= 3 && (t - 3) % 3 === 0) ? 1 : 0 });   // ของรางวัล x2 (การ์ดเท่าเดิม) · ความสำเร็จโหมดเพื่อน (pvp) gem +50%   // รางวัลต่อขั้น (t เริ่มที่ 0)
-const Q_ART_W = [['SEC', 70], ['PR', 20], ['CBR', 10]];   // การ์ดอาร์ทสุ่ม SEC 70% / PR 20% / CBR 10%
+const Q_ART_W = [['SEC', 92], ['PR', 6], ['CBR', 2]];   // การ์ดอาร์ทสุ่ม SEC 92% / PR 6% / CBR 2%
 function qArt() {
   let x = Math.random() * 100, r = 'SEC'; for (const [t, w] of Q_ART_W) { if ((x -= w) < 0) { r = t; break; } }
   const pool = rr => { const A = []; CARDS.forEach(c => (c.v || []).includes(rr) && A.push({ id: c.id, r: rr })); return A; };
@@ -1009,10 +1030,17 @@ async function pickDeck0(m, user, ban) {
   return mkDeck(m.text || '', m.rand, m.skip, ban);
 }
 const EV_END_BOT = 0.10, EV_END_PVP = 0.25;   // โอกาสได้กล่องอีเวนต์พิเศษ 1 ซอง หลังเล่นจบ: เล่นกับบอท 10% · เล่นกับเพื่อน (PvP) 25% — ปรับตรงนี้ที่เดียว
+// เจมจากเล่นกับเพื่อน (ไม่รวมอีเวนต์/แรงค์ ซึ่งได้ 750/250 ตามเดิม): ชนะ 200 / แพ้ 100 · ได้เจมวันละไม่เกิน 10 เกม และเจอคนเดิมไม่เกิน 3 เกม (รีเซ็ตเที่ยงคืนไทย)
+const PVP_WIN = 200, PVP_LOSE = 100, PVP_DAY = 10, PVP_PAIR = 3;
+function pvpPay(d, win, foes) {
+  const day = qTH().day; if (!d.pvpDay || d.pvpDay.day !== day) d.pvpDay = { day, n: 0, vs: {} };
+  const P = d.pvpDay, K = foes.map(f => 'u:' + f); if (P.n >= PVP_DAY || K.some(k => (P.vs[k] | 0) >= PVP_PAIR)) return 0;
+  P.n++; K.forEach(k => P.vs[k] = (P.vs[k] | 0) + 1); return win ? PVP_WIN : PVP_LOSE;
+}
 async function settle(r) { const g = r.g; if (!g.over || g.paid || g.win == null) return; g.paid = 1; const WON = k => bossOn(r) ? ((g.win === r.p.length - 1) === (k === r.p.length - 1)) : k === g.win; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
   await qCh().catch(() => { });
-  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user); d.gems += gn; if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
- try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: gn, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : undefined })); } }
+  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user), friend = !r.bot && !r.tour && !r.rank, got = friend ? pvpPay(d, WON(k), r.p.flatMap((T, j) => j === k ? [] : T.mem ? T.mem.map(M => (M.ws && M.ws.user) || M.name) : [T.name]).filter(Boolean)) : gn; d.gems += got; if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
+ try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: got, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : (friend && !got) ? '💎 เกมนี้ไม่ได้เจม: ครบโควตาวันนี้แล้ว (' + PVP_DAY + ' เกม/วัน · คนเดิม ' + PVP_PAIR + ' เกม/วัน)' : undefined })); } }
 const wss = new WebSocketServer({ server: srv });
 const rooms = {}; let UID = 1, DRN = 0, BTN = 0, DCN = 0;
 const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1167,7 +1195,7 @@ function P(r, x) {
 }
 const kick = (r, a) => !noFx(r, a) && (a.kk === r.g.n || (!a.tk && a.hero === r.g.n) || a.k31 === r.g.n || (a.id === 'BT04-032' && r.p.some(q => q.av.includes(a) && q.av.some(x => nmOf(x).includes('พระเจ้านิโคไล')))) || /เตะไข่/.test(a.tk || a.id === 'BT04-032' || B7NK[a.id] ? '' : B[a.id].e) || (a.id === 'BT07-025' && !noFx(r, a) && hasHn(r, r.p.findIndex(q => q.av.includes(a)))) || (a.id === 'BT09-038' && !a.tk && hasKw(r, a, 'เตะไข่')) || r.p.some(q => q.mg.some(m => m.at === a.u && B[m.id].e.includes('เตะไข่') && (m.id !== 'BT08-059' || B[a.id].n.includes('มอเดรด')))));
 const allCards = (r, u) => { for (let i = 0; i < r.p.length; i++) for (const z of [...ZN, 'deck']) { const c = r.p[i][z].find(x => x.u === u); if (c) return { i, z, c }; } return null; };
-function runQ(r) { CR = r; const g = r.g; let n = 0; if (g && g.pendAfter && !g.ask && !g.pend) { const f = g.pendAfter; g.pendAfter = null; try { f(); } catch (e) { console.error('fx', e); } } while (g && !g.over && !g.ask && !g.pend && g.q.length && n++ < 100) { const f = g.q.shift(); try { f(r); } catch (e) { console.error('fx', e); } } try { bt6Own(r); bt6Cage(r); } catch (e) { console.error('bt6', e); } try { bt5Sand(r); } catch (e) { console.error('sand', e); } if (g && !g.pend && !g.ask && !g.q.length) { g.docPass = null; g.docNext = null; r.p.forEach(q => q.av.forEach(a => { if (a.docW) delete a.docW; })); } sweep(r); }
+function runQ(r) { CR = r; const g = r.g; let n = 0; if (g && g.pendAfter && !g.ask && !g.pend) { const f = g.pendAfter; g.pendAfter = null; try { f(); } catch (e) { console.error('fx', e); } } while (g && !g.over && !g.ask && !g.pend && !g.lifeW && g.q.length && n++ < 100) { const f = g.q.shift(); try { f(r); } catch (e) { console.error('fx', e); } } try { bt6Own(r); bt6Cage(r); } catch (e) { console.error('bt6', e); } try { bt5Sand(r); } catch (e) { console.error('sand', e); } if (g && !g.pend && !g.ask && !g.q.length) { g.docPass = null; g.docNext = null; r.p.forEach(q => q.av.forEach(a => { if (a.docW) delete a.docW; })); } sweep(r); }
 function ask(r, who, o) {
   if (MGX > 0) { const mw = MGWHO, keep = f => f && ((...a) => { const w0 = MGWHO; MGX++; MGWHO = mw; try { return f(...a); } finally { MGX--; MGWHO = w0; } }); o = { ...o, cb: keep(o.cb) }; }   // ผลของ Magic ที่ต้องเลือกก่อน ยังนับเป็นผลของ Magic
   const opts = (o.yn || o.choices) ? [] : o.opts;
@@ -1895,6 +1923,15 @@ function lifeFx2(r, i, id) {
   ask(r, i, { text: '❤ ' + B[id].n + ': อัญเชิญ Avatar' + (d.col ? 'สี' + d.col : '') + ' Cost ≤ ' + (d.max != null ? d.max : 4) + ' จาก' + (d.z === 'hand' ? 'มือ' : 'นรก') + ' ลงสนาม' + (d.must ? '' : ' (ไม่เลือกก็ได้)'), opts, n: 1, min: d.must ? 1 : 0, cb: us => us.length && summonAny(r, i, us[0], d.z) });
   return true;
 }
+let LSN = 0;
+// แสดงการ์ด LIFE ที่ถูกตีทีละใบ (ทั้งสองฝ่ายเห็น เดินต่ออัตโนมัติ) แล้วค่อยทำความสามารถ
+function lifeShow(r, i, id) {
+  const g = r.g;
+  if (!id || !B[id] || g.over || g.evw || !r.p.some(p => !p.bot && !p.out)) return lifeFx(r, i, id);
+  const c = B[id];
+  g.lifeW = () => lifeFx(r, i, id);
+  g.evw = { n: 1000000 + (++LSN), ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now(), life: { id, who: i, nm: c.n, e: c.e || '' } };
+}
 const lifeFx = (r, i, id) => {
   if (!id) return;   // Life ที่ถูกวางทับ (ดวงเฮง) ไม่มีความสามารถ
   if (id === 'KT06-019') return k6Life(r, i);
@@ -2022,7 +2059,7 @@ function rjStatus(ws) {
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
   CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => c.id === 'BT12-001' ? { ...c, hab: gulDkOK(r, i, c) ? 1 : 0 } : (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
-  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = (KD_HAND[c.id] || (ABIL[c.id] && ABIL[c.id].zone === 'hand')) ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(mpOn(r) ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), rk: g.rk, mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)] } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
+  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = (KD_HAND[c.id] || (ABIL[c.id] && ABIL[c.id].zone === 'hand')) ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (/^(BT09-|CC02-|CC03-|BT11-|BT12-|BT08-059|BT08-060|BT10-032|BT10-029|BT06-058|BT06-022)/.test(c.id) && ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(mpOn(r) ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), rk: g.rk, mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)], life: g.evw.life || null } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
 const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู้ที่ตกรอบ: h.spK = ที่นั่งเพื่อนที่ตามดู, h.spA/h.spB = กระดานล่าง/บนที่เลือกเอง (ว่าง = ตามเทิร์น/เป้าโจมตีแบบเรียลไทม์)
   const g = r.g, n = r.p.length, ok = k => k != null && r.p[k]; let a = 0, b = null;
@@ -2043,7 +2080,7 @@ const bc0 = r => r.p.forEach((p, i) => {
 });
 const log = (r, s) => r.g.log.push(s);
 const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
-const evDone = r => { const g = r.g, w = g.evw; if (!w) return; const d = Date.now() - w.t0; if (g.pend) { if (g.pend.until) g.pend.until += d; if (g.pend.fk) g.pend.fk += d; } g.evw = null; };   // เลื่อนตัวจับเวลา React ตามเวลาที่หยุดรอ
+const evDone = r => { const g = r.g, w = g.evw; if (!w) return; const d = Date.now() - w.t0; if (g.pend) { if (g.pend.until) g.pend.until += d; if (g.pend.fk) g.pend.fk += d; } g.evw = null; if (g.lifeW) { const lf = g.lifeW; g.lifeW = null; if (!g.over) { try { lf(); } catch (e) { console.error('lifeW', e); } } runQ(r); } };   // เลื่อนตัวจับเวลา React ตามเวลาที่หยุดรอ
 const evAck = (r, i) => { const w = r.g && r.g.evw; if (!w) return; w.ok[i] = true; if (w.ok.every(Boolean)) evDone(r); };
 const draw = (r, p, n) => { DRAWING++; try { for (let k = 0; k < n && p.deck.length; k++) { const c0 = p.deck.pop(); p.hand.push(c0); if (c0 && c0.id === 'BT06-013' && r && r.p && r.g) bt6Drew(r, p, c0); if (c0 && r && r.p && r.g && !r.g.inDP && ['main', 'battle', 'end'].includes(r.g.phase) && typeof b12Drew === 'function') b12Drew(r, p, c0); } } finally { DRAWING--; } if (!p.deck.length && !r.g.over) { if (r.p) elim(r, r.p.indexOf(p), p.name + ' เด็คหมด แพ้!'); else { r.g.over = p.name + ' เด็คหมด แพ้!'; r.g.win = null; } } };
 const pw = x => (x.tk ? x.tk.p : B[x.id].p) + x.pw;
@@ -2207,7 +2244,7 @@ function startTurn(r) {
     else { g.inDP = 1; try { if (p.mem) duoEach(p, () => draw(r, p, cntOf())); else draw(r, p, cnt); } finally { g.inDP = 0; } }
     const got = hl() - b4; g.dr = { n: ++DRN, who: g.turn, c: got };
     log(r, '— เทิร์น ' + p.name + ' —'); log(r, p.name + ' จั่ว ' + got + ' ใบ');
-    (p.lf || []).splice(0).forEach(id => g.q.push(() => lifeFx(r, g.turn, id)));   // เรียงคิว: LIFE ที่หงายก่อนทำงานก่อน แต่ละใบรอใบก่อนหน้าตอบเสร็จ (เดิมหน้าต่างเลือกทับกัน เหลือใบเดียว) bt7Draw(r, g.turn); bt7Back(r, g.turn);
+    (p.lf || []).splice(0).forEach(id => g.q.push(() => lifeShow(r, g.turn, id)));   // เรียงคิว: LIFE ที่หงายก่อนทำงานก่อน แต่ละใบรอใบก่อนหน้าตอบเสร็จ (เดิมหน้าต่างเลือกทับกัน เหลือใบเดียว) bt7Draw(r, g.turn); bt7Back(r, g.turn);
     startFx456(r); bt6Start(r); g.drawWin = g.n; bt10MainStart(r);
   };
   g.phase = 'main';
@@ -2669,7 +2706,7 @@ setInterval(() => {
     if (!g) { if (r.exp && now > r.exp) { r.p.forEach(p => p.ws && p.ws.readyState === 1 && p.ws.send(JSON.stringify({ err: 'ห้องหมดอายุ' }))); dropRoom(c); } continue; }
     if (g.over) { g.oa = g.oa || now; if ((r.rmT && now - r.rmT > 10000) || now - g.oa > 6e5) { r.p.forEach(p => p.ws && p.ws.readyState === 1 && p.ws.send(JSON.stringify({ t: 'rmx' }))); dropRoom(c); } continue; }
     r.p.forEach((p, k) => { if (!g.over && p.dc && !p.out && now - p.dc > (mpOn(r) ? DC_MS_N : DC_MS)) { elim(r, k, p.name + ' หลุด 3 นาที แพ้'); LOST[p.name] = { op: r.p[opp(r, k)].name, at: now }; } });
-    if (g.evw) { const w = g.evw; r.p.forEach((p, k) => { if (!w.ok[k] && (p.dc || !p.ws || p.ws.readyState !== 1) && now - w.t0 > 3000) w.ok[k] = true; }); if (now - w.t0 > 30000) w.ok.fill(true); if (w.ok.every(Boolean)) { evDone(r); bc(r); } }   // หลุด: รอ 3 วิ แล้วข้ามแทน (กันค้าง 30 วิ)
+    if (g.evw) { const w = g.evw; r.p.forEach((p, k) => { if (!w.ok[k] && (p.dc || !p.ws || p.ws.readyState !== 1) && now - w.t0 > 3000) w.ok[k] = true; }); if (now - w.t0 > 30000) w.ok.fill(true); if (w.ok.every(Boolean)) { evDone(r); bc(r); settle(r).catch(() => { }); } }   // หลุด: รอ 3 วิ แล้วข้ามแทน (กันค้าง 30 วิ)
     if (!g.evw && g.pend && g.pend.until && now > g.pend.until) { passReact(r); bc(r); settle(r).catch(() => { }); }
     if (!g.over && !g.evw && r.cfg.clock && ['main','battle','end'].includes(g.phase)) {
       const p = r.p[g.turn]; p.t -= 1000; if (p.t <= 0) { elim(r, g.turn, p.name + ' หมดเวลา แพ้'); }
@@ -3256,8 +3293,8 @@ wss.on('connection', ws => {
       if (m.t === 'buyst') {
         const d = await dbGet(ws.user); d.bought = d.bought || [];
         if (!ST[m.set]) E('ไม่มีสินค้า'); const again = /^SD0[1-3]$/.test(m.set) || d.bought.includes(m.set);   // SD01-03 แจกฟรี → ซื้อได้เฉพาะแบบซื้อซ้ำ
-        if (d.gems < 1500) E('Gem ไม่พอ');
-        d.gems -= 1500;
+        if (d.gems < 15000) E('Gem ไม่พอ');
+        d.gems -= 15000;
         if (!again) { d.bought.push(m.set); giveSt(d, m.set); (d.stg = d.stg || []).includes(m.set) || d.stg.push(m.set); await dbPut(ws.user, d);
           // ซื้อครั้งแรก: แสดงการ์ดครบกล่องเหมือนซื้อซ้ำ (ระดับตามที่ giveSt แจกจริง)
           const first = []; ST[m.set].main.concat(ST[m.set].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) first.push({ id, r: r || ((B[id] && B[id].v) || ['C'])[0] }); });
@@ -3273,7 +3310,7 @@ wss.on('connection', ws => {
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · UR+ ที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
-        const SK = { board: { classic: 0, slate: 300, wood: 300, neon: 400, bot1: 2500, dark: 3750, chalk: 3750, adv: 3750, constr: 5000, shrinesky: 5000, ratinv: 5000, hellneon: 6250, space: 6250, warb: 6250, hellgate: 7500, montb: 7500, bankb: 7500, idolb: 7500, oceanb: 7500, zonemat: 3750, catsb: 5000, psyb: 6250, devilb: 7500, narayanab: 7500, apeb: 7500, roundtable: 7500 }, card: { black: 0, crimson: 300, gold: 400, ocean: 300, blue: 2500, purple: 2500, green: 2500, red: 2500, sun: 2500, violet: 3750, line: 3750, shrine: 3750, soi: 3750, ghost: 5000, galaxy: 5000, holo: 5000, rat: 5000, flame: 6250, dino: 6250, war: 6250, montho: 7500, sweeney: 7500, idol: 7500, bank: 7500, ape: 7500 } };
+        const SK = { board: { classic: 0, slate: 3000, wood: 3000, neon: 4000, bot1: 25000, dark: 37500, chalk: 37500, adv: 37500, constr: 50000, shrinesky: 50000, ratinv: 50000, hellneon: 62500, space: 62500, warb: 62500, hellgate: 75000, montb: 75000, bankb: 75000, idolb: 75000, oceanb: 75000, zonemat: 37500, catsb: 50000, psyb: 62500, devilb: 75000, narayanab: 75000, apeb: 75000, roundtable: 75000 }, card: { black: 0, crimson: 3000, gold: 4000, ocean: 3000, blue: 25000, purple: 25000, green: 25000, red: 25000, sun: 25000, violet: 37500, line: 37500, shrine: 37500, soi: 37500, ghost: 50000, galaxy: 50000, holo: 50000, rat: 50000, flame: 62500, dino: 62500, war: 62500, montho: 75000, sweeney: 75000, idol: 75000, bank: 75000, ape: 75000 } };
         const pr = SK[m.k] && SK[m.k][m.id]; if (pr == null) E('ไม่มีสินค้า');
         const d = await dbGet(ws.user), key = m.k + ':' + m.id; d.skins = d.skins || []; d.eq = d.eq || {};
         if (m.t === 'buyskin') { if (pr === 0 || d.skins.includes(key)) E('มีแล้ว'); if (d.gems < pr) E('Gem ไม่พอ'); d.gems -= pr; d.skins.push(key); d.eq[m.k] = m.id; }
@@ -3494,7 +3531,7 @@ wss.on('connection', ws => {
         begin(r); bc(r);
       } else if (m.t === 'rm' && r && r.tour) { E('แมตช์ทัวร์นาเมนต์เล่นซ้ำไม่ได้');
       } else if (m.t === 'rm' && r && r.g && r.g.over) { await rematch(r, i);
-      } else if (m.t === 'evok' && r && r.g) { evAck(r, i); bc(r);
+      } else if (m.t === 'evok' && r && r.g) { evAck(r, i); bc(r); settle(r).catch(() => { });
       } else if (r && r.g) { if (r.g.evw && !r.g.over && !['chat', 'surrender', 'dview', 'vw', 'tg', 'dcvote'].includes(m.t)) E('รอป๊อปอัปปิดก่อน'); if (r.duo && duoRoute(r, i, mi, m)) { bc(r); return; } act(r, i, m); bc(r); settle(r).catch(() => { }); }
     } catch (e) { err(e && e.message ? 'ผิดพลาด' : e); }
   });
@@ -7714,7 +7751,7 @@ function ccName(x) {   // 009 ชู้รักรัททาทุย: ถ้
   return CR.p.some(q => q.qn && q.av.includes(x)) ? 'รัททาทุย นางพญา' : null;
 }
 function ccAlias(x) {
-  if (x && !x.tk && B[x.id]) { if (x.id === 'BT11-033' && CR && CR.p.some(q => q.av.includes(x))) return ' / เลอติ๊ก เด็กไม่ชอบแดรคคูลา'; if (/^BT11-0(28|29|30|31)$/.test(x.id)) return ' / สมาชม'; }   // 011 พญายม: Avatar {นรก} ในนรกฝ่ายเรา ได้รับชื่อ "นายนิรยบาล"
+  if (x && !x.tk && B[x.id]) { if (x.id === 'KD02-002') return ' / นายนิรยบาล'; if (x.id === 'BT11-033' && CR && CR.p.some(q => q.av.includes(x))) return ' / เลอติ๊ก เด็กไม่ชอบแดรคคูลา'; if (/^BT11-0(28|29|30|31)$/.test(x.id)) return ' / สมาชม'; }   // 011 พญายม: Avatar {นรก} ในนรกฝ่ายเรา ได้รับชื่อ "นายนิรยบาล"
   if (x.tk || !CR || !B[x.id] || B[x.id].t !== 'Avatar' || B[x.id].s !== 'นรก') return '';
   return CR.p.some(q => q.hell.includes(x) && q.av.some(a => a.id === 'CC01-011' && !noFx(CR, a))) ? ' / นายนิรยบาล' : '';
 }
@@ -8154,7 +8191,7 @@ function sd09Link(r, i, x) {
 // 001 หนุมาน: ไม่ออกจากสนาม (Link นิลพัท) — สอดแนม 1
 function sd09Save(r, f0, retry) {
   if (!f0 || f0.z !== 'av' || f0.c.id !== 'SD09-001' || f0.c.tk) return false; const x = f0.c, p = r.p[f0.i];
-  if (!(r.g.inB || r.g.turn !== f0.i) || x.s9 === r.g.n || noFx(r, x) || !linked9(r, x) || !p.deck.length) return false;
+  if (!byFoe(r, f0.i) || x.s9 === r.g.n || noFx(r, x) || !linked9(r, x) || !p.deck.length) return false;
   x.s9 = r.g.n; const seen = bt4Peek(r, f0.i, 1, x), c = seen[0]; if (!c) return false;
   const ok = isAv(c) && nmOf(c).includes('วานร'); p.deck.splice(p.deck.indexOf(c), 1); p.hell.push(c);
   if (ok) { vfx(x.u, 'burst', '🐵 หนุมาน ไม่ออกจากสนาม!', '#22c55e'); vfx(x.u, 'ring', '', '#fde047'); log(r, '🛡 หนุมาน: สอดแนมเจอ ' + nmOf(c) + ' (วานร) — ไม่ถูกนำออกจากสนาม'); return true; }
@@ -9495,7 +9532,7 @@ try { MG['BT12-067'] = Object.assign(MG['BT12-067'] || {}, { react: 'never' }); 
 // ใบพิมพ์ซ้ำ → ใช้สกิลเดิมของ engine (CANON ชี้ไปหา id ต้นฉบับ)
 Object.assign(CANON, { 'CC03-024': 'BT07-001', 'CC03-025': 'BT05-004', 'CC03-026': 'BT08-009', 'CC03-027': 'BT08-006', 'CC03-028': 'BT06-014', 'CC03-029': 'BT05-013', 'CC03-030': 'BT06-018', 'CC03-031': 'BT08-022', 'CC03-032': 'BT06-024', 'CC03-033': 'BT06-029', 'CC03-034': 'BT07-029', 'CC03-035': 'BT07-030', 'CC03-036': 'BT08-026', 'CC03-037': 'BT06-037', 'CC03-038': 'BT07-041', 'CC03-039': 'BT08-039', 'CC03-040': 'BT08-043', 'CC03-051': 'SD08-013', 'CC03-052': 'BT02-045', 'CC03-053': 'BT09-057', 'CC03-054': 'BT05-054', 'CC03-055': 'BT07-051', 'CC03-056': 'BT06-048', 'CC03-057': 'BT06-052', 'CC03-058': 'BT05-058', 'CC03-059': 'BT05-066' });
 
-const cc3Nm = c => (!c || c.tk || !B[c.id]) ? '' : nk(B[c.id].n);
+const cc3Nm = c => (!c || c.tk || !B[c.id]) ? '' : nk(B[c.id].n) + (c.id === 'KD02-002' ? ' นายนิรยบาล' : '');
 const cc3Av = c => !!c && !c.tk && !!B[c.id] && B[c.id].t === 'Avatar';
 const cc3Inc = (c, s) => cc3Nm(c).includes(s);
 const cc3Is = (c, s) => cc3Nm(c) === s;
@@ -9656,10 +9693,14 @@ Object.assign(ABIL, {
           ask(r, i, { text: 'มังกรราชาหิมะ: ในนรกมี "ทหารหิมะ" ' + n8 + ' ใบ — อัญเชิญ "ราชินีหิมะ" จากมือ 1 ใบไหม?', opts: Q.map(h => h.u), cancel: true, cb: u2 => { const q = p.hand.find(h => h.u === u2[0]); q && cc3Sum(r, i, q, 'hand', c, 'ราชินีหิมะ', '#bae6fd'); } }); }); } }); go(); } },
   'CC03-013': { zone: 'hand', label: 'ส่ง "นายนิรยบาล" จาก Deck ลงนรกจน GEM ครบ Cost แล้วอัญเชิญ', hint: 'GEM ของ "นายนิรยบาล" ใน Deck ต้องรวมได้ครบ Cost และมีที่ว่างใน Avatar Zone',
     cond: (r, i, c) => yomGem(r.p[i].deck.filter(yomPay)) >= yomNeed(r, i, c) && canPlaceAv(r, i, c),
-    run: (r, i, c) => { const p = r.p[i], need = yomNeed(r, i, c), got = [];
-      const pick = () => { const sum = yomGem(got);
-        if (sum >= need) { got.forEach(d => { p.deck.splice(p.deck.indexOf(d), 1); p.hell.push(d); }); shuf(p.deck); vfx(c.u, 'aura', '👹 ใช้ GEM ' + sum, '#a855f7'); cc2PaySummon(r, i, c, sum, 'พญายม', '#a855f7'); if (p.av.includes(c)) c.pc = 1; return; }   // pc = จ่าย Cost แล้ว จุติจึงทำงาน
-        ask(r, i, { text: 'หัวหน้านายนิรยบาล: เลือก "นายนิรยบาล" จาก Deck (GEM ' + sum + '/' + need + ') (ยกเลิก = ไม่ใช้)', opts: p.deck.filter(d => yomPay(d) && !got.includes(d)).map(d => d.u), cancel: true, cb: us => { const d = p.deck.find(x => x.u === us[0]); if (!d) return; got.push(d); pick(); } }); };
+    run: (r, i, c) => { const p = r.p[i], need = yomNeed(r, i, c);
+      const pick = () => {   // เลือกหลายใบทีเดียว (ไม่ต้องกดทีละใบ): GEM รวมต้องครบ Cost และไม่เลือกเกินจำเป็น
+        const L = p.deck.filter(yomPay).map(d => d.u);
+        ask(r, i, { text: 'หัวหน้านายนิรยบาล: เลือก \"นายนิรยบาล\" จาก Deck ให้ GEM รวมครบ ' + need + ' (เลือกได้หลายใบพร้อมกัน, ยกเลิก = ไม่ใช้)', opts: L, n: L.length, min: 1, cancel: true, cb: us => {
+          const got = us.map(u => p.deck.find(x => x.u === u)).filter(Boolean), sum = yomGem(got);
+          if (sum < need) { log(r, '👹 พญายม: GEM รวม ' + sum + ' ยังไม่ครบ ' + need + ' — เลือกใหม่'); return pick(); }
+          if (got.some(d => sum - (B[d.id].g || 0) >= need)) { log(r, '👹 พญายม: เลือกเกินจำเป็น (มีใบที่ตัดออกได้) — เลือกใหม่'); return pick(); }
+          got.forEach(d => { p.deck.splice(p.deck.indexOf(d), 1); p.hell.push(d); }); shuf(p.deck); vfx(c.u, 'aura', '👹 ใช้ GEM ' + sum, '#a855f7'); cc2PaySummon(r, i, c, sum, 'พญายม', '#a855f7'); if (p.av.includes(c)) c.pc = 1; } }); };   // pc = จ่าย Cost แล้ว จุติจึงทำงาน
       pick(); } },
   'CC03-015': { zone: 'av', once: 1, label: 'ธรณีสูบ ตามต้องการ: อีสานสลิงเกอร์ POWER +1 ต่อทุก 3 ใบ', hint: 'ต้องมี Land Magic "โคกอีสานนูน" และ Deck มากกว่า 3 ใบ',
     cond: (r, i) => cc3Land(r, 'โคกอีสานนูน') && r.p[i].deck.length > 3,
