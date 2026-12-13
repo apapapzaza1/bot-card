@@ -2075,6 +2075,157 @@ const seen=new Set();return L.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0
 const bigHtml=(c,r)=>{const id=c.id||'',set=id.split('-')[0],bx=(typeof ST!=='undefined'&&ST[set]||{}).name,ty=c.t=='Life'?'LIFE':(c.t||''),rar=r||((c.v||[])[0]),ef=esc(c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join(''),ch=[c.t&&(ty+(c.st?' — '+c.st:'')),c.s&&'สัญลักษณ์: '+c.s,c.col,c.o].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(''),sb=[];if(c.t!='Magic'&&c.t!='Life'&&c.c!=null)sb.push('<span><i>Cost</i><b>'+c.c+'</b></span>');if(c.g)sb.push('<span><i>Gem'+(c.gc?' · '+esc(c.gc):'')+'</i><b>'+c.g+'</b></span>');if(c.p!=null)sb.push('<span><i>Power</i><b>'+c.p+'</b></span>');const mt=[rar&&'ระดับ '+rar,id,bx?'📦 '+bx:(set&&/^[A-Z]{2}\d/.test(set)?'📦 '+set:'')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(''),kn=keyNotes(c).map(([k,t])=>'<div class="kn-'+k+'">'+esc(t)+'</div>').join('');return`<div class="cdh"><b class="cdn">${esc(c.n)}</b><span class="cdt ty-${esc(c.t||'')}">${esc(ty)}</span></div>${ch?'<div class="cdm">'+ch+'</div>':''}${sb.length?'<div class="cds">'+sb.join('')+'</div>':''}${mt?'<div class="cdm cdm2">'+mt+'</div>':''}${kn?'<div class="cdk"><b>ข้อความเงื่อนไขสำคัญ</b>'+kn+'</div>':''}<div class="cdl">สกิล / ข้อความการ์ด</div><div class="cde">${ef||'<span style="opacity:.6">ไม่มีข้อความความสามารถ</span>'}</div>`};
 function pv(id,rr){const c=C[id];if(!c)return hidePv();const a=art(id,rr);$('pvw').innerHTML=(a?`<div class="zi" style="${a}"></div>`:'')+`<div class="zt2">${bigHtml(c)}</div>`;{const e=$('pvw');e.hidden=false;e.classList.remove('grow');void e.offsetWidth;e.classList.add('grow')}}
 const hidePv=()=>{$('pvw').hidden=true};$('pvw').onclick=hidePv;
+/* ===== DICE3D: ลูกเต๋า 3 มิติ (WebGL ray-march · ขอบมน · แต้มเป็นหลุมจริง) — ไม่ใช้ CSS 3D แล้ว =====
+   - ถ้าเครื่องไม่รองรับ WebGL จะสลับเป็นลูกเต๋าแบน 2D อัตโนมัติ (ยังเด้ง/หมุนได้ ผลลัพธ์ตรงเหมือนกัน)
+   - หน้าที่ 1=+Z 2=+X 3=+Y 4=-Y 5=-X 6=-Z (ตรงข้ามรวม 7 · 1-2-3 วนทวนเข็มที่มุม) */
+const DICE3D=(()=>{
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS=`precision highp float;
+uniform vec2 uRes;uniform mat3 uRot;
+const float H=.5,RR=.13,SP=.262,PA=.082,PD=.034;
+int gF;
+bool hasPip(int n,int k){
+  if(n==1)return k==4;
+  if(n==2)return k==0||k==8;
+  if(n==3)return k==0||k==4||k==8;
+  if(n==4)return k==0||k==2||k==6||k==8;
+  if(n==5)return k==0||k==2||k==4||k==6||k==8;
+  return k==0||k==2||k==3||k==5||k==6||k==8;
+}
+float box(vec3 p){vec3 q=abs(p)-vec3(H-RR);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-RR;}
+float pips(vec3 p){
+  vec3 a=abs(p),n,u,v;int f;
+  if(a.z>=a.x&&a.z>=a.y){if(p.z>0.){f=1;n=vec3(0,0,1);u=vec3(1,0,0);v=vec3(0,1,0);}else{f=6;n=vec3(0,0,-1);u=vec3(-1,0,0);v=vec3(0,1,0);}}
+  else if(a.x>=a.y){if(p.x>0.){f=2;n=vec3(1,0,0);u=vec3(0,0,-1);v=vec3(0,1,0);}else{f=5;n=vec3(-1,0,0);u=vec3(0,0,1);v=vec3(0,1,0);}}
+  else{if(p.y>0.){f=3;n=vec3(0,1,0);u=vec3(1,0,0);v=vec3(0,0,-1);}else{f=4;n=vec3(0,-1,0);u=vec3(1,0,0);v=vec3(0,0,1);}}
+  gF=f;
+  float e=(PA*PA-PD*PD)/(2.*PD),rho=e+PD,d=1e3;
+  for(int k=0;k<9;k++){
+    if(hasPip(f,k)){
+      float c=float(k-3*(k/3))-1.,r=1.-float(k/3);
+      vec3 ctr=n*(H+e)+u*(c*SP)+v*(r*SP);
+      d=min(d,length(p-ctr)-rho);
+    }
+  }
+  return d;
+}
+float map(vec3 p){float d=box(p);if(d<.1)d=max(d,-pips(p));return d;}
+vec3 nrm(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y;
+  vec3 ro=vec3(0.,0.,3.6),rd=normalize(vec3(uv*.36,-1.));
+  vec3 po=ro*uRot,pd=rd*uRot;
+  float b=dot(po,pd),c=dot(po,po)-.8,h=b*b-c;
+  if(h<0.){gl_FragColor=vec4(0.);return;}
+  float t=-b-sqrt(h),tm=-b+sqrt(h);bool hit=false;vec3 p;
+  for(int i=0;i<64;i++){
+    p=po+pd*t;float d=map(p);
+    if(d<.0007){hit=true;break;}
+    t+=d;if(t>tm)break;
+  }
+  if(!hit){gl_FragColor=vec4(0.);return;}
+  vec3 nd=nrm(p);float bx=box(p),pp=pips(p);int f=gF;
+  float inP=smoothstep(-.004,.004,-pp-bx);
+  vec3 n=uRot*nd;vec3 V=normalize(-rd);
+  float ao=0.;for(int i=1;i<=4;i++){float s=float(i)*.035;ao+=(s-map(p+nd*s))/(float(i)*float(i)+1.);}
+  ao=clamp(1.-ao*2.4,0.,1.);
+  vec3 body=vec3(1.,.97,.9);
+  vec3 pipc=(f==1)?vec3(.78,.05,.08):vec3(.045,.045,.06);
+  vec3 alb=mix(body,pipc,inP);
+  vec3 L1=normalize(vec3(-.5,.75,.7)),L2=normalize(vec3(.8,-.2,.5));
+  float d1=max(dot(n,L1),0.),d2=max(dot(n,L2),0.);
+  vec3 H1=normalize(L1+V);
+  float sp=pow(max(dot(n,H1),0.),mix(90.,30.,inP))*mix(.9,.35,inP);
+  vec3 rf=reflect(-V,n);
+  vec3 env=mix(vec3(.16,.12,.30),vec3(1.,.97,.92),smoothstep(-.4,.8,rf.y));
+  float fr=pow(1.-max(dot(n,V),0.),3.);
+  vec3 col=alb*(.38+.78*d1+.22*d2*vec3(.75,.8,1.))*ao;
+  col+=sp*vec3(1.,.97,.92)*ao;
+  col+=env*fr*.32*(1.-inP*.6);
+  col+=alb*.07*(1.-d1)*vec3(1.,.6,.35);
+  col=pow(col,vec3(.92));
+  gl_FragColor=vec4(col,1.);
+}`;
+  let probe=null;
+  function glOK(){if(probe!==null)return probe;try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');probe=!!g;if(g){const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}}catch(e){probe=false}return probe}
+  /* ---------- เมทริกซ์ (แถวหลัก 3x3 → ส่งให้ shader แบบคอลัมน์หลัก) ---------- */
+  const mul=(A,B)=>{const R=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return R};
+  const rx=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]};
+  const ry=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]};
+  const rz=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
+  const raxis=(x,y,z,a)=>{const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const c=Math.cos(a),s=Math.sin(a),k=1-c;return[c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k]};
+  /* แกน (u,v,n) ของแต่ละหน้า ต้องตรงกับใน shader */
+  const BAS={1:[[1,0,0],[0,1,0],[0,0,1]],2:[[0,0,-1],[0,1,0],[1,0,0]],3:[[1,0,0],[0,0,-1],[0,1,0]],4:[[1,0,0],[0,0,1],[0,-1,0]],5:[[0,0,1],[0,1,0],[-1,0,0]],6:[[-1,0,0],[0,1,0],[0,0,-1]]};
+  /* ท่าสุดท้าย: หน้า v หันเข้าหากล้อง เอียงเล็กน้อยให้เห็นความเป็น 3 มิติ */
+  function pose(v,tx,ty){const [u,w,n]=BAS[v]||BAS[1];const F=[u[0],u[1],u[2],w[0],w[1],w[2],n[0],n[1],n[2]];return mul(mul(rx(tx==null?-.34:tx),ry(ty==null?.46:ty)),F)}
+  /* ---------- ตัวสร้างลูกเต๋า ---------- */
+  function create(css,v){
+    const wrap=document.createElement('div');wrap.className='d3w';wrap.style.cssText=`position:relative;width:${css}px;height:${css}px;will-change:transform`;
+    let gl=null,pr=null,cv=null,loc={},lost=false;
+    if(glOK()){
+      try{
+        cv=document.createElement('canvas');const px=Math.max(160,Math.min(Math.round(css*Math.max(window.devicePixelRatio||1,1)*1.6),620));
+        cv.width=cv.height=px;cv.style.cssText='display:block;width:100%;height:100%';
+        gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');
+        if(!gl)throw 0;
+        const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('dice shader',gl.getShaderInfoLog(o));throw 1}return o};
+        pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+        if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 2;
+        gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+        const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+        loc.res=gl.getUniformLocation(pr,'uRes');loc.rot=gl.getUniformLocation(pr,'uRot');
+        gl.viewport(0,0,px,px);gl.uniform2f(loc.res,px,px);gl.clearColor(0,0,0,0);
+        cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true},false);
+        wrap.appendChild(cv);
+      }catch(e){gl=null;cv&&cv.remove();cv=null}
+    }
+    let flat=null;
+    if(!gl){   // สำรอง: ลูกเต๋าแบน 2D
+      flat=document.createElement('div');flat.className='d3f';
+      flat.style.cssText=`position:absolute;inset:6%;border-radius:20%;background:linear-gradient(145deg,#fffdf4,#efe6cf 60%,#d3c7a8);box-shadow:inset 0 -6px 12px #0003,inset 0 4px 8px #fff9,0 4px 10px #0006`;
+      wrap.appendChild(flat);
+    }
+    const D={el:wrap,gl:!!gl,v:v||1};
+    const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+    function setFlat(n){D.v=n;if(!flat)return;flat.innerHTML=(PIP[n]||[]).map(k=>{const x=18+(k%3)*32,y=18+((k/3)|0)*32;return`<i style="position:absolute;left:${x}%;top:${y}%;width:18%;height:18%;border-radius:50%;background:${n==1?'radial-gradient(circle at 35% 30%,#ff7b7b,#b3101a 70%)':'radial-gradient(circle at 35% 30%,#444,#050505 72%)'};box-shadow:inset 0 2px 3px #000a"></i>`}).join('')}
+    D.setValue=setFlat;if(flat)setFlat(D.v);
+    D.draw=R=>{   // R = ท่าของลูกเต๋า (die→world, แถวหลัก 9 ค่า)
+      if(!gl||lost)return;
+      gl.uniformMatrix3fv(loc.rot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
+      gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)};
+    D.spinFlat=a=>{if(flat)flat.style.transform=`rotate(${a}rad)`};
+    D.destroy=()=>{try{const x=gl&&gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}wrap.remove()};
+    return D;
+  }
+  /* ---------- ทอยเต๋า: ตกจากด้านบน → เด้ง 3 ครั้ง → หยุดที่หน้า v ----------
+     o={ ms, H (ระยะตกเป็นพิกเซล), onHit(k,big), onTick(t,yPx,scale), onDone() } คืนตัวควบคุม {stop(),skip()} */
+  function roll(D,v,o){
+    o=o||{};const ms=o.ms||1500,drop=o.H||360,fin=pose(v,o.tx,o.ty);
+    const ax=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],bx=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];
+    const A0=(5.5+Math.random()*1.5)*Math.PI*(Math.random()<.5?-1:1),B0=(3.5+Math.random()*1.2)*Math.PI*(Math.random()<.5?-1:1);
+    // ช่วงเด้ง (สัดส่วนเวลา): ตก 0→.36 · เด้งสูง .36→.64 · เด้งกลาง .64→.83 · เด้งเตี้ย .83→1
+    const HOP=[[.36,.64,.34],[.64,.83,.12],[.83,1,.045]],T1=.36;
+    const hy=t=>{if(t<T1){const k=t/T1;return 1-k*k}for(let i=0;i<HOP.length;i++){const[a,b,h]=HOP[i];if(t>=a&&t<b){const k=(t-a)/(b-a)*2-1;return h*(1-k*k)}}return 0};
+    const hitAt=[[.36,1],[.64,0],[.83,0]];let hit=0,raf=0,t0=0,done=0;
+    const pose_t=t=>{const e=1-Math.pow(1-t,2.2),k=1-e;return mul(mul(raxis(ax[0],ax[1],ax[2],A0*k),raxis(bx[0],bx[1],bx[2],B0*k*k)),fin)};
+    const frame=(t,final)=>{
+      const g=final?0:hy(t);
+      D.draw(final?fin:pose_t(t));D.spinFlat((1-t)*A0*.4);
+      o.onTick&&o.onTick(t,-g*drop,t<T1?1+.7*g:1+.05*g,final);
+    };
+    const step=now=>{
+      if(done)return;if(!t0)t0=now;let t=Math.min(1,(now-t0)/ms);
+      while(hit<hitAt.length&&t>=hitAt[hit][0]){o.onHit&&o.onHit(hit,!!hitAt[hit][1]);hit++}
+      frame(t,t>=1);
+      if(t>=1){done=1;o.onDone&&o.onDone();return}
+      raf=requestAnimationFrame(step);
+    };
+    D.setValue(v);raf=requestAnimationFrame(step);
+    return{stop(){done=1;cancelAnimationFrame(raf)},skip(){if(done)return;done=1;cancelAnimationFrame(raf);while(hit<hitAt.length)hit++;frame(1,true);o.onDone&&o.onDone()}};
+  }
+  return{create,roll,pose,glOK,mul,rx,ry,rz,raxis};
+})();
+
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE=n=>`<div class="f f${n}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${PIPS[n].includes(k)?'':'o'}"></i>`).join('')}</div>`;
 const ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
@@ -2086,8 +2237,8 @@ if(roll)key='roll'+S.dc.n;else if(S.phase=='dice')key='choose';else if(S.phase==
 if(!key){e.hidden=true;dcKey='';e.innerHTML='';return}
 e.hidden=false;if(key==dcKey)return;dcKey=key;const nm=i=>i==S.i?'คุณ':S.op.name;
 if(key=='choose'){const my=S.i==0;e.innerHTML=`<h2>🎲 ทอยเต๋าเลือกลำดับ</h2><div>${my?'เลือกคู่หรือคี่':esc(S.op.name)+' กำลังเลือกคู่/คี่…'}</div><div class="dcb${my?' ok':''}"><button ${my?'':'disabled'} data-oe="even">คู่</button><button ${my?'':'disabled'} data-oe="odd">คี่</button></div>`}
-else if(key.startsWith('roll')){const d=S.dc,[rx,ry]=ROT[d.d];e.innerHTML=`<h2>🎲 ทอยเต๋า</h2><div>${esc(S.i==0?'คุณ':S.op.name)} เลือก <b>${d.v=='odd'?'คี่':'คู่'}</b></div><div class="scn"><div class="cb" id="cbx">${[1,2,3,4,5,6].map(FACE).join('')}</div></div><div class="sh2"></div><div class="dcr">ออก <b>${d.d}</b> = ${d.d%2?'คี่':'คู่'}<br>${esc(nm(d.w))}${d.w==S.i?'':''} ชนะการทอย</div>`;
-const cb=$('cbx');requestAnimationFrame(()=>requestAnimationFrame(()=>{cb.style.transition='transform 1.6s cubic-bezier(.15,.85,.25,1)';cb.style.transform=`rotateX(${rx+1080-25}deg) rotateY(${ry+1440+20}deg)`}));sfx('turn')}
+else if(key.startsWith('roll')){const d=S.dc;e.innerHTML=`<h2>🎲 ทอยเต๋า</h2><div>${esc(S.i==0?'คุณ':S.op.name)} เลือก <b>${d.v=='odd'?'คี่':'คู่'}</b></div><div class="scn" id="scn"></div><div class="sh2"></div><div class="dcr">ออก <b>${d.d}</b> = ${d.d%2?'คี่':'คู่'}<br>${esc(nm(d.w))}${d.w==S.i?'':''} ชนะการทอย</div>`;
+const sc=$('scn'),D=DICE3D.create(150,d.d);sc.appendChild(D.el);DICE3D.roll(D,d.d,{ms:1500,H:110,onTick:(t,y,s)=>{D.el.style.transform=`translateY(${y}px) scale(${s})`}});sfx('turn')}
 else{const my=key=='pick1';e.innerHTML=`<h2>🏆 ${my?'คุณชนะการทอย':esc(S.op.name)+' ชนะการทอย'}</h2><div>${my?'เลือกลำดับการเล่น':'รอเลือกลำดับ…'}</div><div class="dcb${my?' ok':''}"><button ${my?'':'disabled'} data-fp="1" style="font-size:24px">เริ่มก่อน</button><button ${my?'':'disabled'} data-fp="0" style="font-size:24px">เริ่มทีหลัง</button></div>`}}
 function mullGo(ch){if(!S||S.phase!='mull')return;send({t:'mull',us:ch?pay.slice():[]});pay=[]}
 function mullUI(){const e=$('mlg');if(!S||S.spec||S.over||S.phase!='mull'||S.md[S.i]){e.hidden=true;e.innerHTML='';return}
@@ -2875,20 +3026,16 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 #rkfx .rkoe.slow .rkring{animation-duration:7s}
 #rkfx .rkoe.lock{animation:rklock .7s cubic-bezier(.2,1.5,.4,1)}
 #rkfx .rkoe.out{transform:scale(.15) rotate(260deg);opacity:0}
-#rkfx .rkdz{position:absolute;inset:0;perspective:950px;display:flex;align-items:center;justify-content:center}
-#rkfx .rkdw{position:relative;width:var(--s);height:var(--s);will-change:transform;perspective:800px}
-#rkfx .rkcb{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(20deg) rotateY(-30deg);will-change:transform}
-#rkfx .rkdw.land{filter:drop-shadow(0 0 18px #ffd766) drop-shadow(0 0 36px #ffb30088)}
-#rkfx .rkf{position:absolute;inset:0;border-radius:11%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;background:linear-gradient(145deg,#fff,#efe9da 55%,#cfc7b2);box-shadow:inset 0 0 0 2px #fffa,inset 0 0 22px #0003}
-#rkfx .rkf i{place-self:center;width:68%;height:68%;border-radius:50%}
-#rkfx .rkf i.p{background:radial-gradient(circle at 36% 30%,#555,#0d0d0d 72%);box-shadow:inset 0 3px 4px #000c,0 1px 0 #fff}
-#rkfx .rkf i.r{width:92%;height:92%;background:radial-gradient(circle at 36% 30%,#ff8686,#c4161c 70%);box-shadow:inset 0 3px 5px #5008,0 1px 0 #fff}
-#rkfx .rkf1{transform:translateZ(var(--h))}#rkfx .rkf2{transform:rotateY(90deg) translateZ(var(--h))}#rkfx .rkf5{transform:rotateY(-90deg) translateZ(var(--h))}#rkfx .rkf3{transform:rotateX(90deg) translateZ(var(--h))}#rkfx .rkf4{transform:rotateX(-90deg) translateZ(var(--h))}#rkfx .rkf6{transform:rotateY(180deg) translateZ(var(--h))}
-#rkfx .rksh{position:absolute;left:50%;top:calc(50% + var(--s)/2 + 2px);width:var(--s);height:calc(var(--s)*.2);margin-left:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(#000d,#0000 70%);transform:scale(.3);opacity:.1}
+#rkfx .rkdz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#rkfx .rkdz[hidden]{display:none}
+#rkfx .rkdw{position:relative;width:var(--s);height:var(--s);will-change:transform}
+#rkfx .rkdw.land{filter:drop-shadow(0 0 16px #ffd766) drop-shadow(0 0 34px #ffb30088)}
+#rkfx .rksh{position:absolute;left:50%;top:calc(50% + var(--s)/2 - 6px);width:var(--s);height:calc(var(--s)*.22);margin-left:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(#000d,#0000 70%);transform:scale(.3);opacity:.1}
+#rkfx .rkpl span.rkwin{background:#ffd76633;border-color:#ffd766;box-shadow:0 0 24px #ffd766aa;transform:scale(1.12)}
+.scn{width:150px;height:150px;margin:4px}
 #rkfx .rkpl{position:relative;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:42px}
 #rkfx .rkpl span{padding:8px 18px;border-radius:99px;background:#ffffff1a;border:2px solid #fff3;font-weight:800;font-size:clamp(15px,4vw,20px);opacity:0;transform:translateY(14px) scale(.9);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
 #rkfx .rkpl span.on{opacity:1;transform:none}
-#rkfx .rkpl span.pl{background:#ffd76633;border-color:#ffd766;box-shadow:0 0 24px #ffd766aa;transform:scale(1.12)}
 #rkfx .rkpl em{font-style:normal;color:#ffd766;margin-left:4px}
 #rkfx .rkmsg{position:relative;min-height:3.6em;font-size:clamp(16px,4.2vw,22px);line-height:1.5;opacity:0;transition:opacity .5s}
 #rkfx .rkmsg.on{opacity:1}
@@ -2929,17 +3076,17 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 @keyframes rkemsk{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 #rkmf{background:radial-gradient(circle at 50% 45%,#2a1458,#0b0820 70%)!important}
 #rkmf{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#2a1458f5,#0b0820fa 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;overflow:hidden;animation:rkmin .3s ease-out both}
-#rkmf .rkmt{font-size:26px;font-weight:800;color:#ffd766;text-shadow:0 0 18px #ffb300aa;animation:rkmt .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+#rkmf .rkmt{font-size:26px;font-weight:800;color:#ffd766;text-shadow:0 0 18px #ffb300aa;animation:rkmt .4s 0s cubic-bezier(.2,1.4,.4,1) both}
 #rkmf .rkmv{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,34px);width:100%}
 #rkmf .rkmp{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:38vw}
 #rkmf .rkmp .pav{width:min(30vw,128px);height:min(30vw,128px);border:4px solid #ffd766;box-shadow:0 0 24px #ffd766aa;line-height:120px;font-size:54px}
 #rkmf .rkmp b{font-size:18px;word-break:break-all}#rkmf .rkmp small{opacity:.85}
 #rkmf .rkmp em{font-style:normal;font-size:12px;padding:2px 10px;border-radius:99px;background:#fff2}
-#rkmf .rkmp.L{animation:rkml .7s .25s cubic-bezier(.2,.9,.25,1.05) both}
-#rkmf .rkmp.R{animation:rkmr .7s .25s cubic-bezier(.2,.9,.25,1.05) both}
+#rkmf .rkmp.L{animation:rkml .45s .05s cubic-bezier(.2,.9,.25,1.05) both}
+#rkmf .rkmp.R{animation:rkmr .45s .05s cubic-bezier(.2,.9,.25,1.05) both}
 #rkmf .rkmp.R .pav{border-color:#ff5d7d;box-shadow:0 0 24px #ff5d7daa}
-#rkmf .rkmx{font-size:54px;font-weight:900;color:#ff5d7d;text-shadow:0 0 22px #ff5d7d;animation:rkmx .5s .85s cubic-bezier(.2,1.6,.4,1) both}
-#rkmf .rkmh{opacity:0;font-size:15px;animation:rkmh .4s 1.5s forwards}
+#rkmf .rkmx{font-size:54px;font-weight:900;color:#ff5d7d;text-shadow:0 0 22px #ff5d7d;animation:rkmx .35s .4s cubic-bezier(.2,1.6,.4,1) both}
+#rkmf .rkmh{opacity:0;font-size:15px;animation:rkmh .3s .8s forwards}
 @keyframes rkmin{from{opacity:0}to{opacity:1}}
 @keyframes rkmt{from{opacity:0;transform:translateY(-30px) scale(.7)}to{opacity:1;transform:none}}
 @keyframes rkml{from{opacity:0;transform:translateX(-100vw)}to{opacity:1;transform:none}}
@@ -2963,45 +3110,43 @@ md.innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="rk
 <div class="rkc"><h3>🎁 รางวัลท็อป 3 ประจำซีซั่น ${d?d.season:''}</h3><table><tr><td>🥇</td><td>เพชร 200,000 · ผงม่วง 50,000<br>PR 1 · USEC 5 · SEC 10</td></tr><tr><td>🥈</td><td>เพชร 150,000 · ผงม่วง 25,000<br>USEC 5 · SEC 10</td></tr><tr><td>🥉</td><td>เพชร 100,000 · ผงม่วง 10,000<br>SEC 10</td></tr></table><small>แจกอัตโนมัติเมื่อขึ้นเดือนใหม่ · การ์ดสุ่มใหม่ทุกซีซั่น<br>อันดับ 1 ได้ครบทุกใบด้านล่าง · อันดับ 2 ได้ USEC + SEC · อันดับ 3 ได้ SEC · แตะการ์ดเพื่อดูใบใหญ่</small>${rkCardRow(d&&d.cards)}${d&&d.last&&d.last.top.length?`<p>แชมป์ซีซั่น ${d.last.season}: ${d.last.top.map((n,i)=>['🥇','🥈','🥉'][i]+' '+esc(n)).join(' · ')}</p>`:''}</div>
 <div class="rkc"><h3>👑 ตารางอันดับ</h3><table>${d&&d.top.length?d.top.map((p,i)=>`<tr class="${p.name==ME.name?'on':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${RKN[rkLv(p.pt)-1]}</td><td>${p.pt}</td></tr>`).join(''):'<tr><td>ยังไม่มีผู้เล่นในซีซั่นนี้</td></tr>'}</table></div>
 <div class="rkc"><h3>ระดับแรงค์</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)</small></div></div>`;rkBtn()}
-const RKF=n=>`<div class="rkf rkf${n}">${[0,1,2,3,4,5,6,7,8].map(j=>`<i class="${PIPS[n].includes(j)?(n==1?'r':'p'):''}"></i>`).join('')}</div>`,RKC=['#9aa4b2','#c98b4b','#7bd88f','#4aa3ff','#a06bff','#ff7ad9','#ffb02e','#ff5a3c','#ffe45e'],RKI=['🌱','🥉','🥈','🥇','💠','💎','🔥','⚡','👑'];
+const RKC=['#9aa4b2','#c98b4b','#7bd88f','#4aa3ff','#a06bff','#ff7ad9','#ffb02e','#ff5a3c','#ffe45e'],RKI=['🌱','🥉','🥈','🥇','💠','💎','🔥','⚡','👑'];
 function rkBurst(o,x,y,cols,n,r,dur){for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=r*(.4+Math.random()*.8),sz=5+Math.random()*9;p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*(Math.random()>.5?1:.45)}px;background:${cols[i%cols.length]};border-radius:2px;pointer-events:none;z-index:3`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+r*.35}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove()}}
 function rkRain(o,cols,n){const w=o.clientWidth,h=o.clientHeight;for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,x=Math.random()*w;p.style.cssText=`position:absolute;left:${x}px;top:-20px;width:${sz}px;height:${sz*1.6}px;background:${cols[i%cols.length]};pointer-events:none;z-index:3;border-radius:2px`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.random()*160-80}px,${h+40}px) rotate(${Math.random()*1080}deg)`,opacity:.9}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'cubic-bezier(.3,.2,.6,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
 function rkFx(){const k=S&&S.rk;if(!k||S.spec||S.phase!='mull'||RKSEEN==k.id)return;RKSEEN=k.id;
-const even=k.even==S.i,win=k.first==S.i,dv=k.d|0,TG=even?'คู่':'คี่',OT=even?'คี่':'คู่',T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},
+const even=k.even==S.i,win=k.first==S.i,dv=Math.min(6,Math.max(1,k.d|0)),TG=even?'คู่':'คี่',OT=even?'คี่':'คู่',T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},
 nt=(f,l,v,ty)=>{try{if(cfg.snd)note(f,l,v,ty)}catch(e){}};
 const o=document.createElement('div');o.id='rkfx';
-o.innerHTML=`<div class="rkrays"></div><div class="rkt" id="rkt1">🏆 แรงค์ · สุ่มคู่ / คี่</div><div class="rkstg" id="rkstg"><div class="rkoe" id="rkoe" data-v="e"><i class="rkring"></i><b id="rkoet">?</b></div><div class="rkdz" id="rkdz" hidden><div class="rksh" id="rksh"></div><div class="rkdw" id="rkdw"><div class="rkcb" id="rkcb">${[1,2,3,4,5,6].map(RKF).join('')}</div></div></div></div><div class="rkpl"><span id="rkp0">คุณ <em>${TG}</em></span><span id="rkp1">คู่แข่ง <em>${OT}</em></span></div><div class="rkmsg" id="rkmsg"></div><div class="rkskip" id="rkskip" hidden>แตะเพื่อข้าม</div>`;
+o.innerHTML=`<div class="rkrays"></div><div class="rkt" id="rkt1">🏆 แรงค์ · สุ่มคู่ / คี่</div><div class="rkstg" id="rkstg"><div class="rkoe" id="rkoe" data-v="e"><i class="rkring"></i><b id="rkoet">?</b></div><div class="rkdz" id="rkdz" hidden><div class="rksh" id="rksh"></div><div class="rkdw" id="rkdw"></div></div></div><div class="rkpl"><span id="rkp0">คุณ <em>${TG}</em></span><span id="rkp1">คู่แข่ง <em>${OT}</em></span></div><div class="rkmsg" id="rkmsg"></div><div class="rkskip" id="rkskip">แตะเพื่อข้าม</div>`;
 document.body.appendChild(o);const f0=$('rkmf');f0&&f0.remove();
-const q=s=>o.querySelector(s);let done=0,gone=0;
-const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);o.style.transition='opacity .45s';o.style.opacity=0;setTimeout(()=>o.remove(),480)};
-o.onclick=()=>{if(done)close()};
-/* ช่วงที่ 1: คู่/คี่ หมุนเร็วก่อน แล้วค่อยๆ ช้าลงจนหยุดที่ผลของเรา */
-const seq=[];{let dl=40;while(dl<470){seq.push(dl);dl*=1.13}}const N=seq.length,first=((N-1)%2==0)?TG:OT,oe=q('#rkoe'),et=q('#rkoet');
-let t=420;seq.forEach((dl,i)=>{const lab=i%2==0?first:OT==first?TG:OT;tm(()=>{et.textContent=lab;oe.dataset.v=lab=='คู่'?'e':'o';et.style.setProperty('--tk',Math.min(.22,dl*.0011)+'s');et.classList.remove('tk');void et.offsetWidth;et.classList.add('tk');nt(1100-i*34,.05,.035,'square')},t);t+=dl});
+const q=s=>o.querySelector(s);let gone=0,shown=0,fin=0,D=null,roll=null;
+const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);roll&&roll.stop();o.style.transition='opacity .35s';o.style.opacity=0;setTimeout(()=>{D&&D.destroy();o.remove()},380)};
+const oe=q('#rkoe'),et=q('#rkoet'),stg=q('#rkstg');
+/* ผลทอยเต๋า: ข้อความ + ไฮไลต์คนเริ่ม + confetti (แสดงครั้งเดียว) */
+const result=()=>{if(shown)return;shown=1;q('#rkt1').textContent='🎲 ทอยเต๋าตัดสินคนเริ่ม';const dw=q('#rkdw');dw.classList.add('land');nt(523,.2,.08);nt(659,.25,.08);nt(784,.5,.09);
+q('#rkmsg').innerHTML=`เต๋าออก <b style="font-size:1.4em;color:#ffd766">${dv}</b> = <b>${dv%2?'คี่':'คู่'}</b><div class="rkgo${win?'':' lo'}">${win?'🎉 คุณเริ่มก่อน!':'คู่แข่งเริ่มก่อน'}</div>`;q('#rkmsg').classList.add('on');q(win?'#rkp0':'#rkp1').classList.add('rkwin');
+const r=dw.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,win?['#ffd766','#ff8a3d','#fff','#ff5d7d']:['#9ec3ff','#4a7bff','#fff'],win?44:22,win?240:150,1100);if(win){rkRain(o,['#ffd766','#ff8a3d','#ff5d7d','#7bd88f','#6aa8ff'],36);nt(1047,.6,.09)}};
+/* เตรียมลูกเต๋า (สร้างครั้งเดียว) */
+const mkDie=()=>{if(D)return;const sz=Math.round(Math.max(140,Math.min(o.clientWidth*.66,o.clientHeight*.36,300)));stg.style.setProperty('--s',sz+'px');D=DICE3D.create(sz,dv);q('#rkdw').appendChild(D.el);return sz};
+const toDice=()=>{oe.style.display='none';q('#rkdz').hidden=false;q('#rkt1').textContent='🎲 ทอยเต๋าตัดสินคนเริ่ม';q('#rkp0').classList.add('on');q('#rkp1').classList.add('on')};
+/* ช่วงที่ 1: คู่/คี่ หมุนเร็วแล้วช้าลงจนหยุดที่ผลของเรา */
+const seq=[];{let dl=35;while(dl<260){seq.push(dl);dl*=1.16}}const N=seq.length,first=((N-1)%2==0)?TG:OT;
+let t=150;seq.forEach((dl,i)=>{const lab=i%2==0?first:OT==first?TG:OT;tm(()=>{et.textContent=lab;oe.dataset.v=lab=='คู่'?'e':'o';et.style.setProperty('--tk',Math.min(.18,dl*.0011)+'s');et.classList.remove('tk');void et.offsetWidth;et.classList.add('tk');nt(1100-i*50,.05,.035,'square')},t);t+=dl});
 tm(()=>{oe.classList.add('slow','lock');et.textContent=TG;oe.dataset.v=even?'e':'o';q('#rkt1').textContent='ผลสุ่มของคุณ';
-const w=document.createElement('i');w.className='rkwv';q('#rkstg').appendChild(w);w.animate([{transform:'scale(.7)',opacity:.9},{transform:'scale(2.6)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>w.remove();
-const r=oe.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,['#ffd766','#fff','#ff8a3d'],26,150,900);
-nt(523,.25,.08);nt(784,.5,.08)},t+250);
-tm(()=>{q('#rkp0').classList.add('on');q('#rkp1').classList.add('on');q('#rkmsg').innerHTML=`คุณได้ <b>${TG}</b> · คู่แข่งได้ <b>${OT}</b>`;q('#rkmsg').classList.add('on')},t+650);
+const w=document.createElement('i');w.className='rkwv';stg.appendChild(w);w.animate([{transform:'scale(.7)',opacity:.9},{transform:'scale(2.6)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>w.remove();
+const r=oe.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,['#ffd766','#fff','#ff8a3d'],22,140,800);nt(523,.25,.08);nt(784,.5,.08)},t+100);
+tm(()=>{q('#rkp0').classList.add('on');q('#rkp1').classList.add('on');q('#rkmsg').innerHTML=`คุณได้ <b>${TG}</b> · คู่แข่งได้ <b>${OT}</b>`;q('#rkmsg').classList.add('on')},t+300);
 /* ช่วงที่ 2: ทอยเต๋า 3 มิติ */
-const T2=t+2300;
-tm(()=>{q('#rkt1').textContent='🎲 ทอยเต๋าตัดสินคนเริ่ม';q('#rkmsg').classList.remove('on');oe.classList.add('out')},T2-500);
-tm(()=>{oe.style.display='none';const dz=q('#rkdz');dz.hidden=false;const cb=q('#rkcb'),dw=q('#rkdw'),sh=q('#rksh'),[rx,ry]=ROT[dv];
-cb.style.transform=`rotateX(${Math.random()*360|0}deg) rotateY(${Math.random()*360|0}deg) rotateZ(${Math.random()*80-40|0}deg)`;
-const D=2000,e1='cubic-bezier(.2,.6,.4,1)',e2='cubic-bezier(.55,0,.9,.5)';
-dw.animate([{transform:'translateY(-54vh) scale(1.7)',offset:0,easing:e2},{transform:'translateY(0) scale(1)',offset:.36,easing:e1},{transform:'translateY(-9vh) scale(1.05)',offset:.52,easing:e2},{transform:'translateY(0)',offset:.64,easing:e1},{transform:'translateY(-3.6vh)',offset:.74,easing:e2},{transform:'translateY(0)',offset:.83,easing:e1},{transform:'translateY(-1.2vh)',offset:.9,easing:e2},{transform:'translateY(0)',offset:1}],{duration:D,fill:'forwards'});
-sh.animate([{transform:'scale(.25)',opacity:.05,offset:0,easing:e2},{transform:'scale(1)',opacity:.6,offset:.36},{transform:'scale(.7)',opacity:.35,offset:.52},{transform:'scale(1)',opacity:.6,offset:.64},{transform:'scale(.9)',opacity:.5,offset:.74},{transform:'scale(1)',opacity:.6,offset:.83},{transform:'scale(.96)',opacity:.55,offset:.9},{transform:'scale(1)',opacity:.6,offset:1}],{duration:D,fill:'forwards'});
-requestAnimationFrame(()=>requestAnimationFrame(()=>{cb.style.transition=`transform ${D}ms cubic-bezier(.1,.65,.2,1)`;cb.style.transform=`rotateX(${rx+1080}deg) rotateY(${ry+1440}deg) rotateZ(0deg)`}));
-const imp=(ms,s)=>tm(()=>{o.classList.remove('shk');void o.offsetWidth;if(s)o.classList.add('shk');nt(s?110:150,.22,s?.16:.09,'triangle');nt(s?70:90,.3,s?.12:.06,'sine');const r=dw.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height,['#ffd766','#fff'],s?18:7,s?120:60,700);const w=document.createElement('i');w.className='rkwv';q('#rkstg').appendChild(w);w.animate([{transform:`scale(.8)`,opacity:s?.8:.35},{transform:`scale(${s?3:1.8})`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>w.remove()},ms);
-imp(D*.36,1);imp(D*.64,0);imp(D*.83,0);
-tm(()=>{dw.classList.add('land');nt(523,.2,.08);nt(659,.25,.08);nt(784,.5,.09);
-const mine=win;q('#rkmsg').innerHTML=`เต๋าออก <b style="font-size:1.4em;color:#ffd766">${dv}</b> = <b>${dv%2?'คี่':'คู่'}</b>`+`<div class="rkgo${mine?'':' lo'}">${mine?'🎉 คุณเริ่มก่อน!':'คู่แข่งเริ่มก่อน'}</div>`;q('#rkmsg').classList.add('on');
-const mp=q(win?'#rkp0':'#rkp1');mp.classList.add('pl');
-const r=cb.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height/2,mine?['#ffd766','#ff8a3d','#fff','#ff5d7d']:['#9ec3ff','#4a7bff','#fff'],mine?44:22,mine?240:150,1300);
-if(mine){rkRain(o,['#ffd766','#ff8a3d','#ff5d7d','#7bd88f','#6aa8ff'],46);nt(1047,.6,.09)}
-tm(()=>{done=1;q('#rkskip').hidden=false},500)},D+120);
-tm(close,D+3300)},T2);
-setTimeout(()=>{if(!gone)close()},T2+9000)}
+const T2=t+1000;
+tm(()=>{q('#rkmsg').classList.remove('on');oe.classList.add('out')},T2-350);
+tm(()=>{toDice();const sz=mkDie(),sh=q('#rksh'),dw=q('#rkdw'),drop=stg.clientHeight/2+sz*1.1;
+roll=DICE3D.roll(D,dv,{ms:1450,H:drop,
+onTick:(tt,y,s)=>{dw.style.transform=`translateY(${y}px) scale(${s})`;const k=1-Math.min(1,-y/drop);sh.style.transform=`scale(${.25+.75*k})`;sh.style.opacity=.1+.55*k},
+onHit:(n,big)=>{o.classList.remove('shk');void o.offsetWidth;if(big)o.classList.add('shk');nt(big?110:150,.22,big?.16:.09,'triangle');nt(big?70:90,.3,big?.12:.06,'sine');const r=dw.getBoundingClientRect();rkBurst(o,r.left+r.width/2,r.top+r.height,['#ffd766','#fff'],big?16:6,big?110:55,600)},
+onDone:()=>{fin=1;result();tm(close,1100)}})},T2);
+/* แตะเพื่อข้าม: ข้ามไปที่ผลทอยทันที → แตะอีกครั้ง/รอ 1 วิ ปิด */
+o.onclick=()=>{if(fin||shown&&!roll)return close();if(shown)return close();T.forEach(clearTimeout);T.length=0;roll&&roll.stop();toDice();mkDie();D.draw(DICE3D.pose(dv));D.setValue(dv);const dw=q('#rkdw');dw.style.transform='none';q('#rksh').style.transform='scale(1)';q('#rksh').style.opacity=.65;fin=1;result();tm(close,1100)};
+tm(()=>{if(!gone)close()},T2+8000)}
 function rkUp(m){const b=m.b|0,a=m.a|0,lb=rkLv(b),la=rkLv(a),up=la>lb;if(!up&&a==b)return;const old=$('rkup');old&&old.remove();
 const o=document.createElement('div');o.id='rkup';const T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},nt=(f,l,v,ty)=>{try{if(cfg.snd)note(f,l,v,ty)}catch(e){}};
 let ok=0,gone=0;const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(()=>o.remove(),420)};
@@ -3027,9 +3172,10 @@ tm(()=>{ok=1;q('#rkuh').hidden=false},4300);tm(close,14000)}
 function rkFound(m){const o0=$('rkmf');o0&&o0.remove();const me=ME||{},mi=m.mi||{},oi=m.oi||{},tt=p=>{const l=rkLv(p|0);return l+'. '+RKN[l-1]};
 const o=document.createElement('div');o.id='rkmf';
 o.innerHTML=`<div class="rkmt">⚔️ พบคู่แข่งแล้ว!</div><div class="rkmv"><div class="rkmp L">${pav(mi.pic||me.pic,0,'hg')}<b>${esc(me.name||'คุณ')}</b><small>${tt(mi.pt)}${mi.lv?' · Lv.'+mi.lv:''}</small><em>คุณ</em></div><div class="rkmx">VS</div><div class="rkmp R">${pav(oi.pic,0,'hg')}<b>${esc(m.op)}</b><small>${tt(oi.pt)}${oi.lv?' · Lv.'+oi.lv:''}</small><em>คู่แข่ง</em></div></div><div class="rkmh">กำลังเข้าห้องแข่ง…</div>`;
-document.body.appendChild(o);try{sfx('turn')}catch(e){}setTimeout(()=>{try{sfx('hit')}catch(e){}},1100)}
+o.onclick=rkVsOut;document.body.appendChild(o);try{sfx('turn')}catch(e){}setTimeout(()=>{try{sfx('hit')}catch(e){}},600)}
+function rkVsOut(){const f=$('rkmf');if(!f||f.dataset.out)return;f.dataset.out=1;f.style.transition='opacity .3s';f.style.opacity=0;setTimeout(()=>f.remove(),320)}
 function rkMsg(m){if(m.t=='rkd'){RKD=m;if(!md.hidden&&md.dataset.pg=='rank')rkDraw();return 1}
-if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);setTimeout(()=>{md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room})},3200);setTimeout(()=>{const f=$('rkmf');f&&f.remove()},16000);return 1}
+if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room});const t0=Date.now(),chk=setInterval(()=>{if(!$('rkmf'))return clearInterval(chk);const up=Date.now()-t0;if(up>4500||(up>1800&&(!$('room').hidden||!$('game').hidden))){clearInterval(chk);rkVsOut()}},100);return 1}
 if(m.t=='rku'){setTimeout(()=>rkUp(m),1800);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop();return 0}
 </script>
