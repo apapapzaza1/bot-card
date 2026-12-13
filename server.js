@@ -1043,7 +1043,9 @@ async function settle(r) { const g = r.g; if (!g.over || g.paid || g.win == null
  try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: got, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : (friend && !got) ? '💎 เกมนี้ไม่ได้เจม: ครบโควตาวันนี้แล้ว (' + PVP_DAY + ' เกม/วัน · คนเดิม ' + PVP_PAIR + ' เกม/วัน)' : undefined })); } }
 const wss = new WebSocketServer({ server: srv });
 const rooms = {}; let UID = 1, DRN = 0, BTN = 0, DCN = 0;
-const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  try { if (CR && CR.g && a.length > 1 && !['dice', 'pick', 'mull'].includes(CR.g.phase)) { const k = CR.p.findIndex(p => p.deck === a || (p.mem && p.mem.some(x => x.deck === a))); const L = CR.g.fxl || [], l = L[L.length - 1]; if (k >= 0 && !(l && l.k === 'shuffle' && l.i === k)) fx({ k: 'shuffle', i: k }); } } catch (e) { }   // อนิเมชันสับเด็ค (ไม่ทำให้เกมพังถ้า fx ยังไม่พร้อม)
+  return a; };
 /* ===== KD: การ์ดพิมพ์ซ้ำ (reprint) ใช้สกิลเดิมของการ์ดต้นฉบับ: instance เก็บ id ต้นฉบับ + kd = id จริง (ใช้แสดงรูป) ===== */
 const CANON = { 'KD01-006': 'SD01-002', 'KD01-008': 'BT02-008', 'KD01-010': 'BT01-004', 'KD01-013': 'BT01-038', 'KD01-014': 'BT02-045', 'KD01-015': 'SD08-013', 'KD01-017': 'SD01-017', 'KD01-018': 'BT02-054', 'KD01-019': 'SD01-020', 'KD01-020': 'BT02-060',
   'KD02-003': 'SD03-001', 'KD02-004': 'BT01-016', 'KD02-006': 'SD03-002', 'KD02-007': 'SD03-003', 'KD02-008': 'SD03-004', 'KD02-009': 'BT01-015', 'KD02-015': 'BT02-046', 'KD02-016': 'SD08-013', 'KD02-018': 'BT01-041', 'KD02-020': 'BT02-058',
@@ -2924,39 +2926,94 @@ function wkView(n, isRnd) {
   v.tour = tv; return v;
 }
 function wkPush(T, note) { (T.players || []).forEach(n => userWs(n).forEach(w => { try { w.send(JSON.stringify({ ...wkView(n, T === WK.rnd), ...(note ? { note } : {}) })); } catch (e) { } })); }
-const TRADES = new Map(), TR_R = ['SEC', 'PR', 'CBR', 'USEC'];   // shortcut: คำขอเทรดอยู่ในหน่วยความจำ หายเมื่อรีสตาร์ต (ไม่มีการ์ดถูกกันไว้)
+const TR_R = ['SEC', 'PR', 'CBR', 'USEC'], TRS = new Map(), trK = (x, y) => [x, y].sort().join('|');   // shortcut: ห้องเทรดอยู่ในหน่วยความจำ หายเมื่อรีสตาร์ต (การ์ดไม่ถูกกันไว้ ไม่เสียของ)
 const trFree = (d, k) => { let dk = 0, sd = 0; Object.values(d.decks || {}).forEach(x => { dk = Math.max(dk, (x.vr && x.vr[k]) || 0); }); Object.values(d.sides || {}).forEach(x => { sd = Math.max(sd, (x.side || []).filter(v => v === k).length + (x.so === k ? 1 : 0)); }); return ((d.cards || {})[k] || 0) - dk - sd; };
 const trList = d => Object.keys(d.cards || {}).filter(k => TR_R.includes(k.split('|')[1]) && trFree(d, k) > 0).map(k => [k, trFree(d, k)]);
 let trQ = Promise.resolve();
 async function trMsg(ws, m) {
   const p = trQ.then(() => trDo(ws, m)); trQ = p.catch(() => { }); return p;
 }
+const trSend = (x, o) => userWs(x).forEach(w => { try { w.send(JSON.stringify(o)); } catch (e) { } });
+// ส่งสถานะห้องเทรดให้ทั้งสองฝั่ง · note: ข้อความ(ทุกคน)หรือ {ชื่อ:ข้อความ} · pop: true=เปิดหน้าให้ทั้งคู่ / ชื่อ=เปิดให้คนนั้น · ch: ข้อความแชทล่าสุด
+async function trPush(s, note, pop, ch) {
+  for (const x of [s.a, s.b]) {
+    const y = x === s.a ? s.b : s.a, d = await dbGet(x), nt = typeof note === 'string' ? note : (note && note[x]);
+    trSend(x, { t: 'trs', name: y, st: s.st, by: s.a, mine: trList(d), my: s.o[x], their: s.o[y], lk: [!!s.lk[x], !!s.lk[y]], cf: [!!s.cf[x], !!s.cf[y]], chat: s.chat.slice(-40), ...(nt ? { note: nt } : {}), ...(pop === true || pop === x ? { pop: 1 } : {}), ...(ch ? { ch } : {}) });
+  }
+}
 async function trDo(ws, m) {
   const u = ws.user, t = String(m.name || '').toLowerCase(), a = await dbGet(u);
   if (t === u || !(a.fr || []).includes(t)) E('เทรดได้เฉพาะกับเพื่อน');
   const b = await dbGet(t); if (!b) E('ไม่พบผู้ใช้');
-  const view = note => ws.send(JSON.stringify({ t: 'trl', name: t, mine: trList(a), theirs: trList(b), inc: TRADES.get(u + '|' + t) || null, out: TRADES.get(t + '|' + u) || null, ...(note ? { note } : {}) }));
-  const rars = L => L.map(k => k.split('|')[1]).sort().join();
-  const check = (x, L, who) => { const n = {}; L.forEach(k => { n[k] = (n[k] || 0) + 1; }); for (const k in n) { if (!TR_R.includes(k.split('|')[1])) E('เทรดได้เฉพาะระดับ SEC ขึ้นไป'); if (trFree(x, k) < n[k]) E(who + ' มีการ์ด ' + k + ' ไม่พอ (หรือใช้อยู่ในเด็ค)'); } };
-  if (m.t === 'tr_offer') {
-    const give = [].concat(m.give || []).map(String), want = [].concat(m.want || []).map(String);
-    if (!give.length || rars(give) !== rars(want)) E('จำนวนการ์ดแต่ละระดับของสองฝั่งต้องเท่ากัน'); check(a, give, 'คุณ'); check(b, want, t);
-    TRADES.set(t + '|' + u, { give, want });
-    userWs(t).forEach(w => w.send(JSON.stringify({ note: '🔄 ' + u + ' ขอเทรดการ์ด — กดปุ่ม "เทรด" ที่รายชื่อเพื่อน' })));
-    return view('ส่งคำขอเทรดแล้ว');
+  const k = trK(u, t); let s = TRS.get(k);
+  const end = note => { TRS.delete(k); [u, t].forEach(x => trSend(x, { t: 'trs', name: x === u ? t : u, st: 'none', ...(note && note[x] ? { note: note[x] } : {}) })); };
+  const other = x => { for (const [kk, v] of TRS) if (kk !== k && (v.a === x || v.b === x)) return v.a === x ? v.b : v.a; return null; };
+  const rars = L => L.map(x => x.split('|')[1]).sort().join();
+  const check = (x, L, who) => { const n = {}; L.forEach(c => { n[c] = (n[c] || 0) + 1; }); for (const c in n) { if (!TR_R.includes(c.split('|')[1])) E('เทรดได้เฉพาะระดับ SEC ขึ้นไป'); if (trFree(x, c) < n[c]) E(who + ' มีการ์ด ' + c + ' ไม่พอ (หรือใช้อยู่ในเด็ค)'); } };
+  if (m.t === 'tr_get') {
+    if (!s) return trSend(u, { t: 'trs', name: t, st: 'none', note: 'ยังไม่มีการเทรดกับ ' + t });
+    return trPush(s, null, u);
   }
-  if (m.t === 'tr_answer') {
-    const o = TRADES.get(u + '|' + t); if (!o || String(o.give) !== String(m.give) || String(o.want) !== String(m.want)) E('คำขอเปลี่ยนหรือหมดอายุแล้ว กรุณาเปิดใหม่');
-    if (!m.ok) { TRADES.delete(u + '|' + t); return view('ปฏิเสธแล้ว'); }
-    check(b, o.give, t); check(a, o.want, 'คุณ');
-    const move = (from, to, k) => { if (!--from.cards[k]) delete from.cards[k]; to.cards = to.cards || {}; to.cards[k] = (to.cards[k] || 0) + 1; };
-    const old = JSON.parse(JSON.stringify(b)); o.give.forEach(k => move(b, a, k)); o.want.forEach(k => move(a, b, k)); TRADES.delete(u + '|' + t);
-    await dbPut(t, b); try { await dbPut(u, a); } catch (e) { await dbPut(t, old); throw e; }
-    pushMe(u).catch(() => { }); pushMe(t, '✅ ' + u + ' ยอมรับการเทรดแล้ว').catch(() => { });
-    return view('✅ เทรดสำเร็จ');
+  if (m.t === 'tr_inv') {   // เชิญเทรด (ถ้าอีกฝ่ายเชิญเรามาก่อน = ตอบรับ)
+    if (s) { if (s.st === 'inv' && s.b === u) { s.st = 'open'; s.t = Date.now(); return trPush(s, '🔄 เริ่มเทรดแล้ว', true); } return trPush(s, null, u); }
+    let z = other(u); if (z) E('คุณกำลังเทรดกับ ' + z + ' อยู่ — ยกเลิกก่อน');
+    z = other(t); if (z) E(t + ' กำลังเทรดกับคนอื่นอยู่');
+    if (!(b.fr || []).includes(u)) E('อีกฝ่ายยังไม่ได้เพิ่มคุณเป็นเพื่อน');
+    if (!userWs(t).length) E(t + ' ไม่ได้ออนไลน์');
+    s = { a: u, b: t, st: 'inv', o: { [u]: [], [t]: [] }, lk: {}, cf: {}, chat: [], t: Date.now() }; TRS.set(k, s);
+    trSend(t, { t: 'tri', from: u, note: '🔄 ' + u + ' ขอเทรดการ์ดกับคุณ' });
+    return trPush(s, { [u]: '📨 ส่งคำเชิญเทรดให้ ' + t + ' แล้ว' }, u);
   }
-  view();
+  if (m.t === 'tr_acc') {
+    if (!s || s.st !== 'inv' || s.b !== u) E('คำเชิญหมดอายุแล้ว');
+    if (!m.ok) return end({ [u]: '', [t]: u + ' ปฏิเสธการเทรด' });
+    s.st = 'open'; s.t = Date.now(); return trPush(s, '🔄 เริ่มเทรดแล้ว', true);
+  }
+  if (m.t === 'tr_cancel') {
+    if (!s) return trSend(u, { t: 'trs', name: t, st: 'none' });
+    return end({ [u]: 'ยกเลิกการเทรดแล้ว', [t]: u + ' ยกเลิกการเทรด' });
+  }
+  if (!s || s.st !== 'open') E('ยังไม่ได้เริ่มการเทรด');
+  s.t = Date.now();
+  if (m.t === 'tr_set') {   // เปลี่ยนข้อเสนอ → ล็อก/ยืนยันของทั้งสองฝั่งรีเซ็ต
+    const give = [].concat(m.give || []).map(String).slice(0, 40); check(a, give, 'คุณ');
+    s.o[u] = give; s.lk = {}; s.cf = {}; return trPush(s);
+  }
+  if (m.t === 'tr_lock') {   // ชั้นที่ 1: ล็อกข้อเสนอ
+    if (!m.on) { s.lk[u] = false; s.cf = {}; return trPush(s); }
+    const mi = s.o[u], th = s.o[t];
+    if (!mi.length) E('ยังไม่ได้เลือกการ์ดที่จะเสนอ');
+    if (rars(mi) !== rars(th)) E('จำนวนการ์ดแต่ละระดับของสองฝั่งต้องเท่ากัน');
+    check(a, mi, 'คุณ'); s.lk[u] = true; s.cf = {};
+    return trPush(s, s.lk[t] ? '🔒 ล็อกครบทั้งสองฝั่งแล้ว — กดยืนยันขั้นที่ 2' : null);
+  }
+  if (m.t === 'tr_cfm') {   // ชั้นที่ 2: ยืนยันเทรด (ต้องล็อกครบสองฝั่งก่อน)
+    if (!s.lk[u] || !s.lk[t]) E('ต้องล็อกข้อเสนอทั้งสองฝั่งก่อน');
+    s.cf[u] = true; if (!s.cf[t]) return trPush(s, { [t]: '✅ ' + u + ' ยืนยันแล้ว — รอคุณยืนยัน' });
+    try { if (rars(s.o[u]) !== rars(s.o[t]) || !s.o[u].length) E('จำนวนการ์ดแต่ละระดับของสองฝั่งต้องเท่ากัน'); check(a, s.o[u], 'คุณ'); check(b, s.o[t], t); }
+    catch (e) { s.lk = {}; s.cf = {}; return trPush(s, typeof e === 'string' ? e : 'เทรดไม่ได้'); }
+    const move = (from, to, c) => { if (!--from.cards[c]) delete from.cards[c]; to.cards = to.cards || {}; to.cards[c] = (to.cards[c] || 0) + 1; };
+    const oa = JSON.parse(JSON.stringify(a)), ob = JSON.parse(JSON.stringify(b)), gu = s.o[u].slice(), gt = s.o[t].slice();
+    gu.forEach(c => move(a, b, c)); gt.forEach(c => move(b, a, c));
+    try { await dbPut(t, b); await dbPut(u, a); } catch (e) { try { await dbPut(t, ob); await dbPut(u, oa); } catch (e2) { } s.lk = {}; s.cf = {}; await trPush(s, 'เทรดไม่สำเร็จ ลองใหม่อีกครั้ง'); throw e; }
+    end({ [u]: '✅ เทรดสำเร็จ', [t]: '✅ เทรดสำเร็จ' });
+    pushMe(u).catch(() => { }); pushMe(t).catch(() => { });
+    return;
+  }
+  if (m.t === 'tr_chat') {
+    const tx = String(m.text || '').trim().slice(0, 200); if (!tx) return;
+    s.chat.push([u, tx]); if (s.chat.length > 80) s.chat.shift();
+    return trPush(s, null, false, [u, tx]);
+  }
 }
+setInterval(() => {   // ล้างคำเชิญ/ห้องเทรดที่ค้าง: เชิญไม่ตอบ 2 นาที · ว่าง 30 นาที · ใครหลุดเกิน 1 นาที
+  const n = Date.now();
+  TRS.forEach((s, k) => {
+    const off = [s.a, s.b].filter(x => !userWs(x).length)[0]; s.off = off ? (s.off || n) : 0;
+    const why = n - s.t > (s.st === 'inv' ? 12e4 : 18e5) ? '⌛ การเทรดหมดเวลา' : (s.off && n - s.off > 6e4 ? '👋 ' + off + ' หลุดการเชื่อมต่อ — ยกเลิกการเทรด' : '');
+    if (why) { TRS.delete(k); [s.a, s.b].forEach(x => trSend(x, { t: 'trs', name: x === s.a ? s.b : s.a, st: 'none', note: why })); }
+  });
+}, 15000);
 const WK_MIN = 8, WK_RDY = 12e4;   // ครบกี่คนจึงกดพร้อมได้ · เวลายืนยัน
 setInterval(() => { if (WK) [WK.tour, WK.rnd].forEach((T, i) => { if (T && T.state === 'reg' && T.rdyAt && Date.now() - T.rdyAt > WK_RDY) wkHandle({ user: ADMIN, send() { } }, { t: 'wkexpire', rnd: i }).catch(e => console.log('wk ready', e)); }); }, 5000);
 async function wkHandle(ws, m) {
@@ -3154,7 +3211,7 @@ wss.on('connection', ws => {
         PICC[ws.user] = { p: d.pic || null, t: Date.now() }; ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: 'เปลี่ยนรูปโปรไฟล์แล้ว' })); return;
       }
       if (m.t === 'fstat') { ws.fr = new Set(((await dbGet(ws.user)).fr) || []); pushFst(ws, true); return; }
-      if (['tr_get', 'tr_offer', 'tr_answer'].includes(m.t)) return await trMsg(ws, m);
+      if (['tr_get', 'tr_inv', 'tr_acc', 'tr_set', 'tr_lock', 'tr_cfm', 'tr_chat', 'tr_cancel'].includes(m.t)) return await trMsg(ws, m);
       if (m.t === 'fprof') {   // ดูโปรไฟล์/ประวัติของเพื่อน (เฉพาะคนที่เป็นเพื่อนกัน)
         const t = String(m.name || '').toLowerCase(), d = await dbGet(ws.user);
         if (!(d.fr || []).includes(t)) E('ดูโปรไฟล์ได้เฉพาะเพื่อนของคุณ');
