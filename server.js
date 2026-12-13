@@ -2254,7 +2254,7 @@ function startTurn(r) {
 function hit(r, d, atk) {
   const k = d.life.findIndex(l => !l.up);
   if (k < 0) { elim(r, r.p.indexOf(d), atk.name + ' ชนะ!'); return 'KO'; }
-  d.life[k].up = 1; fx({ k: 'life', i: r.p.indexOf(d) }); (d.lf = d.lf || []); if (!d.life[k].nl) d.lf.push(d.life[k].id); r.g.lastLifeAr = d.life[k].ar || null; bt8Life(r, r.p.indexOf(d)); const c = B[d.life[k].id];
+  d.life[k].up = 1; fx({ k: 'life', i: r.p.indexOf(d), id: d.life[k].id, ar: d.life[k].ar || null }); (d.lf = d.lf || []); if (!d.life[k].nl) d.lf.push(d.life[k].id); r.g.lastLifeAr = d.life[k].ar || null; bt8Life(r, r.p.indexOf(d)); const c = B[d.life[k].id];
   log(r, d.name + ' LIFE: ' + c.n + ' — ' + c.e);
   if (d.life.every(l => l.up)) log(r, d.name + ' สาหัส!');
   return d.life[k].id;
