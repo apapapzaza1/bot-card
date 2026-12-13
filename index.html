@@ -1081,14 +1081,14 @@ body.mpg #mid{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
 #lfw .lfp{width:min(70vw,360px);height:5px;background:#fff3;border-radius:3px;overflow:hidden}#lfw .lfp i{display:block;height:100%;background:#fb7185;transform-origin:left;animation:lfp linear both}
 @keyframes lfp{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #phb{position:fixed;left:0;right:0;top:34%;z-index:13;pointer-events:none;overflow:hidden}
-#phb .pb{width:100%;text-align:center;padding:10px 0;color:#fff;font-weight:900;font-size:1.5em;letter-spacing:.05em;text-shadow:0 2px 10px #000;background:linear-gradient(90deg,transparent,var(--pc,#2563eb) 22%,var(--pc,#2563eb) 78%,transparent);animation:pbs 1.7s cubic-bezier(.22,.9,.3,1) both}
+#phb .pb{width:100%;text-align:center;padding:10px 0;color:#fff;font-weight:900;font-size:1.5em;letter-spacing:.05em;text-shadow:0 2px 10px #000;background:linear-gradient(90deg,transparent,var(--pc,#2563eb) 22%,var(--pc,#2563eb) 78%,transparent);animation:pbsoft 2.5s ease-in-out both}@keyframes pbsoft{0%{opacity:0;transform:translateY(14px)}28%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 #phb .pb small{display:block;font-size:.5em;font-weight:700;letter-spacing:.12em;opacity:.92}
 @keyframes pbs{0%{transform:translateX(105vw);opacity:0}16%{transform:translateX(0);opacity:1}80%{transform:translateX(0);opacity:1}100%{transform:translateX(-105vw);opacity:0}}
 #aan{position:fixed;left:0;right:0;top:11%;z-index:12;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
 #aan .ar{display:flex;align-items:flex-start;gap:12px;justify-content:center}
 #aan .aac{width:min(27vw,124px);text-align:center;color:#fff;font-size:.68em}
 #aan .aai{aspect-ratio:5/7;background-color:#000;background-size:100% 100%;border:2px solid #fff;border-radius:9px;box-shadow:0 0 22px #fc3c;display:flex;align-items:center;justify-content:center;font-size:12px;padding:3px}#aan .aai.nt{background:var(--cb);color:var(--fg)}
-#aan .aac.l{animation:aL .55s cubic-bezier(.2,1.3,.4,1) both}#aan .aac.r{animation:aR .55s .08s cubic-bezier(.2,1.3,.4,1) both}
+#aan .aac.l{animation:aL .55s cubic-bezier(.2,1.3,.4,1) both}#aan .aac.r{display:block;min-height:0;animation:aR .55s .08s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes aL{from{transform:translateX(-70vw) rotate(-12deg);opacity:0}}@keyframes aR{from{transform:translateX(70vw) rotate(12deg);opacity:0}}
 #aan .aac s{display:inline-block;background:#000d;border:1px solid #fc3;border-radius:10px;padding:0 8px;font-size:1.3em;font-weight:800;text-decoration:none;margin-top:-10px;position:relative}
 #aan .aac em{display:block;font-style:normal;background:#0f172ae6;border-radius:6px;padding:2px 4px;margin-top:3px;line-height:1.25}
@@ -2083,7 +2083,7 @@ function drawFx(me,n){const sds=document.querySelectorAll('#mid .sd'),sd=sds.len
 function lifeUI(){let e=$('lfw');if(!e){e=document.createElement('div');e.id='lfw';e.hidden=true;e.onclick=()=>{const w=S&&S.evw;if(w&&w.life&&!w.me){clearTimeout(lifeUI.t);w.me=true;send({t:'evok'})}};document.body.append(e)}
 const w=S&&S.evw&&S.evw.life&&!S.over?S.evw:null;
 if(!w){if(!e.hidden){e.hidden=true;e.innerHTML='';e.dataset.n=''}return}
-if(e.dataset.n==String(w.n))return;e.dataset.n=String(w.n);
+if(e.dataset.n==String(w.n))return;clearTimeout(lifeUI.w);if(shown('aan')||shown('bt2')||btWait()){lifeUI.w=setTimeout(lifeUI,200);return}e.dataset.n=String(w.n);
 const l=w.life,c=C[l.id]||{n:l.nm,e:l.e},mine=l.who==S.i,a=art(l.id);
 const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
 const ms=2600+Math.min(2600,String(l.e||'').length*16);
@@ -2091,8 +2091,8 @@ e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S
 e.hidden=false;sfx('hit');clearTimeout(lifeUI.t);const n=w.n;
 lifeUI.t=setTimeout(()=>{if(S&&S.evw&&S.evw.n==n&&!S.evw.me){S.evw.me=true;send({t:'evok'})}},ms)}
 let phTn=null,phPh=null,phMn=null,phSeenPre=0,phQ=[],phRun=0;
-function phNext(){const q=phQ.shift();let e=$('phb');if(!q){phRun=0;if(e)e.hidden=true;return}phRun=1;if(!e){e=document.createElement('div');e.id='phb';document.body.append(e)}e.hidden=false;e.innerHTML='<div class="pb" style="--pc:'+q[1]+'">'+q[0]+'</div>';setTimeout(phNext,1700)}
-function phPush(h,c){if(phQ.length>3)phQ.shift();phQ.push([h,c]);if(!phRun)phNext()}
+function phNext(){if(phQ.length&&(shown('aan')||shown('bt2'))){const b=$('phb');b&&(b.hidden=true);return void setTimeout(phNext,200)}const q=phQ.shift();let e=$('phb');if(!q){phRun=0;if(e)e.hidden=true;return}phRun=1;if(!e){e=document.createElement('div');e.id='phb';document.body.append(e)}e.hidden=false;e.innerHTML='<div class="pb" style="--pc:'+q[1]+'">'+q[0]+'</div>';setTimeout(phNext,2500)}
+function phPush(h,c){if(phQ.length>3)phQ.shift();phQ.push([h,c]);if(!phRun){phRun=1;setTimeout(phNext)}}
 function phBn(){if(!S||S.over)return;const pre=['dice','pick','mull'].includes(S.phase);
 if(pre){phSeenPre=1;phTn=null;phPh=null;phMn=null;return}
 const mine=S.spec?!S.tp:!!S.mine,nm=S.spec?(S.pl&&S.pl[S.spt]?S.pl[S.spt].name:(S.tp?S.op:S.me).name):mine?S.me.name:S.op.name;
@@ -2103,13 +2103,13 @@ phPush('<small>TURN '+(S.tn+1)+(PHN[S.phase]?' · '+PHN[S.phase]:'')+'</small>'+
 if(phPh!==S.phase){phPh=S.phase;if(S.phase=='battle')phPush('<small>PHASE</small>⚔ BATTLE PHASE','#ea580c');else if(S.phase=='end')phPush('<small>PHASE</small>🌙 END PHASE','#7c3aed')}}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#aan')){const a=$('aan');a&&(a.hidden=true);clearTimeout(atkAn.t)}else if(t.closest('#phb')){phQ.length=0;const p=$('phb');p&&(p.hidden=true);phRun=0}else{const f=t.closest('.fxdice,.fxsay');f&&f.closest('.fxl')&&f.closest('.fxl').remove()}},true);
 let atkK='';
-function atkAn(){const p=S&&S.pend;if(!p||p.k!='atk'||S.over){if(!p)atkK='';return}
-const k=p.u+'|'+p.tg+'|'+S.tn;if(k==atkK)return;atkK=k;
+function atkAn(){const p=S&&S.pend;if(!p||p.k!='atk'||S.over){if(!p)atkK='';atkW=0;return}
+const k=p.u+'|'+p.tg+'|'+S.tn;if(k==atkK)return;clearTimeout(atkAn.w);if(shown('phb')||shown('bt2')){atkW=1;atkAn.w=setTimeout(atkAn,200);return}atkW=0;atkK=k;
 const a=find(p.u);if(!a)return;const t=p.tg=='life'?null:find(p.tg);
 const ci=(f,cl)=>{const x=f.x,c=info(x),ar=art(x.kd||x.id,x.ar),pw=(c.p||0)+(x.pw||0),ef=String(c.e||'').replace(/\s+/g,' ').slice(0,70);return`<div class="aac ${cl}"><div class="aai${ar?'':' nt'}" style="${ar}">${ar?'':esc(c.n||'')}</div><s>${pw}</s><em><b>${esc(c.n||'')}</b>${ef?'<br>'+esc(ef):''}</em></div>`};
 const ai=info(a.x),tg=t?ci(t,'r'):'<div class="aac r"><div class="aai" style="background:linear-gradient(#7f1d1d,#be123c);color:#fff;text-align:center">❤<br>LIFE</div><em><b>LIFE '+(t||p.ai==S.i?'':'')+'</b></em></div>';
 let e=$('aan');if(!e){e=document.createElement('div');e.id='aan';e.hidden=true;document.body.append(e)}
-e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';e.hidden=false;sfx('hit');clearTimeout(atkAn.t);atkAn.t=setTimeout(()=>{e.hidden=true},1900)}
+e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';e.hidden=false;sfx('hit');clearTimeout(atkAn.t);atkAn.t=setTimeout(()=>{e.hidden=true},2400)}
 function drt(){const d=S.dr;if(!d||d.n==lastDr)return;lastDr=d.n;if(d.c>0){drawFx(d.who==S.i,d.c);toast((d.who==S.i?'คุณ':'ศัตรู')+'จั่ว '+d.c+' ใบ');sfx('draw')}}
 /* ===== หน้าต่าง Reaction เดียว: การ์ดเคาน์เตอร์ทั้งหมด (Magic React/การ์ดในมือ/ความสามารถ Avatar บนสนาม) + โล่มนุษย์ ===== */
 let rxMd=null,rxK='';
@@ -2139,7 +2139,7 @@ const rxT=()=>{const e=$('rxt');if(e&&S&&S.pend&&S.pend.until)e.textContent=' '+
 function rxAsk(){const e=$('rx'),a=S.ask,R=S.me.hand.filter(x=>a.opts.includes(x.u));if(!R.length){e.hidden=true;rxSel=null;return}if(!R.some(x=>x.u==rxSel))rxSel=R.length==1?R[0].u:null;e.innerHTML=`<h4>⚡ ช่วงตอบโต้ (Reaction)</h4><div style="text-align:center;font-size:.85em">${esc(a.rx.why||'')}</div><div class="rr">${R.map(x=>`<div class="${x.u==rxSel?'rxs':''}">${cd(x,'hand',0)}</div>`).join('')}</div>${a.rx.hint?`<div style="text-align:center;font-size:.75em;opacity:.8;margin-bottom:6px">${esc(a.rx.hint)}</div>`:''}<div class="rb2"><button class="yes" onclick="rxAskGo()">ใช้${rxSel?' '+esc(info(find(rxSel).x).n):''}</button><button onclick="send({t:'pick',cancel:1})">ไม่ใช้ (Pass)</button></div>`;e.hidden=false}
 const rxAskGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');send({t:'pick',us:[rxSel]})};
 const rxGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');const f=find(rxSel);if(!f)return;const id=f.x.id;if(id=='BT05-023'){sel=rxSel;const c=info(f.x);if(c.c&&gemSum(f)<c.c&&!xpCanPre(f))return toast(gemMsg(f));rxSel=null;if(c.c){mode='pay';pay=[];xp=[];render()}else send({t:'summon',u:sel,pay:[]});return}send({t:RXA.has(id)?'atkresp':isDocC(f.x)?'doc':'cast',u:rxSel})};
-function btl(){const b=S.bt;if(lastBt==-1){lastBt=b?b.n:0;return}if(!b||b.n==lastBt)return;lastBt=b.n;
+function btl(){const b=S.bt;if(lastBt==-1){lastBt=b?b.n:0;return}if(!b||b.n==lastBt)return;clearTimeout(btl.w);if(shown('aan')){btl.w=setTimeout(()=>S&&btl(),200);return}lastBt=b.n;
 const cv=(id,n,p,cl,rr)=>{const a=id?art(id,rr):'';return`<div class="bk2 ${cl}"><div class="bcd${a?'':' nt'}" style="${a}">${a?'':esc(n)}</div><s class="bp">${p}</s></div>`};
 const ld=b.res=='lose'||b.res=='both',rd=b.res=='win'||b.res=='both',L=cv(b.aid,b.an,b.pa,'la'+(ld?' dead':''),b.aar);let R,t;
 if(b.tg=='life'){const a=b.cid?art(b.cid,b.car):'';R=`<div class="bk2 ra"><div class="bcd${a?'':' nt'}" style="${a}">${a?'':esc(b.cid?(C[b.cid]||{}).n||'LIFE':'LIFE')}</div><s class="bp">LIFE</s></div>`;t=b.res=='ko'?'LIFE หมด! จบเกม':b.res=='life'?esc(b.an)+' ทำให้ LIFE หงาย!':'Power 0 ไม่สร้างความเสียหาย'}
@@ -2519,8 +2519,12 @@ const rc=el=>{if(!el)return null;const r=el.getBoundingClientRect();return{x:r.l
 const fxEl=(h,x,y,ms)=>{const d=document.createElement('div');d.className='fxl';d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),ms||1300);return d};
 const cel=u=>document.querySelector('#mid [data-u="'+u+'"]'),pos=u=>rc(cel(u))||POS[u]||null;
 const updPos=()=>{if(Object.keys(POS).length>300)POS={};document.querySelectorAll('#mid .c[data-u]').forEach(e=>POS[e.dataset.u]=rc(e))};
-function playFx(){const L=S.fx||[];if(lastFx==-1){lastFx=L.length?L[L.length-1].n:0;return}if(['rx','akp','bt2','zm','pkr','lfw'].some(k=>{const e=$(k);return e&&!e.hidden})){clearTimeout(playFx.t);playFx.t=setTimeout(()=>{if(S)playFx()},200);return}const nw=L.filter(f=>f.n>lastFx);nw.forEach(f=>{lastFx=Math.max(lastFx,f.n)});const net={},seen=new Set();let bk=0;nw.forEach(f=>{if(f.k=='buff')net[f.u]=(net[f.u]||0)+f.v});
- nw.forEach(f=>{try{if(f.k=='buff'){if(seen.has(f.u))return;seen.add(f.u);if(!net[f.u])return;const g={...f,v:net[f.u]};setTimeout(()=>{try{fx1(g)}catch(e){}},(bk++)*140)}else fx1(f)}catch(e){}})}
+const shown=k=>{const e=$(k);return!!e&&!e.hidden},btWait=()=>!!(S&&S.bt&&lastBt!=-1&&S.bt.n!=lastBt);
+const FXGAP={say:1600,dice:2800,show:2100,rps:3500,coin:1300,scout:1400,mill:1400,exile:1100,die:800,summon:800,sac:700,buff:300};
+let fxQ=[],fxOn=0,atkW=0;
+function fxPump(){if(!fxQ.length){fxOn=0;return}fxOn=1;if(atkW||btWait()||['rx','akp','bt2','zm','pkr','lfw','aan','phb'].some(shown))return void setTimeout(fxPump,200);const f=fxQ.shift();try{fx1(f)}catch(e){}setTimeout(fxPump,f.k=='atkp'?0:FXGAP[f.k]||600)}
+function playFx(){const L=S.fx||[];if(lastFx==-1){lastFx=L.length?L[L.length-1].n:0;return}const nw=L.filter(f=>f.n>lastFx);nw.forEach(f=>{lastFx=Math.max(lastFx,f.n)});const net={},seen=new Set();nw.forEach(f=>{if(f.k=='buff')net[f.u]=(net[f.u]||0)+f.v});
+ nw.forEach(f=>{if(f.k=='buff'){if(seen.has(f.u))return;seen.add(f.u);if(net[f.u])fxQ.push({...f,v:net[f.u]})}else fxQ.push(f)});if(!fxOn)fxPump()}
 function fx1(f){if(f.k=='atkp')return;
 if(f.k=='buff'){const p=pos(f.u);if(!p)return;const e=cel(f.u);e&&e.classList.add(f.v>0?'fxu':'fxd');fxEl(`<div class="fxb ${f.v>0?'up':'dn'}">${f.v>0?'▲ +':'▼ '}${f.v}</div>`,p.x,p.y);sfx(f.v>0?'play':'hit')}
 else if(f.k=='die'){const p=pos(f.u);if(!p)return;const a=f.id?art(f.id,f.ar):'';fxEl('<div class="fxboom"></div>',p.x,p.y,800);fxEl(`<div class="c im fxgd" style="--w:${Math.round(p.w)}px;${a}">${a?'':esc(f.nm||(C[f.id]||{}).n||'')}</div>`,p.x,p.y,900);sfx('hit')}
