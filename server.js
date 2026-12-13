@@ -1217,7 +1217,7 @@ function primalSave(r, f0, retry) {
   } });
   return true;
 }
-const sendHell = (r, u) => { const f0 = find(r, u); if (f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกส่งลงนรกจาก Magic'); if (f0 && f0.z === 'hand') (r.g.dh9 = r.g.dh9 || {})[f0.i] = r.g.n; if (f0 && f0.z === 'hand' && f0.c.id === 'BT12-019' && b12D19(r, f0)) return; if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => sendHell(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { sendHell(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n && !r.g.inB) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (f0 && f0.z === 'av' && f0.c.mgImm >= r.g.n && !r.g.inB && r.g.turn !== f0.i) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic'); if (docSave(r, u, () => sendHell(r, u))) return; if (primalSave(r, f0, () => sendHell(r, u))) return; const f = take(r, u); f.c.tired = false; if (!f.c.tk) r.p[f.i].hell.push(f.c); };
+const sendHell = (r, u) => { const f0 = find(r, u); if (f0 && f0.z === 'av' && f0.c.id === 'BT06-037' && MGX > 0 && !noFx(r, f0.c)) return log(r, '🛡 สว นาโนแมชชีน: ไม่ถูกส่งลงนรกจาก Magic'); if (f0 && f0.z === 'hand') (r.g.dh9 = r.g.dh9 || {})[f0.i] = r.g.n; if (f0 && f0.z === 'hand' && f0.c.id === 'BT12-019' && b12D19(r, f0)) return; if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => sendHell(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { sendHell(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n && !r.g.inB) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (f0 && f0.z === 'av' && f0.c.mgImm >= r.g.n && !r.g.inB && byFoe(r, f0.i)) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic'); if (docSave(r, u, () => sendHell(r, u))) return; if (primalSave(r, f0, () => sendHell(r, u))) return; const f = take(r, u); f.c.tired = false; if (!f.c.tk) r.p[f.i].hell.push(f.c); if (f.z === 'av' && !f.c.tk) deathFx(r, f, false); };   // Avatar ที่ถูกส่งลงนรกจากสนาม (เช่น เจ้ากล้าดียังไง) ก็เกิด คำสั่งเสีย เหมือนถูกทำลาย
 const destroyAv = (r, u) => { const f = find(r, u); if (f && f.z === 'av') kill(r, f.i, u); };
 const bounce = (r, u) => { const f0 = find(r, u); if (mg016(r, f0)) return mgQ(r, f0); if (w62(r, f0, () => bounce(r, u))) return; if (f0 && f0.z === 'av' && !BYP33 && bt6Sub33(r, f0, () => { BYP33 = 1; try { bounce(r, u); } finally { BYP33 = 0; } })) return; if (f0 && f0.z === 'av' && f0.c.hero === r.g.n) return log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ'); if (docSave(r, u, () => bounce(r, u))) return; if (primalSave(r, f0, () => bounce(r, u))) return; const f = take(r, u); fx({ k: 'bounce', u }); if (!f.c.tk) { f.c.pw = 0; f.c.tp = 0; f.c.bp = 0; f.c.tired = false; r.p[f.i].hand.push(f.c); } };
 function summonFree(r, i, c) {
@@ -1664,7 +1664,8 @@ function shieldList(r, p) { if (k6Izu(r)) return [];   // Avatar ที่ใช
 }
 function applyShield(r, p, s, inWin) {   // ใช้โล่มนุษย์ (ใช้ทั้งตอนถามก่อน React และในหน้าต่าง React)
   const d = r.p[p.who], lipoSide = r.p[p.ai] && r.p[p.ai].av.some(x => x.id === 'SD07-007');
-  s.c.tired = true; bt10Tank(r, p.who, s.c); p.tg = s.c.u; p.tk = 'av'; p.sd = 1;
+    s.c.tired = true; bt10Tank(r, p.who, s.c); p.tg = s.c.u; p.tk = 'av'; p.sd = 1;
+  b12Sync(r, p.u, s.c.u);   // BT12: POWER "ต่อสู้กับ Symbol ..." คิดใหม่กับเป้าที่เปลี่ยนเป็นตัวรับโล่มนุษย์
   if (s.c.id === 'SD05-004') { s.c.bp = (s.c.bp || 0) + 2; p.sh = s.c.u; }
   log(r, '🛡 โล่มนุษย์: ' + nmOf(s.c) + ' รับการโจมตีแทน');
   if (lipoSide) { const L2 = d.av.filter(x => !protectedFrom(r, p.ai, x)).map(x => x.u);
@@ -2054,7 +2055,36 @@ let DRNO = 0;
 const isDoc = c => !!c && !c.tk && B[c.id] && B[c.id].t === 'Magic' && B[c.id].n.trim() === 'หมอมาแล้วววว';
 // หมอมาแล้วววว: กัน Avatar ถูกย้ายออกจากสนาม (นรก/มือ/Deck/เนรเทศ) โดยฝ่ายตรงข้าม 1 ครั้ง — การทำลายจัดการใน kill()
 // เฉพาะฝ่ายตรงข้าม เพื่อไม่ให้ใช้กันการส่ง Avatar ตัวเองเป็น Cost ; force = รู้แน่ว่าเป็นผลของฝ่ายตรงข้าม
+const byFoe = (r, i) => !!r.g.inB || (MGX > 0 ? MGWHO !== i : r.g.turn !== i);   // ฝ่ายตรงข้ามเป็นคนทำ (รวม React Magic ในเทิร์นเรา)
+function xcalSave(r, f0, redo) {   // BT08-060 เอกซ์คาลิเบอร์: ทำลายดาบแทนการออกจาก Avatar Zone
+  const w60 = r.p.flatMap(q => q.mg).find(m => m.at === f0.c.u && m.id === 'BT08-060'); if (!w60) return false;
+  ask(r, f0.i, { yn: true, text: 'ดาบศักดิ์สิทธิ์ เอกซ์คาลิเบอร์: ทำลายดาบแทน ' + nmOf(f0.c) + ' ที่จะออกจากสนามไหม?', cb: y => { if (!y) return redo(); const q = r.p.find(z => z.mg.includes(w60)); if (!q) return redo(); q.mg.splice(q.mg.indexOf(w60), 1); delete w60.at; q.hell.push(w60); vfx(f0.c.u, 'burst', '🗡 ดาบรับแทน!', '#f97316'); log(r, '🛡 เอกซ์คาลิเบอร์: ถูกทำลายแทน ' + nmOf(f0.c)); } });
+  return true;
+}
+function bipoSave(r, f0) {   // ไบโพล่า ชิลด์: ทอยเต๋า ออกคู่ = ไม่ออกจากสนาม
+  const ws = r.p[f0.i].mg.filter(m => m.id === 'KD04-014' && m.at === f0.c.u && m.u14 !== r.g.n); if (!ws.length || !byFoe(r, f0.i)) return false;
+  ws.forEach(w => { w.u14 = r.g.n; }); const ds = ws.map(() => 1 + Math.floor(Math.random() * 6)), ev = ds.filter(d => d % 2 === 0).length;
+  fx({ k: 'dice', i: f0.i, v: ds[0], vs: ds }); log(r, '🎲 ไบโพล่า ชิลด์ ' + ds.length + ' ใบ ทอยได้: ' + ds.join(', ') + (ev ? ' (มีเลขคู่)' : ' (ไม่มีเลขคู่)'));
+  if (ev) { vfx(f0.c.u, 'burst', 'ไม่ถูกนำออกจากสนาม (ทอยได้คู่)', '#38bdf8'); log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนาม'); }
+  return !!ev;
+}
+// ตัวกัน "ออกจากสนาม" ของทางที่ไม่ใช่การทำลาย (ส่งลงนรก / ขึ้นมือ / เข้าเด็ค) — เฉพาะเมื่อฝ่ายตรงข้ามเป็นคนทำ
+function leaveSave(r, u, redo) {
+  const f = find(r, u); if (!f || f.z !== 'av' || f.c.tk || k6Izu(r) || !byFoe(r, f.i)) return false;
+  const c = f.c, held = c.lvNo || {}, mx = MGX, mw = MGWHO;
+  if (bt10Prot(r, opp(r, f.i), c, false)) { vfx(u, 'aura', '🛡 ดินแดนยุติธรรม', '#fbbf24'); log(r, '🛡 ดินแดนยุติธรรม: ' + nmOf(c) + ' ไม่ถูกนำออกจากสนาม'); return true; }
+  if (!held.bipo && bipoSave(r, f)) return true;
+  if (r.g.ask) { if (!r.p.some(q => q.mg.some(m => m.at === u && m.id === 'BT08-060')) && !r.p[f.i].hand.some(h => h.id === 'BT08-007' || h.id === 'BT09-060') && !r.p[f.i].av.some(a => a.id === 'BT10-025')) return false;
+    r.g.q.push(() => { const x = find(r, u); if (x && x.z === 'av') { const a = MGX, b = MGWHO; MGX = mx; MGWHO = mw; try { redo(); } finally { MGX = a; MGWHO = b; } } }); return true; }
+  const no = k => () => { const a = MGX, b = MGWHO, prev = c.lvNo; MGX = mx; MGWHO = mw; c.lvNo = { ...held, [k]: 1 }; try { redo(); } finally { MGX = a; MGWHO = b; c.lvNo = prev; } };
+  if (!held.xcal && xcalSave(r, f, no('xcal'))) return true;
+  if (!held.kong && isKP(c) && isCol(c, 'แดง') && bt8Kill(r, f.i, u, f, no('kong'))) return true;
+  if (!held.gold && bt10Gold(r, f, no('gold'))) return true;
+  if (!held.sec && bt9Save(r, f.i, u, f, no('sec'))) return true;
+  return false;
+}
 function docSave(r, u, redo, force) {
+  if (DRNO !== u && leaveSave(r, u, redo)) return true;
   const f = find(r, u); if (!f || f.z !== 'av' || DRNO === u) return false;
   if (!force && r.g.turn === f.i && !(MGX > 0 && MGWHO !== f.i)) return false;
   const saved = () => { vfx(u, 'aura', '🩺 ไม่ถูกย้าย', '#ef4444'); log(r, '🩺 หมอมาแล้วววว: ' + nmOf(f.c) + ' ไม่ออกจากสนาม'); };
@@ -2130,10 +2160,7 @@ const kill = (r, i, u, ns) => {
     return;
   }
   if (f0 && f0.z === 'av' && !ns && !r.g.inB && !r.g.ask && isKP(f0.c) && isCol(f0.c, 'แดง') && bt8Kill(r, i, u, f0)) return;
-  if (f0 && f0.z === 'av' && !ns && !r.g.ask && hasEq(r, f0.c, 'BT08-060')) {
-    const w60 = r.p.flatMap(q => q.mg).find(m => m.at === f0.c.u && m.id === 'BT08-060');
-    if (w60) { ask(r, f0.i, { yn: true, text: 'ดาบศักดิ์สิทธิ์ เอกซ์คาลิเบอร์: ทำลายดาบแทน ' + nmOf(f0.c) + ' ที่จะออกจากสนามไหม?', cb: y => { if (!y) return kill(r, i, u, 1); const q = r.p.find(z => z.mg.includes(w60)); if (!q) return; q.mg.splice(q.mg.indexOf(w60), 1); delete w60.at; q.hell.push(w60); vfx(f0.c.u, 'burst', '🗡 ดาบรับแทน!', '#f97316'); log(r, '🛡 เอกซ์คาลิเบอร์: ถูกทำลายแทน ' + nmOf(f0.c)); } }); return; }
-  }
+  if (f0 && f0.z === 'av' && !ns && !r.g.ask && xcalSave(r, f0, () => kill(r, i, u, 1))) return;
   if (f0 && f0.z === 'av') {
     if (f0.c.k5nb === r.g.n && r.g.inB) { delete f0.c.k5nb; vfx(f0.c.u, 'aura', '🛡 ร่างวิญญาณไร้รูป', '#a855f7'); fx({ k: 'k5', t: 'ghost', u: f0.c.u }); log(r, '🛡 มาฮิโตะ [ร่างวิญญาณไร้รูป]: ไม่ถูกทำลายจากการโจมตี'); return; }
     if (f0.c.nb02 >= r.g.n && r.g.inB) { vfx(f0.c.u, 'ring', '🛡 ไม่ถูกทำลายจากการต่อสู้', '#22c55e'); log(r, '🛡 หมีเหลือง: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากการต่อสู้'); return; }
@@ -2143,13 +2170,13 @@ const kill = (r, i, u, ns) => {
     if (f0.c.hero === r.g.n && !r.g.inB) { log(r, '🛡 ' + nmOf(f0.c) + ' ไม่รับผลความสามารถ (ช่วยโลกใบนี้ไว้)'); return; }
     if (f0.c.imm === r.g.n) { log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกทำลายในเทิร์นนี้'); return; }
     if (r.g.noBD && r.g.noBD.who === f0.i && r.g.noBD.n === r.g.n && r.g.inB) { vfx(f0.c.u, 'aura', '🛡 พระคุ้มครอง', '#fbbf24'); log(r, '🛡 พระคุ้มครอง: ' + nmOf(f0.c) + ' ไม่ถูกทำลายจากการต่อสู้'); return; }   // BT05-057
-    if (f0.z === 'av' && !r.g.inB && r.g.turn !== f0.i && bt10Prot(r, opp(r, f0.i), f0.c, false)) { vfx(f0.c.u, 'aura', '🛡 ดินแดนยุติธรรม', '#fbbf24'); log(r, '🛡 ดินแดนยุติธรรม: ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามโดยความสามารถการ์ดฝ่ายตรงข้าม'); return; }
-    if (f0.c.mgImm >= r.g.n && !r.g.inB && r.g.turn !== f0.i) { vfx(f0.c.u, 'aura', 'ไม่ถูกนำออกจากสนาม', '#ef4444'); log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic (น้องส้ม ชู้วันชัย)'); return; }   // BT05-009
+    if (f0.z === 'av' && !r.g.inB && byFoe(r, f0.i) && bt10Prot(r, opp(r, f0.i), f0.c, false)) { vfx(f0.c.u, 'aura', '🛡 ดินแดนยุติธรรม', '#fbbf24'); log(r, '🛡 ดินแดนยุติธรรม: ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามโดยความสามารถการ์ดฝ่ายตรงข้าม'); return; }
+    if (f0.c.mgImm >= r.g.n && !r.g.inB && byFoe(r, f0.i)) { vfx(f0.c.u, 'aura', 'ไม่ถูกนำออกจากสนาม', '#ef4444'); log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนามด้วย Magic (น้องส้ม ชู้วันชัย)'); return; }   // BT05-009
     if (r.g.inB) { const q = r.p.find(q => q.mg.some(m => m.at === f0.c.u && m.id === 'BT02-055')); if (q) { const k = q.mg.findIndex(m => m.at === f0.c.u && m.id === 'BT02-055'), [cd] = q.mg.splice(k, 1); delete cd.at; q.hell.push(cd); fx({ k: 'say', id: 'BT02-055', t: 'ไม่ถูกทำลาย' }); log(r, '🛡 ประกันชั้นต่ำ: ' + nmOf(f0.c) + ' ไม่ถูกทำลาย'); return; } }
     const k10 = (f0.c.wr || []).findIndex(w => w.id === 'BT02-010');
     if (k10 >= 0 && nmHas(f0.c, 'ไอดอล')) { r.p[f0.i].hell.push(f0.c.wr.splice(k10, 1)[0]); log(r, '🛡 ทำลาย โอตะ รุ่นก่อตั้ง แทน ' + nmOf(f0.c)); return; }
     if (f0.c.ward) { delete f0.c.ward; log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกทำลาย (คุณพยาบาล)'); return; }
-    { const ws14 = r.p[f0.i].mg.filter(m => m.id === 'KD04-014' && m.at === f0.c.u && m.u14 !== r.g.n); if (ws14.length && !nf0 && (r.g.inB || r.g.turn !== f0.i)) { ws14.forEach(w => { w.u14 = r.g.n; }); const ds = ws14.map(() => 1 + Math.floor(Math.random() * 6)), ev14 = ds.filter(d => d % 2 === 0).length; fx({ k: 'dice', i: f0.i, v: ds[0], vs: ds }); log(r, '🎲 ไบโพล่า ชิลด์ ' + ds.length + ' ใบ ทอยลูกเต๋า ' + ds.length + ' ลูกพร้อมกัน: ' + ds.join(', ') + (ev14 ? ' (มีเลขคู่ ' + ev14 + ' ลูก)' : ' (ไม่มีเลขคู่)')); if (ev14) { vfx(f0.c.u, 'burst', 'ไม่ถูกนำออกจากสนาม (ทอยได้คู่)', '#38bdf8'); log(r, '🛡 ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนาม'); return; } } }
+    if (!nf0 && bipoSave(r, f0)) return;
     if (primalSave(r, f0, () => kill(r, i, u, 1))) return;   // SD08-001 ไพรมอล: สกิล 2
     if (f0.c.id === 'KD01-005' && !f0.c.half && !nf0) { f0.c.half = 1; const dv = Math.floor((B[f0.c.id].p || 0) / 2); f0.c.pw = (f0.c.pw || 0) - dv; fx({ k: 'say', id: f0.c.id, t: 'POWER ตั้งต้นลดครึ่ง แทนการถูกทำลาย' }); fx({ k: 'buff', u: f0.c.u, v: -dv }); log(r, '🛡 ' + nmOf(f0.c) + ': POWER ตั้งต้น -' + dv + ' แทนการถูกทำลาย'); return; }
     const k = (f0.c.wr || []).findIndex(w => w.id === 'SD04-002');
@@ -2211,7 +2238,7 @@ function finTurn(r, i) {   // ปุ่ม "จบเทิร์น": เข้
 }
 function passTurn1(r, i) {
   const g = r.g; g.noReact = null; bt8End(r, i);
-  r.p.forEach(q => q.av.forEach(a => { a.tp = 0; a.bp = 0; a.bs = null; })); g.last = i; g.turn = nextAlive(r, i); g.n++; endTurn456(r); endTurnFx(r); loki03(r, i); startTurn(r);
+  r.p.forEach(q => q.av.forEach(a => { a.tp = 0; a.bp = 0; a.bz = 0; a.bs = null; })); g.last = i; g.turn = nextAlive(r, i); g.n++; endTurn456(r); endTurnFx(r); loki03(r, i); startTurn(r);
 }
 function mpMsg(r, i, m) {   // คำสั่งหลายคนที่ใช้ได้ทุกเมื่อ แม้มี ask/pend ค้างอยู่ (เปลี่ยนกระดานบน, เลือกเป้า, โหวตตัดสิทธิ์ผู้หลุด)
   if (!['vw', 'tg', 'dcvote', 'flip'].includes(m.t)) return false;
@@ -2476,6 +2503,7 @@ const hasReact = (r, w) => duoAny(r.p[w], () => reactList(r, w).length > 0);
 const open = (r, p) => { if (r.g.over) return; p.until = Date.now() + (r.cfg.react || 15) * 1000; r.g.pend = p; };
 const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
 function resolveAtk(r, p) {
+  b12Sync(r, p.u, p.tk === 'av' ? p.tg : null);
   const me = r.p[p.ai], op = r.p[opp(r, p.ai)], f = find(r, p.u);
   if (!f || f.i !== p.ai || f.z !== 'av') return log(r, 'การโจมตีถูกยกเลิก');
   const a = f.c, an = nmOf(a); r.g.curAtk = a; r.g.curDef = p.tk === 'av' ? (op.av.find(x => x.u === p.tg) || me.av.find(x => x.u === p.tg && x.u !== a.u) || null) : null;
@@ -2493,7 +2521,7 @@ function resolveAtk(r, p) {
     if (find(r, a.u)) a.bp = 0;
     if (p.sh) { const q = find(r, p.sh); q && (q.c.bp = 0); }
     (p.tmp || []).forEach(t => { const q = find(r, t.u); q && (q.c.tp = (q.c.tp || 0) - t.v); });
-    r.g.inB = 0; r.g.noReact = null; bt6After(r, a);
+    r.g.inB = 0; r.g.noReact = null; b12Sync(r, null, null); bt6After(r, a);
   };
   const doPierce = () => {
     const af = find(r, a.u);
@@ -5710,9 +5738,9 @@ function bt8Redir(r, i, a, tg, tk, set) {   // ปิ่น: ธรณีสู�
   if (a.id !== 'BT08-025' || noFx(r, a) || r.g.phase !== 'battle' || !landIs(r, 'BT08-065') || tk === 'life' || r.p[i].deck.length < 4) return;
   ask(r, i, { yn: true, text: 'ปิ่น: ธรณีสูบ 3 ใบ แล้วย้ายเป้าหมายการโจมตีไปที่ LIFE Card ฝ่ายตรงข้ามไหม?', cb: y => { if (!y) return; mill(r, i, 3, a); set('life', 'life'); vfx(a.u, 'aura', '🎯 โจมตี LIFE', '#a855f7'); log(r, '🎯 ปิ่น: ย้ายเป้าหมายไปที่ LIFE Card ฝ่ายตรงข้าม'); } });
 }
-function bt8Kill(r, i, u, f0) {   // จิวท่าย: ออกจากสนามโดยความสามารถของการ์ด → ทิ้งจิวท่ายจากมือ ไม่ถูกนำออก
+function bt8Kill(r, i, u, f0, redo = () => kill(r, i, u, 1)) {   // จิวท่าย: ออกจากสนามโดยความสามารถของการ์ด → ทิ้งจิวท่ายจากมือ ไม่ถูกนำออก
   const p = r.p[f0.i], m = p.hand.find(h => h.id === 'BT08-007'); if (!m) return false;
-  ask(r, f0.i, { yn: true, text: 'จิวท่าย: ' + nmOf(f0.c) + ' จะออกจากสนามโดยความสามารถของการ์ด — ทิ้ง จิวท่าย จากมือเพื่อไม่ให้ถูกนำออกไหม?', cb: y => { if (!y) return kill(r, i, u, 1); if (!p.hand.includes(m)) return kill(r, i, u, 1); sendHell(r, m.u); vfx(f0.c.u, 'aura', '🛡 จิวท่าย', '#ef4444'); log(r, '🛡 จิวท่าย: ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนาม'); if (f0.c.id === 'BT08-005') { draw(r, p, 1); log(r, '🛡 ซุนกวน: จั่ว 1 ใบ'); } } });
+  ask(r, f0.i, { yn: true, text: 'จิวท่าย: ' + nmOf(f0.c) + ' จะออกจากสนามโดยความสามารถของการ์ด — ทิ้ง จิวท่าย จากมือเพื่อไม่ให้ถูกนำออกไหม?', cb: y => { if (!y) return redo(); if (!p.hand.includes(m)) return redo(); sendHell(r, m.u); vfx(f0.c.u, 'aura', '🛡 จิวท่าย', '#ef4444'); log(r, '🛡 จิวท่าย: ' + nmOf(f0.c) + ' ไม่ถูกนำออกจากสนาม'); if (f0.c.id === 'BT08-005') { draw(r, p, 1); log(r, '🛡 ซุนกวน: จั่ว 1 ใบ'); } } });
   return true;
 }
 function bt8Pay(r, i, m, title, then) {   // จ่าย Cost อัญเชิญจากมือ (เหมือน bt6Iron)
@@ -6243,12 +6271,12 @@ const bt9Forgive = (r, i, id) => {   // lifeFx ถูกเรียกเมื
    BT09 — รอบสมบูรณ์ (2): ลงทะเบียนสกิลของใบที่เหลือ
    =================================================================== */
 const SERV9 = SERV, isGhost9 = c => !c.tk && isAv(c) && nmOf(c).includes('วิญญาณร้าย');
-const bt9Save = (r, i, u, f0) => {   // 060 Skill : Second Energy — Avatar "เรื่องราว" จะออกจากสนามโดยการ์ดฝ่ายตรงข้าม
-  const me = r.p[f0.i], k = hand9(r, f0.i, 'BT09-060'); if (!k || r.g.turn === f0.i || f0.c.tk || !nmOf(f0.c).includes('เรื่องราว') || r.g.used[f0.i].React) return false;
+const bt9Save = (r, i, u, f0, redo = () => kill(r, i, u, 1)) => {   // 060 Skill : Second Energy — Avatar "เรื่องราว" จะออกจากสนามโดยการ์ดฝ่ายตรงข้าม
+  const me = r.p[f0.i], k = hand9(r, f0.i, 'BT09-060'); if (!k || !byFoe(r, f0.i) || f0.c.tk || !nmOf(f0.c).includes('เรื่องราว') || r.g.used[f0.i].React) return false;
   const G = me.hand.filter(h => h !== k && (B[h.id].g || 0) >= 1).map(h => h.u); if (!G.length) return false;
-  ask(r, f0.i, { yn: true, text: 'Skill : Second Energy: ' + nmOf(f0.c) + ' จะออกจากสนาม — ทิ้งการ์ดบนมือ 1 ใบ (GEM ≥ 1) เป็น Cost เพื่อไม่ให้ออกจากสนามไหม?', cb: y => { if (!y) return kill(r, i, u, 1);
-    ask(r, f0.i, { text: 'เลือกการ์ดบนมือที่จะทิ้งเป็น Cost', opts: G, cancel: true, onCancel: () => kill(r, i, u, 1), cb: us => { sendHell(r, us[0]); sendHell(r, k.u); r.g.used[f0.i].React = 1;
-      kdReactGate(r, f0.i, B[k.id], canc => { if (canc) return kill(r, i, u, 1);   // อย่าให้มีครั้งที่ 2 / ชายจากอนาคต ยกเลิกได้ → Avatar ออกจากสนามตามปกติ
+  ask(r, f0.i, { yn: true, text: 'Skill : Second Energy: ' + nmOf(f0.c) + ' จะออกจากสนาม — ทิ้งการ์ดบนมือ 1 ใบ (GEM ≥ 1) เป็น Cost เพื่อไม่ให้ออกจากสนามไหม?', cb: y => { if (!y) return redo();
+    ask(r, f0.i, { text: 'เลือกการ์ดบนมือที่จะทิ้งเป็น Cost', opts: G, cancel: true, onCancel: () => redo(), cb: us => { sendHell(r, us[0]); sendHell(r, k.u); r.g.used[f0.i].React = 1;
+      kdReactGate(r, f0.i, B[k.id], canc => { if (canc) return redo();   // อย่าให้มีครั้งที่ 2 / ชายจากอนาคต ยกเลิกได้ → Avatar ออกจากสนามตามปกติ
       vfx(f0.c.u, 'aura', '⚡ ไม่ออกจากสนาม', '#38bdf8'); log(r, '⚡ Second Energy: ' + nmOf(f0.c) + ' ไม่ออกจากสนาม');
       if (me.hell.filter(isMagic9).length >= 8) { const op = r.p[opp(r, f0.i)]; r.g.q.push(() => ask(r, opp(r, f0.i), { text: 'Second Energy: เลือกการ์ดในนรกของตนเอง 1 ใบ เนรเทศ', opts: op.hell.map(c => c.u), cb: u2 => { const c = fromZone(r, opp(r, f0.i), 'hell', u2[0]); if (c) { op.dk.push(c); log(r, '🌀 ' + op.name + ' เนรเทศ ' + B[c.id].n + ' จากนรก'); } } })); } }); } }); } });
   return true;
@@ -6858,12 +6886,13 @@ function bt10Save(r, i, u, f0) {
   const c = f0.c; if (!c || c.tk) return false;
   const w = r.p.flatMap(q => q.mg).find(m => m.at === c.u && m.id === 'BT10-067');
   if (w) { sendHell(r, w.u); vfx(c.u, 'aura', '🛡 ทำลายอาวุธแทน', '#facc15'); log(r, '🛡 ศาสตราวุธศักดิ์สิทธิ์ โวลุสปา: ทำลายการ์ดนี้แทน ' + nmOf(c)); return true; }
-  const g = r.p[f0.i].av.find(a => a.id === 'BT10-025' && !noFx(r, a) && a.u !== c.u);
-  if (g && r.g.turn !== f0.i && !r.g.ask && isAv(c) && nmOf(c).includes('จอมเวทย์')) {
-    ask(r, f0.i, { yn: true, text: 'จอมเวทย์ โกลเด้น: ' + nmOf(c) + ' กำลังจะออกจากสนามด้วยการ์ดฝ่ายตรงข้าม — ทำลาย โกลเด้น แทนไหม?', cb: y => { if (!y) return kill(r, i, u, 1); vfx(g.u, 'burst', '💥 ทำลายแทน', '#8b5cf6'); log(r, '💥 โกลเด้น: ทำลายตัวเองแทน ' + nmOf(c)); kill(r, f0.i, g.u, 1); } });
-    return true;
-  }
-  return false;
+  return !r.g.ask && bt10Gold(r, f0, () => kill(r, i, u, 1));
+}
+function bt10Gold(r, f0, redo) {   // 025 โกลเด้น: ทำลายตัวเองแทนจอมเวทย์ใบอื่น
+  const c = f0.c, g = r.p[f0.i].av.find(a => a.id === 'BT10-025' && !noFx(r, a) && a.u !== c.u);
+  if (!g || !byFoe(r, f0.i) || !isAv(c) || !nmOf(c).includes('จอมเวทย์')) return false;
+  ask(r, f0.i, { yn: true, text: 'จอมเวทย์ โกลเด้น: ' + nmOf(c) + ' กำลังจะออกจากสนามด้วยการ์ดฝ่ายตรงข้าม — ทำลาย โกลเด้น แทนไหม?', cb: y => { if (!y) return redo(); vfx(g.u, 'burst', '💥 ทำลายแทน', '#8b5cf6'); log(r, '💥 โกลเด้น: ทำลายตัวเองแทน ' + nmOf(c)); kill(r, f0.i, g.u, 1); } });
+  return true;
 }
 // หลังหงาย LIFE จากการโจมตี: 004 (ขโมย Magic จากนรก) 
 function bt10Hit(r, d, atk, a) {
@@ -8804,6 +8833,7 @@ P = function (r, x) {
     if (x.id === 'BT12-031') d += 2 * q.av.filter(a => b12S(a, 'ผี')).length;                      // 031: POWER ตั้งต้น = 2 x ผี
     if (x.id === 'BT12-037' && mine && q.av.some(a => a.u !== x.u && b11Has(a, 'อัศวินตลิ่งชัน') && B[a.id].n !== B[x.id].n)) d += 2;   // 037
     if (x.id === 'BT12-050' && q.av.filter(a => b11Has(a, 'ขุนพล') && B[a.id].col === 'เขียว' && b12S(a, 'ต่างชาติ')).length >= 3) d += 2;   // 050: ตั้งต้น 5
+    d += x.bz || 0;                                                                                     // โบนัสจนจบการต่อสู้ (B12_BATTLE)
     if (x.id === 'BT12-011' && q.co.some(c => b11Has(c, 'เรือรบโบราณ'))) d += 2;                       // 011
   }
   return d ? Math.max(0, v + d) : v;
@@ -8818,11 +8848,17 @@ const B12_BATTLE = {
   'BT12-041': (o) => b12S(o, 'ฤษี') ? -2 : 0,
   'BT12-052': (o) => b12S(o, 'คน') ? -2 : 0,
 };
+// คิดใหม่จากคู่ที่สู้กันจริง (ประกาศโจมตี / โล่มนุษย์ / ย้ายเป้า / ตอนต่อสู้) — ใช้ x.bz แยกจาก x.bp
+function b12Sync(r, au, du) {
+  const a = au != null ? find(r, au) : null, t = du != null ? find(r, du) : null, want = new Map();
+  if (a && a.z === 'av' && t && t.z === 'av') [[a.c, t.c], [t.c, a.c]].forEach(([x, o]) => { const fn = !x.tk && B12_BATTLE[x.id]; if (fn && !noFx(r, x)) want.set(x, fn(o)); });
+  r.p.forEach(q => ZN.forEach(z => q[z].forEach(x => { const n = want.get(x) || 0; if (n === (x.bz || 0)) return; x.bz = n;
+    if (n) { vfx(x.u, 'aura', 'POWER ' + (n > 0 ? '+' : '') + n, n > 0 ? '#22c55e' : '#ef4444'); log(r, '⚔ ' + nmOf(x) + ': POWER ' + (n > 0 ? '+' : '') + n + ' จนจบการต่อสู้'); } })));
+}
 const _aa12 = bt10AtkAny;
 bt10AtkAny = function (r, i, a, tg, tk) {
   _aa12(r, i, a, tg, tk);
-  if (tk !== 'av') return; const t = find(r, tg); if (!t || t.z !== 'av') return;
-  [[a, t.c], [t.c, a]].forEach(([x, o]) => { const fn = B12_BATTLE[x.id]; if (!fn || noFx(r, x) || x.tk) return; const n = fn(o); if (!n) return; x.bp = (x.bp || 0) + n; vfx(x.u, 'aura', 'POWER ' + (n > 0 ? '+' : '') + n, n > 0 ? '#22c55e' : '#ef4444'); log(r, '⚔ ' + nmOf(x) + ': POWER ' + (n > 0 ? '+' : '') + n + ' จนจบการต่อสู้'); });
+  b12Sync(r, a.u, tk === 'av' ? tg : null);
 };
 
 // ---- ตาย (คำสั่งเสีย) ----
