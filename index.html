@@ -1862,7 +1862,7 @@ const cs2=(k,v)=>{cfg[k]=isNaN(v)?v:+v;ap();music();const y=$('md').scrollTop;st
 function st(){md.className='';$('md').dataset.pg='';const tg=(k,t)=>`<div class="row2"><span>${t}</span><button class="sw${cfg[k]?' on':''}" onclick="cs2('${k}',${cfg[k]?0:1})"><i></i></button></div>`,sg=(k,t,vv)=>`<div class="row3"><span>${t}</span><div class="seg">${Object.entries(vv).map(([a,b])=>`<button class="${cfg[k]==a?'on':''}" onclick="cs2('${k}','${a}')">${b}</button>`).join('')}</div></div>`;
 $('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="md.hidden=true">←</button><h2>ตั้งค่า</h2></div>
 <div class="cardx"><h3>🎨 ธีม</h3><div class="row3"><span>เลือกธีม</span><div class="seg">${Object.entries(PS).map(([k,v])=>`<button class="${curPst()==k?'on':''}" onclick="pset('${k}')">${v[0]}</button>`).join('')}</div></div>${['soi','sk','xmas'].includes(cfg.tm)?tg('tb','พื้นหลังของธีม')+tg('tbt','ปุ่มตามธีม'):''}${tg('k6b','กระดานทะเลเมื่อลงใต้ทะเลอิซุ (KT06)')}</div>
-<div class="cardx"><h3>🃏 การ์ด</h3>${tg('img','แสดงรูปการ์ด')}${sg('cs','กรอบการ์ด (เมื่อไม่มีรูป)',{crayon:'สีเทียน',plain:'เรียบ'})}${sg('fs','ขนาดตัวอักษร',{14:'เล็ก',16:'กลาง',19:'ใหญ่'})}${sg('dt','🎲 สไตล์ลูกเต๋า',{toon:'การ์ตูนสีสด',crys:'คริสตัลนีออน'})}</div>
+<div class="cardx"><h3>🃏 การ์ด</h3>${tg('img','แสดงรูปการ์ด')}${sg('cs','กรอบการ์ด (เมื่อไม่มีรูป)',{crayon:'สีเทียน',plain:'เรียบ'})}${sg('fs','ขนาดตัวอักษร',{14:'เล็ก',16:'กลาง',19:'ใหญ่'})}${sg('dt','🎲 สไตล์ลูกเต๋า',{toon:'ขาวเรียบ',crys:'กระจกนีออน'})}</div>
 <div class="cardx"><h3>🔊 เสียง</h3>${tg('snd','เสียงเอฟเฟกต์')}${tg('mus','เพลงพื้นหลัง')}${cfg.mus?'<div class="row3"><span>เลือกเพลง (แยกจากธีม)</span><div class="seg"><button class="'+(cfg.mfl===0?'':'on')+'" onclick="mset(\'auto\')">ตามธีม</button>'+Object.entries(MN).map(([k,v])=>'<button class="'+(cfg.mfl===0&&cfg.mt==k?'on':'')+'" onclick="mset(\''+k+'\')">'+v+'</button>').join('')+'</div></div>'+tg('k6m','เล่นเพลง Blue เมื่อลงใต้ทะเลอิซุ (KT06)')+tg('mboss','เพลงบอสไฟต์ อัตโนมัติตอนสาหัส (LIFE ใครก็ได้เหลือ ≤ 2)')+sg('mv','ระดับเสียงเพลง',{low:'เบา',mid:'กลาง',high:'ดัง'})+'<div class="row2"><span>ลองฟังเพลงบอสไฟต์ (14 วิ)</span><button onclick="musDemo(\'boss\')">▶ ลองฟัง</button></div>':''}</div>
 <div class="cardx"><h3>📱 ระบบ</h3>${tg('wl','กันจอดับขณะเล่น')}</div></div>`;$('md').hidden=false}
 const SKB={classic:['คลาสสิก (เทา)',0],slate:['สเลทเข้ม',3000],wood:['ไม้',3000],neon:['นีออน',4000],bot1:['BoT #1 การ์ตูนสีสด',25000],dark:['สมุดมิติมืด',37500],chalk:['กระดานดำ',37500],adv:['ผจญภัยสีเขียว',37500],constr:['เขตก่อสร้าง',50000],shrinesky:['ศาลพระภูมิลอยฟ้า',50000],ratinv:['รัททาทุยบุก',50000],hellneon:['นรกนีออน',62500],space:['ห้วงอวกาศ',62500],warb:['ศึกตลิ่งชัน (กระดาน)',62500],hellgate:['ขุนศึกประตูนรก',75000],montb:['มณโท (กระดาน)',75000],bankb:['สภาแบงค์',75000],idolb:['ไอดอลสเตจ (กระดาน)',75000],oceanb:['ใต้ทะเลอิซุ (กระดาน)',75000],zonemat:['สนามทางการ BoT (โซนดำ)',37500],catsb:['แก๊งสัตว์เมฆม่วง',50000],psyb:['Psycho Engine (กระดาน)',62500],devilb:['ราชาปีศาจนรกแดง',75000],narayanab:['พระนารายณ์ทองคำ',75000],apeb:['สองวานรหนีระเบิด (กระดาน)',75000],roundtable:['อัศวินโต๊ะกลม (กระดาน)',75000]},SKC={black:['ดำ Pasulol',0],crimson:['แดงเลือด',3000],gold:['ทอง',4000],ocean:['น้ำเงินลึก',3000],blue:['BoT สีน้ำเงิน',25000],purple:['BoT สีม่วง',25000],green:['BoT สีเขียว',25000],red:['BoT สีแดง',25000],sun:['BoT ส้มอาทิตย์',25000],violet:['BoT ม่วงเหลือง',37500],line:['ลายเส้นคลาสสิก',37500],shrine:['ศาลพระภูมิตลิ่งชัน',37500],soi:['ซอยตลิ่งชัน',37500],ghost:['ผีสุสานเรืองแสง',50000],galaxy:['จักรวาลหลุมดำ',50000],holo:['โฮโลแกรมสีรุ้ง',50000],rat:['รัททาทุย',50000],flame:['เปลวไฟสายฟ้า',62500],dino:['ยุคไดโนเสาร์',62500],war:['ศึกตลิ่งชัน',62500],montho:['มณโท',75000],sweeney:['สวีนนีย์',75000],idol:['ไอดอลสเตจ',75000],bank:['แบงค์ผู้พิชิต',75000],ape:['สองวานรหนีระเบิด',75000]};
@@ -2195,7 +2195,7 @@ const DICE3D=(()=>{
   const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS=`precision highp float;
 uniform vec2 uRes;uniform mat3 uRot;uniform float uTh;
-const float H=.5,RR=.13,SP=.262,PA=.082,PD=.034;
+const float H=.5,RR=.17,SP=.25,PA=.08,PD=.014;
 int gF;
 bool hasPip(int n,int k){
   if(n==1)return k==4;
@@ -2228,7 +2228,7 @@ int faceOf(vec3 p){vec3 a=abs(p);if(a.z>=a.x&&a.z>=a.y)return p.z>0.?1:6;if(a.x>
 vec3 faceCol(int f){if(f==1)return vec3(1.,.3,.36);if(f==2)return vec3(1.,.66,.1);if(f==3)return vec3(.2,.82,.4);if(f==4)return vec3(.2,.6,1.);if(f==5)return vec3(.62,.38,1.);return vec3(1.,.38,.75);}
 void main(){
   vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y;
-  vec3 ro=vec3(0.,0.,3.6),rd=normalize(vec3(uv*.36,-1.));
+  vec3 ro=vec3(0.,0.,7.),rd=normalize(vec3(uv*.185,-1.));
   vec3 po=ro*uRot,pd=rd*uRot;
   float b=dot(po,pd),c=dot(po,po)-.8,h=b*b-c;
   if(h<0.){gl_FragColor=vec4(0.);return;}
@@ -2244,30 +2244,22 @@ void main(){
   vec3 n=uRot*nd;vec3 V=normalize(-rd);
   float ao=0.;for(int i=1;i<=4;i++){float s=float(i)*.035;ao+=(s-map(p+nd*s))/(float(i)*float(i)+1.);}
   ao=clamp(1.-ao*2.4,0.,1.);
-  vec3 L1=normalize(vec3(-.5,.75,.7)),L2=normalize(vec3(.8,-.2,.5));
-  float d1=max(dot(n,L1),0.),d2=max(dot(n,L2),0.);
-  vec3 H1=normalize(L1+V);
+  vec3 L1=normalize(vec3(-.45,.7,.6));
+  float d1=dot(n,L1)*.5+.5;
   float ndv=max(dot(n,V),0.),fr=pow(1.-ndv,3.);
-  float sg=pow(max(dot(n,H1),0.),mix(90.,30.,inP));
+  vec3 rf=reflect(-V,n);
+  float soft=smoothstep(.55,1.,dot(rf,L1));
   if(uTh<.5){
-    int fb=faceOf(p);vec3 bc=faceCol(fb);
-    vec3 alb=mix(bc,vec3(1.,.99,.96),inP);
-    float bnd=.58+.2*smoothstep(.1,.2,d1)+.2*smoothstep(.55,.62,d1);
-    vec3 col=alb*bnd*(.74+.26*ao);
-    col=mix(col,col*.78,inP);
-    col+=vec3(1.)*smoothstep(.7,.8,sg)*(1.-inP)*.9;
-    col+=vec3(.55,.75,1.)*smoothstep(.5,1.,fr)*.4*(1.-inP);
-    col*=mix(.5,1.,smoothstep(.04,.3,ndv));
+    vec3 body=mix(vec3(.74,.76,.80),vec3(.99,.99,1.),smoothstep(.15,.95,d1));
+    vec3 col=mix(body*(.88+.12*ao),vec3(.09,.10,.13)+.08*soft,inP);
+    col+=(soft*.12+fr*.08)*(1.-inP);
     gl_FragColor=vec4(clamp(col,0.,1.),1.);
   } else {
-    vec3 cc=mix(vec3(.12,.85,1.),vec3(.88,.25,1.),clamp(n.y*.5+.5+.25*n.x,0.,1.));
-    vec3 pc=(f==1)?vec3(1.,.92,.25):vec3(1.,.3,.78);
-    vec3 col=mix(cc*(.3+.55*d1+.2*d2),pc*1.1,inP);
-    col+=fr*vec3(.7,1.,1.)*1.1*(1.-inP);
-    col+=sg*vec3(1.)*(1.-inP*.5);
-    float a=mix(.6,.98,clamp(fr*1.6+inP+sg,0.,1.));
-    col=min(col,vec3(1.));
-    gl_FragColor=vec4(col*a,a);
+    vec3 tint=mix(vec3(.13,.83,.93),vec3(.55,.36,.96),clamp(.5+.6*p.x-.6*p.y,0.,1.));
+    vec3 col=vec3(.05,.06,.11)+tint*(.10+.22*d1);
+    col+=tint*fr*1.3+vec3(soft*.28);
+    col=mix(col,mix(vec3(1.),tint,.12),inP);
+    gl_FragColor=vec4(clamp(col,0.,1.),1.);
   }
 }`;
   let probe=null;
@@ -2306,12 +2298,12 @@ void main(){
     let flat=null;
     if(!gl){   // สำรอง: ลูกเต๋าแบน 2D
       flat=document.createElement('div');flat.className='d3f';
-      flat.style.cssText=`position:absolute;inset:6%;border-radius:20%;background:linear-gradient(145deg,#fffdf4,#efe6cf 60%,#d3c7a8);box-shadow:inset 0 -6px 12px #0003,inset 0 4px 8px #fff9,0 4px 10px #0006`;
+      flat.style.cssText=`position:absolute;inset:6%;border-radius:20%;background:linear-gradient(145deg,#fff,#e4e6ec);box-shadow:inset 0 -6px 12px #0003,inset 0 4px 8px #fff9,0 4px 10px #0006`;
       wrap.appendChild(flat);
     }
     const D={el:wrap,gl:!!gl,v:v||1};
     const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-    function setFlat(n){D.v=n;if(!flat)return;flat.innerHTML=(PIP[n]||[]).map(k=>{const x=18+(k%3)*32,y=18+((k/3)|0)*32;return`<i style="position:absolute;left:${x}%;top:${y}%;width:18%;height:18%;border-radius:50%;background:${n==1?'radial-gradient(circle at 35% 30%,#ff7b7b,#b3101a 70%)':'radial-gradient(circle at 35% 30%,#444,#050505 72%)'};box-shadow:inset 0 2px 3px #000a"></i>`}).join('')}
+    function setFlat(n){D.v=n;if(!flat)return;flat.innerHTML=(PIP[n]||[]).map(k=>{const x=18+(k%3)*32,y=18+((k/3)|0)*32;return`<i style="position:absolute;left:${x}%;top:${y}%;width:18%;height:18%;border-radius:50%;background:${'#17191f'};box-shadow:inset 0 2px 3px #000a"></i>`}).join('')}
     D.setValue=setFlat;if(flat)setFlat(D.v);
     D.draw=R=>{   // R = ท่าของลูกเต๋า (die→world, แถวหลัก 9 ค่า)
       if(!gl||lost)return;
