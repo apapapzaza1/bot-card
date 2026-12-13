@@ -2909,6 +2909,7 @@ function wkView(n, isRnd) {
   if (!T) return v;
   const my = T.players.includes(n), tv = { id: T.id, ymd: T.ymd, fmt: T.fmt, one: T.one ? 1 : 0, mode: T.mode, state: T.state, fee: T.fee, prizes: T.prizes, rw: [0, 1, 2].map(k => wkRwOf(T, k)), clock: T.clock, players: T.players, bots: T.bots || [], botok: WK_BOTOK(T) ? 1 : 0, reg: my ? 1 : 0, rd: T.rd, why: T.why || '', res: T.res || null, noshow: WK_NOSHOW / 6e4,
     rounds: T.rounds.map(R => R.map(m => ({ a: m.a, b: m.b, ps: m.ps, order: m.order, w: m.w, bye: m.bye ? 1 : 0, nos: m.nos ? 1 : 0, auto: m.auto ? 1 : 0, live: !!(rooms[m.room] && rooms[m.room].g && !rooms[m.room].g.over) }))) };
+  tv.ready = Object.keys(T.ready || {}); tv.rdyLeft = T.rdyAt ? Math.max(0, Math.ceil((T.rdyAt + WK_RDY - Date.now()) / 1000)) : 0;
   if (T.fmt === 'rr' && T.state !== 'reg') tv.st = wkStand(T); if (T.mode === 'ffa' && T.st) tv.st = T.st;
   if (T.state === 'run' && my) {
     const kn = T.mode === 'duo' ? ((T.teams.find(t => t.a === n || t.b === n) || {}).id || '-') : n, tname = id => { const t = (T.teams || []).find(x => x.id === id); return t ? t.a + ' & ' + t.b : id; };
@@ -2923,12 +2924,56 @@ function wkView(n, isRnd) {
   v.tour = tv; return v;
 }
 function wkPush(T, note) { (T.players || []).forEach(n => userWs(n).forEach(w => { try { w.send(JSON.stringify({ ...wkView(n, T === WK.rnd), ...(note ? { note } : {}) })); } catch (e) { } })); }
+const TRADES = new Map(), TR_R = ['SEC', 'PR', 'CBR', 'USEC'];   // shortcut: คำขอเทรดอยู่ในหน่วยความจำ หายเมื่อรีสตาร์ต (ไม่มีการ์ดถูกกันไว้)
+const trFree = (d, k) => { let dk = 0, sd = 0; Object.values(d.decks || {}).forEach(x => { dk = Math.max(dk, (x.vr && x.vr[k]) || 0); }); Object.values(d.sides || {}).forEach(x => { sd = Math.max(sd, (x.side || []).filter(v => v === k).length + (x.so === k ? 1 : 0)); }); return ((d.cards || {})[k] || 0) - dk - sd; };
+const trList = d => Object.keys(d.cards || {}).filter(k => TR_R.includes(k.split('|')[1]) && trFree(d, k) > 0).map(k => [k, trFree(d, k)]);
+let trQ = Promise.resolve();
+async function trMsg(ws, m) {
+  const p = trQ.then(() => trDo(ws, m)); trQ = p.catch(() => { }); return p;
+}
+async function trDo(ws, m) {
+  const u = ws.user, t = String(m.name || '').toLowerCase(), a = await dbGet(u);
+  if (t === u || !(a.fr || []).includes(t)) E('เทรดได้เฉพาะกับเพื่อน');
+  const b = await dbGet(t); if (!b) E('ไม่พบผู้ใช้');
+  const view = note => ws.send(JSON.stringify({ t: 'trl', name: t, mine: trList(a), theirs: trList(b), inc: TRADES.get(u + '|' + t) || null, out: TRADES.get(t + '|' + u) || null, ...(note ? { note } : {}) }));
+  const rars = L => L.map(k => k.split('|')[1]).sort().join();
+  const check = (x, L, who) => { const n = {}; L.forEach(k => { n[k] = (n[k] || 0) + 1; }); for (const k in n) { if (!TR_R.includes(k.split('|')[1])) E('เทรดได้เฉพาะระดับ SEC ขึ้นไป'); if (trFree(x, k) < n[k]) E(who + ' มีการ์ด ' + k + ' ไม่พอ (หรือใช้อยู่ในเด็ค)'); } };
+  if (m.t === 'tr_offer') {
+    const give = [].concat(m.give || []).map(String), want = [].concat(m.want || []).map(String);
+    if (!give.length || rars(give) !== rars(want)) E('จำนวนการ์ดแต่ละระดับของสองฝั่งต้องเท่ากัน'); check(a, give, 'คุณ'); check(b, want, t);
+    TRADES.set(t + '|' + u, { give, want });
+    userWs(t).forEach(w => w.send(JSON.stringify({ note: '🔄 ' + u + ' ขอเทรดการ์ด — กดปุ่ม "เทรด" ที่รายชื่อเพื่อน' })));
+    return view('ส่งคำขอเทรดแล้ว');
+  }
+  if (m.t === 'tr_answer') {
+    const o = TRADES.get(u + '|' + t); if (!o || String(o.give) !== String(m.give) || String(o.want) !== String(m.want)) E('คำขอเปลี่ยนหรือหมดอายุแล้ว กรุณาเปิดใหม่');
+    if (!m.ok) { TRADES.delete(u + '|' + t); return view('ปฏิเสธแล้ว'); }
+    check(b, o.give, t); check(a, o.want, 'คุณ');
+    const move = (from, to, k) => { if (!--from.cards[k]) delete from.cards[k]; to.cards = to.cards || {}; to.cards[k] = (to.cards[k] || 0) + 1; };
+    const old = JSON.parse(JSON.stringify(b)); o.give.forEach(k => move(b, a, k)); o.want.forEach(k => move(a, b, k)); TRADES.delete(u + '|' + t);
+    await dbPut(t, b); try { await dbPut(u, a); } catch (e) { await dbPut(t, old); throw e; }
+    pushMe(u).catch(() => { }); pushMe(t, '✅ ' + u + ' ยอมรับการเทรดแล้ว').catch(() => { });
+    return view('✅ เทรดสำเร็จ');
+  }
+  view();
+}
+const WK_MIN = 8, WK_RDY = 12e4;   // ครบกี่คนจึงกดพร้อมได้ · เวลายืนยัน
+setInterval(() => { if (WK) [WK.tour, WK.rnd].forEach((T, i) => { if (T && T.state === 'reg' && T.rdyAt && Date.now() - T.rdyAt > WK_RDY) wkHandle({ user: ADMIN, send() { } }, { t: 'wkexpire', rnd: i }).catch(e => console.log('wk ready', e)); }); }, 5000);
 async function wkHandle(ws, m) {
   if (typeof m.t !== 'string' || m.t.slice(0, 2) !== 'wk') return false;
   await wkLock(async () => {
     await wkEnsure(); const u = ws.user, adm = u === ADMIN, RN = m.rnd ? 1 : 0; let T = RN ? WK.rnd : WK.tour;
     const done = async note => { await wkSave(); ws.send(JSON.stringify({ ...wkView(u, RN), ...(note ? { note } : {}) })); const TT = RN ? WK.rnd : WK.tour; if (TT) wkPush(TT); };
     if (m.t === 'wkget') { ws.send(JSON.stringify(wkView(u, RN))); return; }
+    if (m.t === 'wkopen') {   // จบรอบแล้ว ผู้เล่นเปิดรอบใหม่ได้เอง
+      const md = RN ? 'rnd' : WK.sched[wkTH().dow];
+      if (T && (T.state === 'done' || T.state === 'cancel') && ['big', 'ffa', 'duo', 'rnd'].includes(md)) {
+        const N = RN ? wkNewRnd(wkTH().ymd, T.one ? 'one' : T.fmt, T) : wkNew(wkTH().ymd, md);
+        if (!RN && T.mode === md) Object.assign(N, { fmt: T.fmt, prizes: T.prizes.slice(), clock: T.clock, ...(T.rw ? { rw: T.rw } : {}) });
+        if (RN) WK.rnd = N; else WK.tour = N; T = N;
+      }
+      await done(); return;
+    }
     if (T && T.mode === 'duo' && ['wkreg', 'wkinvite', 'wkaccept', 'wkdecline'].includes(m.t)) {   // ดูโอ้: สมัคร + เชิญคู่หู + รับ/ปฏิเสธ
       if (T.state !== 'reg') E('ตอนนี้ไม่ได้เปิดรับสมัคร'); T.inv = T.inv || {}; T.teams = T.teams || [];
       const inTeam = n => T.teams.some(t => t.a === n || t.b === n), fee = T.fee | 0;
@@ -2959,11 +3004,33 @@ async function wkHandle(ws, m) {
     }
     if (m.t === 'wkunreg') {
       if (!T || T.state !== 'reg' || !T.players.includes(u)) E('ยกเลิกการสมัครไม่ได้');
-      T.players = T.players.filter(x => x !== u); const back = T.paid[u] | 0; delete T.paid[u]; await wkRefund(u, back);
+      T.players = T.players.filter(x => x !== u); if (T.ready) delete T.ready[u]; const back = T.paid[u] | 0; delete T.paid[u]; await wkRefund(u, back);
       if (T.mode === 'duo') { T.teams = (T.teams || []).filter(t => t.a !== u && t.b !== u); T.inv = T.inv || {}; Object.keys(T.inv).forEach(k => { if (k === u || T.inv[k] === u) delete T.inv[k]; }); }
       await done('ยกเลิกการสมัครแล้ว คืน 💎 ' + back + (T.mode === 'duo' ? ' (คู่หูของคุณจะอยู่ในสถานะรอจับคู่)' : '')); return;
     }
-    if (!adm) E('เฉพาะแอดมิน');
+    let go = false;
+    if (m.t === 'wkready' || (m.t === 'wkexpire' && adm)) {
+      if (!T || T.state !== 'reg' || T.one) { if (m.t === 'wkexpire') return; E('ตอนนี้กดพร้อมไม่ได้'); }
+      const humans = () => (T.mode === 'duo' ? (T.teams || []).flatMap(x => [x.a, x.b]) : T.players).filter(n => !(T.bots || []).includes(n));
+      const count = () => T.mode === 'duo' ? (T.teams || []).length * 2 : T.players.length;
+      T.ready = T.ready || {};
+      if (m.t === 'wkready') {
+        if (count() < WK_MIN) E('ต้องครบ ' + WK_MIN + ' คนก่อน'); if (!humans().includes(u)) E('ต้องสมัคร (และมีทีม) ก่อน');
+        T.ready[u] = 1; T.rdyAt = T.rdyAt || Date.now();
+      } else {   // หมดเวลา: คนที่ไม่ยืนยันถูกถอนชื่อและคืนค่าสมัคร
+        if (!T.rdyAt || Date.now() - T.rdyAt < WK_RDY) return;
+        for (const n of humans().filter(n => !T.ready[n])) {
+          T.players = T.players.filter(x => x !== n); if (T.teams) T.teams = T.teams.filter(x => x.a !== n && x.b !== n);
+          const bk = T.paid[n] | 0; delete T.paid[n]; await wkRefund(n, bk);
+          userWs(n).forEach(w => w.send(JSON.stringify({ note: 'ไม่ได้กดพร้อมทันเวลา ถอนชื่อและคืนค่าสมัครแล้ว' })));
+        }
+        T.rdyAt = 0;
+      }
+      go = count() >= WK_MIN && humans().every(n => T.ready[n]);
+      if (!go) { await done(m.t === 'wkready' ? '✅ พร้อมแล้ว รอคนอื่นยืนยัน' : ''); return; }
+      T.rdyAt = 0; m.t = 'wkstart';
+    }
+    if (!adm && !go) E('เฉพาะแอดมิน');
     if (m.t === 'wknew' && RN) {
       if (T && T.state !== 'done' && T.state !== 'cancel') E('ยังมีรอบสุ่มเด็คที่ยังไม่จบ');
       const f = ['one', 'ko', 'rr'].includes(m.fmt) ? m.fmt : (T ? (T.one ? 'one' : T.fmt) : 'one'); WK.rnd = wkNewRnd(wkTH().ymd, f, T && T.fee != null ? T : null); T = WK.rnd; await done('🎲 เปิดรับสมัครโหมดสุ่มเด็คแล้ว'); return;
@@ -3087,6 +3154,7 @@ wss.on('connection', ws => {
         PICC[ws.user] = { p: d.pic || null, t: Date.now() }; ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: 'เปลี่ยนรูปโปรไฟล์แล้ว' })); return;
       }
       if (m.t === 'fstat') { ws.fr = new Set(((await dbGet(ws.user)).fr) || []); pushFst(ws, true); return; }
+      if (['tr_get', 'tr_offer', 'tr_answer'].includes(m.t)) return await trMsg(ws, m);
       if (m.t === 'fprof') {   // ดูโปรไฟล์/ประวัติของเพื่อน (เฉพาะคนที่เป็นเพื่อนกัน)
         const t = String(m.name || '').toLowerCase(), d = await dbGet(ws.user);
         if (!(d.fr || []).includes(t)) E('ดูโปรไฟล์ได้เฉพาะเพื่อนของคุณ');
