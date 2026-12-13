@@ -6131,6 +6131,7 @@ const thor9 = (r, i, src, none) => {   // ทำลาย Avatar Cost ≤ 3+n �
 
 const leave9 = (r, c, i, dz, di) => {   // Avatar ออกจากสนาม (c: การ์ด, i: เจ้าของเดิม, dz/di: ปลายทาง)
   const me = r.p[i];
+  if (dz !== 'hell') delete c.k71;   // ออกจากสนามทางอื่น คำสั่งเสียของป่าพงไพรหายไป
   if (c.id === 'BT09-042' && dz === 'dk' && !c.drawn9) r.g.q.push(() => { draw(r, me, 1); vfx(c.u, 'aura', '📖 จั่ว 1', '#22c55e'); log(r, '📖 นักท่องเรื่องราว: ถูกเนรเทศ — จั่ว 1 ใบ'); });
   const k01 = hand9(r, i, 'BT09-001');
   if (k01 && dz === 'hell' && di === i && hasN9(c, 'พระอิศวร') && canPlaceAv(r, i, k01)) offer9(r, i, 'พระอิศวร วีลแชร์: ' + nmOf(c) + ' ถูกทำลายลงนรก — อัญเชิญ พระอิศวร วีลแชร์ จากมือไหม?', () => {
@@ -6160,7 +6161,6 @@ sweep = function (r) {
       p.av.filter(a => a.id === 'SD09-002' && linked9(r, a)).forEach(a => g.q.push(() => { if (!find(r, a.u)) return; vfx(a.u, 'burst', '🔗 Link หนุมาน!', '#22c55e'); sdMkTk9(r, i, 'นิลพัท'); sdMkTk9(r, i, 'นิลพัท'); }));
     });
     r.p.forEach((p, i) => p.av.forEach(x => { const l = linked9(r, x); if (l && !x.lk9) { x.lk9 = 1; lk9(r, i, x); } else if (!l) x.lk9 = 0;
-      if (isFruit9(x) && landIs(r, LAND9) && !x.gain8) x.gain8 = 'BT09-071F'; else if (x.gain8 === 'BT09-071F' && !(isFruit9(x) && landIs(r, LAND9))) delete x.gain8;
       if (x.cp9 && x.cp9 !== g.n) { delete x.nmo; delete x.sy; x.cx = (x.cx || 0) - (x.cc9 || 0); x.cc9 = 0; x.cp9 = 0; }                          // สกินวอคเกอร์: คืนค่า
       if (x.id === 'BT09-035' && !noFx(r, x) && P(r, x) <= 0 && !x.dead9) { x.dead9 = 1; r.g.q.push(() => { log(r, '🗿 เนฟิล: POWER เหลือ 0 — ถูกทำลาย'); destroyAv(r, x.u); }); } }));
     if (g.q.length && !g.ask && !g.pend) { runQ(r); }
@@ -6322,8 +6322,8 @@ Object.assign(AB, {
     const O = me.hell.filter(isGhost9).map(c => c.u); if (!O.length) return log(r, '🎲 บลัดดี้แมรี่: ออกคู่ 2 ครั้ง แต่ไม่มี วิญญาณร้าย ในนรก');
     ask(r, i, { text: 'บลัดดี้แมรี่: ออกคู่ 2 ครั้ง — เลือก วิญญาณร้าย 1 ใบ จากนรก เนรเทศ', opts: O, cb: us => { const c = fromZone(r, i, 'hell', us[0]); if (!c) return; me.dk.push(c); (g.w50 = g.w50 || [0, 0, 0, 0, 0])[i]++; vfx(cx.card.u, 'burst', '🩸 เนรเทศ ' + g.w50[i] + '/3', '#ef4444'); log(r, '🩸 บลัดดี้แมรี่: เนรเทศ วิญญาณร้าย (' + g.w50[i] + '/3)');
       if (g.w50[i] >= 3 || me.dk.filter(isGhost9).length >= 3) { g.over = me.name + ' ชนะ! (บลัดดี้แมรี่: วิญญาณร้าย 3 ใบในมิติมืด)'; g.win = i; } } }); } },
-  'BT09-071F': { z: 'av', can: (r, i, c) => landIs(r, LAND9) && isFruit9(c) && r.p[i].deck.length > 0 && r.p[i].hell.some(isFruit9),   // ป่าพงไพร: ภูติผลไม้ สามัคคี
-    steps: [], run: (r, i, cx) => { const p = r.p[i], t = p.deck.pop(); if (!t) return; p.dk.push(t); const O = p.hell.filter(isFruit9).map(c => c.u); log(r, '🍈 ป่าพงไพร: เนรเทศการ์ดบนสุดของ Deck (' + B[t.id].n + ')');
+  'BT09-071': { z: 'land', can: (r, i) => r.p[i].deck.length > 0 && r.p[i].hell.some(c => isFruit9(c) && canPlaceAv(r, i, c)),   // ป่าพงไพร: เทิร์นละครั้ง สั่งใช้จาก Land
+    steps: [], run: (r, i) => { const p = r.p[i], t = p.deck.pop(); if (!t) return; p.dk.push(t); const O = p.hell.filter(c => isFruit9(c) && canPlaceAv(r, i, c)).map(c => c.u); log(r, '🍈 ป่าพงไพร: เนรเทศการ์ดบนสุดของ Deck (' + B[t.id].n + ')');
       ask(r, i, { text: 'เลือก "ภูติผลไม้" จากนรก อัญเชิญ (ได้คำสั่งเสีย เนรเทศตัวเอง)', opts: O, cb: us => { const c = p.hell.find(q => q.u === us[0]); if (c && sumH9(r, i, c, 'hell', '🍈 อัญเชิญ', '#22c55e')) { c.k71 = 1; } } }); } },
 });
 
