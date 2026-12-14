@@ -1428,6 +1428,7 @@ function hasKw(r, x, kw) {
   if (kw === 'โล่มนุษย์' && kxHuman(r, x)) return true;
   if ((kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') && (k3Kw(r, x, kw) || k4Kw(r, x, kw))) return true;   // KT03 / KT04 Link   // KT02 แฟนคลับ 3+
   if (x.tk && kw === 'โล่มนุษย์' && B[x.id] && B[x.id].t === 'Token' && B[x.id].s === 'คำสาป') { const f9 = find(r, x.u); return !(f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')); }   // Token คำสาป (KT05-T01..T06) ใช้ โล่มนุษย์ ได้
+  if (kw === 'โล่มนุษย์' && hasEq(r, x, 'BT01-044')) { const f0 = find(r, x.u); if (f0 && f0.z === 'av' && !odOn8(r, opp(r, f0.i), 'BT08-033')) return true; }   // รั้วของชาติ
   if (x.tk) return kw === 'ลูกฮึด' && sd09Grant(r, x); if (kw === 'โล่มนุษย์' || kw === 'ลูกฮึด') { const f9 = find(r, x.u); if (f9 && f9.z === 'av' && odOn8(r, opp(r, f9.i), 'BT08-033')) return false; }   // BT08-033 Overdose
   if ((B[x.id].e || '').includes(kw) && isAv(x) && !k4S(x) && !(B7NK[x.id] && B7NK[x.id].includes(kw)) && !(kw === 'สามัคคี' && (x.id === 'BT05-004' || x.id === 'BT05-013' || x.id === 'CC03-007')) && !(kw === 'เตะไข่' && x.id === 'BT05-037')) return true;
   const f = find(r, x.u); if (!f || f.z !== 'av') return false;
@@ -9909,6 +9910,10 @@ Object.assign(MG, {
     if (card.id === 'CC03-046') { addTp(t, 3); vfx(t.u, 'aura', '🍵 POWER +3', '#22c55e'); log(r, '🍵 น้ำชูกำลังสูตรฤาษี: ' + nmOf(t) + ' POWER +3 จนจบเทิร์น และจะเปลี่ยนเป็นสภาพตื่นทุกครั้งที่จบเทิร์นเรา'); }
     if (card.id === 'CC03-049') { const L = r.p[opp(r, i)].mg.map(m => m.u); if (L.length) r.g.q.push(() => ask(r, i, { text: 'แคนเซอร์บลาสเตอร์: ทำลายการ์ดบน Magic Zone ฝ่ายตรงข้าม 1 ใบ (ยกเลิก = ไม่ใช้)', opts: r.p[opp(r, i)].mg.map(m => m.u), cancel: true, cb: us => { const f = find(r, us[0]); if (!f) return; vfx(us[0], 'burst', '💥 ทำลาย', '#ef4444'); if (f.c.mgAv) mgOut(r, f.c, 'hell'); else { take(r, us[0]); r.p[f.i].hell.push(f.c); } log(r, '💥 แคนเซอร์บลาสเตอร์: ทำลาย ' + B[f.c.id].n + ' บน Magic Zone'); } })); }
   }; }
+{ const _e43 = bt7End; bt7End = function (r, i) {   // น้ำชูกำลัง: ผู้สวมใส่ตื่นในช่วง End Phase
+  _e43(r, i);
+  r.p.forEach(q => q.mg.filter(m => m.id === 'BT01-043' && m.at != null).forEach(m => { const f = find(r, m.at); if (!f || f.z !== 'av' || !f.c.tired || soupLk(r, f.c) || cc19Lock(r, f.c)) return;
+    f.c.tired = false; vfx(f.c.u, 'aura', '🥤 ตื่น', '#22c55e'); log(r, '🥤 น้ำชูกำลัง: ' + nmOf(f.c) + ' กลับมาเป็นสภาพตื่น'); })); }; }
 { const _e46 = bt7End; bt7End = function (r, i) {   // CC03-046 น้ำชูกำลังสูตรฤาษี: เมื่อจบเทิร์นเรา ผู้สวมใส่เปลี่ยนเป็นสภาพตื่น (ทุกเทิร์นที่ยังสวมอยู่)
   _e46(r, i);
   r.p[i].mg.filter(m => m.id === 'CC03-046' && m.at != null).forEach(m => { const f = find(r, m.at); if (!f || f.z !== 'av' || !f.c.tired) return;
