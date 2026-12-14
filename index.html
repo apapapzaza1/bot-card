@@ -2477,7 +2477,7 @@ if(x.id!='KT02-006'&&c.t=='Avatar'&&c.s=='พี่เอก'&&S.me.av.some(a=>i
 if(x.id=='KT02-007')add('👥 สอดใต้ พี่เอก (จ่าย Cost ปกติ)',()=>{sel=x.u;if(!S.me.av.some(a=>(info(a).s=='พี่เอก')&&(a.fc||[]).length<4))return toast('ต้องมี พี่เอก บนสนามที่ติดแฟนคลับไม่ถึง 4 ใบ');tuckU=x.u;if(c.c&&gemSum(f)<c.c&&!xpCanPre(f))return toast(gemMsg(f));c.c?(mode='pay',pay=[],xp=[],render()):(send({t:'ktTuck',u:x.u,pay:[]}),tuckU=0)})}
 function skBtns(f,add){const x=f.x;
 if(f.z=='wr'){const a=x.sk||[];a.forEach((s,i)=>add((a.length>1?'⚡ สกิล '+(i+1)+': ':'⚡ ')+s.t,()=>send({t:'xuse',u:x.u,k:s.k})));return}
-const main=(x.ab==2&&!S.pend&&!S.ask&&(S.me.av.some(a=>a.u==x.u)||S.me.hand.some(a=>a.u==x.u)))||(x.ab&&S.mine&&(S.phase=='main'||S.phase=='end')&&!S.pend&&!S.ask),xs=(f.z=='av'&&x.xs)||[],n=(main?1:0)+xs.length;
+const main=(x.ab==2&&!S.pend&&!S.ask&&(S.me.av.some(a=>a.u==x.u)||S.me.hand.some(a=>a.u==x.u)))||(x.ab&&S.mine&&(S.phase=='main'||S.phase=='end'||S.phase=='battle')&&!S.pend&&!S.ask),xs=(f.z=='av'&&x.xs)||[],n=(main?1:0)+xs.length;
 if(main)add(n>1?'⚡ สกิล 1':'⚡ ใช้ความสามารถ',()=>send({t:'use',u:x.u}));
 xs.forEach((s,i)=>{const nm=(s.t.match(/^\[[^\]]+\]/)||[''])[0],ds=nm?s.t.slice(nm.length).replace(/^[\s:]+/,''):s.t,hd='⚡ '+((main?1:0)+i+1)+(nm?' '+nm:'');add('⚡ สกิล '+((main?1:0)+i+1)+': '+s.t+(s.off?'  🔒 '+s.off:''),s.off?()=>toast('🔒 '+s.off):()=>send({t:'xuse',u:x.u,k:s.k}),!!s.off,{h:'<b>'+esc(hd)+'</b>'+(ds?'<small>'+esc(ds)+'</small>':'')+(s.off?'<em>🔒 '+esc(s.off)+'</em>':''),off:!!s.off,tt:s.t})})}
 let pinCur=0;function pinNav(d){const f=pinCur&&find(pinCur);if(!f)return;const L=dtList(f);if(!L)return;const k=L.indexOf(pinCur);pinCard({dataset:{u:String(L[(k+d+L.length)%L.length])}})}
