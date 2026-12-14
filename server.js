@@ -379,7 +379,7 @@ const COLORLESS_GEM = [
   'BT01-015', 'BT01-016', 'BT01-017', 'BT01-018', 'BT01-019', 'BT01-020', 'BT01-021', 'BT01-030', 'BT01-031', 'BT01-032', 'BT01-033', 'BT01-034', 'BT02-017', 'BT02-019', 'BT02-020', 'BT02-021', 'BT02-022', 'BT02-023', 'BT02-024', 'BT02-025', 'BT02-026', 'BT02-027', 'BT02-028', 'BT02-034', 'BT02-035', 'BT02-036', 'BT02-037', 'BT02-038', 'BT02-039', 'BT03-019', 'BT03-020', 'BT03-026', 'BT03-027', 'BT03-029', 'BT03-030', 'BT03-031', 'BT03-032', 'BT03-033', 'BT03-034', 'BT03-040', 'BT04-019', 'BT04-024', 'BT04-025', 'BT04-026', 'BT04-027', 'BT04-029', 'BT04-030', 'BT04-033', 'BT04-034', 'BT04-035', 'BT04-039', 'BT05-028', 'BT05-030', 'BT05-032', 'BT05-033', 'BT05-040', 'BT05-041', 'BT05-043', 'BT06-022', 'BT06-025', 'BT06-026', 'BT06-034', 'BT06-035', 'BT06-040', 'BT06-070', 'BT07-027', 'BT07-028', 'BT07-035', 'BT07-040', 'BT07-041', 'BT07-042', 'BT08-023', 'BT08-029', 'BT08-039', 'BT08-047', 'BT08-069', 'BT09-026', 'BT09-034', 'BT10-030', 'BT10-036', 'BT10-043', 'BT10-045', 'BT10-047', 'BT10-048', 'BT10-050', 'CC01-012', 'CC01-016', 'CC01-020', 'CC01-028', 'CC01-029', 'CC01-030', 'CC01-031', 'CC01-032', 'CC01-033', 'CC01-034', 'CC01-039', 'CC01-041', 'CC02-012', 'CC02-014', 'CC02-016', 'CC02-018', 'CC02-032', 'CC02-033', 'CC02-034', 'CC02-035', 'CC02-038', 'KD02-001', 'KD02-002', 'KD02-003', 'KD02-004', 'KD02-005', 'KD02-006', 'KD02-007', 'KD02-008', 'KD02-009', 'KD02-010', 'KD02-011', 'KD02-012', 'KD02-013', 'KD03-002', 'KD03-004', 'KD03-006', 'ODY1-026', 'ODY1-027', 'ODY1-029', 'ODY1-030', 'ODY1-031', 'ODY1-032', 'ODY1-033', 'ODY1-034', 'ODY1-035', 'ODY1-036', 'ODY1-052', 'ODY1-053', 'ODY1-054', 'ODY1-055', 'ODY1-056', 'ODY1-057', 'ODY1-058', 'ODY1-059', 'ODY1-061', 'PRMO-002', 'PRMO-012', 'PRMO-013', 'PRMO-017', 'PRMO-020', 'PRMO-024', 'PRMO-026', 'PRMO-038', 'PRMO-046', 'PRMO-052', 'PRMO-057', 'PRMO-077', 'PRMO-079', 'PRMO-083', 'PRMO-084', 'PRMO-091', 'PRMO-106', 'SD02-004', 'SD02-014', 'SD03-001', 'SD03-002', 'SD03-003', 'SD03-004', 'SD03-005', 'SD03-006', 'SD03-007', 'SD03-008', 'SD03-009', 'SD03-010', 'SD03-011', 'SD03-013', 'SD03-014', 'SD03-015', 'SD04-001', 'SD04-002', 'SD04-003', 'SD04-004', 'SD04-005', 'SD04-007', 'SD04-009', 'SD04-010', 'SD04-011', 'SD04-013', 'SD07-001', 'SD07-002', 'SD07-009', 'SD07-020', 'SL01-002',
   'BT10-008',
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
-const CARD_FIX = { 'CC03-025': { col: 'แดง' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
+const CARD_FIX = { 'CC03-025': { col: 'แดง' }, 'BT09-071': { gc: 'เขียว' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
 function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
 CARDS.forEach(patchGem);
 
@@ -9936,7 +9936,7 @@ function cc3EndPhase(r, i) {
   p.av.filter(a => a.id === 'CC03-006' && !noFx(r, a)).forEach(a => { if (a.tired) { a.tired = false; vfx(a.u, 'rise', '☀ ตื่น', '#38bdf8'); log(r, '☀ วีรบุรุษหน้าตาดี: เปลี่ยนเป็นสภาพตื่น'); } });
   p.av.filter(a => a.id === 'CC03-008' && !noFx(r, a)).forEach(a => { cc3Pw(a, -1); vfx(a.u, 'aura', '📉 POWER -1', '#38bdf8'); log(r, '📉 เอาไมส์: End Phase POWER -1'); });
   r.p.forEach(q => q.mg.filter(m => m.id === 'CC03-047' && m.at).slice().forEach(m => { const t = find(r, m.at); log(r, '👞 รองเท้ากินขา: End Phase ส่งการ์ดนี้และ Avatar ที่สวมใส่ลงนรก'); const k = q.mg.indexOf(m); if (k >= 0) { q.mg.splice(k, 1); delete m.at; q.hell.push(m); } if (t && t.z === 'av') { vfx(t.c.u, 'burst', '👞 ลงนรก', '#ef4444'); sendHell(r, t.c.u); } }));
-  if (g.sl3 && g.sl3[i] === g.n) p.mg.filter(m => m.id === 'CC03-022' && m.mgAv && !noFx(r, m)).slice(0, 1).forEach(m => g.q.push(() => { vfx(m.u, 'rise', '🌙 จั่ว 1', '#22c55e'); draw(r, p, 1); log(r, '🌙 อามาเทราสึและสึคุโยมิ (Magic Zone): จั่ว 1 ใบ'); }));
+  if (g.sl3 && g.sl3[i] === g.n) p.mg.filter(m => m.id === 'CC03-022' && m.mgAv && !noFx(r, m)).forEach(m => g.q.push(() => { vfx(m.u, 'rise', '🌙 จั่ว 1', '#22c55e'); draw(r, p, 1); log(r, '🌙 อามาเทราสึและสึคุโยมิ (Magic Zone): จั่ว 1 ใบ'); }));
 }
 { const _at = atkTrig; atkTrig = function (r, i, a) { _at(r, i, a); try { cc3Atk(r, i, a); } catch (e) { console.error('cc3 atk', e); } }; }
 function cc3Atk(r, i, a) {
@@ -9961,9 +9961,9 @@ function cc3Sweep(r) {
   if (!r || !r.p || !r.g || r.g.over) return;
   r.p.forEach((q, qi) => q.av.slice().forEach(a => { if (a.id === 'CC03-021' && !noFx(r, a) && !cc3Mango(r, qi).length && !a.cc3d) { a.cc3d = 1; r.g.q.push(() => { const f = find(r, a.u); if (f && f.z === 'av') { vfx(a.u, 'burst', '🥭 ไม่มีมะม่วงใน Magic Zone', '#22c55e'); log(r, '🥭 จักรพรรดิมังกร: ไม่มี Avatar "มะม่วง" ใน Magic Zone — ส่งลงนรก'); sendHell(r, a.u); } else delete a.cc3d; }); } }));
 }
-{ const _sT = startTurn; startTurn = function (r) { const q = r.p[r.g.turn], before = new Map(q.av.map(a => [a.u, !!a.tired])); _sT(r); try { r.g.wk3 = { i: r.g.turn, n: r.g.n, any: q.av.some(a => before.get(a.u) && !a.tired) }; } catch (e) { console.error('cc3 st', e); } }; }
+{ const _sT = startTurn; startTurn = function (r) { const q = r.p[r.g.turn], g = r.g; try { g.wk3 = { i: g.turn, n: g.n, any: q.av.some(a => a.tired && !(a.hold && a.hold >= g.n) && !cc19Lock(r, a) && !a.nw48) }; } catch (e) { console.error('cc3 st', e); } _sT(r); }; }
 { const _ms = bt10MainStart; bt10MainStart = function (r) { _ms(r); try { const g = r.g, i = g.turn, p = r.p[i];
-    if (g.wk3 && g.wk3.i === i && g.wk3.n === g.n && g.wk3.any) p.av.filter(a => a.id === 'CC03-022' && !noFx(r, a)).slice(0, 1).forEach(a => g.q.push(() => { p.av.forEach(x => { cc3Pw(x, 1); vfx(x.u, 'rise', '🌞 POWER +1', '#22c55e'); }); log(r, '🌞 อามาเทราสึและสึคุโยมิ: มี Avatar เปลี่ยนจากนอนเป็นตื่น — Avatar ทุกใบ POWER +1'); })); } catch (e) { console.error('cc3 main', e); } }; }
+    if (g.wk3 && g.wk3.i === i && g.wk3.n === g.n && g.wk3.any) p.av.filter(a => a.id === 'CC03-022' && !noFx(r, a)).forEach(a => g.q.push(() => { p.av.forEach(x => { cc3Pw(x, 1); vfx(x.u, 'rise', '🌞 POWER +1', '#22c55e'); }); log(r, '🌞 อามาเทราสึและสึคุโยมิ: มี Avatar เปลี่ยนจากนอนเป็นตื่น — Avatar ทุกใบ POWER +1'); })); } catch (e) { console.error('cc3 main', e); } }; }
 { const _act = act; act = function (r, i, m) { const g = r.g, q = g && g.turn != null && r.p[g.turn] ? r.p[g.turn] : null, before = q ? new Map(q.av.map(a => [a.u, !!a.tired])) : null;
     try { return _act(r, i, m); } finally { try { if (q && before) { const n = r.g.n; if (q.av.some(a => before.get(a.u) === false && a.tired)) (r.g.sl3 = r.g.sl3 || [-9, -9])[r.p.indexOf(q)] = n; } } catch (e) { console.error('cc3 act', e); } } }; }
 
@@ -12380,6 +12380,7 @@ K6OXB.push((r, x) => { if (!k6Mine(x) || noFx(r, x)) return 0; const f = find(r,
 { const _P = P; P = function (r, x) { let v = _P(r, x); if (!k6Mine(x)) return v; const f = find(r, x.u); if (!f || f.z !== 'av') return v; const life = r.p[f.i].life, lastStand = life.length && life.every(l => l.up);
   if (hasKw(r, x, 'สามัคคี')) v += 1; if (hasKw(r, x, 'ลูกฮึด') && !lastStand) v += 1; return k6IsKoh(x) ? Math.min(v, 15) : v; }; }
 /* ===== จบ KT06 R3 ===== */
+{ const _P = P; P = function (r, x) { const v = _P(r, x); return x && !x.tk && B[x.id] && hasEq(r, x, 'BT03-053') && find(r, x.u)?.z === 'av' ? Math.max(v, B[x.id].p || 0) : v; }; }   // ยาแก้ไอน้ำดำ: POWER ไม่ต่ำกว่าค่าตั้งต้น
 
 /* ===== ตรวจการ์ดกล่องพิเศษ 12 กล่อง (อ่านอย่างเดียว ไม่แก้ข้อมูล) =====
    รัน: อัตโนมัติ 1 ครั้งตอนเซิร์ฟเวอร์เริ่ม (ดูใน log บรรทัดขึ้นต้น [EVAUDIT]) · หรือแอดมินส่ง {t:'evaudit'} · ตั้ง env AUDIT_EVENTBOX=1 เพื่อพิมพ์รายละเอียดทุกใบ
