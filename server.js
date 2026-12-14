@@ -1259,7 +1259,7 @@ function mill(r, i, n, src) {
   if (src && !src.tk && isAv(src)) { const sf = find(r, src.u); if (sf && sf.z === 'av' && odOn8(r, opp(r, sf.i), 'BT08-032')) return log(r, '💊 ชาโค่ล Overdose: ธรณีสูบ ของ ' + nmOf(src) + ' ทำไม่ได้'); }
   const p = r.p[i]; if (src) p.av.forEach(a => { if (a.id === 'SD03-004' && src.id !== 'SD03-004') n += 2; });
   const cs = []; for (let k = 0; k < n && p.deck.length; k++) cs.push(p.deck.pop());
-  cs.forEach(c => p.hell.push(c)); if (cs.length) (r.g.m10 = r.g.m10 || {})[i] = r.g.n; cs.length && fx({ k: 'mill', i, ids: cs.map(c => c.kd || c.id), ars: cs.map(c => c.ar) }); log(r, '🕳 ' + p.name + ': ธรณีสูบ ' + cs.length + ' ใบ (' + cs.map(c => B[c.id].n).join(', ') + ')');
+  cs.forEach(c => p.hell.push(c)); if (cs.length) (r.g.m10 = r.g.m10 || {})[i] = r.g.n; cs.length && fx({ k: 'mill', i, ids: cs.map(c => c.kd || c.id), ars: cs.map(c => c.ar), us: cs.map(c => c.u) }); log(r, '🕳 ' + p.name + ': ธรณีสูบ ' + cs.length + ' ใบ (' + cs.map(c => B[c.id].n).join(', ') + ')');
   cs.forEach(c => { if (c.id === 'SD03-018' || c.id === 'KD02-019' || c.id === 'BT10-067') c.mh = r.g.n; });
   { const ms = src || (r.g.curMg && r.g.curMg.card) || null, pg = !!(ms && !ms.tk && isAv(ms) && symOf(ms) === 'เทพ' && colOf(ms) === 'ม่วง'), mgc = !!(ms && !ms.tk && B[ms.id].t === 'Magic');
     cs.forEach(c => {
