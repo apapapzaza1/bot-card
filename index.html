@@ -397,7 +397,7 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none}
 .fp{background:var(--pn);border:1px solid #8886;border-radius:12px;padding:6px 10px;margin:6px 0}
 #md[data-pg]:not([data-pg=""]){padding:0}
 #md[data-pg]:not([data-pg=""]) .in.pg{padding:0 12px 24px;border-radius:0;margin:0}
-#md[data-pg]:not([data-pg=""]) .ph2{z-index:20;margin:0 -12px 10px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 2px 0 var(--bg)}
+#md[data-pg]:not([data-pg=""]) .ph2{z-index:20;margin:0 -12px 10px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 2px 0 var(--bg)}#md[data-pg]:not([data-pg=""]) .ph2{padding-top:max(22px,calc(12px + env(safe-area-inset-top,0px)));padding-bottom:8px}
 .pri.sm{display:inline-block;width:auto;padding:7px 18px;font-size:.9em;border-radius:999px;box-shadow:0 2px 8px #6a5af955;background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
 .lvb{display:flex;align-items:center;gap:10px;width:100%;min-height:0;margin:6px 0;padding:8px 12px;text-align:left;border-radius:14px;border:1px solid var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%)}
 .lvb .lvd{color:var(--c);letter-spacing:1px;font-size:.8em;flex:none}.lvb .lvt{flex:1;min-width:0}.lvb .lvt b{display:block;font-size:.98em}.lvb .lvt small{display:block;font-size:.72em;opacity:.75;line-height:1.25}
@@ -1070,7 +1070,7 @@ body.mpg #mid{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
 <style id="v113">
 .fxdice .d3r{display:flex;gap:8px;align-items:flex-end;justify-content:center}.fxdice i{text-shadow:0 2px 8px #000}
 #lfw{position:fixed;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3b0a1acc,#000d);pointer-events:none;animation:fi .25s}
-#lfw{pointer-events:auto!important;cursor:pointer}#lfw .skh{color:#fff9;font-size:.8em}#aan .ar,#aan .abn,#phb .pb,.fxdice,.fxsay{pointer-events:auto;cursor:pointer}
+#lfw{pointer-events:auto!important;cursor:pointer;z-index:60;touch-action:manipulation}#lfw .lfs{pointer-events:auto;margin-top:4px;padding:10px 30px;font-size:1.1em;font-weight:800;border-radius:14px;border:2px solid #ffd24a;background:linear-gradient(160deg,#6a3fb5,#2d1b69);color:#fff}#lfw .skh{color:#fff9;font-size:.8em}#aan .ar,#aan .abn,#phb .pb,.fxdice,.fxsay{pointer-events:auto;cursor:pointer}
 #lfw[hidden],#phb[hidden],#aan[hidden]{display:none}
 #lfw .lfb{align-self:stretch;text-align:center;background:linear-gradient(90deg,transparent,#be123c,#e11d48 50%,#be123c,transparent);color:#fff;font-weight:900;font-size:1.25em;padding:8px 0;text-shadow:0 2px 8px #000;animation:bnIn .7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes bnIn{from{transform:translateX(-110vw)}60%{transform:translateX(3vw)}to{transform:none}}
@@ -1274,6 +1274,7 @@ const nv=x=>String(x||'').replace(/[^0-9.]/g,'').replace(/^\.+/,'');const t=docu
 const ul=document.createElement('ul');(L.items||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});b.appendChild(ul)});
 const bt=document.createElement('button');bt.textContent='ปิด';bt.onclick=close;b.appendChild(bt);o.appendChild(b);document.body.appendChild(o)}).catch(()=>{})});
 document.addEventListener('keydown',e=>{e.key==='Escape'&&close()})})();
+document.addEventListener('keydown',e=>{const l=document.getElementById('lfw');if(l&&!l.hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();lifeSkip()}});
 let AM=null,AX={},AMT=0,AV='';function loadArt(){fetch('/artmap.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;AV=r.headers.get('x-art-ver')||'';return r.json()}).then(a=>{if(!Array.isArray(a)||!a.length)throw 0;AX={};AM=new Set(a.map(n=>{const m=/^(.+)\.(png|webp)$/i.exec(n);if(m){AX[m[1]]=m[2];return m[1]}return n}));try{pfChip()}catch(e){}if(S&&!$('game').hidden)render()}).catch(()=>{if(AMT++<12)setTimeout(loadArt,Math.min(1500*AMT,15000))})}loadArt();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!AM)loadArt()});
 const LEG={SCR:'SEC',UBR:'CBR'};
 const art=(id,r)=>{if(!AM||!cfg.img||!id)return'';r=LEG[r]||r;const b=((C[id]&&C[id].v)||[])[0]||'C',nm=x=>x===b?(b==='C'?id:id+'-'+b):id+'-'+x;let k=r?nm(r):nm(b);if(!AM.has(k))k=nm(b);if(!AM.has(k)&&AM.has(id))k=id;if(!AM.has(k))return'';const raw=`${cdnU(k+'.'+(AX[k]||'webp'))}${AV?'?v='+AV:''}`,f=WFIX[k];if(f===undefined)fixArt(k,raw);return`background-image:url(${f||raw});background-size:100% 100%;background-position:center`};
@@ -1939,8 +1940,8 @@ const pset=v=>{const p=PS[v];if(!p)return;const q={...p[1]};if(cfg.mfl===0)delet
 const MN={classic:'ดั้งเดิม (เรียบ)',market:'ตลาดไทยขำๆ',ghost:'ผีหลอกชิลล์',xmas:'คริสต์มาส',blue:'Blue (เปียโน Grand Blue)'};
 const mset=v=>{if(v=='auto'){cfg.mfl=1;const p=PS[curPst()];if(p&&p[1].mt)cfg.mt=p[1].mt}else{cfg.mfl=0;cfg.mt=v}ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 const cs2=(k,v)=>{cfg[k]=isNaN(v)?v:+v;ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
-function st(){md.className='';$('md').dataset.pg='';const tg=(k,t)=>`<div class="row2"><span>${t}</span><button class="sw${cfg[k]?' on':''}" onclick="cs2('${k}',${cfg[k]?0:1})"><i></i></button></div>`,sg=(k,t,vv)=>`<div class="row3"><span>${t}</span><div class="seg">${Object.entries(vv).map(([a,b])=>`<button class="${cfg[k]==a?'on':''}" onclick="cs2('${k}','${a}')">${b}</button>`).join('')}</div></div>`;
-$('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="md.hidden=true">←</button><h2>ตั้งค่า</h2></div>
+function st(){md.className='';$('md').dataset.pg='settings';const tg=(k,t)=>`<div class="row2"><span>${t}</span><button class="sw${cfg[k]?' on':''}" onclick="cs2('${k}',${cfg[k]?0:1})"><i></i></button></div>`,sg=(k,t,vv)=>`<div class="row3"><span>${t}</span><div class="seg">${Object.entries(vv).map(([a,b])=>`<button class="${cfg[k]==a?'on':''}" onclick="cs2('${k}','${a}')">${b}</button>`).join('')}</div></div>`;
+$('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="md.dataset.pg='';md.hidden=true">←</button><h2>ตั้งค่า</h2></div>
 <div class="cardx"><h3>🎨 ธีม</h3><div class="row3"><span>เลือกธีม</span><div class="seg">${Object.entries(PS).map(([k,v])=>`<button class="${curPst()==k?'on':''}" onclick="pset('${k}')">${v[0]}</button>`).join('')}</div></div>${['soi','sk','xmas'].includes(cfg.tm)?tg('tb','พื้นหลังของธีม')+tg('tbt','ปุ่มตามธีม'):''}${tg('k6b','กระดานทะเลเมื่อลงใต้ทะเลอิซุ (KT06)')}</div>
 <div class="cardx"><h3>🃏 การ์ด</h3>${tg('img','แสดงรูปการ์ด')}${sg('cs','กรอบการ์ด (เมื่อไม่มีรูป)',{crayon:'สีเทียน',plain:'เรียบ'})}${sg('fs','ขนาดตัวอักษร',{14:'เล็ก',16:'กลาง',19:'ใหญ่'})}${sg('dt','🎲 สไตล์ลูกเต๋า',{toon:'ขาวเรียบ',crys:'กระจกนีออน'})}</div>
 <div class="cardx"><h3>🔊 เสียง</h3>${tg('snd','เสียงเอฟเฟกต์')}${tg('mus','เพลงพื้นหลัง')}${cfg.mus?'<div class="row3"><span>เลือกเพลง (แยกจากธีม)</span><div class="seg"><button class="'+(cfg.mfl===0?'':'on')+'" onclick="mset(\'auto\')">ตามธีม</button>'+Object.entries(MN).map(([k,v])=>'<button class="'+(cfg.mfl===0&&cfg.mt==k?'on':'')+'" onclick="mset(\''+k+'\')">'+v+'</button>').join('')+'</div></div>'+tg('k6m','เล่นเพลง Blue เมื่อลงใต้ทะเลอิซุ (KT06)')+tg('mboss','เพลงบอสไฟต์ อัตโนมัติตอนสาหัส (LIFE ใครก็ได้เหลือ ≤ 2)')+sg('mv','ระดับเสียงเพลง',{low:'เบา',mid:'กลาง',high:'ดัง'})+'<div class="row2"><span>ลองฟังเพลงบอสไฟต์ (14 วิ)</span><button onclick="musDemo(\'boss\')">▶ ลองฟัง</button></div>':''}</div>
@@ -2162,14 +2163,15 @@ function sleeveApply(el,st){if(!el||!st)return;for(const k in st)el.style[k]=st[
 function drawFx(me,n){const sds=document.querySelectorAll('#mid .sd'),sd=sds.length?(me?sds[sds.length-1]:sds[0]):null,a=rc(sd&&sd.querySelector('.z-dk'))||{x:innerWidth*(me?.85:.15),y:innerHeight*(me?.6:.25)},b=rc(me?$('hand'):document.querySelector('#mid .oh'))||{x:innerWidth/2,y:me?innerHeight*.9:30};const SLV=sleeveSt(me?'0':'1');for(let k=0;k<Math.min(n,6);k++){const e=document.createElement('div');e.className='bk dfx';sleeveApply(e,SLV);document.body.append(e);const w=e.offsetWidth,h=e.offsetHeight,f=(q,sc)=>`translate(${q.x-w/2}px,${q.y-h/2}px) scale(${sc})`;const an=e.animate([{transform:f(a,.6),opacity:0},{transform:f(a,.8),opacity:1,offset:.12},{transform:f(b,1),opacity:.2}],{duration:750,delay:k*170,easing:'ease-in-out',fill:'both'});an.onfinish=()=>e.remove();setTimeout(()=>e.remove(),2500+k*170)}}
 
 /* ===== v1.13: หน้าต่าง LIFE ที่ถูกตี · แถบเฟส/เทิร์น · ประกาศโจมตี ===== */
-function lifeUI(){let e=$('lfw');if(!e){e=document.createElement('div');e.id='lfw';e.hidden=true;e.onclick=()=>{const w=S&&S.evw;if(w&&w.life&&!w.me){clearTimeout(lifeUI.t);w.me=true;send({t:'evok'})}};document.body.append(e)}
+function lifeSkip(){const w=S&&S.evw;if(w&&w.life&&!w.me){clearTimeout(lifeUI.t);w.me=true;send({t:'evok'})}}
+function lifeUI(){let e=$('lfw');if(!e){e=document.createElement('div');e.id='lfw';e.hidden=true;e.onclick=lifeSkip;document.body.append(e)}
 const w=S&&S.evw&&S.evw.life&&!S.over?S.evw:null;
-if(!w){if(!e.hidden){e.hidden=true;e.innerHTML='';e.dataset.n=''}return}
-if(e.dataset.n==String(w.n))return;clearTimeout(lifeUI.w);if(shown('aan')||shown('bt2')||btWait()){lifeUI.w=setTimeout(lifeUI,200);return}e.dataset.n=String(w.n);
+if(!w){lifeUI.d=0;if(!e.hidden){e.hidden=true;e.innerHTML='';e.dataset.n=''}return}
+if(e.dataset.n==String(w.n)&&!e.hidden)return;clearTimeout(lifeUI.w);if((shown('aan')||shown('bt2')||btWait())&&(lifeUI.d=lifeUI.d||Date.now(),Date.now()-lifeUI.d<1500)){lifeUI.w=setTimeout(lifeUI,200);return}lifeUI.d=0;e.dataset.n=String(w.n);
 const l=w.life,c=C[l.id]||{n:l.nm,e:l.e},mine=l.who==S.i,a=art(l.id);
 const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
 const ms=2600+Math.min(2600,String(l.e||'').length*16);
-e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S.pl&&S.pl[l.who]?S.pl[l.who].name:'ผู้เล่น'):S.op.name)} ถูกตี!</div><div class="lfc"><div class="lfi${a?'':' nt'}" style="${a}">${a?'':esc(l.nm)}</div><div class="lft"><b>${esc(l.nm)}</b><small>LIFE Card · ความสามารถทำงานตอนนี้</small>${ef}</div></div><div class="lfp"><i style="animation-duration:${ms}ms"></i></div><small class="skh">แตะเพื่อข้าม ▶</small>`;
+e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S.pl&&S.pl[l.who]?S.pl[l.who].name:'ผู้เล่น'):S.op.name)} ถูกตี!</div><div class="lfc"><div class="lfi${a?'':' nt'}" style="${a}">${a?'':esc(l.nm)}</div><div class="lft"><b>${esc(l.nm)}</b><small>LIFE Card · ความสามารถทำงานตอนนี้</small>${ef}</div></div><div class="lfp"><i style="animation-duration:${ms}ms"></i></div><button class="lfs" onclick="event.stopPropagation();lifeSkip()">ข้าม ▶</button><small class="skh">แตะที่ไหนก็ได้เพื่อข้าม</small>`;
 e.hidden=false;sfx('hit');clearTimeout(lifeUI.t);const n=w.n;
 lifeUI.t=setTimeout(()=>{if(S&&S.evw&&S.evw.n==n&&!S.evw.me){S.evw.me=true;send({t:'evok'})}},ms)}
 let phTn=null,phPh=null,phMn=null,phSeenPre=0,phQ=[],phRun=0;
