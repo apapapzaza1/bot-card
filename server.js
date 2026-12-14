@@ -3172,7 +3172,7 @@ wss.on('connection', ws => {
         ws.user = n; ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
       }
       if (!ws.user) E('ต้องล็อกอินก่อน');
-      if (m.t === 'rkq' || m.t === 'rkx' || m.t === 'rkget') return await rkMsg(ws, m);
+      if (m.t === 'rkq' || m.t === 'rkx' || m.t === 'rkget' || m.t === 'rkn') return await rkMsg(ws, m);
       if (m.t === 'duotest' && process.env.DUO_TEST) {   // ใช้ทดสอบเท่านั้น (ต้องตั้ง env DUO_TEST=1)
         const code = 'DUOT'; rooms[code] = { p: [duoSeat(m.a, 'A'), duoSeat(m.b, 'B')], g: null, code, exp: 0, duo: 1, cfg: { clock: 0, react: 0, ban: true } }; ws.send(JSON.stringify({ note: 'duo room ' + code })); return;
       }
@@ -12515,6 +12515,7 @@ const rkLock = f => (rkChain = rkChain.then(f, f));
 async function rkMsg(ws, m) {
   const n = ws.user, out = (w, o) => w.readyState === 1 && w.send(JSON.stringify(o));
   if (m.t === 'rkx') { RKQ.delete(n); return; }
+  if (m.t === 'rkn') return out(ws, { t: 'rkn', n: [...RKQ.values()].filter(w => w.readyState === 1).length });
   if (m.t === 'rkget') {
     const d = await rkLock(rkLoad), all = rkSort(d.pl);
     const k = all.findIndex(x => x.name === n);
