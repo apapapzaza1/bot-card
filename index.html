@@ -2572,7 +2572,7 @@ function zoneAnim(){hideH();const CZ={};
   // ---- ฝ่ายตรงข้ามใช้ Magic: แสดงการ์ดกลางจอ ----
  const MS=new Set();
  if(!mill){const newAv=ks.some(k=>CZ[k].o==1&&CZ[k].z=='av'&&!P[k]);
-  if(!newAv)ks.forEach(u=>{const c=CZ[u],q=P[u];if(q||!(c.o==1||S.spec)||!(c.z=='hell'||c.z=='mg')||SHOWN.has(u))return;const d=info(c.x)||{};
+  if(!newAv)ks.forEach(u=>{const c=CZ[u],q=P[u];if(q||!(c.o==1||S.spec)||!(c.z=='hell'||c.z=='mg')||SHOWN.has(u)||(S.ev&&S.ev.id==(c.x.kd||c.x.id)))return;const d=info(c.x)||{};
    if(d.t=='Magic'){MS.add(u);SHOWN.add(u);if(SHOWN.size>200)SHOWN.clear();fxQ.push({k:'mcast',id:c.x.kd||c.x.id,ar:c.x.ar,nm:d.n||''});if(!fxOn)fxPump()}})}
  ks.forEach(u=>{const c=CZ[u],q=P[u];
   // ---- เรียกการ์ดขึ้นมือเรา: จั่ว (ไหลจากเด็ค) · ดึงจากนรก/มิติมืด · กลับมือจากสนาม ----
@@ -2590,7 +2590,7 @@ function zoneAnim(){hideH();const CZ={};
    else if(!q&&c.o==1&&dec>0&&!mill){a=rc(document.querySelector('.oh'));dec--}
    const b=pile('h',c.o);if(!a||!b)return;
    const id=c.x.kd||c.x.id,sh=nf.find(f=>(f.k=='show'||f.k=='scout')&&(f.ids||[]).includes(id));
-   if(MS.has(u)||sh){a={x:innerWidth/2,y:innerHeight*.5,w:120};wait=sh?(sh.k=='show'?2200:1600):1500}   // มีการ์ดโชว์กลางจอ: รอให้โชว์จบ แล้วค่อยบินจากกลางจอไปนรก
+   const evm=S.ev&&S.ev.id==id;if(evm){a={x:innerWidth/2,y:innerHeight*.5,w:130};wait=250}else if(MS.has(u)||sh){a={x:innerWidth/2,y:innerHeight*.5,w:120};wait=sh?(sh.k=='show'?2200:1600):1500}else wait=350   // มีการ์ดโชว์กลางจอ: รอให้โชว์จบ แล้วค่อยบินจากกลางจอไปนรก
    if(dies.has(u))dl=320;dl+=nh++*110;const w=a.w||54;
    FLY.add(u);setTimeout(()=>FLY.delete(u),wait+dl+1500);HIDEH[c.o]=Date.now()+wait+dl+9000;
    HF.push({k:'hflt',u,o:c.o,a,w,x:c.x,dl,wait,sc:Math.max(.35,Math.min(1,(b.w||40)/w))})}
@@ -2634,7 +2634,7 @@ else if(f.k=='summon'){const p=pos(f.u);if(!p)return;fxEl('<div class="fxsum"></
 else if(f.k=='exile'){const p=pos(f.u);if(!p)return;const a=f.id?art(f.id,f.ar):'';fxEl('<div class="fxexv"></div>',p.x,p.y,1300);fxEl(`<div class="c im fxexc" style="--w:${Math.round(p.w)}px;${a}">${a?'':esc(f.nm||(C[f.id]||{}).n||'')}</div>`,p.x,p.y,1300);fxEl('<div class="fxbn ex">🌀 เนรเทศ!</div>',innerWidth/2,innerHeight*.4,1500);sfx('hit')}
 else if(f.k=='scout'){const w=f.i==S.i?'0':'1',a=rc(document.querySelector('[data-dp="'+w+'"]'))||{x:innerWidth/2,y:innerHeight/2};fxEl('<div class="fxbn sc">🔎 สอดแนม '+f.ids.length+' ใบ</div>',innerWidth/2,innerHeight*.36,1700);const n=f.ids.length;f.ids.forEach((id,k)=>{const ar=art(id,(f.ars||[])[k]),dx=(k-(n-1)/2)*70;setTimeout(()=>fxEl(`<div class="c ${id=='back'?'bk':'im'} fxsc" style="--w:62px;--dx:${dx}px;${ar}">${ar?'':esc((C[id]||{}).n||'')}</div>`,a.x,a.y,1500),k*180)});sfx('play')}
 else if(f.k=='show'){const ids=f.ids||[],n=ids.length;fxEl('<div class="fxbn sc">👁 '+esc(f.t||'แสดงการ์ด')+'</div>',innerWidth/2,innerHeight*.34,2300);ids.forEach((id,k)=>{const ar=art(id,(f.ars||[])[k]),dx=(k-(n-1)/2)*110;setTimeout(()=>fxEl(`<div class="c ${ar?'im':'bk'} fxsc" style="--w:96px;--dx:${dx}px;${ar}">${ar?'':esc((C[id]||{}).n||'')}</div>`,innerWidth/2,innerHeight*.52,1900),k*200)});sfx('play')}
-else if(f.k=='hflt'){HIDEH[f.o]=Date.now()+f.wait+f.dl+1000;setTimeout(()=>{const b=rc(document.querySelector('.pl[data-h="'+f.o+'"]'));if(!b){HIDEH[f.o]=0;return}const g=zGh(f.a,f.w,f.x,f.dl,850);zFly(g,f.a,b,{dl:f.dl,sc:f.sc,r:-14});setTimeout(()=>{HIDEH[f.o]=0;const pc=document.querySelector('.pl[data-h="'+f.o+'"] .c');if(pc)pc.style.opacity=''},f.dl+850)},f.wait)}
+else if(f.k=='hflt'){HIDEH[f.o]=Date.now()+f.wait+f.dl+1000;const go=()=>{if(shown('zm')||shown('rx')||shown('akp')||shown('bt2')||btWait()||document.querySelector('.fxsay,.fxsc,.fxbn')){f.cl=1;HIDEH[f.o]=Date.now()+4000;return void setTimeout(go,120)}if(f.cl){f.cl=0;return void setTimeout(go,300)}const b=rc(document.querySelector('.pl[data-h="'+f.o+'"]'));if(!b){HIDEH[f.o]=0;return}const g=zGh(f.a,f.w,f.x,f.dl,850);zFly(g,f.a,b,{dl:f.dl,sc:f.sc,r:-14});setTimeout(()=>{HIDEH[f.o]=0;const pc=document.querySelector('.pl[data-h="'+f.o+'"] .c');if(pc)pc.style.opacity=''},f.dl+850)};setTimeout(go,f.wait)}
 else if(f.k=='shuffle'){const w=f.i==S.i?'0':'1',b=rc(document.querySelector('.pl[data-dp="'+w+'"]'));if(!b)return;const g=fxEl('<div style="position:relative;width:60px;height:84px">'+[0,1,2,3].map(k=>`<div class="c bk" style="--w:50px;position:absolute;left:5px;top:${k*2}px;margin:0"></div>`).join('')+'</div>',b.x,b.y,1300);
  g.querySelectorAll('.c').forEach((e,k)=>e.animate([{transform:'translateX(0) rotate(0)'},{transform:'translateX('+(k%2?-34:34)+'px) rotate('+(k%2?-9:9)+'deg)'},{transform:'translateX(0) rotate(0)'},{transform:'translateX('+(k%2?24:-24)+'px) rotate('+(k%2?6:-6)+'deg)'},{transform:'translateX(0) rotate(0)'}],{duration:900,delay:k*70,easing:'ease-in-out'}));
  fxEl('<div class="fxbn sc" style="font-size:20px">🔀 สับเด็ค</div>',b.x,b.y-60,1300);sfx('play')}
