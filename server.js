@@ -12640,6 +12640,7 @@ begin = function (r) {
   try { g.rkDk = r.p.map(p => rkArch([...p.deck, ...p.hand])); } catch (er) { g.rkDk = []; }   // ประเภทเด็คของแต่ละฝั่ง (ไว้ลงสถิติเด็คตอนจบเกม)
   log(r, '🏆 แรงค์: ' + r.p[e].name + ' ได้คู่ · ' + r.p[1 - e].name + ' ได้คี่ · เต๋าออก ' + d + ' → ' + r.p[g.turn].name + ' เริ่มก่อน');
 };
+const rkBonus = st => st >= 9 ? 3 : st >= 6 ? 2 : st >= 3 ? 1 : 0;   // โบนัสชนะต่อเนื่องในแรงค์: 3 ตา +1 · 6 ตา +2 · 9 ตาขึ้นไป +3 (ต่อทุกตาที่ชนะ นับแค่แมตช์แรงค์ ซีซั่นใหม่เริ่มนับใหม่)
 const rkSettle0 = settle;
 settle = async function (r) {
   const g = r.g, first = !!(r.rank && g && g.over && !g.rkd && g.win != null);
@@ -12650,8 +12651,9 @@ settle = async function (r) {
     const RES = [];   // แต้มก่อน/หลัง ส่งให้ client ทำอนิเมชันแรงค์อัพ
     r.p.forEach((p, k) => {
       const v = d.pl[p.name] || (d.pl[p.name] = { pt: 0, w: 0, l: 0 }), b = v.pt | 0;
-      if (k === g.win) { v.w++; v.pt += 3; } else { v.l++; if (v.pt >= RK_STEP * 2) v.pt = Math.max(RK_STEP * 2, v.pt - 2); }
-      RES[k] = { t: 'rku', b, a: v.pt | 0, w: k === g.win };
+      let bn = 0;
+      if (k === g.win) { v.rs = (v.rs | 0) + 1; bn = rkBonus(v.rs); v.w++; v.pt += 3 + bn; } else { v.rs = 0; v.l++; if (v.pt >= RK_STEP * 2) v.pt = Math.max(RK_STEP * 2, v.pt - 2); }
+      RES[k] = { t: 'rku', b, a: v.pt | 0, w: k === g.win, rs: v.rs | 0, bn };
     });
     { const dk = d.dk = d.dk || {}; (g.rkDk || []).forEach((a, k) => { if (!a) return; const x = dk[a] || (dk[a] = { g: 0, w: 0 }); x.g++; if (k === g.win) x.w++; }); }   // สถิติเด็คของซีซั่น: จำนวนเล่น / ชนะ แยกตามประเภทเด็ค
     await dbPut('sys:rank', d);

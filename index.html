@@ -2168,10 +2168,11 @@ function drawFx(me,n){const sds=document.querySelectorAll('#mid .sd'),sd=sds.len
 function lifeSkip(){const w=S&&S.evw;if(w&&w.life&&!w.me){clearTimeout(lifeUI.t);w.me=true;send({t:'evok'})}}
 function lifeUI(){let e=$('lfw');if(!e){e=document.createElement('div');e.id='lfw';e.hidden=true;e.onclick=lifeSkip;document.body.append(e)}
 const w=S&&S.evw&&S.evw.life&&!S.over?S.evw:null;
-if(!w){lifeUI.d=0;if(!e.hidden){e.hidden=true;e.innerHTML='';e.dataset.n=''}return}
+if(!w){lifeUI.d=0;if(!e.hidden&&!e.classList.contains('lfo')){e.classList.add('lfo');clearTimeout(lifeUI.o);lifeUI.o=setTimeout(()=>{e.hidden=true;e.innerHTML='';e.dataset.n='';e.classList.remove('lfo')},230)}return}
+if(e.classList.contains('lfo')){clearTimeout(lifeUI.o);e.classList.remove('lfo');e.dataset.n=''}
 if(e.dataset.n==String(w.n)&&!e.hidden)return;clearTimeout(lifeUI.w);if((shown('aan')||shown('bt2')||btWait())&&(lifeUI.d=lifeUI.d||Date.now(),Date.now()-lifeUI.d<1500)){lifeUI.w=setTimeout(lifeUI,200);return}lifeUI.d=0;e.dataset.n=String(w.n);
 const l=w.life,c=C[l.id]||{n:l.nm,e:l.e},mine=l.who==S.i,a=art(l.id);
-const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
+const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map((x,pi)=>'<p style="--i:'+Math.min(pi,8)+'">'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
 const ms=2600+Math.min(2600,String(l.e||'').length*16);
 e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S.pl&&S.pl[l.who]?S.pl[l.who].name:'ผู้เล่น'):S.op.name)} ถูกตี!</div><div class="lfc"><div class="lfi${a?'':' nt'}" style="${a}">${a?'':esc(l.nm)}</div><div class="lft"><b>${esc(l.nm)}</b><small>LIFE Card · ความสามารถทำงานตอนนี้</small>${ef}</div></div><div class="lfp"><i style="animation-duration:${ms}ms"></i></div><button class="lfs" onclick="event.stopPropagation();lifeSkip()">ข้าม ▶</button><small class="skh">แตะที่ไหนก็ได้เพื่อข้าม</small>`;
 e.hidden=false;sfx('hit');clearTimeout(lifeUI.t);const n=w.n;
@@ -2687,7 +2688,7 @@ function lifeAnim(){
    LFA.push({sel,k,end:Date.now()+dl+D});
    const g=document.createElement('div');g.className='lfg';g.dataset.cback=(p.eq||{}).card||'black';
    g.style.cssText='--w:'+W+'px;--rt:'+(o?-90:90)+'deg;left:'+r.x+'px;top:'+r.y+'px';
-   g.innerHTML='<div class="lfi"><div class="c bk lfb"></div><div class="c im lff" style="'+a+'">'+(a?'':esc(info(l).n||''))+'</div></div>';
+   g.innerHTML='<div class="lfx"><div class="c bk lfb"></div><div class="c im lff" style="'+a+'">'+(a?'':esc(info(l).n||''))+'</div></div>';
    document.body.append(g);
    const T=(ry,rz,sc)=>'rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+sc+')';
    g.firstChild.animate([{transform:T(0,0,1)},{offset:.1,transform:T(0,-4,1.07)},{offset:.19,transform:T(0,4,1.04)},{offset:.28,transform:T(0,-3,1.07)},{offset:.38,transform:T(0,0,1.12)},{offset:.72,transform:T(180,0,1.42)},{transform:T(180,0,1)}],{duration:D,delay:dl,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
@@ -3480,9 +3481,33 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 
 /* อนิเมชันพลิกหงายการ์ด LIFE */
 .lfg{position:fixed;z-index:29;pointer-events:none;width:var(--w);aspect-ratio:5/7;transform:translate(-50%,-50%) rotate(var(--rt));perspective:650px}
-.lfi{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.lfi .c{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;transform:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:none;animation:none!important;outline:none!important;box-shadow:none;border:1px solid rgba(0,0,0,.7);border-radius:calc(var(--w)*.06)}
-.lfi .c.lff{transform:rotateY(180deg)}
+.lfx{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.lfx .c{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;transform:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:none;animation:none!important;outline:none!important;box-shadow:none;border:1px solid rgba(0,0,0,.7);border-radius:calc(var(--w)*.06)}
+.lfx .c.lff{transform:rotateY(180deg)}
+
+/* ===== LIFE popup v2 (สมูทขึ้น) + แก้แถบปิดหน้าโปรไฟล์ ===== */
+#lfw{padding:12px;box-sizing:border-box;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:lfwIn .28s ease-out both}
+#lfw.lfo{animation:lfwOut .23s ease-in both;pointer-events:none!important}
+@keyframes lfwIn{from{opacity:0}to{opacity:1}}
+@keyframes lfwOut{from{opacity:1}to{opacity:0}}
+#lfw .lfb{animation:lfBan .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes lfBan{from{transform:translateX(-100%);opacity:0}to{transform:none;opacity:1}}
+#lfw .lfc{perspective:900px;align-items:center}
+#lfw .lfi{position:relative;inset:auto;transform-style:flat;will-change:transform,opacity;animation:lfCard .75s .1s cubic-bezier(.2,.9,.3,1) both,lfGlow 1.5s .9s ease-in-out infinite alternate}
+@keyframes lfCard{from{transform:rotateY(-90deg) scale(.7);opacity:0}60%{transform:rotateY(8deg) scale(1.04);opacity:1}to{transform:none;opacity:1}}
+@keyframes lfGlow{from{box-shadow:0 0 22px #f43f5e}to{box-shadow:0 0 44px #fb7185}}
+#lfw .lft{overflow:auto;-webkit-overflow-scrolling:touch;animation:lfTxt .5s .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes lfTxt{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+#lfw .lft p{animation:lfP .4s both;animation-delay:calc(.45s + var(--i,0)*.08s)}
+@keyframes lfP{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#lfw .lfp,#lfw .lfs,#lfw .skh{animation:lfP .4s .5s both}
+@media(max-width:460px){#lfw .lfc{flex-direction:column}#lfw .lfi{width:min(46vw,170px)}#lfw .lft{max-height:34dvh}}
+#rkup .rkst{position:relative;z-index:2;text-align:center;font-weight:800;color:#ffd24a;text-shadow:0 2px 8px #000;margin:2px 0 6px;animation:lfP .5s .3s both}
+@media(prefers-reduced-motion:reduce){#lfw,#lfw *{animation-duration:.01s!important;animation-delay:0s!important}}
+#md.dkb .in.pfp{border-radius:0;padding:0 12px 16px;max-width:none;width:100%;margin:0;background:var(--bg);box-sizing:border-box}
+#md.dkb .in.pfp>*:not(.mb){max-width:700px;margin-left:auto;margin-right:auto}
+#md.dkb .in.pfp>.mb{position:sticky;top:0;z-index:12;max-width:none;margin:0 -12px 8px;padding:8px 12px;box-sizing:border-box;background:var(--bg)}
+#md.dkb .in.pfp>.mb .xb{min-width:auto;width:auto;padding:0 14px}
 </style><script>
 const RKN=['ผู้เยาว์','นักเลงซอย','ขาประจำ','ยอดฝีมือ','เซียนการ์ด','มาสเตอร์','แกรนด์มาสเตอร์','ตำนานตลิ่งชัน','คิง ออฟ ตลิ่งชัน'];
 let RKT=0,RKS=0,RKD=null,RKSEEN='',RKW=null,RKWT=0;
@@ -3502,7 +3527,7 @@ md.innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="pl
 <button id="rkq" onclick="rkTap()"></button>${d&&d.cfg&&!d.cfg.on?'<p style="text-align:center">🔒 แอดมินปิดโหมดแรงค์อยู่</p>':''}${d&&d.cfg&&Object.keys(d.cfg.lim).length?`<div class="rkc"><h3>⚖️ กฎเฉพาะแรงค์</h3>${Object.entries(d.cfg.lim).map(([n,v])=>`<div>${esc(n)}: ${v?'ใส่ได้ '+v+' ใบ':'แบน'}</div>`).join('')}</div>`:''}<div id="rkw" style="text-align:center;font-size:.9em;opacity:.85;margin:4px 0">${rkWait()}</div>
 <div class="rkc"><h3>🎁 รางวัลท็อป 3 ประจำซีซั่น ${d?d.season:''}</h3><table><tr><td>🥇</td><td>เพชร 200,000 · ผงม่วง 50,000<br>PR 1 · USEC 5 · SEC 10</td></tr><tr><td>🥈</td><td>เพชร 150,000 · ผงม่วง 25,000<br>USEC 5 · SEC 10</td></tr><tr><td>🥉</td><td>เพชร 100,000 · ผงม่วง 10,000<br>SEC 10</td></tr></table><small>แจกอัตโนมัติเมื่อขึ้นเดือนใหม่ · การ์ดสุ่มใหม่ทุกซีซั่น<br>อันดับ 1 ได้ครบทุกใบด้านล่าง · อันดับ 2 ได้ USEC + SEC · อันดับ 3 ได้ SEC · แตะการ์ดเพื่อดูใบใหญ่</small>${rkCardRow(d&&d.cards)}${d&&d.last&&d.last.top.length?`<p>แชมป์ซีซั่น ${d.last.season}: ${d.last.top.map((n,i)=>['🥇','🥈','🥉'][i]+' '+esc(n)).join(' · ')}</p>`:''}</div>
 <div class="rkc"><h3>👑 ตารางอันดับ</h3><table>${d&&d.top.length?d.top.map((p,i)=>`<tr class="${p.name==ME.name?'on':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${RKN[rkLv(p.pt)-1]}</td><td>${p.pt}</td></tr>`).join(''):'<tr><td>ยังไม่มีผู้เล่นในซีซั่นนี้</td></tr>'}</table></div>
-${rkDkHtml(d)}<div class="rkc"><h3>ระดับแรงค์ · 💎 รางวัลสิ้นซีซั่น</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td><td>${d&&d.tg?'💎 '+(d.tg[i]|0).toLocaleString('en-US'):''}</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)<br>ทุกคนที่เล่นแรงค์ในซีซั่นนั้น ได้เจมตามขั้นที่จบ ส่งเข้ากล่องจดหมาย ✉️ อัตโนมัติเมื่อขึ้นเดือนใหม่ (ท็อป 3 ได้รางวัลพิเศษด้านบนเพิ่มอีก)</small></div></div>`;rkBtn()}
+${rkDkHtml(d)}<div class="rkc"><h3>ระดับแรงค์ · 💎 รางวัลสิ้นซีซั่น</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td><td>${d&&d.tg?'💎 '+(d.tg[i]|0).toLocaleString('en-US'):''}</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)<br>🔥 ชนะติดต่อกัน: 3 ตา โบนัส +1 · 6 ตา +2 · 9 ตาขึ้นไป +3 (ทุกตาที่ชนะต่อ · แพ้แล้วนับใหม่)<br>ทุกคนที่เล่นแรงค์ในซีซั่นนั้น ได้เจมตามขั้นที่จบ ส่งเข้ากล่องจดหมาย ✉️ อัตโนมัติเมื่อขึ้นเดือนใหม่ (ท็อป 3 ได้รางวัลพิเศษด้านบนเพิ่มอีก)</small></div></div>`;rkBtn()}
 const RKC=['#9aa4b2','#c98b4b','#7bd88f','#4aa3ff','#a06bff','#ff7ad9','#ffb02e','#ff5a3c','#ffe45e'],RKI=['🌱','🥉','🥈','🥇','💠','💎','🔥','⚡','👑'];
 function rkBurst(o,x,y,cols,n,r,dur){for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=r*(.4+Math.random()*.8),sz=5+Math.random()*9;p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*(Math.random()>.5?1:.45)}px;background:${cols[i%cols.length]};border-radius:2px;pointer-events:none;z-index:3`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+r*.35}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove()}}
 function rkRain(o,cols,n){const w=o.clientWidth,h=o.clientHeight;for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,x=Math.random()*w;p.style.cssText=`position:absolute;left:${x}px;top:-20px;width:${sz}px;height:${sz*1.6}px;background:${cols[i%cols.length]};pointer-events:none;z-index:3;border-radius:2px`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.random()*160-80}px,${h+40}px) rotate(${Math.random()*1080}deg)`,opacity:.9}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'cubic-bezier(.3,.2,.6,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
@@ -3544,7 +3569,7 @@ function rkUp(m){const b=m.b|0,a=m.a|0,lb=rkLv(b),la=rkLv(a),up=la>lb;if(!up&&a=
 const o=document.createElement('div');o.id='rkup';const T=[],tm=(f,ms)=>{const h=setTimeout(f,ms);T.push(h);return h},nt=(f,l,v,ty)=>{try{if(cfg.snd)note(f,l,v,ty)}catch(e){}};
 let ok=0,gone=0;const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);o.style.transition='opacity .4s';o.style.opacity=0;setTimeout(()=>o.remove(),420)};
 const em=l=>`<div class="rkem" style="--c:${RKC[l-1]}"><i></i><i></i><b>${RKI[l-1]}<small>LV.${l}</small></b></div>`,pr=(p,l)=>l>=9?100:(p%15)/15*100;
-o.innerHTML=`<div class="rkrays" id="rkur" style="--c:${RKC[lb-1]}"></div><div class="rkt">${m.w?'🏆 ชนะแมตช์แรงค์':'💥 แพ้แมตช์แรงค์'}</div><div class="rkemw" id="rkue">${em(lb)}</div><div class="rkrn" id="rkurn">${lb}. ${RKN[lb-1]}</div><div class="rkbar"><i id="rkubar" style="width:${pr(b,lb)}%"></i></div><div class="rkpt"><span id="rkupt">${b}</span> แต้ม<u id="rkud" class="${a<b?'n':''}" hidden>${a>b?'+':''}${a-b}</u></div><div class="rkru" id="rkuru"></div><div class="rkhint" id="rkuh" hidden>แตะเพื่อปิด</div>`;
+o.innerHTML=`<div class="rkrays" id="rkur" style="--c:${RKC[lb-1]}"></div><div class="rkt">${m.w?'🏆 ชนะแมตช์แรงค์':'💥 แพ้แมตช์แรงค์'}</div>${m.w&&(m.rs|0)>1?`<div class="rkst">🔥 ชนะติดต่อกัน ${m.rs} ตา${m.bn?` · โบนัสสตรีค <b>+${m.bn}</b> แต้ม`:' · อีก '+(3*Math.ceil((m.rs+1)/3)-m.rs)+' ตา รับโบนัส'}</div>`:''}<div class="rkemw" id="rkue">${em(lb)}</div><div class="rkrn" id="rkurn">${lb}. ${RKN[lb-1]}</div><div class="rkbar"><i id="rkubar" style="width:${pr(b,lb)}%"></i></div><div class="rkpt"><span id="rkupt">${b}</span> แต้ม<u id="rkud" class="${a<b?'n':''}" hidden>${a>b?'+':''}${a-b}</u></div><div class="rkru" id="rkuru"></div><div class="rkhint" id="rkuh" hidden>แตะเพื่อปิด</div>`;
 document.body.appendChild(o);o.onclick=()=>{if(ok)close()};const q=s=>o.querySelector(s),bar=q('#rkubar'),pt=q('#rkupt');
 const cnt=(f,t,ms)=>{const s0=performance.now(),st=()=>{const x=Math.min(1,(performance.now()-s0)/ms);pt.textContent=Math.round(f+(t-f)*(1-Math.pow(1-x,3)));if(x<1&&!gone)requestAnimationFrame(st)};st()};
 const fill=(w,ms)=>{bar.style.transition=`width ${ms}ms cubic-bezier(.3,.7,.2,1)`;bar.style.width=w+'%'};
