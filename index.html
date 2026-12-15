@@ -1410,7 +1410,7 @@ D.innerHTML=`<div class="in pfp"><div class="mb"><button class="xb" onclick="$('
 <div class="pf0"><span onclick="PFV.pk=1;pfPage()" style="cursor:pointer" title="เปลี่ยนรูป">${pav(ME.pic,0,'hg')}</span><div class="pfn"><h2>${esc(ME.name)}</h2><div>Lv.<b>${f.lv}</b> · EXP ${f.cur}/${f.need}</div><div class="bar3"><s style="width:${Math.min(100,f.cur/f.need*100)}%"></s></div><button onclick="PFV.pk=1;pfPage()">🖼 เปลี่ยนรูปโปรไฟล์</button></div></div>
 ${f.pend&&f.pend.length?pfPendHtml(f.pend):''}<h3>🎁 รางวัลเลเวลถัดไป</h3><div class="pfr">${nx.map(o=>`<div><b>Lv.${o.lv}</b>💎 ${(o.gems|0).toLocaleString('en-US')}<br>✨ ผง ${o.dust}${o.n?`<br>🃏 การ์ดอาร์ท ${o.n} ใบ<br><small>SEC 65% / UR 25% / CBR 10%</small>`:''}</div>`).join('')}</div>
 <h3>📊 สถิติ</h3><div class="pfs"><div><b>${st.g}</b>เกมทั้งหมด</div><div><b>${st.w}</b>ชนะ</div><div><b>${st.l}</b>แพ้</div><div><b>${wr}%</b>อัตราชนะ</div><div><b>${st.s}</b>ชนะติดต่อกัน</div><div><b>${st.b}</b>ติดต่อกันสูงสุด</div></div>
-<h3>📜 ประวัติ ${f.hist.length} เกมล่าสุด</h3>${f.hist.length?f.hist.map(h=>`<div class="pfh ${h.w?'w':'l'}"><b>${h.w?'ชนะ':'แพ้'}</b><span>${esc(h.op)}</span><small>${h.bot?'บอท':'PvP'} · ${dt(h.t)}</small></div>`).join(''):'<div style="opacity:.7">ยังไม่มีประวัติการเล่น</div>'}</div>`}
+<h3>📜 ประวัติ ${f.hist.length} เกมล่าสุด</h3>${f.hist.length?f.hist.map(h=>`<div class="pfh ${h.w?'w':'l'}"><b>${h.w?'ชนะ':'แพ้'}</b><span>${esc(h.op)}</span><small>${h.bot?'บอท':'PvP'} · ${dt(h.t)}</small>${h.rid&&rpHas(h.rid)?`<div class="rpsv"><button onclick="rpOpen('${h.rid}')">▶ ดูรีเพลย์</button></div>`:h.rid&&h.rp?`<div class="rpsv"><button onclick="rpSave('${h.rid}')">💾 บันทึกรีเพลย์</button></div>`:''}</div>`).join(''):'<div style="opacity:.7">ยังไม่มีประวัติการเล่น</div>'}<small style="opacity:.7">เกมที่เพิ่งจบ (ภายใน 3 ชม.) กด 💾 บันทึกรีเพลย์ ได้ · เก็บได้สูงสุด ${RPMAX} อัน (บันทึกใหม่เกิน จะลบอันเก่าสุด)</small>${rpListHtml()}</div>`;if(RPL===null)send({t:'rplist'})}
 function fpPage(f){const D=$('md');D.className='dkb';D.dataset.pg='fprof';D.hidden=false;const st=f.st||{g:0,w:0,l:0,s:0,b:0},wr=st.g?Math.round(st.w/st.g*100):0,dt=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}),H=f.hist||[];
 D.innerHTML=`<div class="in pfp"><div class="mb"><button class="xb" onclick="roomPg()">← กลับ</button></div>
 <div class="pf0"><span>${pav(f.pic,0,'hg')}</span><div class="pfn"><h2>${esc(f.name)}</h2><div>Lv.<b>${f.lv}</b> · EXP ${f.cur}/${f.need} · ${f.on?'🟢 ออนไลน์':'⚫ ออฟไลน์'}</div><div class="bar3"><s style="width:${Math.min(100,f.cur/f.need*100)}%"></s></div></div></div>
@@ -1582,7 +1582,10 @@ if(c.onlySymbol&&(!only||C[only].s!==c.onlySymbol))V.push({k:'ban',names:[c.if,.
 if(c.ifOnlyName&&only&&bnk(C[only].n)===bnk(c.ifOnlyName)&&c.avatarsSymbol){const bad=badL(d=>d.s!==c.avatarsSymbol&&!(d.e||'').includes('symbol '+c.avatarsSymbol));if(bad.length)V.push({k:'ban',names:[C[only].n,...bad],msg:c.msg+fmt(bad)})}});
 return V}
 const dkMain=(k,v)=>k=='pre'?((ST[v]||{}).main||[]).flatMap(([i,n])=>Array(n).fill(i)):((((ME||{}).decks||{})[v]||{}).main||[]);
-const ktAdmCard=()=>`<div class="cardx"><h3>🔒 เด็ค / การ์ด KT (ตัวล็อกของแอดมิน)</h3><small style="opacity:.7">เปิด/ปิดแยกแต่ละโหมด · ปิด = ใช้เด็ค/การ์ด KT ในโหมดนั้นไม่ได้ · ผู้เล่นปิด KT เองรายห้องได้ที่กติกาห้องข้างแบนลิสต์ · เกมที่กำลังเล่นอยู่ไม่ถูกตัด</small>${KTL.map(([k,t])=>`<div class="row2"><span>${t}</span><button id="ktsw_${k}" class="sw${(ME.ktoff||{})[k]?'':' on'}" onclick="send({t:'ktset',mode:'${k}',on:(ME.ktoff||{})['${k}']?1:0})"><i></i></button></div>`).join('')}</div>`;
+const rkTxt=c=>Object.entries((c||{}).lim||{}).map(([n,v])=>n+' = '+v).join('\n');
+const rkAdmCard=()=>{const c=ME.rkcfg||{on:1};return`<div class="cardx"><h3>🏆 โหมดแรงค์ (แอดมิน)</h3><div class="row2"><span>เปิดโหมดแรงค์</span><button class="sw${c.on?' on':''}" onclick="rkSw(this)"><i></i></button></div><label>กฎเฉพาะแรงค์ บรรทัดละ 1 ใบ: ชื่อการ์ด = จำนวนสูงสุด (0 = แบน)<textarea id="rk_lim" class="pill" rows="6" style="width:100%">${rkTxt(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></label><button class="pri" onclick="send({t:'rkcfg',text:$('rk_lim').value})">💾 บันทึกกฎแรงค์</button></div>`};
+function rkSw(b){const on=!b.classList.contains('on');b.classList.toggle('on',on);send({t:'rkcfg',on:on?1:0})}
+const ktAdmCard=()=>rkAdmCard()+`<div class="cardx"><h3>🔒 เด็ค / การ์ด KT (ตัวล็อกของแอดมิน)</h3><small style="opacity:.7">เปิด/ปิดแยกแต่ละโหมด · ปิด = ใช้เด็ค/การ์ด KT ในโหมดนั้นไม่ได้ · ผู้เล่นปิด KT เองรายห้องได้ที่กติกาห้องข้างแบนลิสต์ · เกมที่กำลังเล่นอยู่ไม่ถูกตัด</small>${KTL.map(([k,t])=>`<div class="row2"><span>${t}</span><button id="ktsw_${k}" class="sw${(ME.ktoff||{})[k]?'':' on'}" onclick="send({t:'ktset',mode:'${k}',on:(ME.ktoff||{})['${k}']?1:0})"><i></i></button></div>`).join('')}</div>`;
 const ktRowHtml=(m,seg,card)=>{const md=m.bot?'bot':m.tour?(m.rnd?'rnd':'ev'):m.duo?'ev':'fr',adm=!!((ME.ktoff||{})[md]);if(card)return`<h3 class="rh3">🔒 การ์ด KT${adm?' <small>(แอดมินปิดโหมดนี้)</small>':''}</h3><div class="optc on">${adm?'<div class="seg"><button disabled>เปิด</button><button class="on" disabled>ปิด</button></div>':seg('kt',[[1,'เปิด'],[0,'ปิด']],m.kt===0?0:1)}</div>`;return`<div class="row3"><span>🔒 การ์ด KT${adm?' <small>(แอดมินปิดโหมดนี้)</small>':''}</span>${adm?'<div class="seg"><button disabled>เปิด</button><button class="on" disabled>ปิด</button></div>':seg('kt',[[1,'เปิด'],[0,'ปิด']],m.kt===0?0:1)}</div>`};
 const ktTourLine=m=>'🔒 การ์ด KT: '+(((ME.ktoff||{})[m.rnd?'rnd':'ev'])?'ปิด (แอดมินปิดโหมดนี้)':'ใช้ได้');
 const KTM='KT';const KTL=[['bot','เล่นกับบอท'],['fr','เล่นกับเพื่อน'],['ev','Event'],['rnd','สุ่มเด็ค']];const ktOffNow=()=>{const o=(ME&&ME.ktoff)||{};if(RM&&!$('room').hidden){const md=RM.bot?'bot':RM.tour?(RM.rnd?'rnd':'ev'):RM.duo?'ev':'fr';return !!o[md]||RM.kt===0}return KTL.every(([k])=>o[k])};const dkKt=(k,v)=>{if(!ktOffNow())return 0;if(k=='pre')return /^KT/.test(v);const d=((ME.decks||{})[v])||{};return[...(d.main||[]),...(d.life||[])].some(i=>/^KT/.test(i))};const dkBan=(k,v)=>{try{const r=banV(dkMain(k,v).filter(i=>C[i]));if(dkKt(k,v))r.push(KTM);return r}catch(e){return[]}};const dkBanLb=(k,v)=>dkKt(k,v)?'KT ปิดใช้งานอยู่':'ติดแบนลิสต์';
@@ -3414,6 +3417,24 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 @keyframes rkmx{from{opacity:0;transform:scale(4)}to{opacity:1;transform:scale(1)}}
 @keyframes rkmh{to{opacity:.8}}
 @media (prefers-reduced-motion:reduce){#rkmf,#rkmf *{animation-duration:.01s!important;animation-delay:0s!important}}
+#rpv{position:fixed;inset:0;z-index:300;background:#0b0816;color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rph{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#1a1530;flex-wrap:wrap}.rph span{opacity:.8;font-size:.85em}
+.rpb{flex:1;overflow:auto;padding:6px 8px}
+.rps{border:1px solid #ffffff22;border-radius:10px;padding:6px;margin:6px 0;background:#ffffff08}.rps.my{border-color:#ffd76688}
+.rpi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:4px}.rpi b{font-size:13px}.rpi button{font-size:11px;padding:2px 6px}
+.rpr{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:3px 0;min-height:22px}.rpr>em{font-style:normal;font-size:10px;opacity:.6;min-width:46px}
+.rpc{position:relative;display:inline-block;width:46px;height:64px;border-radius:5px;border:1px solid #ffd766;background:#2a2346;overflow:hidden;cursor:pointer;flex:none;font-size:8px;line-height:1.1}
+.rpc.z{transform:rotate(90deg);margin:0 10px}.rpc s{text-decoration:none;position:absolute;inset:2px;overflow:hidden;word-break:break-all}
+.rpp{position:absolute;right:1px;bottom:1px;background:#000c;color:#ffd766;font-size:10px;padding:0 3px;border-radius:4px}
+.rpc u{position:absolute;left:1px;top:1px;text-decoration:none;background:#000b;font-size:9px;padding:0 2px;border-radius:4px}
+.rpc.bk{background:repeating-linear-gradient(45deg,#3a2f66,#3a2f66 6px,#2a2346 6px,#2a2346 12px);border-color:#8b7bd8;cursor:default}
+.rpc.sm{width:30px;height:42px}.rpc.sm .rpp{font-size:8px}
+.rpm{text-align:center;font-size:12px;padding:4px;opacity:.9;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.rpl{max-height:22vh;overflow:auto;padding:6px 10px;font-size:12px;background:#120e22;border-top:1px solid #ffffff22}.rpl div{padding:1px 0}.rpl div:last-child{color:#ffd766}
+.rpct{display:flex;gap:6px;align-items:center;padding:8px;background:#1a1530;flex-wrap:wrap}.rpct input[type=range]{flex:1;min-width:120px}
+.rpz{background:#00000066;border-radius:8px;padding:6px;margin:4px 0}
+.rpsv{display:flex;gap:6px;align-items:center;margin-top:4px;justify-content:flex-end;width:100%;grid-column:1/-1}.rpsv button{font-size:12px;padding:3px 8px}
+.rkdk td{padding:3px 6px}.rkdk i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#7bd88f,#ffd766)}.rkdk tr.lo{opacity:.55}
 </style><script>
 const RKN=['ผู้เยาว์','นักเลงซอย','ขาประจำ','ยอดฝีมือ','เซียนการ์ด','มาสเตอร์','แกรนด์มาสเตอร์','ตำนานตลิ่งชัน','คิง ออฟ ตลิ่งชัน'];
 let RKT=0,RKS=0,RKD=null,RKSEEN='',RKW=null,RKWT=0;
@@ -3430,10 +3451,10 @@ function rkBar(){let e=$('rkbar');if(!e){e=document.createElement('button');e.id
 function rkDraw(){const d=RKD,me=d?d.me:{pt:0,w:0,l:0,no:0},lv=rkLv(me.pt),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 md.innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="playPg()">←</button><h2>🏆 Ranking</h2></div>
 <div class="rkc" style="text-align:center"><h2>${lv}. ${RKN[lv-1]}</h2>${me.pt} แต้ม · ชนะ ${me.w} แพ้ ${me.l}${me.no?' · อันดับ '+me.no:''}<progress max="15" value="${lv>8?15:me.pt%15}" style="width:100%"></progress></div>
-<button id="rkq" onclick="rkTap()"></button><div id="rkw" style="text-align:center;font-size:.9em;opacity:.85;margin:4px 0">${rkWait()}</div>
+<button id="rkq" onclick="rkTap()"></button>${d&&d.cfg&&!d.cfg.on?'<p style="text-align:center">🔒 แอดมินปิดโหมดแรงค์อยู่</p>':''}${d&&d.cfg&&Object.keys(d.cfg.lim).length?`<div class="rkc"><h3>⚖️ กฎเฉพาะแรงค์</h3>${Object.entries(d.cfg.lim).map(([n,v])=>`<div>${esc(n)}: ${v?'ใส่ได้ '+v+' ใบ':'แบน'}</div>`).join('')}</div>`:''}<div id="rkw" style="text-align:center;font-size:.9em;opacity:.85;margin:4px 0">${rkWait()}</div>
 <div class="rkc"><h3>🎁 รางวัลท็อป 3 ประจำซีซั่น ${d?d.season:''}</h3><table><tr><td>🥇</td><td>เพชร 200,000 · ผงม่วง 50,000<br>PR 1 · USEC 5 · SEC 10</td></tr><tr><td>🥈</td><td>เพชร 150,000 · ผงม่วง 25,000<br>USEC 5 · SEC 10</td></tr><tr><td>🥉</td><td>เพชร 100,000 · ผงม่วง 10,000<br>SEC 10</td></tr></table><small>แจกอัตโนมัติเมื่อขึ้นเดือนใหม่ · การ์ดสุ่มใหม่ทุกซีซั่น<br>อันดับ 1 ได้ครบทุกใบด้านล่าง · อันดับ 2 ได้ USEC + SEC · อันดับ 3 ได้ SEC · แตะการ์ดเพื่อดูใบใหญ่</small>${rkCardRow(d&&d.cards)}${d&&d.last&&d.last.top.length?`<p>แชมป์ซีซั่น ${d.last.season}: ${d.last.top.map((n,i)=>['🥇','🥈','🥉'][i]+' '+esc(n)).join(' · ')}</p>`:''}</div>
 <div class="rkc"><h3>👑 ตารางอันดับ</h3><table>${d&&d.top.length?d.top.map((p,i)=>`<tr class="${p.name==ME.name?'on':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${RKN[rkLv(p.pt)-1]}</td><td>${p.pt}</td></tr>`).join(''):'<tr><td>ยังไม่มีผู้เล่นในซีซั่นนี้</td></tr>'}</table></div>
-<div class="rkc"><h3>ระดับแรงค์</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)</small></div></div>`;rkBtn()}
+${rkDkHtml(d)}<div class="rkc"><h3>ระดับแรงค์ · 💎 รางวัลสิ้นซีซั่น</h3><table>${RKN.map((n,i)=>`<tr class="${i==lv-1?'on':''}"><td>${i+1}</td><td>${n}</td><td>${i*15}+</td><td>${d&&d.tg?'💎 '+(d.tg[i]|0).toLocaleString('en-US'):''}</td></tr>`).join('')}</table><small>ชนะ +3 · แพ้ -2 (แรงค์ 1–2 ไม่เสียแต้ม)<br>ทุกคนที่เล่นแรงค์ในซีซั่นนั้น ได้เจมตามขั้นที่จบ ส่งเข้ากล่องจดหมาย ✉️ อัตโนมัติเมื่อขึ้นเดือนใหม่ (ท็อป 3 ได้รางวัลพิเศษด้านบนเพิ่มอีก)</small></div></div>`;rkBtn()}
 const RKC=['#9aa4b2','#c98b4b','#7bd88f','#4aa3ff','#a06bff','#ff7ad9','#ffb02e','#ff5a3c','#ffe45e'],RKI=['🌱','🥉','🥈','🥇','💠','💎','🔥','⚡','👑'];
 function rkBurst(o,x,y,cols,n,r,dur){for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=r*(.4+Math.random()*.8),sz=5+Math.random()*9;p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*(Math.random()>.5?1:.45)}px;background:${cols[i%cols.length]};border-radius:2px;pointer-events:none;z-index:3`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+r*.35}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove()}}
 function rkRain(o,cols,n){const w=o.clientWidth,h=o.clientHeight;for(let i=0;i<n;i++){const p=document.createElement('i'),sz=6+Math.random()*8,x=Math.random()*w;p.style.cssText=`position:absolute;left:${x}px;top:-20px;width:${sz}px;height:${sz*1.6}px;background:${cols[i%cols.length]};pointer-events:none;z-index:3;border-radius:2px`;o.appendChild(p);p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.random()*160-80}px,${h+40}px) rotate(${Math.random()*1080}deg)`,opacity:.9}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'cubic-bezier(.3,.2,.6,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
@@ -3498,9 +3519,57 @@ const o=document.createElement('div');o.id='rkmf';
 o.innerHTML=`<div class="rkmt">⚔️ พบคู่แข่งแล้ว!</div><div class="rkmv"><div class="rkmp L">${pav(mi.pic||me.pic,0,'hg')}<b>${esc(me.name||'คุณ')}</b><small>${tt(mi.pt)}${mi.lv?' · Lv.'+mi.lv:''}</small><em>คุณ</em></div><div class="rkmx">VS</div><div class="rkmp R">${pav(oi.pic,0,'hg')}<b>${esc(m.op)}</b><small>${tt(oi.pt)}${oi.lv?' · Lv.'+oi.lv:''}</small><em>คู่แข่ง</em></div></div><div class="rkmh">กำลังเข้าห้องแข่ง…</div>`;
 o.onclick=rkVsOut;document.body.appendChild(o);try{sfx('turn')}catch(e){}setTimeout(()=>{try{sfx('hit')}catch(e){}},600)}
 function rkVsOut(){const f=$('rkmf');if(!f||f.dataset.out)return;f.dataset.out=1;f.style.transition='opacity .3s';f.style.opacity=0;setTimeout(()=>f.remove(),320)}
-function rkMsg(m){if(m.t=='rkn'){RKW=m.n;const e=$('rkw');if(e)e.textContent=rkWait();if(RKT)rkBar();return 1}
+function rkMsg(m){if(m.t=='rpl'||m.t=='rpd')return rpMsgC(m);if(m.t=='rkn'){RKW=m.n;const e=$('rkw');if(e)e.textContent=rkWait();if(RKT)rkBar();return 1}
+if(m.t=='rkcfg'){if(ME)ME.rkcfg=m.v;if(RKD)RKD.cfg=m.v;if(!md.hidden&&md.dataset.pg=='rank')rkDraw();return 1}
+if(m.t=='rkoff'){rkStop();rkBtn();return 1}
 if(m.t=='rkd'){RKD=m;if(!md.hidden&&md.dataset.pg=='rank')rkDraw();return 1}
 if(m.t=='rkm'){rkStop();const b=$('rkq');if(b)b.textContent='✅ ได้คู่แล้ว';rkFound(m);md.dataset.pg='';md.hidden=true;cur=m.room;music();wake();send({t:'join',room:m.room});const t0=Date.now(),chk=setInterval(()=>{if(!$('rkmf'))return clearInterval(chk);const up=Date.now()-t0;if(up>4500||(up>1800&&(!$('room').hidden||!$('game').hidden))){clearInterval(chk);rkVsOut()}},100);return 1}
 if(m.t=='rku'){setTimeout(()=>rkUp(m),1800);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop(1);return 0}
+
+/* ===== สถิติเด็คแรงค์ ===== */
+function rkDkHtml(d){const es=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const tb=L=>L&&L.length?`<table class="rkdk"><tr><td></td><td>เล่น</td><td>ชนะ</td><td>ชนะ%</td></tr>${L.map(x=>{const p=x.g?Math.round(x.w/x.g*100):0;return`<tr class="${x.g<5?'lo':''}"><td>${es(x.k)}</td><td>${x.g}</td><td>${x.w}</td><td>${p}%<i style="width:${p}%"></i></td></tr>`}).join('')}</table>`:'<div style="opacity:.7">ยังไม่มีข้อมูล</div>';
+ const lk=d&&d.last&&d.last.dk&&d.last.dk.length?`<details><summary>ซีซั่น ${es(d.last.season)} (ที่ผ่านมา)</summary>${tb(d.last.dk.slice(0,12))}</details>`:'';
+ return`<div class="rkc"><h3>📊 สถิติเด็คโหมดแรงค์ ซีซั่น ${d?es(d.season):''}</h3>${tb(d&&d.dk)}<small>ทุกคนดูได้ · จัดประเภทเด็คจากเผ่าของ Avatar ที่ใช้เป็นหลัก (≥50% = เผ่านั้น · สองเผ่ารวม ≥60% = เผ่า A/B · ไม่งั้น = ผสมหลายเผ่า) · แถวจางๆ = เล่นน้อยกว่า 5 เกม ข้อมูลยังไม่แน่นอน</small>${lk}</div>`}
+
+/* ===== รีเพลย์ ===== */
+let RPL=null,RPMAX=10,RPD=null,RPI=0,RPT=0,RPSP=1,RPZ='';
+const rpEs=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const rpHas=id=>!!(RPL&&RPL.some(x=>x.id==id));
+const rpSave=id=>send({t:'rpsave',rid:id}),rpOpen=id=>send({t:'rpget',id}),rpDel=id=>{if(confirm('ลบรีเพลย์นี้?'))send({t:'rpdel',id})};
+const RPMD={rank:'🏆 แรงค์',tour:'🏟 ทัวร์นาเมนต์',bot:'🤖 บอท',pvp:'⚔ PvP'};
+function rpListHtml(){if(RPL===null)return'';const dt=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+ return`<h3>🎞 รีเพลย์ที่บันทึกไว้ ${RPL.length}/${RPMAX}</h3>${RPL.length?RPL.map(x=>`<div class="pfh ${x.w?'w':'l'}"><b>${x.w?'ชนะ':'แพ้'}</b><span>vs ${rpEs(x.op)} · ${RPMD[x.md]||''}</span><small>${x.n} สเต็ป · ${dt(x.t)}</small><div class="rpsv"><button onclick="rpOpen('${x.id}')">▶ ดู</button><button onclick="rpDel('${x.id}')">🗑 ลบ</button></div></div>`).join(''):'<div style="opacity:.7">ยังไม่มี — ไปที่ประวัติเกมด้านบน กด 💾 บันทึกรีเพลย์ ที่เกมที่เพิ่งจบ</div>'}`}
+function rpMsgC(m){if(m.t=='rpl'){RPL=m.l;RPMAX=m.max||10;if(m.note)toast(m.note);if(!md.hidden&&md.dataset.pg=='profile'&&!PFV.pk)pfPage();return 1}
+ if(m.t=='rpd'){rpShow(m.d);return 1}return 0}
+const rpP=x=>{const a=String(x).split('|');return{i:a[0],a:a[1]||''}};
+function rpCard(o,sz){if(!o)return'';const c=C[o.i]||{},nm=c.n||o.k||'?',st=o.i?art(o.i,o.a):'';
+ return`<i class="rpc ${o.z?'z':''} ${sz||''}" style="${st}" ${o.i&&C[o.i]?`onclick="zoom('${o.i}',0,'${o.a||''}')"`:''} title="${rpEs(nm)}">${st?'':`<s>${rpEs(nm)}</s>`}${o.p!=null?`<b class="rpp">${o.p}</b>`:''}${o.w&&o.w.length?`<u>🗡${o.w.length}</u>`:''}</i>`}
+const rpBack=n=>Array.from({length:Math.min(n,30)},()=>'<i class="rpc bk sm"></i>').join('');
+function rpShow(d){RPD=d;RPI=0;RPZ='';rpStop();let o=$('rpv');if(o)o.remove();o=document.createElement('div');o.id='rpv';document.body.appendChild(o);rpDraw()}
+function rpClose(){rpStop();RPD=null;const o=$('rpv');o&&o.remove()}
+function rpStop(){if(RPT){clearInterval(RPT);RPT=0}}
+function rpGo(i){if(!RPD)return;RPI=Math.max(0,Math.min(RPD.s.length-1,i));rpDraw()}
+function rpPlay(){if(RPT){rpStop();rpDraw();return}if(RPI>=RPD.s.length-1)RPI=0;RPT=setInterval(()=>{if(RPI>=RPD.s.length-1){rpStop();rpDraw();return}RPI++;rpDraw()},Math.round(900/RPSP));rpDraw()}
+function rpSpd(v){RPSP=+v||1;if(RPT){rpStop();rpPlay()}}
+function rpZ(k){RPZ=RPZ==k?'':k;rpDraw()}
+function rpSide(p,mine,k){const L=p.life||[],dn=L.filter(l=>!l.u).length,hn=mine?p.hand.length:p.hn;
+ const zb=(z,t,n)=>`<button onclick="rpZ('${k}.${z}')">${t} ${n}</button>`;
+ const zl=RPZ.startsWith(k+'.')?(()=>{const z=RPZ.slice(k.length+1),A=p[z]||[];return`<div class="rpz">${A.length?A.map(x=>rpCard(rpP(x),'sm')).join(''):'ว่าง'}</div>`})():'';
+ return`<div class="rps ${mine?'my':''}"><div class="rpi"><b>${rpEs(mine?RPD.me:RPD.op)}</b>❤ LIFE ${dn}/${L.length} · 📚 Deck ${p.deck} · ✋ มือ ${hn}${p.hg?' · 💎 '+p.hg:''} ${zb('hell','🔥 นรก',p.hell.length)} ${p.dk.length?zb('dk','🌑 มิติมืด',p.dk.length):''}</div>${zl}
+ <div class="rpr"><em>LIFE</em>${L.map(l=>l.u?rpCard({i:l.i,a:l.a},'sm'):'<i class="rpc bk sm"></i>').join('')}</div>
+ <div class="rpr"><em>Avatar</em>${p.av.map(x=>rpCard(x)).join('')}</div>
+ <div class="rpr"><em>Magic</em>${p.mg.map(x=>rpCard(x,'sm')).join('')}</div>
+ <div class="rpr"><em>Construct</em>${p.co.map(x=>rpCard(x,'sm')).join('')}</div>
+ <div class="rpr"><em>มือ</em>${mine?p.hand.map(x=>rpCard(rpP(x),'sm')).join(''):rpBack(hn)}</div></div>`}
+function rpDraw(){const o=$('rpv');if(!o||!RPD)return;const d=RPD,n=d.s.length,s=d.s[RPI];if(!s)return;
+ const lg=(d.log||[]).slice(Math.max(0,s.ln-d.lo-8),Math.max(0,s.ln-d.lo));
+ const ld=s.ld?`${rpCard({i:s.ld.i,a:s.ld.a},'sm')} Land ${s.ld.o?'(ของเรา)':'(ของคู่แข่ง)'}`:'';
+ const sc=$('rpb')?$('rpb').scrollTop:0;
+ o.innerHTML=`<div class="rph"><button onclick="rpClose()">✕ ปิด</button><b>🎞 ${rpEs(d.me)} vs ${rpEs(d.op)}</b><span>${RPMD[d.md]||''} · ${d.win?'🏆 ชนะ':'💥 แพ้'}${d.res?' · '+rpEs(d.res):''}</span></div>
+ <div class="rpb" id="rpb">${rpSide(s.op,false,'op')}<div class="rpm"><span>${ld||'ไม่มี Land'}</span><span>เทิร์น ${s.tn} · ${rpEs(s.ph||'')} · ${s.my?'▶ ตาเรา':'ตาคู่แข่ง'}</span></div>${rpSide(s.me,true,'me')}</div>
+ <div class="rpl">${lg.length?lg.map(x=>`<div>${rpEs(x)}</div>`).join(''):'<div>—</div>'}</div>
+ <div class="rpct"><button onclick="rpGo(0)">⏮</button><button onclick="rpGo(RPI-1)">◀</button><button class="pri" onclick="rpPlay()">${RPT?'⏸':'▶'}</button><button onclick="rpGo(RPI+1)">▶|</button><button onclick="rpGo(${n}-1)">⏭</button><input type="range" min="0" max="${n-1}" value="${RPI}" oninput="rpGo(+this.value)"><span>${RPI+1}/${n}</span><select onchange="rpSpd(this.value)">${[1,2,4].map(v=>`<option value="${v}" ${v==RPSP?'selected':''}>${v}x</option>`).join('')}</select></div>`;
+ const b=$('rpb');if(b)b.scrollTop=sc}
 </script>
