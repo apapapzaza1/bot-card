@@ -1193,7 +1193,7 @@ function P(r, x) {
   }
   if (x.id === 'BT04-008' && f && f.z === 'av' && !noFx(r, x)) v += r.p[opp(r, f.i)].hand.length;   // BT04-008 ลูกคนรวย: POWER = จำนวนการ์ดบนมือฝ่ายตรงข้าม (base 0)
   if (f && f.z === 'av') v = bt6P(r, x, f, v);
-  if (f && f.z === 'av' && r.g.land && r.g.land.c.id === 'BT07-067') v = Math.floor(Math.max(0, v) / 2);   // BT07-067 หมู่บ้านเห็ด: ลดครึ่ง ปัดลง
+  if (f && f.z === 'av' && r.g.land && r.g.land.c.id === 'BT07-067' && !hasEq(r, x, 'BT03-053')) v = Math.floor(Math.max(0, v) / 2);   // BT07-067 หมู่บ้านเห็ด: ลดครึ่ง ปัดลง (ผู้สวม ยาแก้ไอน้ำดำ BT03-053 ไม่รับผลลด POWER → ได้ POWER เต็มรวมบัฟทั้งหมด เช่น ความกล้าหาญ)
   v -= neg053(r, x);
   return Math.max(0, v);
 }
