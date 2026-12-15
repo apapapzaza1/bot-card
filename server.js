@@ -2073,7 +2073,7 @@ function rjStatus(ws) {
 const view = (r, i) => {
   r.p.forEach(p => ['hand', 'hell', 'deck', 'dk'].forEach(z => (p[z] || []).forEach(c => { if (c.tired) c.tired = false; })));   // การ์ดที่ไม่ได้อยู่บนสนามต้องไม่นอน
   CR = r; k4Sync(r); const g = r.g, am = !!(g.ask && g.ask.who === i && (g.ask.mem == null || r.p[i].cur === g.ask.mem)), pub = p => ({ name: p.name, pic: p.pic || null, lv: p.lv || 0, eq: p.eq || {}, av: p.av.map(x => ({ ...x, wr: undefined, wn: (x.wr || []).map(w => w.id), wl: (x.wr || []).map(w => ({ u: w.u, id: w.id, kd: w.kd, ar: w.ar, sk: r.p.indexOf(p) === i ? wearSk(r, i, x, w) : [] })), xs: r.p.indexOf(p) === i ? extraSk(r, i, x) : [], cp: P(r, x), ki: kick(r, x) ? 1 : 0, ab: abOf(r, r.p.indexOf(p), x, 'av'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'av') : 0, sg: hasKw(r, x, 'สามัคคี') ? 1 : 0 })), mg: p.mg.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'mg'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'mg') : 0 })), co: p.co.map(x => ({ ...x, ab: abOf(r, r.p.indexOf(p), x, 'co'), gl: r.p.indexOf(p) === i ? glOf(r, i, x, 'co') : 0 })), hell: p.hell.map(c => c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, r.p.indexOf(p)) ? 1 : 0 } : c.id === 'BT05-033' ? { ...c, hab: hell33OK(r, r.p.indexOf(p), c) ? 1 : 0 } : ABIL[c.id] && ABIL[c.id].zone === 'hell' ? { ...c, hab: kdHellAb(r, r.p.indexOf(p), c) } : c), dk: p.dk.map(c => c.id === 'BT12-001' ? { ...c, hab: gulDkOK(r, i, c) ? 1 : 0 } : (ABIL[c.id] && ABIL[c.id].zone === 'dk') ? { ...c, hab: kdHellAb(r, i, c) } : c), deck: p.mem ? p.mem.reduce((a, x) => a + x.deck.length, 0) : p.deck.length, dt: dtop03(r, p), dta: dtop03ar(r, p), hn: p.mem ? p.mem.reduce((a, x) => a + x.hand.length, 0) : p.hand.length, life: p.life.map(l => l.up ? l : { up: 0 }), hg: p.hg | 0, hgc: ktCap(r, r.p.indexOf(p)), hgo: (p.hgo || (p.hg | 0) > 0 || ktHas(r, p, r.p.indexOf(p) === i)) ? 1 : 0 });
-  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = (KD_HAND[c.id] || (ABIL[c.id] && ABIL[c.id].zone === 'hand')) ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(mpOn(r) ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), rk: g.rk, mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)], life: g.evw.life || null } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
+  return { tr: r.tour ? 1 : 0, bs: bossInfo(r), i, ...duoV(r, i), bsk: (r.bot && g.botSusp && !g.over) ? 1 : 0, rv10: bt10Reveal(r, i), odc: r.p[opp(r, i)].dc ? Math.max(0, DC_MS - (Date.now() - r.p[opp(r, i)].dc)) : 0, dc: g.dc || null, md: r.p.map((p, k) => p.mem ? (k === i ? !!p.mem[p.cur].m : p.mem.every(x => x.m)) : !!p.m), me: { ...pub(r.p[i]), ...duoMe(r.p[i]), d001: (g.turn === i && g.phase === 'main' && !g.pend && !g.ask && r.p[i].deck.some(x => x.id === 'BT12-001')) ? 1 : 0, hand: r.p[i].hand.map(c => { const o = (KD_HAND[c.id] || (ABIL[c.id] && ABIL[c.id].zone === 'hand')) ? { ...c, ab: kdHandAb(r, i, c) } : c, cc = handCost(r, i, c); return cc != null ? { ...o, cc } : o; }), hell: r.p[i].hell.map(c => c.id === 'BT05-033' && hell33OK(r, i, c) ? { ...c, ab: 1, hab: 1 } : c.id === 'BT05-064' ? { ...c, hab: hell64OK(r, i) ? 1 : 0 } : (ABIL[c.id] && ABIL[c.id].zone === 'hell') ? { ...c, hab: kdHellAb(r, i, c) } : c) }, op: pub(r.p[vsOf(r, i)]), ...(mpOn(r) ? { pl: r.p.map((p, k) => ({ k, name: p.name, pic: p.pic || null, lv: p.lv || 0, out: p.out ? 1 : 0, tgt: p.out ? -1 : opp(r, k), vwk: vsOf(r, k), hn: p.hand.length, na: p.av.length, lf: p.life.filter(l => !l.up).length, dc: p.dc ? Math.max(0, DC_MS_N - (Date.now() - p.dc)) : 0, dv: p.dc && g.dcv && g.dcv[k] ? Object.values(g.dcv[k]).filter(x => x === 1).length : 0 })), vs: vsOf(r, i), trn: g.turn, tgt: g.tg && g.tg[i] != null ? g.tg[i] : opp(r, i), place: g.over && g.win != null ? placeOf(r).map(k => r.p[k].name) : null } : {}), rk: g.rk, mine: g.turn === i, phase: g.phase, land: g.land && { c: { ...g.land.c, ab: abOf(r, i, g.land.c, 'land'), gl: glOf(r, i, g.land.c, 'land') }, o: g.land.o }, land2: g.land2 && { c: { ...g.land2.c }, o: g.land2.o }, log: g.log.slice(-40), over: g.over, ev: g.ev || null, evw: g.evw ? { n: g.evw.n, me: !!g.evw.ok[i], op: !!g.evw.ok[opp(r, i)], life: g.evw.life || null } : null, dw: g.dw, dr: g.dr || null, bt: g.bt || null, fx: (g.fxl || []).map(f => f.k === 'scout' && f.i !== i ? { ...f, ids: f.ids.map(() => 'back'), ars: [] } : f), tn: g.n, ru: g.used && g.used[i] && g.used[i].React ? 1 : 0, ask: g.ask ? { mine: am, text: g.ask.text, opts: am ? g.ask.opts : [], n: g.ask.n, min: g.ask.min, cancel: g.ask.cancel, yn: g.ask.yn, choices: g.ask.choices, rps: g.ask.rps, rx: am ? g.ask.rx : undefined, cards: am ? g.ask.cards : null } : null, won: g.over ? (g.win == null ? null : bossOn(r) ? ((g.win === r.p.length - 1) === (i === r.p.length - 1)) : g.win === i) : null, pend: g.pend ? { mine: g.pend.who === i, can: g.pend.who === i ? reactList(r, i) : undefined, cr: g.pend.who === i ? reactList(r, i, true) : undefined, ev: g.pend.ev ? { k: g.pend.ev.k, id: g.pend.ev.id } : null, k: g.pend.k, until: g.pend.until, u: g.pend.u, tg: g.pend.tg, ai: g.pend.ai, hw: g.pend.w0, sh: (g.pend.who === i && g.pend.k === 'atk' && !g.pend.sd && !g.ask && !(g.noReact && g.noReact.who === i)) ? shieldList(r, g.pend) : undefined } : null };
 };
 const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู้ที่ตกรอบ: h.spK = ที่นั่งเพื่อนที่ตามดู, h.spA/h.spB = กระดานล่าง/บนที่เลือกเอง (ว่าง = ตามเทิร์น/เป้าโจมตีแบบเรียลไทม์)
   const g = r.g, n = r.p.length, ok = k => k != null && r.p[k]; let a = 0, b = null;
@@ -2862,12 +2862,13 @@ function wkRwClean(raw) {   // ตรวจรางวัลที่แอด�
 }
 async function wkFinish(T, order) {   // order = [{n, place}] ผู้ได้รางวัล
   if (T.mode === 'duo') order = order.flatMap(x => { const t = T.teams.find(q => q.id === x.n); return t ? [{ n: t.a, place: x.place, tid: t.id }, { n: t.b, place: x.place, tid: t.id }] : []; });
-  T.res = order.map(x => { const bt = (T.bots || []).includes(x.n), o = bt ? wkRw0() : wkRwOf(T, Math.min(x.place, 3) - 1); return { n: x.n, place: x.place, gems: o.gems | 0, rw: o, ...(bt ? { bot: 1 } : {}), ...(x.tid ? { tid: x.tid } : {}) }; });   // บอทไม่รับรางวัล (ผู้เล่นจริงได้ตามอันดับที่ทำได้จริง) T.state = 'done'; T.fin = Date.now(); const MN = T.mode === 'rnd' ? 'สุ่มเด็ค' : (WK_MODES[T.mode] || WK_MODES.big).n;
-  for (const x of T.res) if (mailHas(x.rw)) {
+  T.res = order.map(x => { const bt = (T.bots || []).includes(x.n), o = bt ? wkRw0() : wkRwOf(T, Math.min(x.place, 3) - 1); return { n: x.n, place: x.place, gems: o.gems | 0, rw: o, ...(bt ? { bot: 1 } : {}), ...(x.tid ? { tid: x.tid } : {}) }; });   // บอทไม่รับรางวัล (ผู้เล่นจริงได้ตามอันดับที่ทำได้จริง)
+  T.state = 'done'; T.fin = Date.now(); const MN = T.mode === 'rnd' ? 'สุ่มเด็ค' : (WK_MODES[T.mode] || WK_MODES.big).n;   // (แต่เดิมสองคำสั่งนี้ถูกคอมเมนต์ต่อท้ายบรรทัดบน -> ไม่เคยทำงาน ทัวร์เลยไม่จบ)
+  for (const x of T.res) if (mailHas(x.rw)) try {
     const d = await dbGet(x.n); if (!d) continue;
     mailAdd(d, { from: 'Event ' + MN, title: '🏆 รางวัล' + MN + ' อันดับ ' + x.place, body: 'ขอแสดงความยินดี! คุณได้อันดับ ' + x.place + ' ในทัวร์นาเมนต์' + MN + ' (' + (T.one ? 'จบตาเดียว' : T.fmt === 'ko' ? 'แพ้คัดออก' : T.fmt === 'ffa' ? 'อัดมั่ว' : 'พบกันหมด') + ') วันที่ ' + T.ymd, gems: x.rw.gems, dust: x.rw.dust, art: x.rw.art, cards: x.rw.cards, boxes: x.rw.boxes });
     await dbPut(x.n, d); pushMe(x.n, '🏆 ได้อันดับ ' + x.place + ' — รับรางวัลที่ ✉️ กล่องจดหมาย').catch(() => { });
-  }
+  } catch (e) { console.error('wkFinish mail', x.n, e); }
   await wkSave(); wkPush(T);
 }
 async function wkAdvance(T) {   // เรียกหลังมีผลแมตช์ใหม่: ถ้ารอบนี้จบครบ → เปิดรอบถัดไป หรือจบทัวร์
@@ -3697,6 +3698,7 @@ wss.on('connection', ws => {
         begin(r); bc(r);
       } else if (m.t === 'rm' && r && r.tour) { E('แมตช์ทัวร์นาเมนต์เล่นซ้ำไม่ได้');
       } else if (m.t === 'rm' && r && r.g && r.g.over) { await rematch(r, i);
+      } else if (m.t === 'botff' && r && r.g) { botForceLose(r, i); bc(r); settle(r).catch(() => { });
       } else if (m.t === 'evok' && r && r.g) { evAck(r, i); bc(r); settle(r).catch(() => { });
       } else if (r && r.g) { if (r.g.evw && !r.g.over && !['chat', 'surrender', 'dview', 'vw', 'tg', 'dcvote'].includes(m.t)) E('รอป๊อปอัปปิดก่อน'); if (r.duo && duoRoute(r, i, mi, m)) { bc(r); return; } act(r, i, m); bc(r); settle(r).catch(() => { }); }
     } catch (e) { err(e && e.message ? 'ผิดพลาด' : e); }
@@ -7612,7 +7614,20 @@ function botSel(r, k, a) {
 function botAsk(r, k) {
   const a = r.g.ask, lv = Math.min(r.bot.lv, 3), rnd = lv === 1 && Math.random() < .4, bt = r.bot;
   bt.ar = (bt.ak === a.text ? bt.ar + 1 : 1); bt.ak = a.text;   // คำถามเดิมวนซ้ำ = คำตอบเราไม่ผ่านเงื่อนไขในใจเซิร์ฟเวอร์ -> ตอบแบบ "ไม่เลือก" กันลูป
-  if (bt.ar >= 3 && !a.yn && !a.choices) { bt.ar = 0; if (botAct(r, k, { t: 'pick', us: a.opts.slice(0, a.min) })) return; if (a.cancel) return botAct(r, k, { t: 'pick', cancel: 1 }); }
+  if (bt.ar >= 4) r.g.botSusp = 1; else if (bt.ar === 1 && !bt.esc) r.g.botSusp = 0;   // สงสัยว่าบอทบัค -> เปิดปุ่ม "บังคับบอทแพ้" ให้ผู้เล่น
+  if (bt.ar >= 14) { bt.fail = Math.max(bt.fail, 10); bt.le = bt.le || 'ถามซ้ำไม่จบ: ' + String(a.text).slice(0, 40); }   // วนเกิน 14 รอบ -> เข้าระบบไถลไปต่อ/ยอมแพ้
+  if (bt.ar >= 3 && !a.yn && !a.choices) {   // รอบที่ 3 ลองเลือกขั้นต่ำ · รอบที่ 5+ ถ้ายกเลิกได้ให้ยกเลิก
+    if (bt.ar >= 5 && a.cancel && botAct(r, k, { t: 'pick', cancel: 1 })) return;
+    if (bt.ar < 5 && botAct(r, k, { t: 'pick', us: a.opts.slice(0, a.min) })) return;
+    if (a.cancel && botAct(r, k, { t: 'pick', cancel: 1 })) return;
+  }
+  if (/^หัวหน้านายนิรยบาล:/.test(a.text || '') && !a.yn && !a.choices) {   // CC03-013 พญายม: เลือก "นายนิรยบาล" ให้ GEM รวมครบ Cost พอดี (ห้ามเกินจำเป็น) — แต่เดิมบอทเลือกทุกใบ -> เซิร์ฟเวอร์ปฏิเสธวนลูป
+    const need = +((a.text.match(/ครบ\s*(\d+)/) || [])[1] || 0), me = r.p[k];
+    const cs = a.opts.map(u => me.deck.find(x => x.u === u)).filter(Boolean).sort((x, y) => (B[y.id].g || 0) - (B[x.id].g || 0));
+    let sum = 0; const got = []; for (const c of cs) { if (sum >= need) break; got.push(c); sum += B[c.id].g || 0; }
+    if (sum >= need) { for (let j = got.length - 1; j >= 0; j--) { const g0 = B[got[j].id].g || 0; if (sum - g0 >= need) { sum -= g0; got.splice(j, 1); } } if (botAct(r, k, { t: 'pick', us: got.map(c => c.u) })) return; }
+    if (a.cancel) return botAct(r, k, { t: 'pick', cancel: 1 });
+  }
   let m;
   if (a.choices) {   // ข้ามข้อที่ติดป้าย "ทำไม่ได้" (เลือกแล้วเซิร์ฟเวอร์ถามใหม่ วนไม่จบ) · ถามซ้ำ 3 รอบขึ้นไป = เวียนข้ออื่น
     let L = a.choices.map((t, j) => j).filter(j => !String(a.choices[j]).includes('ทำไม่ได้')); if (!L.length || a.rps) L = a.choices.map((t, j) => j);
@@ -7701,6 +7716,13 @@ function botReact(r, k) {
   }
   return false;
 }
+function botForceLose(r, i) {   // ปุ่ม "บังคับบอทแพ้": ใช้ได้เฉพาะตอนเซิร์ฟเวอร์ตรวจพบว่าบอทน่าจะบัค (g.botSusp)
+  const g = r.g; if (!r.bot || !g || g.over) throw 'ใช้ไม่ได้ตอนนี้';
+  if (!g.botSusp) throw 'บอทยังทำงานปกติ — รอสักครู่ถ้าบอทค้างจริงปุ่มจะใช้ได้';
+  const k = botIdx(r); if (k === i || !r.p[k]) throw 'ใช้ไม่ได้';
+  g.botStuck = 1; r.g.log.push('⚠ ผู้เล่นบังคับให้บอทยอมแพ้ (บอทบัค)');
+  if (!botAct(r, k, { t: 'surrender' })) throw 'บังคับไม่สำเร็จ ลองอีกครั้ง';
+}
 function botTick() {
   const now = Date.now();
   for (const c in rooms) {
@@ -7714,9 +7736,9 @@ function botTick() {
     try {
       const resp = !['mull', 'pick', 'dice'].includes(g.phase) && ((g.ask && g.ask.who === k) || (g.pend && g.pend.who === k) || (!g.ask && !g.pend && g.turn === k));
       const sig = [g.n, g.turn, g.phase, g.ask ? g.ask.text + '/' + g.ask.who : '', g.pend ? g.pend.k + '/' + g.pend.who : '', g.log.length, r.p[k].hand.length].join('|');
-      if (resp && sig === bt.sig) { bt.same = (bt.same || 0) + 1; if (bt.same >= 12 && !g.over) { bt.same = 0; bt.fail = Math.max(bt.fail, 10); bt.le = bt.le || 'ไม่มีความคืบหน้า (บอทนิ่ง)'; } } else { bt.sig = sig; bt.same = 0; }
+      if (resp && sig === bt.sig) { bt.same = (bt.same || 0) + 1; if (bt.same >= 6) g.botSusp = 1; if (bt.same >= 12 && !g.over) { bt.same = 0; bt.fail = Math.max(bt.fail, 10); bt.le = bt.le || 'ไม่มีความคืบหน้า (บอทนิ่ง)'; } } else { bt.sig = sig; bt.same = 0; }
     } catch (e) { }
-    if (bt.fail >= 10 && !g.over) {   // ติดขัด: ไม่ยอมแพ้ทันที — พยายามไถลไปต่อ (ตอบ/Pass/ข้าม Phase) ยอมแพ้เฉพาะเมื่อติดซ้ำหลายรอบจริงๆ
+    if (bt.fail >= 10 && !g.over) {   g.botSusp = 1; // ติดขัด: ไม่ยอมแพ้ทันที — พยายามไถลไปต่อ (ตอบ/Pass/ข้าม Phase) ยอมแพ้เฉพาะเมื่อติดซ้ำหลายรอบจริงๆ
       bt.fail = 0; bt.esc = (bt.esc || 0) + 1;
       console.error('bot stuck', c, 'esc', bt.esc, 'last error:', bt.le);
       try { r.g.log.push('🤖 บอทติดขัด (' + bt.esc + '): ' + bt.le); } catch (e) { }
