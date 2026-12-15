@@ -1266,7 +1266,7 @@ function mill(r, i, n, src) {
   { const ms = src || (r.g.curMg && r.g.curMg.card) || null, pg = !!(ms && !ms.tk && isAv(ms) && symOf(ms) === 'เทพ' && colOf(ms) === 'ม่วง'), mgc = !!(ms && !ms.tk && B[ms.id].t === 'Magic');
     cs.forEach(c => {
       if (c.id === 'BT05-027' && (pg || mgc)) r.g.q.unshift(() => { if (!p.hell.includes(c)) return; ask(r, i, { yn: true, text: 'บรุนฮิลด์ ถูกธรณีสูบ: อัญเชิญจากนรกลง Avatar Zone ไหม?', cb: y => { if (y && p.hell.includes(c) && summonAny(r, i, c.u, 'hell')) { vfx(c.u, 'burst', 'อัญเชิญ', '#a855f7'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });   // BT05-027
-      if (c.id === 'BT05-026' && pg && r.g.land && B[r.g.land.c.id].n.trim() === 'แอสการ์ดคือสถานที่ไม่ใช่ผู้คน' && p.av.some(a => !a.tk && isAv(a) && symOf(a) === 'เทพ' && colOf(a) === 'ม่วง')) r.g.q.unshift(() => { if (!p.hell.includes(c)) return; ask(r, i, { yn: true, text: 'เฮล่า ถูกธรณีสูบ (แอสการ์ดฯ อยู่บนสนาม): อัญเชิญทันทีโดยไม่ต้องจ่าย Cost ไหม?', cb: y => { if (y && p.hell.includes(c) && summonAny(r, i, c.u, 'hell')) { vfx(c.u, 'burst', 'เฮล่า มาแล้ว', '#7c3aed'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });   // BT05-026
+      if (c.id === 'BT05-026' && pg && r.g.land && asgardLand(r) && p.av.some(a => !a.tk && isAv(a) && symOf(a) === 'เทพ' && colOf(a) === 'ม่วง')) r.g.q.unshift(() => { if (!p.hell.includes(c)) return; ask(r, i, { yn: true, text: 'เฮล่า ถูกธรณีสูบ (แอสการ์ดฯ อยู่บนสนาม): อัญเชิญทันทีโดยไม่ต้องจ่าย Cost ไหม?', cb: y => { if (y && p.hell.includes(c) && summonAny(r, i, c.u, 'hell')) { vfx(c.u, 'burst', 'เฮล่า มาแล้ว', '#7c3aed'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });   // BT05-026
       if (c.id === 'BT08-063' && (pg || mgc)) r.g.q.unshift(() => { const q = p.hell.indexOf(c); if (q < 0) return; p.hell.splice(q, 1); p.hand.push(c); vfx(c.u, 'aura', '🌈 บิฟร็อสต์ ขึ้นมือ', '#a855f7'); log(r, '🌈 บิฟร็อสต์ สะพานสายรุ้ง: ถูกธรณีสูบ นำขึ้นมือ'); });   // BT08-063
       if (c.id === 'BT08-053' && (pg || mgc)) r.g.q.unshift(() => { if (!p.hell.includes(c)) return; const L2 = p.hell.filter(h => isAv(h) && B[h.id].n.includes('เทพธิดาแห่งวัลฮัลลา')).map(h => h.u); if (!L2.length) return; ask(r, i, { text: 'การสละชีพของเทพธิดา ถูกธรณีสูบ: เลือก "เทพธิดาแห่งวัลฮัลลา" จากนรก อัญเชิญลงสนาม', opts: L2, cb: us => { if (summonAny(r, i, us[0], 'hell')) vfx(us[0], 'burst', '🙏 เทพธิดา', '#a855f7'); } }); });   // BT08-053
       if (c.id === 'BT08-069') r.g.q.unshift(() => { if (p.hell.includes(c)) buildFree(r, i, c, 'hell'); });   // BT08-069 ถูกธรณีสูบ ก่อสร้างเอง
@@ -1424,6 +1424,8 @@ const hasCamp = (r, i) => r.p[i].co.some(c => c.id === 'SD06-018');
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const hasEq = (r, x, id) => r.p.some(q => q.mg.some(m => m.at === x.u && m.id === id));
 const tiredCnt = r => allAv(r).filter(a => a.x.tired).length;
+// นับเป็นชื่อ "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน": ตัวจริง (BT02-060/KD01-020) + บิฟร็อสต์ สะพานสายรุ้ง (BT08-063/RM01-059 ข้อความ #การ์ดใบนี้นับเป็นชื่อ ...)
+const asgardLand = r => [r.g.land, r.g.land2].some(l => !!l && !!l.c && (['BT08-063', 'RM01-059'].includes(l.c.id) || (B[l.c.id] && B[l.c.id].n.trim() === 'แอสการ์ดคือสถานที่ไม่ใช่ผู้คน')));
 const landIs = (r, id) => !!((r.g.land && r.g.land.c.id === id) || (r.g.land2 && r.g.land2.c.id === id));
 const muayLimit = r => landIs(r, 'BT01-049') && !!(r.g.atkC && r.g.atkC.n === r.g.n && r.g.atkC.c >= 1);   // มวยทะเล: สั่งโจมตีได้แค่ 1 ใบต่อเทิร์น (ทั้งสองฝ่าย)
 function hasKw(r, x, kw) {
@@ -4939,7 +4941,7 @@ function hookDeck(p) {
 HAND_HOOKS.push((r, i, c, info) => {   // BT05-026 เฮล่า: ถูกนำขึ้นมือด้วย Avatar {เทพ} ม่วง → อัญเชิญฟรี (เงื่อนไขเดียวกับตอนถูกธรณีสูบ)
   if (c.id !== 'BT05-026' || !info.src) return; const ms = info.src, p = r.p[i];
   const pg = !ms.tk && isAv(ms) && symOf(ms) === 'เทพ' && colOf(ms) === 'ม่วง';
-  if (pg && r.g.land && B[r.g.land.c.id].n.trim() === 'แอสการ์ดคือสถานที่ไม่ใช่ผู้คน' && p.av.some(a => !a.tk && isAv(a) && symOf(a) === 'เทพ' && colOf(a) === 'ม่วง'))
+  if (pg && r.g.land && asgardLand(r) && p.av.some(a => !a.tk && isAv(a) && symOf(a) === 'เทพ' && colOf(a) === 'ม่วง'))
     r.g.q.unshift(() => { if (!p.hand.includes(c)) return; ask(r, i, { yn: true, text: 'เฮล่า ถูกนำขึ้นมือ (แอสการ์ดฯ อยู่บนสนาม): อัญเชิญทันทีโดยไม่ต้องจ่าย Cost ไหม?', cb: y => { if (y && p.hand.includes(c) && summonAny(r, i, c.u, 'hand')) { vfx(c.u, 'burst', 'เฮล่า มาแล้ว', '#7c3aed'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });
 });
 HAND_HOOKS.push((r, i, c, info) => {   // BT05-060 เหน็บกินมือ: ฝ่ายตรงข้ามนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ → ยกเลิก
