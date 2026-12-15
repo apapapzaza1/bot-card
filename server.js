@@ -2241,7 +2241,7 @@ const kill = (r, i, u, ns) => {
 function payOK(c, pay, me, hg) {   // hg = เจมบนมือ (KT01) ที่ใช้จ่ายเพิ่ม ใบละ 1 GEM ไร้สี
   hg = hg | 0;
   if (!c.c) { if (pay.length || hg) E('Cost 0 ไม่ต้องจ่าย'); return; }
-  const gs = pay.map(x => { const d = B[x.id]; if (me && me.noCost && me.noCost.includes(d.n)) E('ใช้เป็น Cost ไม่ได้: ' + d.n); if (bt11CostBan(c, d)) E('มีมมิ ใช้ทิ้งเป็น Cost ได้เฉพาะ ไอ้นัท / เซอร์นัท / อัศวินตลิ่งชัน'); const gv = giantG(c, d, me); if (gv) return gv; if (!d.g) E('การ์ด Gem 0 ใช้จ่ายไม่ได้'); if (d.gc && c.col && !String(d.gc).split('/').includes(c.col) && !bt11Colorless(c, d, me) && !bt9Colorless(c, d) && !rkBlue(c, d) && !(CR && d.t === 'Avatar' && d.n.includes('แบงค์') && bt6Land(CR, 'BT06-061', CR.p.indexOf(me)))) E('สี Gem ไม่ตรง: ' + d.n); /* Gem ขาว(ไม่มีสี)จ่ายได้ทุกสี / การ์ดไม่มีสีรับ Gem ทุกสี */ return d.g; });
+  const gs = pay.map(x => { const d = B[x.id]; if (me && me.noCost && me.noCost.includes(d.n)) E('ใช้เป็น Cost ไม่ได้: ' + d.n); if (bt11CostBan(c, d)) E(costBanMsg(d)); const gv = giantG(c, d, me); if (gv) return gv; if (!d.g) E('การ์ด Gem 0 ใช้จ่ายไม่ได้'); if (d.gc && c.col && !String(d.gc).split('/').includes(c.col) && !bt11Colorless(c, d, me) && !bt9Colorless(c, d) && !rkBlue(c, d) && !(CR && d.t === 'Avatar' && d.n.includes('แบงค์') && bt6Land(CR, 'BT06-061', CR.p.indexOf(me)))) E('สี Gem ไม่ตรง: ' + d.n); /* Gem ขาว(ไม่มีสี)จ่ายได้ทุกสี / การ์ดไม่มีสีรับ Gem ทุกสี */ return d.g; });
   const sum = gs.reduce((a, b) => a + b, 0) + hg;
   if (sum < c.c) E('Gem ไม่พอ (' + sum + '/' + c.c + ')');
 }
@@ -2308,6 +2308,26 @@ function gojoGuard(r, i, m) {
   const f = m.u != null ? find(r, m.u) : null, fresh = !!f && f.i === i && f.z === 'av' && !r.g.gojo.old.includes(f.c.u);
   if (['cast', 'build', 'doc', 'xuse', 'deck001'].includes(m.t) || (['use', 'atkresp', 'shield'].includes(m.t) && !fresh)) E('ติดอาณาเขตโกโจ: ลงได้แค่ Avatar และใช้ได้เฉพาะ Avatar ที่ลงใหม่');
 }
+
+// ===== ยกเลิกการใช้สกิล: จำสถานะก่อนใช้ ถ้าเปิดหน้าต่างให้เลือกแล้วผู้เล่นกด "ยกเลิก" จะคืนสถานะ (เช่น เทิร์นละครั้ง) ให้ =====
+const UNDO_SKIP = ['ask', 'pend', 'q'];
+function undoSig(r) { return r.p.map(q => ['hand', 'deck', 'hell', 'av', 'co', 'mg', 'life', 'dk'].map(k => (q[k] || []).length).join(',') + ':' + (q.av || []).reduce((n, a) => n + (a.wr ? a.wr.length : 0), 0)).join('|') + '#' + (r.g.land && r.g.land.c ? r.g.land.c.u : 0); }
+function undoPrim(o) { const s = {}; if (o) for (const k of Object.keys(o)) { const v = o[k]; if (!UNDO_SKIP.includes(k) && typeof v !== 'object' && typeof v !== 'function') s[k] = v; else if (v === null && !UNDO_SKIP.includes(k)) s[k] = v; } return s; }
+function undoSnap(r, i, u) {
+  const g = r.g, p = r.p[i]; let c = null; const f = find(r, u);
+  if (f && f.c) c = f.c; else for (const a of p.av) { const w = (a.wr || []).find(w => w.u === u); if (w) { c = w; break; } }
+  return { c, cs: undoPrim(c), us: undoPrim(g.used && g.used[i]), ps: undoPrim(p), gs: undoPrim(g), sig: undoSig(r), i };
+}
+function undoRestore(r, s) {
+  const put = (o, sn) => { if (!o) return; for (const k of Object.keys(o)) { const v = o[k]; if (!UNDO_SKIP.includes(k) && (v == null || (typeof v !== 'object' && typeof v !== 'function')) && !(k in sn)) delete o[k]; } for (const k of Object.keys(sn)) o[k] = sn[k]; };
+  put(s.c, s.cs); put(r.g.used && r.g.used[s.i], s.us); put(r.p[s.i], s.ps); put(r.g, s.gs);
+}
+function undoAttach(r, i, ask0, s) {
+  const g = r.g, a = g.ask; if (!a || a === ask0 || a.who !== i || a.rps || a.rx || a.snap) return;
+  if (undoSig(r) !== s.sig) return;   // จ่าย Cost / ย้ายการ์ดไปแล้ว → คืนสิทธิ์ไม่ได้ ไม่เปิดปุ่มยกเลิกเพิ่ม
+  a.snap = s; a.cancel = true; const oc = a.onCancel;
+  a.onCancel = () => { undoRestore(r, s); log(r, '↩ ' + r.p[i].name + ' ยกเลิกการใช้สกิล (ไม่เสียสิทธิ์)'); oc && oc(); };
+}
 function act(r, i, m) {
   CR = r; if (mpOn(r) && m && mpMsg(r, i, m)) return;
   if (mpOn(r) && m && m.tp != null && !(bossOn(r) && i !== r.p.length - 1)) { const t = +m.tp; if (t !== i && r.p[t] && !r.p[t].out) (r.g.tg = r.g.tg || {})[i] = t; }   // 3+ คน: ผู้เล่นเลือกเป้า (m.tp = ที่นั่งเป้าหมาย)
@@ -2321,6 +2341,7 @@ function act(r, i, m) {
   const own = u => { const f = find(r, u); if (!f || f.i !== i) E('ไม่ใช่การ์ดของเรา'); return f; };
   const pays = () => (m.pay || []).map(u => { if (u === m.u) E('ใช้การ์ดใบนี้เป็น Cost ของตัวเองไม่ได้'); const f = own(u); if (f.z !== 'hand') E('ต้องจ่ายด้วยการ์ดในมือ'); return f.c; });
   gojoLock(r); gojoGuard(r, i, m);
+  const _ask0 = g.ask, _snap = (m.t === 'use' || m.t === 'xuse') ? (() => { try { return undoSnap(r, i, m.u); } catch (e) { return null; } })() : (m.t === 'pick' && !m.cancel && _ask0 && _ask0.snap && _ask0.who === i ? _ask0.snap : null);
   SEQ++; HAND_SRC = null; switch (m.t) {
     case 'mull': {
       if (g.phase !== 'mull' || me.m) E('เปลี่ยนมือไม่ได้');
@@ -2533,6 +2554,7 @@ function act(r, i, m) {
     default: E('คำสั่งไม่รู้จัก');
   }
   runQ(r);
+  if (_snap) { try { undoAttach(r, i, _ask0, _snap); } catch (e) { console.log('undo err', e); } }
 }
 let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
 const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
@@ -9626,7 +9648,15 @@ function b12Drew(r, p, c) { const i = r.p.indexOf(p); if (i >= 0) b12Hook67(r, i
 
 /* ===== BT12 รอบ G3 ===== */
 // ---- ข้อห้ามใช้เป็น Cost: 040 / 069 ----
-function bt12CostBan(c, d) { if (d.id === 'BT12-040') return !(c.t === 'Avatar' && (c.n || '').includes('ขุนพล') && c.s === 'ต่างชาติ');
+function costBanMsg(d) {
+  if (d.id === 'BT11-019') return 'มีมมิ ใช้ทิ้งเป็น Cost ได้เฉพาะ ไอ้นัท / เซอร์นัท / อัศวินตลิ่งชัน';
+  if (d.id === 'BT12-040') return 'เช็กเราว์ ยอดอาชาแห่งขุนพล ใช้ทิ้งเป็น Cost ได้เฉพาะการ์ด "ขุนพล" ที่เป็น {Symbol ต่างชาติ}';
+  if (d.id === 'BT12-069') return (d.n || 'การ์ดใบนี้') + ' ใช้ทิ้งเป็น Cost ได้เฉพาะ รถถัง (ทหาร) / Tank Ranger';
+  return (d.n || 'การ์ดใบนี้') + ' ใช้ทิ้งเป็น Cost ให้ใบนี้ไม่ได้';
+}
+const isKunphon = c => (c.n || '').includes('ขุนพล') || /ถือว่ามี(?:ชื่อ|ชื่อด้วย)\s*["“]?ขุนพล/.test(c.e || '');
+const isForeignSym = c => c.s === 'ต่างชาติ' || (!!c.id && also9({ id: c.id }, 'ต่างชาติ'));
+function bt12CostBan(c, d) { if (d.id === 'BT12-040') return !(c.t === 'Avatar' && isKunphon(c) && isForeignSym(c));
   if (d.id === 'BT12-069') return !(c.t === 'Avatar' && (((c.n || '').includes('รถถัง') && c.s === 'ทหาร') || (c.n || '').includes('Tank Ranger'))); return false; }
 // ---- 009: หลังใช้ อัญเชิญได้เฉพาะ ผู้ฝึกมังกร / {มังกร} ทั้งเกม ----
 function b12NoPlace(r, i, c) { if (!r.p[i].k009 || !c) return false; const n = c.tk ? (c.tk.n || '') : ((B[c.id] && B[c.id].n) || ''), s = c.tk ? c.tk.s : (B[c.id] && symOf(c));
