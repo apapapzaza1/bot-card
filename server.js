@@ -98,6 +98,9 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.22.1', d: '2026-12-15', items: [
+    'ปรับ น้ำซุปชาบู: Avatar ที่สวมใส่แล้วโจมตี จะไม่ตื่นจนจบ End Phase ถัดไปของเรา (ต้องรออีก 1 เทิร์นถึงจะตื่น) ไม่ว่าจะตื่นจาก Draw Phase สกิลตัวเอง สกิลการ์ดอื่น Magic อาวุธ หรือทอยเต๋า · หลังจากนั้นกลับมาตื่นได้ตามปกติ · ข้อความการ์ดอัปเดตตามแล้ว',
+  ] },
   { v: 'v1.22.0', d: '2026-12-13', items: [
     'แลกผงวิเศษเป็น Gem: ปรับเป็น 4 ผง = 1 Gem',
     'เล่นกับเพื่อน: ชนะ 200 / แพ้ 100 Gem · ได้ Gem วันละไม่เกิน 10 เกม และเจอคนเดิมไม่เกิน 3 เกม (อีเวนต์และแรงค์เท่าเดิม)',
@@ -1058,12 +1061,11 @@ const ZN = ['hand','hell','av','mg','co','dk'];
 const E = s => { throw s; };
 let CR = null, FXN = 0;
 const fx = o => { if (!CR || !CR.g) return; const g = CR.g; (g.fxl = g.fxl || []).push({ n: ++FXN, ...o }); if (g.fxl.length > 20) g.fxl.shift(); };
-// 🍲 น้ำซุปชาบู (KD03-018 / CC01-048): Avatar ที่สวมใส่แล้วโจมตี จะ "นอนตลอดไป ไม่ตื่นอีก" — ล็อกทุกกรณี (Draw Phase / สกิลตัวเอง / สกิลการ์ดอื่น / Magic / อาวุธ / ทอยเต๋า ฯลฯ)
-// a.hold = เลขเทิร์น (g.n) สุดท้ายที่ยังล็อกอยู่ ; น้ำซุป = SOUP_FOREVER (ไม่มีวันหมด) ล็อกหลุดเฉพาะตอน Avatar ออกจากสนาม (take() ลบ hold) ; เปลี่ยนการควบคุมแล้วล็อกยังอยู่
+// 🍲 น้ำซุปชาบู (KD03-018 / CC01-048): Avatar ที่สวมใส่แล้วโจมตี จะไม่ตื่นจนจบ End Phase ถัดไปของเรา (ต้องรออีก 1 เทิร์น) — ล็อกทุกกรณีในช่วงนั้น (Draw Phase / สกิลตัวเอง / สกิลการ์ดอื่น / Magic / อาวุธ / ทอยเต๋า ฯลฯ)
+// a.hold = เลขเทิร์น (g.n) สุดท้ายที่ยังล็อกอยู่ ; น้ำซุป = g.n + 2 (g.n เพิ่มทุกเทิร์นของแต่ละฝ่าย → +2 = เทิร์นถัดไปของผู้ควบคุม · ล็อกรวม Draw Phase และ End Phase ของเทิร์นนั้น แล้วตื่นได้ที่ Draw Phase ถัดจากนั้น) ; ออกจากสนามแล้ว take() ลบ hold ; เปลี่ยนการควบคุมแล้วล็อกยังอยู่
 // soupSweep() รันทุกครั้งหลังจบแอ็คชัน (ผ่าน sweep ← runQ) และคืนสภาพนอนให้ถ้ามีอะไรทำให้ตื่น
-const SOUP_FOREVER = 1e9;
 function soupLk(r, a) { return !!(a && a.hold && r.g && a.hold >= r.g.n); }
-function soupSweep(r) { if (!r.g) return; r.p.forEach(q => q.av.forEach(a => { if (soupLk(r, a) && !a.tired) { a.tired = true; vfx(a.u, 'aura', '🍲 ไม่ตื่น', '#f97316'); log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' ไม่สามารถเปลี่ยนเป็นสภาพตื่นได้อีก (นอนตลอดไป)'); } })); }
+function soupSweep(r) { if (!r.g) return; r.p.forEach(q => q.av.forEach(a => { if (soupLk(r, a) && !a.tired) { a.tired = true; vfx(a.u, 'aura', '🍲 ไม่ตื่น', '#f97316'); log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' ยังไม่สามารถเปลี่ยนเป็นสภาพตื่นได้ (จนจบ End Phase ถัดไปของเรา)'); } })); }
 function sweep(r) { if (r.g && !r.g.land && r.g.land2) { r.g.land = r.g.land2; r.g.land2 = null; } chk052(r); soupSweep(r); bt4Sweep(r); tmSweep(r); r.p.forEach(p => { for (let k = p.mg.length - 1; k >= 0; k--) { const m = p.mg[k]; if (m.at != null && !r.p.some(q => q.av.some(a => a.u === m.at))) { p.mg.splice(k, 1); delete m.at; p.hell.push(m); mgHellTrig(r, p, m); } } }); }
 const TM_NAMES = ['ตีแม่', 'ตีพ่อ'];
 function tmSweep(r) {   // ตีแม่/ตีพ่อ ที่สวมใส่อยู่ แล้วหลุดจาก Magic Zone ด้วยวิธีใดก็ตาม (ทำลาย/ถอด/กลับมือ/เนรเทศ) = หงาย LIFE 1 ใบของเจ้าของ (ครั้งเดียวต่อการสวม)
@@ -1111,7 +1113,7 @@ function summonAny(r, i, u, from, src) {
   const p = r.p[i], k = p[from].findIndex(h => h.u === u); if (k < 0) return false; const c = p[from][k]; if (from === 'hell' && c.h40) return false; if (cc2SumBlock(r, from, c)) return false; delete c.jt; delete c.pc; delete c.jk; if (c.id === 'CC03-010' && src && B[src.id].n.includes('สิ่งปฏิกูล')) c.jk = 1; delete c.mute17; noteSum(r, i, c); c.fh = from === 'hell' ? 1 : 0; bt10Src(c, src);
   if (from === 'hell') { const jn = r.p.flatMap(q => q.av).find(a => a.id === 'BT05-012' && !noFx(r, a)); if (jn) { vfx(jn.u, 'aura', 'อัญเชิญจากนรกไม่ได้', '#ef4444'); log(r, '🚫 เจนนี่ อย่าบู้บี้เลขา: อัญเชิญ Avatar จากนรกไม่ได้'); return false; } }   // BT05-012
   if (!canPlaceAv(r, i, c)) { log(r, 'Avatar เต็ม อัญเชิญ ' + B[c.id].n + ' ไม่ได้'); return false; }
-  p[from].splice(k, 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
+  p[from].splice(k, 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
   log(r, '✨ ' + p.name + ': อัญเชิญ ' + B[c.id].n + ' จาก' + ({ deck: ' Deck', hell: 'นรก', hand: 'มือ' }[from] || ''));
   if (c.id === 'BT05-004' && src && isKnight(src)) r.g.q.unshift(() => { const q = r.p[opp(r, i)], opts = [...q.av.filter(a => !protectedFrom(r, i, a, 1)), ...q.co, ...q.mg].map(x => x.u); if (!opts.length) return log(r, 'ทริสทัน: ไม่มีเป้าหมายบนสนามฝ่ายตรงข้าม'); ask(r, i, { text: 'ทริสทัน: ทำลายการ์ด 1 ใบบนสนามฝ่ายตรงข้าม', opts, cb: us => { vfx(us[0], 'burst', 'ทำลาย', '#ef4444'); destroyAny(r, us[0]); } }); });   // BT05-004
   if (src && isKP(src)) {
@@ -1255,7 +1257,7 @@ const bounce = (r, u) => { const f0 = find(r, u); if (mg016(r, f0)) return mgQ(r
 function summonFree(r, i, c) {
   const p = r.p[i]; if (!canPlaceAv(r, i, c)) { log(r, 'Avatar เต็ม อัญเชิญไม่ได้'); return false; }
   const k = p.hell.findIndex(h => h.u === c.u); if (k < 0) return false; p.hell.splice(k, 1);
-  c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; c.fh = 1; delete c.pc; delete c.jk; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); log(r, '✨ ' + p.name + ': อัญเชิญ ' + B[c.id].n + ' จากนรก'); return true;
+  c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; c.fh = 1; delete c.pc; delete c.jk; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); log(r, '✨ ' + p.name + ': อัญเชิญ ' + B[c.id].n + ' จากนรก'); return true;
 }
 function mill(r, i, n, src) {
   if (src && !src.tk && isAv(src)) { const sf = find(r, src.u); if (sf && sf.z === 'av' && odOn8(r, opp(r, sf.i), 'BT08-032')) return log(r, '💊 ชาโค่ล Overdose: ธรณีสูบ ของ ' + nmOf(src) + ' ทำไม่ได้'); }
@@ -1492,7 +1494,7 @@ function lifeDown(r, i) {
 function putAv(r, i, c, o = {}) { delete c.mute17; delete c.jt; delete c.pc; delete c.jk; delete c.fh; noteSum(r, i, c);
   const p = r.p[i];
   if (!canPlaceAv(r, i, c)) { log(r, 'Avatar เต็ม อัญเชิญ ' + B[c.id].n + ' ไม่ได้ (ลงนรก)'); p.hell.push(c); return false; }
-  c.tired = !!o.tired; c.pw = 0; c.tp = 0; c.bp = 0; delete c.exp; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
+  c.tired = !!o.tired; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; delete c.exp; p.av.push(c); heroMk(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
   log(r, '✨ ' + p.name + ': อัญเชิญ ' + B[c.id].n + (o.tired ? ' (สภาพนอน)' : ''));
   if (o.sm) c.jk = o.jk; if (o.sm) r.g.q.push(() => fxSummon(r, i, c)); return true;
 }
@@ -3775,7 +3777,7 @@ function fxPaid03(r, i, pc, summoned) {
     one(0); });
 }
 function fxAtk03(r, i, a, tg, tk) {
-  if (hasEq(r, a, 'KD03-018')) { a.hold = SOUP_FOREVER; log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' โจมตีแล้ว — นอนตลอดไป ไม่สามารถตื่นได้อีกทุกกรณี (จนกว่าจะออกจากสนาม)'); }
+  if (hasEq(r, a, 'KD03-018')) { a.hold = Math.max(a.hold || 0, r.g.n + 2); log(r, '🍲 น้ำซุปชาบู: ' + nmOf(a) + ' โจมตีแล้ว — ไม่สามารถตื่นได้จนจบ End Phase ถัดไปของเรา (ต้องรออีก 1 เทิร์น)'); }
   if (hasEq(r, a, 'BT03-055')) { draw(r, r.p[i], 1); vfx(a.u, 'aura', 'ขวานทอง: จั่ว 1', '#fde047'); log(r, '🪓 ขวานทอง: ' + r.p[i].name + ' จั่ว 1 ใบ'); }
   if (hasEq(r, a, 'BT03-056') && tk === 'av') { const d = r.p[opp(r, i)].av.find(x => x.u === tg); if (d) { vfx(a.u, 'shake'); vfx(d.u, 'burst', 'วัชระ!', '#38bdf8'); log(r, '⚡ สายฟ้า วัชระ: ทำลาย ' + nmOf(d)); destroyAv(r, d.u); } }
   if (a.id === 'BT03-002') vfx(a.u, 'aura', 'ศัตรูใช้ React ไม่ได้', '#a78bfa');
@@ -5272,7 +5274,7 @@ function bt6End(r, prev) {   // End Phase: 034 + เสามงคล ทรง
 }
 function bt6Start(r) {   // หลัง Draw Phase: 024 กลับลงสนาม + เสามงคลใน Magic Zone จั่วเพิ่ม
   const g = r.g, i = g.turn, p = r.p[i];
-  p.mg.filter(c => c.s24 && c.s24 < g.n && isAv(c)).forEach(c => { const k = p.mg.indexOf(c); if (k < 0) return; p.mg.splice(k, 1); delete c.s24; c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; noteSum(r, i, c); p.av.push(c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); log(r, '✨ ' + p.name + ': พี่หน่วง กลับลง Avatar Zone (ไม่จำกัดจำนวน)'); g.q.push(() => fxSummon(r, i, c)); });
+  p.mg.filter(c => c.s24 && c.s24 < g.n && isAv(c)).forEach(c => { const k = p.mg.indexOf(c); if (k < 0) return; p.mg.splice(k, 1); delete c.s24; c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; noteSum(r, i, c); p.av.push(c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); log(r, '✨ ' + p.name + ': พี่หน่วง กลับลง Avatar Zone (ไม่จำกัดจำนวน)'); g.q.push(() => fxSummon(r, i, c)); });
   poleMg(r, i).filter(a => a.id === 'BT02-024').forEach(a => { fx({ k: 'say', id: a.id, t: 'จั่วเพิ่ม 1' }); draw(r, p, 1); log(r, '🌳 เสามงคล (Magic Zone): จั่วเพิ่ม 1 ใบ'); });
 }
 function bt6Drew(r, p, c) {   // 013: จั่วใน Draw Phase
@@ -6898,7 +6900,7 @@ function bt10End(r) {
   r.p[ender] && r.p[ender].av.filter(a => a.id === 'BT10-049' && !noFx(r, a)).forEach(a => { if (!r.p[ender].av.some(b => b.u !== a.u && isAv(b) && B[b.id].n.includes('ขุนพล') && B[b.id].col === 'เขียว' && symOf(b) === 'ต่างชาติ')) { bounce(r, a.u); log(r, '↩ ม้าเฉียว: ไม่มีขุนพลสีเขียวใบอื่น กลับขึ้นมือ'); } });
   if (!g.b10e || !g.b10e.length) return; const keep = [];
   g.b10e.forEach(e => { if (e.n > g.n) return keep.push(e); if (e.fn) return e.fn(); const p = r.p[e.i], k = p.dk.findIndex(c => c.u === e.u); if (k < 0) return; const c = p.dk[k];
-    if (!canPlaceAv(r, e.i, c)) return; p.dk.splice(k, 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; p.av.push(c); vfx(c.u, 'burst', 'กลับลงสนาม', '#8b5cf6'); log(r, '🌀 ' + nmOf(c) + ' กลับจากมิติมืด ลง Avatar Zone'); });
+    if (!canPlaceAv(r, e.i, c)) return; p.dk.splice(k, 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; p.av.push(c); vfx(c.u, 'burst', 'กลับลงสนาม', '#8b5cf6'); log(r, '🌀 ' + nmOf(c) + ' กลับจากมิติมืด ลง Avatar Zone'); });
   g.b10e = keep;
 }
 /* ===== จบบล็อก BT10 รอบที่ 2 ===== */
@@ -8610,7 +8612,7 @@ Object.assign(AB, {
     const o = r.p[opp(r, i)], p = r.p[i], L = o.hell.filter(c => b11Av(c) && canPlaceAv(r, i, c)).map(c => c.u); if (!L.length) return log(r, 'แอชลีย์: ไม่มี Avatar ในนรกฝ่ายตรงข้ามให้อัญเชิญ');
     b11Say(cx.card, 'ยืม Avatar จากนรก', '#a855f7');
     ask(r, opp(r, i), { text: 'แอชลีย์ (ฝ่ายตรงข้าม): เลือก Avatar ในนรกของคุณ 1 ใบ ให้ผู้ใช้อัญเชิญลง Avatar Zone ของเขา', opts: L, cb: us => { const c = o.hell.find(h => h.u === us[0]); if (!c) return;
-      o.hell.splice(o.hell.indexOf(c), 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; c.oo = opp(r, i); p.av.push(c); c.mute17 = 1; c.end11 = r.g.n; noteSum(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
+      o.hell.splice(o.hell.indexOf(c), 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; c.oo = opp(r, i); p.av.push(c); c.mute17 = 1; c.end11 = r.g.n; noteSum(r, i, c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u });
       vfx(c.u, 'burst', 'อัญเชิญ (ถูกเปลี่ยนความสามารถ)', '#a855f7'); log(r, '👻 แอชลีย์: อัญเชิญ ' + B[c.id].n + ' จากนรกฝ่ายตรงข้าม — End Phase ส่งลงนรก'); } }); } },
   // 030 น้าแมน — เทิร์นละครั้ง สั่งใช้ ถ้ามี "สมาชม" ≥2: เลือก Avatar เรา 1 + ฝ่ายตรงข้าม 1 เปลี่ยนสภาพ
   'BT11-030': { z: 'av', can: (r, i) => b11SmcN(r, i) >= 2, steps: [{ key: 'a', text: 'เลือก Avatar บน Avatar Zone เรา 1 ใบ เปลี่ยนสภาพ', opts: (r, i) => r.p[i].av.map(a => a.u) }, { key: 'b', text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ เปลี่ยนสภาพ', opts: (r, i) => foeAvT(r, i) }], run: (r, i, cx) => {
@@ -8936,7 +8938,7 @@ function bt11End(r) {
 // ---- เริ่ม Main Phase / Draw Phase ----
 function bt11MainStart(r) {
   const g = r.g, i = g.turn, p = r.p[i];
-  if (g.b11m && g.b11m.length) { const keep = []; g.b11m.forEach(e => { if (e.i !== i || g.n <= e.w) return keep.push(e); const c = p.dk.find(x => x.u === e.u); if (!c) return; if (!canPlaceAv(r, i, c)) return log(r, 'ฟูมะ: Avatar Zone เต็ม ลงสนามไม่ได้'); p.dk.splice(p.dk.indexOf(c), 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; p.av.push(c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); vfx(c.u, 'burst', '🌪 กลับลงสนาม', '#22c55e'); log(r, '🌪 ฟูมะ: Main Phase เริ่ม — กลับลง Avatar Zone จากมิติมืด'); }); g.b11m = keep; }
+  if (g.b11m && g.b11m.length) { const keep = []; g.b11m.forEach(e => { if (e.i !== i || g.n <= e.w) return keep.push(e); const c = p.dk.find(x => x.u === e.u); if (!c) return; if (!canPlaceAv(r, i, c)) return log(r, 'ฟูมะ: Avatar Zone เต็ม ลงสนามไม่ได้'); p.dk.splice(p.dk.indexOf(c), 1); c.tired = false; c.pw = 0; c.tp = 0; c.bp = 0; delete c.hd; p.av.push(c); ev(r, c.kd || c.id, c.ar); fx({ k: 'summon', u: c.u }); vfx(c.u, 'burst', '🌪 กลับลงสนาม', '#22c55e'); log(r, '🌪 ฟูมะ: Main Phase เริ่ม — กลับลง Avatar Zone จากมิติมืด'); }); g.b11m = keep; }
   if (p.mg.filter(m => m.id === 'BT11-056').length >= 3 && ['BT11-047', 'BT11-013', 'BT11-035', 'BT11-025'].every(id => p.av.some(a => a.id === id))) { g.over = p.name + ' ชนะ! (พระไตรปิฎก 3 ใบบน Magic Zone + คณะพระถังซัมจั๋งครบ)'; g.win = i; log(r, '📜 พระไตรปิฎก: ' + p.name + ' ชนะเกมทันที!'); }
 }
 const _ms11 = bt10MainStart; bt10MainStart = function (r) { _ms11(r); bt11MainStart(r); };
