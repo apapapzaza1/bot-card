@@ -383,6 +383,7 @@ const COLORLESS_GEM = [
   'BT01-015', 'BT01-016', 'BT01-017', 'BT01-018', 'BT01-019', 'BT01-020', 'BT01-021', 'BT01-030', 'BT01-031', 'BT01-032', 'BT01-033', 'BT01-034', 'BT02-017', 'BT02-019', 'BT02-020', 'BT02-021', 'BT02-022', 'BT02-023', 'BT02-024', 'BT02-025', 'BT02-026', 'BT02-027', 'BT02-028', 'BT02-034', 'BT02-035', 'BT02-036', 'BT02-037', 'BT02-038', 'BT02-039', 'BT03-019', 'BT03-020', 'BT03-026', 'BT03-027', 'BT03-029', 'BT03-030', 'BT03-031', 'BT03-032', 'BT03-033', 'BT03-034', 'BT03-040', 'BT04-019', 'BT04-024', 'BT04-025', 'BT04-026', 'BT04-027', 'BT04-029', 'BT04-030', 'BT04-033', 'BT04-034', 'BT04-035', 'BT04-039', 'BT05-028', 'BT05-030', 'BT05-032', 'BT05-033', 'BT05-040', 'BT05-041', 'BT05-043', 'BT06-022', 'BT06-025', 'BT06-026', 'BT06-034', 'BT06-035', 'BT06-040', 'BT06-070', 'BT07-027', 'BT07-028', 'BT07-035', 'BT07-040', 'BT07-041', 'BT07-042', 'BT08-023', 'BT08-029', 'BT08-039', 'BT08-047', 'BT08-069', 'BT09-026', 'BT09-034', 'BT10-030', 'BT10-036', 'BT10-043', 'BT10-045', 'BT10-047', 'BT10-048', 'BT10-050', 'CC01-012', 'CC01-016', 'CC01-020', 'CC01-028', 'CC01-029', 'CC01-030', 'CC01-031', 'CC01-032', 'CC01-033', 'CC01-034', 'CC01-039', 'CC01-041', 'CC02-012', 'CC02-014', 'CC02-016', 'CC02-018', 'CC02-032', 'CC02-033', 'CC02-034', 'CC02-035', 'CC02-038', 'KD02-001', 'KD02-002', 'KD02-003', 'KD02-004', 'KD02-005', 'KD02-006', 'KD02-007', 'KD02-008', 'KD02-009', 'KD02-010', 'KD02-011', 'KD02-012', 'KD02-013', 'KD03-002', 'KD03-004', 'KD03-006', 'ODY1-026', 'ODY1-027', 'ODY1-029', 'ODY1-030', 'ODY1-031', 'ODY1-032', 'ODY1-033', 'ODY1-034', 'ODY1-035', 'ODY1-036', 'ODY1-052', 'ODY1-053', 'ODY1-054', 'ODY1-055', 'ODY1-056', 'ODY1-057', 'ODY1-058', 'ODY1-059', 'ODY1-061', 'PRMO-002', 'PRMO-012', 'PRMO-013', 'PRMO-017', 'PRMO-020', 'PRMO-024', 'PRMO-026', 'PRMO-038', 'PRMO-046', 'PRMO-052', 'PRMO-057', 'PRMO-077', 'PRMO-079', 'PRMO-083', 'PRMO-084', 'PRMO-091', 'PRMO-106', 'SD02-004', 'SD02-014', 'SD03-001', 'SD03-002', 'SD03-003', 'SD03-004', 'SD03-005', 'SD03-006', 'SD03-007', 'SD03-008', 'SD03-009', 'SD03-010', 'SD03-011', 'SD03-013', 'SD03-014', 'SD03-015', 'SD04-001', 'SD04-002', 'SD04-003', 'SD04-004', 'SD04-005', 'SD04-007', 'SD04-009', 'SD04-010', 'SD04-011', 'SD04-013', 'SD07-001', 'SD07-002', 'SD07-009', 'SD07-020', 'SL01-002',
   'BT10-008',
   'BT09-008', 'BT09-009', 'RM01-002', 'RM01-006', 'RM01-013', 'RM01-014',
+  'BT07-023', 'FPRO-003',   // พี่หน่วง พิธีกรผมสวย: GEM ไร้สี
   'PRMO-092', 'PRMO-112', 'PRMO-118', 'PRMO-120', 'PRMO-121', 'PRMO-125', 'PRMO-128', 'PRMO-132', 'PRMO-135', 'PRMO-136', 'PRMO-138', 'PRMO-139', 'PRMO-148',
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
 const CARD_FIX = { 'CC03-025': { col: 'แดง' }, 'BT09-071': { gc: 'เขียว' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
@@ -440,7 +441,7 @@ const srv = http.createServer((q, r) => {
     if (u0 === '/artmap.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache', 'X-Art-Ver': ART_VER, 'Access-Control-Expose-Headers': 'X-Art-Ver' }); return r.end(JSON.stringify(Object.keys(ART_FILES).map(nm => /\.webp$/i.test(ART_FILES[nm]) ? nm : ART_FILES[nm]))); }   // รายชื่อไฟล์รูปทั้งหมด (png ใส่นามสกุลต่อท้าย)
     if (u0 === '/starters.json') { r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(ST)); }   // รวม KT01 ที่ใส่จากโค้ด
     if (u0 === '/cards.json') { try { const a = JSON.parse(fs.readFileSync([__dirname, IMG].map(d => path.join(d, 'cards.json')).find(f => fs.existsSync(f)), 'utf8'));
-      a.forEach(c => { applyArtV(c); patchGem(c); if (CEDIT[c.id]) Object.assign(c, CEDIT[c.id]); if (FORCE_ONLY1.includes(c.id)) c.o = 'Only #1'; if (FORCE_LIM[c.id]) c.lim = FORCE_LIM[c.id]; });
+      a.forEach(c => { applyArtV(c); patchGem(c); if (CEDIT[c.id]) { Object.assign(c, CEDIT[c.id]); patchGem(c); } if (FORCE_ONLY1.includes(c.id)) c.o = 'Only #1'; if (FORCE_LIM[c.id]) c.lim = FORCE_LIM[c.id]; });
       r.writeHead(200, { 'Content-Type': MT['.json'], 'Cache-Control': 'no-cache' }); return r.end(JSON.stringify(a)); } catch (e) { } } }
   let f = path.basename(q.url.split('?')[0]) || 'index.html', dir = __dirname;
   const isBox = BOX_RE.test(f); if (isBox) { if (fs.existsSync(path.join(BOXDIR, f))) dir = BOXDIR; else if (fs.existsSync(path.join(IMG, f))) dir = IMG; }   // รูปกล่องจาก zip มาก่อนไฟล์เก่าที่ค้างในโฟลเดอร์ราก
@@ -1977,7 +1978,7 @@ const normBan = o => {
 const BAN_FILE = path.join(__dirname, 'banlist.json');
 let BAN = normBan(JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')));
 (async () => { try { const c = await dbGet('sys:changelog'); if (c && Array.isArray(c.log) && c.v) { CHOV = c; console.log('changelog: โหลดรายการอัปเดตที่แอดมินแก้', c.v); } } catch (e) { } })();
-(async () => { try { const e = await dbGet('sys:cardedit'); if (e && e.m) { CEDIT = e.m; Object.keys(CEDIT).forEach(id => B[id] && Object.assign(B[id], CEDIT[id])); FORCE_ONLY1.forEach(id => { if (B[id]) B[id].o = 'Only #1'; }); Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; }); console.log('cardedit: โหลดการแก้การ์ดจากแอดมิน', Object.keys(CEDIT).length); } } catch (e) { } })();
+(async () => { try { const e = await dbGet('sys:cardedit'); if (e && e.m) { CEDIT = e.m; Object.keys(CEDIT).forEach(id => { if (B[id]) { Object.assign(B[id], CEDIT[id]); patchGem(B[id]); } }); FORCE_ONLY1.forEach(id => { if (B[id]) B[id].o = 'Only #1'; }); Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].lim = n; }); console.log('cardedit: โหลดการแก้การ์ดจากแอดมิน', Object.keys(CEDIT).length); } } catch (e) { } })();
 (async () => { try { const s = await dbGet('sys:banlist'); if (s && Array.isArray(s.ban)) { BAN = normBan(s); console.log('banlist: โหลดจากฐานข้อมูล (แอดมินแก้ไว้)', BAN.asof); } } catch (e) { console.log('banlist load error', e); } })();
 const pushBan = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ban', ban: BAN })); });
 // ===== สวิตช์เปิด/ปิด KT (แอดมิน) — ปิด = ใช้เด็ค/การ์ด KT ไม่ได้ในทุกโหมด (บอท · เพื่อน · Event · สุ่มเด็ค) =====
@@ -2505,7 +2506,7 @@ function act(r, i, m) {
       if (z === 'dk' && f.c.id === 'BT12-001') { if (!gulDkOK(r, i, f.c)) E('ต้องมีที่ว่างใน Avatar Zone'); if (richGuard(r, i, f, m) || futUseGuard(r, i, f, m)) break; b12Aim(r, i, f.c); break; }
       if (z === 'mg' && isPole(f.c) && has33(r, i)) z = 'av';
       if (z === 'av' && bt6Banned(r, i, f.c)) E('อาเธอร์: Avatar ชื่อนี้ใช้ความสามารถไม่ได้ในเทิร์นนี้');
-      if (z === 'av' && !m.rg17 && kdUseGate(r, i, f, m)) break;
+      if ((z === 'av' || z === 'co') && !m.rg17 && kdUseGate(r, i, f, m)) break;
       if (!hospOK(r, i, f.c)) E('โรงบาล: เทิร์นนี้ใช้สกิลการ์ดชื่อนี้ไม่ได้');
       const ab2 = ABIL[f.c.id];
       if (ab2 && ab2.zone === z) {
@@ -2525,6 +2526,7 @@ function act(r, i, m) {
     case 'first': { if (g.phase !== 'pick' || i !== g.dw) E('ไม่ใช่สิทธิ์'); g.turn = m.v ? i : opp(r, i); log(r, r.p[g.turn].name + ' เริ่มก่อน'); g.phase = 'mull'; break; }
     case 'atkresp': {   // BT05-044 อาจารย์หลี: ย้ายเป้าหมายการโจมตีมาที่การ์ดนี้ (เทิร์นละครั้ง)
       const p0 = g.pend; if (!p0 || p0.who !== i || (p0.k !== 'atk' && !(p0.k === 'ev' && p0.ev && (p0.ev.k === 'cast' || p0.ev.k === 'use')))) E('ไม่มีหน้าต่างตอบโต้การโจมตี'); const f = own(m.u);
+      if (f.z === 'hand' && kdRich(r, i, f.c)) { richCounter(r, i, f); break; }
       if (f.c.id === 'KT02-004' || f.c.kxg === 'KT02-004') { kxScream(r, i, f); break; }
       if (f.c.id === 'KT02-008') { kxHead(r, i, f); break; }
       if (f.c.id === 'KT03-003') { try { k3Fort(r, i, f); } catch (e) { E(e.message); } break; }
@@ -2562,7 +2564,7 @@ function act(r, i, m) {
   if (_snap) { try { undoAttach(r, i, _ask0, _snap); } catch (e) { console.log('undo err', e); } }
 }
 let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
-const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
+const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u).concat(r.p[w].hand.filter(a => richWinOK(r, w, a)).map(a => a.u)); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
   d.hand.forEach(c => { if (c.id === 'BT05-023' && canPlaceAv(r, w, c) && gem >= 3) L.push(c.u); });   // ฮอล: อัญเชิญตอบโต้
   d.av.forEach(a => { if (a.id === 'BT05-044' && !noFx(r, a) && a.ou !== r.g.n && p.tg !== a.u) L.push(a.u); });
   d.mg.forEach(m => { if (kxHeadOK(r, w, m)) L.push(m.u); });   // KT02-008 หูฟังเกมมิ่งคู่ใจ
@@ -3710,12 +3712,12 @@ wss.on('connection', ws => {
 const ATK_TRIG = new Set(['ODY1-007', 'SD05-001', 'SD06-003', 'BT02-004', 'BT02-005', 'BT01-001', 'KD01-009', 'BT03-002', 'BT03-018', 'BT04-002']);
 function autoGuard(r, o, card, kind, fn) {
   if (!card || card.tk || r.g.ask || r.g.over) return false;
-  const rp = r.p[opp(r, o)], a = rp.av.find(x => kdRich(r, opp(r, o), x));
-  if (!a || !rp.hand.length || a === card || noFx(r, card)) return false;
+  const rp = r.p[opp(r, o)], a = rp.hand.find(x => kdRich(r, opp(r, o), x));   // คนรวย ใช้จากมือ
+  if (!a || rp.hand.length < 2 || a === card || noFx(r, card)) return false;
   if (!(kind instanceof RegExp ? kind.test(B[card.id].e || '') : kind(card))) return false;
-  ask(r, opp(r, o), { yn: true, text: 'คนรวย: ฝ่ายตรงข้ามจะใช้ความสามารถอัตโนมัติของ ' + nmOf(card) + ' — ให้การ์ดบนมือเรา 1 ใบแก่เขา เพื่อยกเลิกความสามารถนั้น? (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', cb: y => {
+  ask(r, opp(r, o), { yn: true, text: 'คนรวย: ฝ่ายตรงข้ามจะใช้ความสามารถอัตโนมัติของ ' + nmOf(card) + ' — ใช้ คนรวย จากมือ ให้การ์ดบนมือเรา 1 ใบแก่เขา เพื่อยกเลิกความสามารถนั้น? (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', cb: y => {
     if (!y) return fn();
-    ask(r, opp(r, o), { text: 'คนรวย: เลือกการ์ดบนมือเราที่จะให้อีกฝ่าย', opts: rp.hand.map(c => c.u), cb: us => {
+    ask(r, opp(r, o), { text: 'คนรวย: เลือกการ์ดบนมือเราที่จะให้อีกฝ่าย (ไม่รวมคนรวยใบที่ใช้)', opts: rp.hand.filter(c => c !== a).map(c => c.u), cb: us => {
       const c = fromZone(r, opp(r, o), 'hand', us[0]); if (c) r.p[o].hand.push(c);
       a.rc = r.g.n; r.g.used[opp(r, o)].React = 1; fx({ k: 'say', id: a.id, t: 'ยกเลิกความสามารถ' }); log(r, '💰 คนรวย: ให้การ์ด 1 ใบ ยกเลิกความสามารถอัตโนมัติของ ' + nmOf(card));
     } });
@@ -4021,13 +4023,22 @@ function open1(r, p) {
   open(r, p);
 }
 // คนรวย: เมื่ออีกฝ่ายสั่งใช้ความสามารถ ให้การ์ด 1 ใบเพื่อยกเลิก (เทิร์นละครั้ง) แล้วเราใช้ React ไม่ได้ในเทิร์นนี้
+// คนรวย ในหน้าต่างเคาน์เตอร์รวม: อีกฝ่ายใช้ความสามารถ Magic / Avatar / Construct → เลือกใช้ คนรวย ได้ (ทุกเทิร์น) โดยให้การ์ดบนมือเรา 1 ใบแก่อีกฝ่าย เพื่อยกเลิกความสามารถนั้น
+const richWinOK = (r, i, a) => { const p = r.g.pend; return !!(p && p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use') && p.who === i && p.ev.i !== i && !p.ev.cancelled && !(p.ev.cx && p.ev.cx.cancelled) && (p.ev.k !== 'cast' || (B[p.ev.id] && B[p.ev.id].t === 'Magic')) && r.p[i].hand.includes(a) && kdRich(r, i, a) && r.p[i].hand.length >= 2); };   // คนรวย ใช้จากมือ (ต้องมีการ์ดอื่นบนมืออีก ≥1 ใบไว้ให้)
+function richCounter(r, i, f) {
+  const a = f.c, p0 = r.g.pend, me = r.p[i], o = r.p[opp(r, i)]; if (!richWinOK(r, i, a)) E('ใช้ คนรวย ตอนนี้ไม่ได้');
+  ask(r, i, { text: 'คนรวย (ใช้จากมือ): เลือกการ์ดบนมือเรา 1 ใบ ให้อีกฝ่าย เพื่อยกเลิกความสามารถนี้ (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', opts: me.hand.filter(c => c !== a).map(c => c.u), cancel: true, cb: us => {
+    if (!r.g.pend || r.g.pend !== p0 || !richWinOK(r, i, a)) return; const c = fromZone(r, i, 'hand', us[0]); if (!c) return; o.hand.push(c);
+    a.rc = r.g.n; r.g.used[i].React = 1; if (p0.ev.k === 'cast') { if (p0.ev.cx) p0.ev.cx.cancelled = 1; } else p0.ev.cancelled = 1;
+    fx({ k: 'say', id: a.id, t: 'ยกเลิกความสามารถ' }); log(r, '💰 คนรวย: ให้การ์ด 1 ใบ ยกเลิกความสามารถของฝ่ายตรงข้าม'); } });
+}
 function richGuard(r, i, f, m) {
-  if (m.rj) return false;
-  const o = r.p[opp(r, i)], a = o.av.find(x => kdRich(r, opp(r, i), x));
-  if (!a || !o.hand.length || a === f.c) return false;
+  if (m.rj || m.rg17) return false;
+  const o = r.p[opp(r, i)], a = o.hand.find(x => kdRich(r, opp(r, i), x));   // คนรวย ใช้จากมือ
+  if (!a || o.hand.length < 2 || a === f.c) return false;
   ask(r, opp(r, i), { yn: true, text: 'คนรวย: ฝ่ายตรงข้ามใช้ความสามารถของ ' + nmOf(f.c) + ' — ให้การ์ดบนมือเรา 1 ใบแก่เขา เพื่อยกเลิกความสามารถนั้น? (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', cb: y => {
     if (!y) return act(r, i, { ...m, rj: 1 });
-    ask(r, opp(r, i), { text: 'คนรวย: เลือกการ์ดบนมือเราที่จะให้อีกฝ่าย', opts: o.hand.map(c => c.u), cb: us => {
+    ask(r, opp(r, i), { text: 'คนรวย: เลือกการ์ดบนมือเราที่จะให้อีกฝ่าย (ไม่รวมคนรวยใบที่ใช้)', opts: o.hand.filter(c => c !== a).map(c => c.u), cb: us => {
       const c = fromZone(r, opp(r, i), 'hand', us[0]); if (c) r.p[i].hand.push(c);
       a.rc = r.g.n; r.g.used[opp(r, i)].React = 1; f.c.us = r.g.n; f.c.ou = r.g.n;
       fx({ k: 'say', id: a.id, t: 'ยกเลิกความสามารถ' }); log(r, '💰 คนรวย: ให้การ์ด 1 ใบ ยกเลิกความสามารถของ ' + nmOf(f.c));
@@ -4301,9 +4312,12 @@ function kdPaid(r, i, pc, summoned) {
 // เชาว์ปัญญาลิง: เปิดช่อง React เมื่อฝ่ายตรงข้ามใช้ความสามารถของ Avatar
 function kdUseGate(r, i, f, m) {
   const g = r.g, o = opp(r, i);
-  if (g.used[o].React || (g.noReact && g.noReact.who === o) || !r.p[o].hand.some(h => h.id === 'KD03-017')) return false;
-  g.q.push(() => { const ff = find(r, f.c.u); if (!ff || ff.z !== 'av') return; if (ff.c.nf === g.n) return log(r, '❌ ความสามารถของ ' + nmOf(ff.c) + ' ถูกยกเลิก'); act(r, i, { ...m, rg17: 1 }); });
-  open(r, { who: o, k: 'ev', ev: { k: 'use', id: f.c.id, u: f.c.u, i } });
+  const monkey = !(g.used[o].React || (g.noReact && g.noReact.who === o)) && r.p[o].hand.some(h => h.id === 'KD03-017');
+  const rich = r.p[o].hand.length >= 2 && r.p[o].hand.some(x => kdRich(r, o, x));   // คนรวย: ขึ้นในหน้าต่างเคาน์เตอร์รวมด้วย
+  if (!monkey && !rich) return false;
+  const pend = { who: o, k: 'ev', ev: { k: 'use', id: f.c.id, u: f.c.u, i } };
+  g.q.push(() => { const ff = find(r, f.c.u); if (!ff || (ff.z !== 'av' && ff.z !== 'co')) return; if (pend.ev.cancelled) { ff.c.us = g.n; ff.c.ou = g.n; return log(r, '❌ ความสามารถของ ' + nmOf(ff.c) + ' ถูกยกเลิก (คนรวย)'); } if (ff.c.nf === g.n) return log(r, '❌ ความสามารถของ ' + nmOf(ff.c) + ' ถูกยกเลิก'); act(r, i, { ...m, rg17: 1 }); });
+  open(r, pend);
   return true;
 }
 // มีมมิจัง No.1: End Phase กลับเข้า Deck, จั่ว 1, อัญเชิญ "บีมมิ" จากเนรเทศ
@@ -4389,7 +4403,7 @@ const isRobot = x => ['หุ่นยนต์', 'เครื่องจั�
 const isWeapon = c => !c.tk && B[c.id].t === 'Magic' && B[c.id].st === 'Modification' && B[c.id].n.startsWith('อาวุธหุ่นนักรบผู้กล้า');
 const isModC = c => !c.tk && B[c.id].t === 'Magic' && B[c.id].st === 'Modification';
 const dedupName = L => { const seen = new Set(); return L.filter(c => { const n = B[c.id].n; if (seen.has(n)) return false; seen.add(n); return true; }); };
-const kdRich = (r, w, x) => (x.id === 'BT02-006' || ((x.id === 'KD04-009' || x.id === 'KD04-010') && !r.g.used[w].React && !(r.g.noReact && r.g.noReact.who === w))) && x.rc !== r.g.n && !noFx(r, x);
+const kdRich = (r, w, x) => (x.id === 'BT02-006' || ((x.id === 'KD04-009' || x.id === 'CC02-022' || x.id === 'KD04-010') && !r.g.used[w].React && !(r.g.noReact && r.g.noReact.who === w))) && x.rc !== r.g.n && !noFx(r, x);
 const kdHellAb = (r, i, c) => (r.g.turn === i && (r.g.phase === 'main' || (r.g.phase === 'end' && ABIL[c.id] && ABIL[c.id].end)) && !r.g.ask && !r.g.pend && ABIL[c.id] && ABIL[c.id].cond(r, i, c)) ? 1 : 0;
 function kdMigScout(r, i, seen) {
   const p = r.p[i];
