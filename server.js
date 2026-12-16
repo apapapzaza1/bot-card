@@ -344,7 +344,7 @@ function scanArt() {
   for (const dir of [IMG, __dirname]) {
     let fl = []; try { fl = fs.readdirSync(dir); } catch (e) { continue; }
     for (const f of fl) {
-      const m = ART_RE.exec(f); if (!m || BOX_RE.test(f)) continue;   // รูปกล่อง (BT01.webp ฯลฯ) ไม่นับเป็นรูปการ์ด
+      const m = ART_RE.exec(f); if (!m || BOX_RE.test(f) || /^sym_/i.test(f)) continue;   // รูปกล่อง (BT01.webp ฯลฯ) ไม่นับเป็นรูปการ์ด
       const nm = f.replace(/\.(webp|png)$/i, ''), have = ART_FILES[nm];
       if (have && /\.webp$/i.test(have)) continue;   // มีทั้ง webp และ png → ใช้ webp
       ART_FILES[nm] = f;
@@ -398,6 +398,8 @@ const cdnH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 const cdnBase = n => CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ใส่ลิงก์ Cloudflare Pages ใน Environment (เช่น https://bot-cards.pages.dev) ถ้าเว้นว่าง = ส่งรูปจากเซิร์ฟเวอร์นี้เหมือนเดิม
 console.log('CDN_URL:', CDN_LIST.length ? CDN_LIST.join(' , ') : '(ไม่ได้ตั้ง — ส่งรูปจากเซิร์ฟเวอร์เอง)', '| ART_VER:', ART_VER);
 const BG_CDN = String(process.env.BG_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของวิดีโอพื้นหลัง (ไฟล์ใน bg_cdn.zip) เว้นว่าง = ส่งจากเซิร์ฟเวอร์นี้
+const SYM_CDN = String(process.env.SYM_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของไอคอน symbol (sym_*.png) แยกชุดต่างหาก เว้นว่าง = ใช้ชุด CDN_URL เดิม
+console.log('SYM_CDN:', SYM_CDN || '(ไม่ได้ตั้ง — ไอคอน symbol ใช้ชุด CDN_URL)');
 console.log('BG_CDN:', BG_CDN || '(ไม่ได้ตั้ง — ส่งวิดีโอพื้นหลังจากเซิร์ฟเวอร์เอง)');
 const HTML_CACHE = {};   // index.html ที่แทนค่า __CDN__ / __ARTV__ แล้ว (เก็บตามเวลาแก้ไฟล์)   // เปลี่ยนทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ต/deploy → ไคลเอนต์ต่อท้าย ?v= กันเบราว์เซอร์ค้างรูปการ์ดเก่า
 const BOXSRC = {};   // ดีบัก: รูปกล่องแต่ละไฟล์มาจาก zip ไหน ขนาดเท่าไหร่
@@ -448,7 +450,7 @@ const srv = http.createServer((q, r) => {
   if (!fs.existsSync(path.join(dir, f)) && fs.existsSync(path.join(IMG, f))) dir = IMG;
   if (!MT[path.extname(f)] || f === 'package.json' || !fs.existsSync(path.join(dir, f))) { f = 'index.html'; dir = __dirname; }
   if (f === 'index.html' && dir === __dirname) {   // แทนที่ __CDN__ (ที่อยู่รูป) และ __ARTV__ (เลขเวอร์ชันรูป) ก่อนส่งให้เบราว์เซอร์
-    try { const fp = path.join(dir, f), mt = fs.statSync(fp).mtimeMs; if (!HTML_CACHE.h || HTML_CACHE.mt !== mt) { HTML_CACHE.mt = mt; HTML_CACHE.h = fs.readFileSync(fp, 'utf8').replace(/__CDNL__/g, JSON.stringify(CDN_LIST)).replace(/__CDN__\/([A-Za-z0-9_.\-]+\.(?:webp|png))/g, (m, n) => cdnBase(n) + '/' + n).replace(/__ARTV__/g, ART_VER).replace(/__BGCDN__/g, () => BG_CDN.replace(/['\\<>]/g, '')); }
+    try { const fp = path.join(dir, f), mt = fs.statSync(fp).mtimeMs; if (!HTML_CACHE.h || HTML_CACHE.mt !== mt) { HTML_CACHE.mt = mt; HTML_CACHE.h = fs.readFileSync(fp, 'utf8').replace(/__CDNL__/g, JSON.stringify(CDN_LIST)).replace(/__CDN__\/([A-Za-z0-9_.\-]+\.(?:webp|png))/g, (m, n) => cdnBase(n) + '/' + n).replace(/__ARTV__/g, ART_VER).replace(/__BGCDN__/g, () => BG_CDN.replace(/['\\<>]/g, '')).replace(/__SYMCDN__/g, () => SYM_CDN.replace(/['\\<>]/g, '')); }
       r.writeHead(200, { 'Content-Type': MT['.html'], 'Cache-Control': 'no-cache' }); return r.end(HTML_CACHE.h); } catch (e) { }
   }
   if (path.extname(f) === '.mp4') {   // วิดีโอพื้นหลัง: รองรับ Range (Safari / iPhone ไม่เล่นถ้าไม่มี)
