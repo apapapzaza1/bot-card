@@ -559,13 +559,12 @@ if (!ST.KT04) ST.KT04 = { name: 'สงครามจอกศักดิ์�
 // ===== การ์ดในกล่องสตาร์ทเตอร์ที่สุ่มระดับ (เหมือน UR) — ระดับตั้งต้นของใบนั้น 86.5% / SEC 12% / PR 1.2% / CBR 0.3% (ระดับที่การ์ดใบนั้นไม่มีรูปจะข้าม) =====
 const ST_ROLL = {};   // { รหัสกล่อง: [รหัสการ์ด] } — หาเองจาก cards.json: การ์ดของกล่อง SD/KD/KT (รหัสขึ้นต้นบอกกล่อง) ที่มีรูป SEC แต่ระดับตั้งต้นไม่ใช่ UR (ใบ UR สุ่มอยู่แล้วตามระบบเดิม)
 CARDS.forEach(c => { const k = String(c.id).split('-')[0], v = c.v || []; if (/^(SD|KD|KT)\d\d$/.test(k) && v.some(x => x === 'SEC' || x === 'SCR') && v[0] !== 'UR') (ST_ROLL[k] = ST_ROLL[k] || []).push(c.id); });
-const stRoll = id => (ST_ROLL[String(id).split('-')[0]] || []).includes(id);
 Object.entries(ST_ROLL).forEach(([k, ids]) => { const x = ST[k]; if (!x) return; ids.forEach(id => { if (!B[id] || [...x.main, ...x.life].some(a => a[0] === id)) return; x.main.push([id, 4, (B[id].v || ['C'])[0]]); console.log('[ST] ' + k + ' เพิ่ม ' + id + ' x4 (ยังไม่อยู่ในกล่อง)'); }); });   // ใบที่มีอยู่ในกล่องแล้วไม่แตะต้อง
-Object.keys(ST).filter(k => /^(SD|KD|KT)\d\d$/.test(k)).forEach(k => { const have = new Set([...ST[k].main, ...ST[k].life].map(a => a[0])), miss = CARDS.filter(c => c.id.startsWith(k + '-') && c.t !== 'Token' && !have.has(c.id)).map(c => c.id); if (miss.length) console.log('[ST] ' + k + ' การ์ดรหัสนี้ยังไม่อยู่ในกล่อง (ไม่ได้เพิ่ม): ' + miss.join(' ')); });   // รายงานอย่างเดียว
-const rollTier = (id, base) => { const LG = { UBR: 'CBR', SCR: 'SEC' }, W = { SEC: 12, PR: 1.2, CBR: 0.3 }, have = new Set(((B[id] && B[id].v) || []).map(x => LG[x] || x)); have.add(base);
-  const tiers = [base, 'SEC', 'PR', 'CBR'].filter((x, k, a) => a.indexOf(x) === k && have.has(x)), w = x => x === base ? 86.5 : W[x], tot = tiers.reduce((s, x) => s + w(x), 0); let q = Math.random() * tot; for (const x of tiers) if ((q -= w(x)) < 0) return x; return base; };
+// ระดับตั้งต้น = base · ระดับที่สูงกว่าและมีรูปจริง = อาร์ตที่มีสิทธิ์ออก (น้ำหนักเดียวกันกับ artTiers ใน index.html)
+const rollTier = (id, base) => { const W = { R: 12, SR: 12, UR: 12, SEC: 12, PR: 1.2, CBR: 0.3, USEC: 0.1 }, have = (B[id] && B[id].v) || [], tiers = [base, ...ART_R.slice(ART_R.indexOf(base) + 1).filter(t => have.includes(t))], w = t => t === base ? 86.5 : W[t]; let q = Math.random() * tiers.reduce((s, t) => s + w(t), 0); for (const t of tiers) if ((q -= w(t)) < 0) return t; return base; };
 const stR = (id, r) => { const v = (B[id] && B[id].v) || ['C']; return r && v.includes(r) ? r : v[0]; };   // ระดับในกล่องที่การ์ดใบนั้นไม่มีจริง (เช่น SD08-018 ใน starters.json = SR แต่ cards.json มีแค่ C) → ใช้ระดับแรกที่มี
-const giveSt = (d, k) => { const out = []; ST[k].main.concat(ST[k].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const base = stR(id, r), rr = stRoll(id) ? rollTier(id, base) : base; out.push({ id, r: rr }); add(d, { id, r: rr }); } }); return out; };
+const stBase = (id, r) => r === 'UR' ? 'UR' : stR(id, r);   // ใบ UR ในสูตรเด็คนับเป็น UR เสมอ
+const giveSt = (d, k) => { const out = []; ST[k].main.concat(ST[k].life, ST[k].extra || []).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const rr = rollTier(id, stBase(id, r)); out.push({ id, r: rr }); add(d, { id, r: rr }); } }); return out; };
 const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
 // BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 15 ซอง)
 const isCC = set => /^CC/.test(set), CC_PITY = 15;
@@ -3533,14 +3532,12 @@ wss.on('connection', ws => {
           const frows = []; for (let k = 0; k < first.length; k += 5) frows.push(first.slice(k, k + 5));
           if (!frows.length) { me_(d); return; }
           ws.send(JSON.stringify({ t: 'packs', ps: frows, me: prof(ws.user, d), note: 'สตาร์ทเตอร์ ' + m.set + ' · ได้การ์ดครบกล่อง ' + first.length + ' ใบ' })); return; }
-        // ซื้อซ้ำ: ได้การ์ดครบกล่องอีกชุด · การ์ดระดับ UR ในกล่องสุ่มเป็น UR ขึ้นไป เรท 86.5 / 12 / 1.2 / 0.3 ตามความยาก (เรียงตามระดับที่การ์ดใบนั้นมีจริง)
-        const LEGR = { UBR: 'CBR', SCR: 'SEC' }, WUR = { UR: 86.5, SEC: 12, PR: 1.2, CBR: 0.3 }, got = [];   // เรทคงที่ตามระดับ UR 86.5 / SEC 12 / PR 1.2 / CBR 0.3 (ระดับที่การ์ดใบนั้นไม่มีรูป → ข้าม แล้วปรับเรทรวมใหม่)
-        const rollUR = id => { const cd = CARDS.find(x => x.id === id), have = new Set(((cd && cd.v) || ['UR']).map(t => LEGR[t] || t)); have.add('UR'); const tiers = ['UR', 'SEC', 'PR', 'CBR'].filter(t => have.has(t));
-          const tot = tiers.reduce((p, t) => p + WUR[t], 0); let x = Math.random() * tot; for (const t of tiers) if ((x -= WUR[t]) < 0) return t; return 'UR'; };
-        const all = [];   // การ์ดทุกใบในกล่อง (แสดงครบทุกใบ ไม่ใช่แค่ UR+)
-        ST[m.set].main.concat(ST[m.set].life).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const roll = r === 'UR' && !/^KT/.test(id), base = stR(id, r), rr = roll ? rollUR(id) : stRoll(id) ? rollTier(id, base) : base; if (roll || (stRoll(id) && rr !== base)) got.push({ id, r: rr }); all.push({ id, r: rr }); add(d, { id, r: rr }); } });
+        // ซื้อซ้ำ: ได้การ์ดครบกล่องอีกชุด · ทุกใบมีสิทธิ์ออกเป็นอาร์ตระดับสูงกว่า (ดู rollTier)
+        const got = [];
+        const all = [];   // การ์ดทุกใบในกล่อง (แสดงครบทุกใบ)
+        ST[m.set].main.concat(ST[m.set].life, ST[m.set].extra || []).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const base = stBase(id, r), rr = rollTier(id, base); if (rr !== base) got.push({ id, r: rr }); all.push({ id, r: rr }); add(d, { id, r: rr }); } });
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
-        await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · UR+ ที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
+        await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · อาร์ตที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
         const SK = { board: { classic: 0, slate: 3000, wood: 3000, neon: 4000, bot1: 25000, dark: 37500, chalk: 37500, adv: 37500, constr: 50000, shrinesky: 50000, ratinv: 50000, hellneon: 62500, space: 62500, warb: 62500, hellgate: 75000, montb: 75000, bankb: 75000, idolb: 75000, oceanb: 75000, zonemat: 37500, catsb: 50000, psyb: 62500, devilb: 75000, narayanab: 75000, apeb: 75000, roundtable: 75000 }, card: { black: 0, crimson: 3000, gold: 4000, ocean: 3000, blue: 25000, purple: 25000, green: 25000, red: 25000, sun: 25000, violet: 37500, line: 37500, shrine: 37500, soi: 37500, ghost: 50000, galaxy: 50000, holo: 50000, rat: 50000, flame: 62500, dino: 62500, war: 62500, montho: 75000, sweeney: 75000, idol: 75000, bank: 75000, ape: 75000 } };
         const pr = SK[m.k] && SK[m.k][m.id]; if (pr == null) E('ไม่มีสินค้า');
@@ -11744,6 +11741,8 @@ B['KT05-T07'] = { id: 'KT05-T07', n: 'ร่างคำสาป', t: 'Token', 
 if (!ST.KT05) ST.KT05 = { name: 'นักคุณไสย เยือน ตลิ่งชัน', main: [['KT05-001', 8, 'C'], ['KT05-002', 4, 'C'], ['KT05-003', 1, 'UR'], ['KT05-004', 1, 'UR'], ['KT05-005', 4, 'C'], ['KT05-006', 4, 'C'], ['KT05-007', 1, 'UR'], ['KT05-008', 4, 'C'], ['KT05-009', 4, 'C'], ['KT05-010', 8, 'C'], ['KT05-011', 2, 'C'], ['KT05-016', 2, 'C'], ['KT05-012', 2, 'C'], ['KT05-013', 2, 'C'], ['KT05-015', 2, 'C']], life: [['KT05-014', 1, 'C']] };
 // KT06 ตามล่าหา Grand Blue: เด็คสำเร็จรูป 50 ใบ + LIFE 1 (สีฟ้า)
 if (!ST.KT06) ST.KT06 = { name: 'ตามล่าหา Grand Blue', main: [['KT06-001', 4, 'C'], ['KT06-002', 4, 'C'], ['KT06-003', 1, 'UR'], ['KT06-004', 3, 'C'], ['KT06-005', 4, 'C'], ['KT06-006', 2, 'C'], ['KT06-007', 3, 'C'], ['KT06-008', 2, 'C'], ['KT06-009', 2, 'C'], ['KT06-010', 4, 'C'], ['KT06-011', 4, 'C'], ['KT06-012', 3, 'C'], ['KT06-013', 3, 'C'], ['KT06-014', 2, 'C'], ['KT06-015', 2, 'C'], ['KT06-016', 3, 'C'], ['KT06-017', 2, 'C'], ['KT06-018', 2, 'C']], life: [['KT06-019', 1, 'C']] };
+// การ์ดที่รหัสขึ้นต้นตรงกับกล่อง แต่ไม่อยู่ในสูตรเด็ค → แจกพร้อมกล่องด้วย ใบละ 4 (แยกใน extra ไม่ทำให้เด็คสำเร็จรูปเปลี่ยน)
+Object.keys(ST).filter(k => /^(SD|KD|KT)\d\d$/.test(k)).forEach(k => { const have = new Set([...ST[k].main, ...ST[k].life].map(a => a[0])); ST[k].extra = CARDS.filter(c => c.id.startsWith(k + '-') && c.t !== 'Token' && !have.has(c.id)).map(c => [c.id, 4, (c.v || ['C'])[0]]); if (ST[k].extra.length) console.log('[ST] ' + k + ' การ์ดเพิ่มในกล่อง: ' + ST[k].extra.map(a => a[0]).join(' ')); });
 
 // ---------- ตัวช่วยพื้นฐาน ----------
 const K5SORC = new Set(['KT05-001', 'KT05-002', 'KT05-004', 'KT05-005', 'KT05-007', 'KT05-008', 'KT05-009', 'KT05-011', 'KT05-016']);   // [ผู้ใช้คุณไสย]
