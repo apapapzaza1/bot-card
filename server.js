@@ -383,6 +383,7 @@ const COLORLESS_GEM = [
   'BT01-015', 'BT01-016', 'BT01-017', 'BT01-018', 'BT01-019', 'BT01-020', 'BT01-021', 'BT01-030', 'BT01-031', 'BT01-032', 'BT01-033', 'BT01-034', 'BT02-017', 'BT02-019', 'BT02-020', 'BT02-021', 'BT02-022', 'BT02-023', 'BT02-024', 'BT02-025', 'BT02-026', 'BT02-027', 'BT02-028', 'BT02-034', 'BT02-035', 'BT02-036', 'BT02-037', 'BT02-038', 'BT02-039', 'BT03-019', 'BT03-020', 'BT03-026', 'BT03-027', 'BT03-029', 'BT03-030', 'BT03-031', 'BT03-032', 'BT03-033', 'BT03-034', 'BT03-040', 'BT04-019', 'BT04-024', 'BT04-025', 'BT04-026', 'BT04-027', 'BT04-029', 'BT04-030', 'BT04-033', 'BT04-034', 'BT04-035', 'BT04-039', 'BT05-028', 'BT05-030', 'BT05-032', 'BT05-033', 'BT05-040', 'BT05-041', 'BT05-043', 'BT06-022', 'BT06-025', 'BT06-026', 'BT06-034', 'BT06-035', 'BT06-040', 'BT06-070', 'BT07-027', 'BT07-028', 'BT07-035', 'BT07-040', 'BT07-041', 'BT07-042', 'BT08-023', 'BT08-029', 'BT08-039', 'BT08-047', 'BT08-069', 'BT09-026', 'BT09-034', 'BT10-030', 'BT10-036', 'BT10-043', 'BT10-045', 'BT10-047', 'BT10-048', 'BT10-050', 'CC01-012', 'CC01-016', 'CC01-020', 'CC01-028', 'CC01-029', 'CC01-030', 'CC01-031', 'CC01-032', 'CC01-033', 'CC01-034', 'CC01-039', 'CC01-041', 'CC02-012', 'CC02-014', 'CC02-016', 'CC02-018', 'CC02-032', 'CC02-033', 'CC02-034', 'CC02-035', 'CC02-038', 'KD02-001', 'KD02-002', 'KD02-003', 'KD02-004', 'KD02-005', 'KD02-006', 'KD02-007', 'KD02-008', 'KD02-009', 'KD02-010', 'KD02-011', 'KD02-012', 'KD02-013', 'KD03-002', 'KD03-004', 'KD03-006', 'ODY1-026', 'ODY1-027', 'ODY1-029', 'ODY1-030', 'ODY1-031', 'ODY1-032', 'ODY1-033', 'ODY1-034', 'ODY1-035', 'ODY1-036', 'ODY1-052', 'ODY1-053', 'ODY1-054', 'ODY1-055', 'ODY1-056', 'ODY1-057', 'ODY1-058', 'ODY1-059', 'ODY1-061', 'PRMO-002', 'PRMO-012', 'PRMO-013', 'PRMO-017', 'PRMO-020', 'PRMO-024', 'PRMO-026', 'PRMO-038', 'PRMO-046', 'PRMO-052', 'PRMO-057', 'PRMO-077', 'PRMO-079', 'PRMO-083', 'PRMO-084', 'PRMO-091', 'PRMO-106', 'SD02-004', 'SD02-014', 'SD03-001', 'SD03-002', 'SD03-003', 'SD03-004', 'SD03-005', 'SD03-006', 'SD03-007', 'SD03-008', 'SD03-009', 'SD03-010', 'SD03-011', 'SD03-013', 'SD03-014', 'SD03-015', 'SD04-001', 'SD04-002', 'SD04-003', 'SD04-004', 'SD04-005', 'SD04-007', 'SD04-009', 'SD04-010', 'SD04-011', 'SD04-013', 'SD07-001', 'SD07-002', 'SD07-009', 'SD07-020', 'SL01-002',
   'BT10-008',
   'BT09-008', 'BT09-009', 'RM01-002', 'RM01-006', 'RM01-013', 'RM01-014',
+  'PRMO-092', 'PRMO-112', 'PRMO-118', 'PRMO-120', 'PRMO-121', 'PRMO-125', 'PRMO-128', 'PRMO-132', 'PRMO-135', 'PRMO-136', 'PRMO-138', 'PRMO-139', 'PRMO-148',
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
 const CARD_FIX = { 'CC03-025': { col: 'แดง' }, 'BT09-071': { gc: 'เขียว' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
 function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
@@ -3798,7 +3799,7 @@ function rickyFx(r, f) {   // BT01-042 ริกกี้ นักปลอม�
   if (c.tk || !r.g.inB || !B[c.id] || B[c.id].t !== 'Avatar') return;
   const h = p.hand.find(x => !x.tk && B[x.id].n.trim() === 'ริกกี้ นักปลอมแปลง');
   if (!h || (r.g.used[i] && r.g.used[i].React) || (r.g.noReact && r.g.noReact.who === i)) return;
-  const T = () => r.p[opp(r, i)].av.filter(a => a.tired && (!protectedFrom(r, i, a, 1) || (kx10Has(r, a) && !protectedFrom0(r, i, a) && !bt8Prot(r, i, a, 1) && !bt9Prot(r, i, a, 1) && !bt10Prot(r, i, a, 1) && !bt11Prot(r, i, a, 1))) && canPlaceAv(r, i, a)).map(a => a.u);   // เกราะกันดราม่า: เลือกได้ แต่ผลถูกยกเลิกตอนยึด (ใช้การ์ดไปแล้ว)
+  const T = () => r.p[opp(r, i)].av.filter(a => a.tired && (!pfC(r, i, a, 1) || (kx10Has(r, a) && !protectedFrom0(r, i, a) && !bt8Prot(r, i, a, 1) && !bt9Prot(r, i, a, 1) && !pf10C(r, i, a, 1) && !bt11Prot(r, i, a, 1))) && canPlaceAv(r, i, a)).map(a => a.u);   // เกราะกันดราม่า: เลือกได้ แต่ผลถูกยกเลิกตอนยึด (ใช้การ์ดไปแล้ว)
   r.g.q.unshift(() => { if (!p.hand.includes(h) || r.g.used[i].React || !T().length) return;
     ask(r, i, { yn: true, text: 'ริกกี้ นักปลอมแปลง: ' + nmOf(c) + ' ถูกทำลายจากการต่อสู้ — ใช้ React ยึด Avatar สภาพนอนของฝ่ายตรงข้ามมาถาวรไหม?', cb: y => { if (!y) return;
       ask(r, i, { text: 'เลือก Avatar สภาพนอนของฝ่ายตรงข้ามที่จะยึดมา', opts: T(), cancel: true, cb: us => { const t = find(r, us[0]); if (!t || !p.hand.includes(h)) return;
@@ -4751,7 +4752,7 @@ Object.assign(SUM, {
     go();
   },
   'ODY1-028': (r, i, x) => {   // ยึด Avatar ศัตรู 1 ใบ มาในสภาพนอน
-    const T = r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a)).map(a => a.u); if (!T.length) return log(r, 'จุติ ทศกัณฑ์: ไม่มี Avatar ให้ยึด');
+    const T = r.p[opp(r, i)].av.filter(a => !pfC(r, i, a)).map(a => a.u); if (!T.length) return log(r, 'จุติ ทศกัณฑ์: ไม่มี Avatar ให้ยึด');
     ask(r, i, { text: 'จุติ: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ เปลี่ยนการควบคุมมาฝั่งเรา (สภาพนอน) — ยกเลิก = ไม่ใช้', opts: T, cancel: true, cb: us => { if (!stealCard(r, i, us[0])) return; const f = find(r, us[0]); if (f) f.c.tired = true; fx({ k: 'say', id: x.id, t: 'ยึดการควบคุม!' }); vfx(us[0], 'burst', 'เปลี่ยนการควบคุม', '#f43f5e'); } });
   },
   'PRE0-001': (r, i, x) => {   // เมื่ออัญเชิญแบบจ่าย Cost: ดู 3 ใบล่างสุดของ Deck ศัตรู เลือก 1 ใบวางบนสุด
@@ -5361,11 +5362,11 @@ Object.assign(AB, {
     run: (r, i, cx) => { const x = cx.card, p = r.p[i]; sac(r, x.u); mill(r, i, 3, x);
       r.g.q.unshift(() => { const O = bt6Names(r, i, c => banks(c) && bt6NotOnly(c) && canPlaceAv(r, i, c)); if (!O.length) return shuf(p.deck);
         ask(r, i, { text: 'อู๊ด คุณแม่: เลือก Avatar "แบงค์" (ไม่ใช่ Only) จาก Deck อัญเชิญลง Avatar Zone', opts: O, cb: us => { const c = p.deck.find(k => k.u === us[0]); if (c && summonAny(r, i, c.u, 'deck')) { vfx(c.u, 'burst', 'อัญเชิญ', '#f59e0b'); r.g.q.unshift(() => fxSummon(r, i, c)); } shuf(p.deck); }, none: () => shuf(p.deck) }); }); } },
-  'BT06-024': { z: 'av', can: (r, i) => r.p[i].hand.length >= 2 && r.p[opp(r, i)].av.length > 0, steps: [{ key: 'd', pay: 1, n: 2, text: 'พี่หน่วง: ทิ้งการ์ดบนมือ 2 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }, { key: 't', text: 'พี่หน่วง: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ', opts: (r, i) => foeAvT(r, i) }],
+  'BT06-024': { z: 'av', can: (r, i) => r.p[i].hand.length >= 2 && r.p[opp(r, i)].av.length > 0, steps: [{ key: 'd', pay: 1, n: 2, text: 'พี่หน่วง: ทิ้งการ์ดบนมือ 2 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }, { key: 't', text: 'พี่หน่วง: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ (ถือเป็นการเปลี่ยนการควบคุมมาฝั่งเรา — Avatar ที่ไม่ถูกเปลี่ยนการควบคุมเลือกไม่ได้)', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !pfC(r, i, a) && !ctlImmune(r, a)).map(a => a.u) }],
     run: (r, i, cx) => { const x = cx.card, t = find(r, cx.pick.t[0]); if (!t || t.z !== 'av' || !find(r, x.u)) return; const xf = take(r, x.u); xf.c.s24 = r.g.n; xf.c.pw = 0; xf.c.tp = 0; xf.c.bp = 0; r.p[i].mg.push(xf.c);
       const mv = () => { const tf = take(r, t.c.u); if (!tf) return;
       tf.c.ow = opp(r, i); tf.c.pw = 0; tf.c.tp = 0; tf.c.bp = 0; tf.c.tired = false; r.p[i].mg.push(tf.c);
-      vfx(tf.c.u, 'burst', '🌀 ถูกเก็บเข้า Magic Zone', '#a855f7'); log(r, '🌀 พี่หน่วง: นำ ' + nmOf(tf.c) + ' และตัวเองเข้า Magic Zone — เริ่ม Main Phase ถัดไปจะกลับลงสนาม'); };
+      vfx(tf.c.u, 'burst', '🌀 ถูกเก็บเข้า Magic Zone', '#a855f7'); log(r, '🌀 พี่หน่วง: นำ ' + nmOf(tf.c) + ' และตัวเองเข้า Magic Zone (ถือว่าเปลี่ยนการควบคุมมาฝั่งเรา) — เริ่ม Main Phase ถัดไปจะกลับลงสนาม'); };
       if (!docSave(r, t.c.u, mv, 0, 1)) mv(); } },
   'BT06-029': { z: 'av', can: (r, i) => r.p[i].deck.length >= 3, steps: [], run: (r, i, cx) => { mill(r, i, 3, cx.card); const f = find(r, cx.card.u); if (f && f.z === 'av') { addPw(cx.card, 1); vfx(cx.card.u, 'aura', 'POWER +1', '#a855f7'); log(r, '⚡ ซีกรุน: POWER +1'); } } },
   'BT06-031': { z: 'av', steps: [], run: (r, i, cx) => { const x = cx.card;
@@ -5576,8 +5577,8 @@ Object.assign(AB, {
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (!t) return; const ot = (t.c.wr || []).filter(isOtaC);
       const go = o => { t.c.wr.splice(t.c.wr.indexOf(o), 1); r.p[i].hell.push(o); cx.card.ao7 = r.g.n; vfx(cx.card.u, 'aura', '⚔ โจมตีได้', '#38bdf8'); log(r, '💥 ชาช่าจัง: ทำลาย ' + B[o.id].n + ' — เทิร์นนี้โจมตีได้'); };
       if (ot.length === 1) return go(ot[0]); ask(r, i, { text: 'เลือก โอตะ ที่จะทำลาย', opts: ot.map(o => o.u), cb: us => { const o = ot.find(k => k.u === us[0]); o && go(o); } }); } },
-  'BT07-023': { z: 'av', can: (r, i) => r.p[i].co.some(k => k.id === 'BT07-072') && r.p[i].hand.length > 0, steps: [{ key: 'd', pay: 1, text: 'พี่หน่วง: ทิ้งการ์ดจากมือ 1 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }, { key: 't', text: 'เลือก Avatar ฝ่ายตรงข้ามที่มี สามัคคี / เตะไข่ / โล่มนุษย์ / คำสั่งเสีย 1 ใบ ไปไว้ Magic Zone เรา', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a) && ['สามัคคี', 'เตะไข่', 'โล่มนุษย์', 'คำสั่งเสีย'].some(k => hasKw(r, a, k))).map(a => a.u) }],
-    run: (r, i, cx) => { const c = toMg(r, i, cx.pick.t[0]); if (c) log(r, '🌀 พี่หน่วง: นำ ' + B[c.id].n + ' ไปไว้ Magic Zone ของเรา'); } },
+  'BT07-023': { z: 'av', can: (r, i) => r.p[i].co.some(k => k.id === 'BT07-072') && r.p[i].hand.length > 0, steps: [{ key: 'd', pay: 1, text: 'พี่หน่วง: ทิ้งการ์ดจากมือ 1 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }, { key: 't', text: 'เลือก Avatar ฝ่ายตรงข้ามที่มี สามัคคี / เตะไข่ / โล่มนุษย์ / คำสั่งเสีย 1 ใบ ไปไว้ Magic Zone เรา', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !pfC(r, i, a) && !ctlImmune(r, a) && ['สามัคคี', 'เตะไข่', 'โล่มนุษย์', 'คำสั่งเสีย'].some(k => hasKw(r, a, k))).map(a => a.u) }],
+    run: (r, i, cx) => { const c = toMg(r, i, cx.pick.t[0]); if (c) log(r, '🌀 พี่หน่วง: นำ ' + B[c.id].n + ' ไปไว้ Magic Zone ของเรา (ถือว่าเปลี่ยนการควบคุมมาฝั่งเรา)'); } },
   'BT07-030': { z: 'av', can: (r, i) => !b7Used(r, i, 'อะปัด:ab'), steps: [], run: (r, i, cx) => { b7Mark(r, i, 'อะปัด:ab'); r.g.x30 = { n: r.g.n, who: i, done: 0 }; vfx(cx.card.u, 'aura', '🪄 ใช้ คาถา เพิ่ม 1 ใบ', '#a855f7'); log(r, '🪄 จอมเวทย์ อะปัด: เทิร์นนี้ใช้ Normal Magic "คาถา" เพิ่มได้ 1 ใบ'); } },
   'BT07-032': { z: 'av', end: 1, steps: [{ key: 't', text: 'เอ็มตัวเต็ง: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ทำลาย แล้วทำความเสียหายใส่ LIFE ใบบนสุด 1 ครั้ง', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !protectedFrom(r, i, a)).map(a => a.u) }],
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (t && t.z === 'av') { vfx(t.c.u, 'burst', '💥 ทำลาย', '#ef4444'); destroyAv(r, t.c.u); } r.g.q.push(() => { const d = r.p[opp(r, i)]; const res = hit(r, d, r.p[i]); vfx(d.life[0] && d.life[0].u, 'burst', '💔 LIFE', '#ef4444'); log(r, '💔 เอ็มตัวเต็ง: ทำความเสียหายใส่ LIFE ' + d.name + (res === 'KO' ? ' — KO!' : '')); }); } },
@@ -5635,7 +5636,7 @@ Object.assign(SUM, {
       ask(r, w, { text: 'พี่วัฒน์ BGN: คุณมี GEM น้อยกว่า — เลือกปฏิบัติ 1 อย่าง', choices: ['1) นำการ์ด 2 ใบ จากใต้ Deck ขึ้นมือ', '2) Avatar ทุกใบของเรา POWER +2', '3) ควบคุม Avatar ฝ่ายตรงข้าม 1 ใบ จนจบ Draw Phase ถัดไปของเจ้าของ'], cb: k => {
         if (k === 0) { const g = q.deck.splice(0, 2); g.forEach(c => q.hand.push(c)); log(r, '✨ ' + q.name + ' นำการ์ด ' + g.length + ' ใบ จากใต้ Deck ขึ้นมือ'); }
         else if (k === 1) { q.av.forEach(a => { a.pw = (a.pw || 0) + 2; fx({ k: 'buff', u: a.u, v: 2 }); }); log(r, '✨ ' + q.name + ': Avatar ทุกใบ POWER +2'); }
-        else { const L = r.p[opp(r, w)].av.filter(a => !protectedFrom(r, w, a)).map(a => a.u); if (!L.length) return log(r, 'ไม่มี Avatar ให้ควบคุม'); ask(r, w, { text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ควบคุมจนจบ Draw Phase ถัดไปของเจ้าของ', opts: L, cb: us => { const t = find(r, us[0]); if (t && stealCard(r, w, t.c.u)) { t.c.c7 = 1; t.c.tired = false; vfx(t.c.u, 'aura', '🕹 ควบคุม', '#a855f7'); log(r, '🕹 พี่วัฒน์ BGN: ควบคุม ' + nmOf(t.c) + ' จนจบ Draw Phase ถัดไปของเจ้าของ'); } } }); } } }); })); },
+        else { const L = r.p[opp(r, w)].av.filter(a => !pfC(r, w, a)).map(a => a.u); if (!L.length) return log(r, 'ไม่มี Avatar ให้ควบคุม'); ask(r, w, { text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ควบคุมจนจบ Draw Phase ถัดไปของเจ้าของ', opts: L, cb: us => { const t = find(r, us[0]); if (t && stealCard(r, w, t.c.u)) { t.c.c7 = 1; t.c.tired = false; vfx(t.c.u, 'aura', '🕹 ควบคุม', '#a855f7'); log(r, '🕹 พี่วัฒน์ BGN: ควบคุม ' + nmOf(t.c) + ' จนจบ Draw Phase ถัดไปของเจ้าของ'); } } }); } } }); })); },
 });
 Object.assign(AB, {
   'BT07-012': { z: 'av', can: (r, i) => r.p[i].hell.some(isGar), steps: [{ key: 'g', n: 3, min: 1, text: 'ครุฑสุบรรณ: เลือก "ครุฑ"/ขนมณี แฟลร์ จากนรก สูงสุด 3 ใบ กลับเข้า Deck', opts: (r, i) => r.p[i].hell.filter(isGar).map(c => c.u) }],
@@ -7082,10 +7083,15 @@ function bt10AtkBlock(r, atk, tgt) {
   return false;
 }
 // เป็นเป้าความสามารถ/Magic ไม่ได้ (038 8 ชื่อ, 070 ดินแดนยุติธรรม)
+let NOLAND = 0;   // >0 = กำลังเช็กเป้าหมาย "เปลี่ยนการควบคุม": ดินแดนยุติธรรม (BT10-070) กันได้เฉพาะการนำออกจากสนาม ไม่กันการเปลี่ยนการควบคุม
+const pfC = (r, who, x, mg) => { NOLAND++; try { return protectedFrom(r, who, x, mg); } finally { NOLAND--; } };
+const pf10C = (r, who, x, mg) => { NOLAND++; try { return bt10Prot(r, who, x, mg); } finally { NOLAND--; } };
+// Avatar ที่ไม่ถูกเปลี่ยนการควบคุม (ความสามารถตัวเอง / อาวุธ / การ์ดอื่น) — เช็กเหมือน stealCard แต่ไม่ log: ใช้กรองเป้าหมายของ พี่หน่วง (BT06-024, BT07-023) ที่ถือว่าเป็นการเปลี่ยนการควบคุมมาฝั่งเรา
+const ctlImmune = (r, a) => { const f = find(r, a.u); if (!f || f.z !== 'av') return false; return kx10Has(r, a) || r.p.some(q => q.mg.some(m => m.at === a.u && m.id === 'BT07-065')) || a.id === 'KD04-001' || (a.id === 'BT06-037' && !noFx(r, a)) || (a.id === 'BT04-003' && !r.g.nutOK && !noFx(r, a)) || !!bt11NoCtl(r, f) || a.hero === r.g.n; };
 const bt10Prot = (r, who, x, mg) => {
   if (who === undefined || !x || x.tk) return false; const oi = r.p.findIndex(q => q.av.includes(x)); if (oi < 0 || oi === who) return false;
   if (mg && (x.id === 'BT10-038' || (x.id === 'BT08-023' && x.gain8 === 'BT10-038')) && !noFx(r, x) && banks10(r, oi) >= 8) return true;
-  if (r.g.land && r.g.land.c.id === 'BT10-070' && (nmOf(x).includes('เพมมุ') || (B[x.id].e || '').includes('เพมมุ')) && r.p[oi].av.some(a => (nmOf(a).includes('เพมมุ') || nmOf(a).includes('สไปรท์')) && linked9(r, a))) return true;
+  if (!NOLAND && r.g.land && r.g.land.c.id === 'BT10-070' && (nmOf(x).includes('เพมมุ') || (B[x.id].e || '').includes('เพมมุ')) && r.p[oi].av.some(a => (nmOf(a).includes('เพมมุ') || nmOf(a).includes('สไปรท์')) && linked9(r, a))) return true;
   return false;
 };
 // kill: แทนที่การถูกทำลาย (067 ศาสตราวุธ, 025 โกลเด้น)
@@ -9729,6 +9735,8 @@ try { MG['BT12-067'] = Object.assign(MG['BT12-067'] || {}, { react: 'never' }); 
    ===================================================================== */
 // ใบพิมพ์ซ้ำ → ใช้สกิลเดิมของ engine (CANON ชี้ไปหา id ต้นฉบับ)
 Object.assign(CANON, { 'CC03-024': 'BT07-001', 'CC03-025': 'BT05-004', 'CC03-026': 'BT08-009', 'CC03-027': 'BT08-006', 'CC03-028': 'BT06-014', 'CC03-029': 'BT05-013', 'CC03-030': 'BT06-018', 'CC03-031': 'BT08-022', 'CC03-032': 'BT06-024', 'CC03-033': 'BT06-029', 'CC03-034': 'BT07-029', 'CC03-035': 'BT07-030', 'CC03-036': 'BT08-026', 'CC03-037': 'BT06-037', 'CC03-038': 'BT07-041', 'CC03-039': 'BT08-039', 'CC03-040': 'BT08-043', 'CC03-051': 'SD08-013', 'CC03-052': 'BT02-045', 'CC03-053': 'BT09-057', 'CC03-054': 'BT05-054', 'CC03-055': 'BT07-051', 'CC03-056': 'BT06-048', 'CC03-057': 'BT06-052', 'CC03-058': 'BT05-058', 'CC03-059': 'BT05-066' });
+// PRMO-080..157 ที่เพิ่มใหม่: ชี้ไปการ์ดต้นฉบับ เพื่อใช้ความสามารถเดิมในเกม
+Object.assign(CANON, {'PRMO-092': 'SD07-002', 'PRMO-093': 'BT08-025', 'PRMO-094': 'BT08-032', 'PRMO-111': 'BT09-025', 'PRMO-112': 'BT09-009', 'PRMO-113': 'BT08-037', 'PRMO-116': 'BT07-015', 'PRMO-117': 'BT06-002', 'PRMO-118': 'BT10-031', 'PRMO-120': 'BT03-013', 'PRMO-121': 'BT02-036', 'PRMO-122': 'BT09-003', 'PRMO-123': 'BT07-018', 'PRMO-124': 'BT08-011', 'PRMO-125': 'BT10-030', 'PRMO-126': 'BT10-072', 'PRMO-127': 'BT08-033', 'PRMO-128': 'BT09-010', 'PRMO-129': 'BT07-065', 'PRMO-130': 'BT07-029', 'PRMO-131': 'BT06-029', 'PRMO-132': 'BT05-013', 'PRMO-133': 'BT08-057', 'PRMO-134': 'BT06-053', 'PRMO-135': 'BT10-048', 'PRMO-136': 'SD08-002', 'PRMO-137': 'BT04-020', 'PRMO-138': 'BT09-023', 'PRMO-139': 'BT08-012', 'PRMO-140': 'BT10-039', 'PRMO-141': 'BT09-060', 'PRMO-142': 'BT09-039', 'PRMO-143': 'BT08-016', 'PRMO-148': 'CC02-017', 'PRMO-149': 'BT09-046', 'PRMO-150': 'SD07-011', 'PRMO-151': 'BT08-041', 'PRMO-152': 'BT04-050', 'PRMO-153-A': 'BT11-046', 'PRMO-153-B': 'BT11-046', 'PRMO-154-A': 'SD09-003', 'PRMO-154-B': 'SD09-003', 'PRMO-155': 'BT02-060', 'PRMO-156': 'BT10-057', 'PRMO-157': 'BT02-054'});
 
 const cc3Nm = c => (!c || c.tk || !B[c.id]) ? '' : nk(B[c.id].n) + (c.id === 'KD02-002' ? ' นายนิรยบาล' : '');
 const cc3Av = c => !!c && !c.tk && !!B[c.id] && B[c.id].t === 'Avatar';
