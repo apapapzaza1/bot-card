@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.22.0';
+const VERSION = process.env.APP_VERSION || 'v1.23.0';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -341,7 +341,7 @@ let ART_FILES = {};   // { ชื่อไฟล์ไม่มีนามส�
 const ART_BYID = {};  // { รหัสการ์ด : Set ของระดับที่มีไฟล์รูป }
 function scanArt() {
   ART_FILES = {}; for (const k in ART_BYID) delete ART_BYID[k];
-  for (const dir of [IMG, __dirname]) {
+  for (const dir of [IMG, __dirname, BOXDIR]) {
     let fl = []; try { fl = fs.readdirSync(dir); } catch (e) { continue; }
     for (const f of fl) {
       const m = ART_RE.exec(f); if (!m || BOX_RE.test(f) || /^sym_/i.test(f)) continue;   // รูปกล่อง (BT01.webp ฯลฯ) ไม่นับเป็นรูปการ์ด
@@ -427,6 +427,7 @@ const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปก�
 })();
 scanArt(); CARDS.forEach(applyArtV);
 ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'].forEach(st => { const n = CARDS.filter(x => x.id.startsWith(st + '-') && (x.v || []).length).length; console.log('set', st, 'cards:', n, n ? '' : '⚠ ไม่มีการ์ด — เปิดซองชุดนี้ไม่ได้'); });
+{ const k = CARDS.find(c => c.id === 'RM01-015'); console.log('RM01-015 ระดับ:', k ? (k.v || []).join('/') : 'ไม่พบการ์ดใน cards.json', '| ไฟล์รูป:', [...(ART_BYID['RM01-015'] || [])].join('/') || 'ไม่พบ'); }
 console.log('art files:', Object.keys(ART_FILES).length, '| ระดับ CBR:', CARDS.filter(c => (c.v || []).includes('CBR')).length, 'ใบ');
 const srv = http.createServer((q, r) => {
   if (q.url.split('?')[0] === '/health') { r.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); return r.end('ok'); }   // ใช้ให้บริการ ping (เช่น UptimeRobot) ยิงกันเซิร์ฟเวอร์หลับ
@@ -574,7 +575,7 @@ const add = (d, x) => { const k = x.id + '|' + x.r; d.cards[k] = (d.cards[k] || 
 const RT = ART_R;   // ลำดับระดับ ต่ำ→สูง (ใช้ชุดเดียวกับการสแกนชื่อไฟล์)
 // ระบบคราฟ/ย่อย: ผงวิเศษ
 const DUST = { C: 50, R: 100, SR: 150, UR: 200, SEC: 250, PR: 250, CBR: 250, USEC: 250 };   // ผงที่ได้ตอนย่อย (ต่อใบ)
-const CRAFT_R = ['C', 'R', 'SR', 'UR'];   // คราฟได้เฉพาะระดับนี้ (SEC ขึ้นไปคราฟไม่ได้)
+const CRAFT_R = ['C', 'R', 'SR', 'UR'];   // คราฟได้เฉพาะระดับนี้ (SEC ขึ้นไปคราฟไม่ได้) — ทุกกล่อง/ทุกชุดคราฟได้ ถึง UR
 const DUST_PER_GEM = 4;   // แลกผงวิเศษเป็น Gem: 4 ผง = 1 Gem
 const CRAFT_OWN = 1000, CRAFT_NEW_DUST = 1500, CRAFT_NEW_GEM = 2500, DUST_KEEP = 4;   // ย่อยได้เฉพาะใบที่เกิน 4
 /* ===================== ระบบเควส (รายวัน / รายสัปดาห์ / ชาเลนจ์ / ความสำเร็จ) =====================
@@ -1056,7 +1057,8 @@ function pvpPay(d, win, foes) {
   const P = d.pvpDay, K = foes.map(f => 'u:' + f); if (P.n >= PVP_DAY || K.some(k => (P.vs[k] | 0) >= PVP_PAIR)) return 0;
   P.n++; K.forEach(k => P.vs[k] = (P.vs[k] | 0) + 1); return win ? PVP_WIN : PVP_LOSE;
 }
-async function settle(r) { const g = r.g; if (!g.over || g.paid || g.win == null) return; g.paid = 1; try { rpEnd(r); } catch (e) { console.log('rp end err', e); } const WON = k => bossOn(r) ? ((g.win === r.p.length - 1) === (k === r.p.length - 1)) : k === g.win; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
+async function settle(r) { const g = r.g; if (r.lab) { if (g.over) g.paid = 1; return; }   // ห้องทดสอบ: ไม่มีรางวัล/สถิติ
+  if (!g.over || g.paid || g.win == null) return; g.paid = 1; try { rpEnd(r); } catch (e) { console.log('rp end err', e); } const WON = k => bossOn(r) ? ((g.win === r.p.length - 1) === (k === r.p.length - 1)) : k === g.win; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
   await qCh().catch(() => { });
   for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user), friend = !r.bot && !r.tour && !r.rank, got = friend ? pvpPay(d, WON(k), r.p.flatMap((T, j) => j === k ? [] : T.mem ? T.mem.map(M => (M.ws && M.ws.user) || M.name) : [T.name]).filter(Boolean)) : gn; d.gems += got; if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
  try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name, g.rpId); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: got, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : (friend && !got) ? '💎 เกมนี้ไม่ได้เจม: ครบโควตาวันนี้แล้ว (' + PVP_DAY + ' เกม/วัน · คนเดิม ' + PVP_PAIR + ' เกม/วัน)' : undefined })); } }
@@ -1208,7 +1210,7 @@ function P(r, x) {
     (x.hd || []).forEach(h => { if (h.until >= r.g.n) v += h.v; });
     if (x.id === 'SD03-005' || (x.id === 'BT08-023' && x.gain8 === 'SD03-005')) v += new Set(p.hell.filter(h => isAv(h) && isNir(h)).map(h => B[h.id].n)).size;
   }
-  if (x.id === 'BT04-008' && f && f.z === 'av' && !noFx(r, x)) v += r.p[opp(r, f.i)].hand.length;   // BT04-008 ลูกคนรวย: POWER = จำนวนการ์ดบนมือฝ่ายตรงข้าม (base 0)
+  if (x.id === 'BT04-008' && f && f.z === 'av' && !noFx(r, x)) v += r.p[opp(r, f.i)].hand.length + r.p[f.i].hand.length;   // BT04-008 ลูกคนรวย: POWER = จำนวนการ์ดบนมือของแต่ละฝ่ายรวมกัน (base 0)
   if (f && f.z === 'av') v = bt6P(r, x, f, v);
   if (f && f.z === 'av' && r.g.land && r.g.land.c.id === 'BT07-067' && !hasEq(r, x, 'BT03-053')) v = Math.floor(Math.max(0, v) / 2);   // BT07-067 หมู่บ้านเห็ด: ลดครึ่ง ปัดลง (ผู้สวม ยาแก้ไอน้ำดำ BT03-053 ไม่รับผลลด POWER → ได้ POWER เต็มรวมบัฟทั้งหมด เช่น ความกล้าหาญ)
   v -= neg053(r, x);
@@ -2103,7 +2105,7 @@ const flipOK = (r, i) => { const g = r.g, p = r.p[i]; if (!g || g.over || r.p.le
 const sviewFlip = (r, i) => { const v = sview(r, {}); v.flip = 1; v.fln = r.p[i].name; v.fli = i; return v; };
 const RPR = new Map();   // รีเพลย์ของเกมที่เพิ่งเล่น (อยู่ในหน่วยความจำ 3 ชม.) — ผู้เล่นกด "บันทึกรีเพลย์" จากประวัติ เพื่อเก็บถาวร (สูงสุด 10 อัน/คน)
 const bc = r => { try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
-const bc0 = r => r.p.forEach((p, i) => {
+const bc0 = r => r.lab ? labBc(r) : r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
   if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && mpOn(r) && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour || r.rank ? 1 : 0, rank: r.rank ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 });
@@ -2552,7 +2554,7 @@ function act(r, i, m) {
     case 'first': { if (g.phase !== 'pick' || i !== g.dw) E('ไม่ใช่สิทธิ์'); g.turn = m.v ? i : opp(r, i); log(r, r.p[g.turn].name + ' เริ่มก่อน'); g.phase = 'mull'; break; }
     case 'atkresp': {   // BT05-044 อาจารย์หลี: ย้ายเป้าหมายการโจมตีมาที่การ์ดนี้ (เทิร์นละครั้ง)
       const p0 = g.pend; if (!p0 || p0.who !== i || (p0.k !== 'atk' && !(p0.k === 'ev' && p0.ev && (p0.ev.k === 'cast' || p0.ev.k === 'use')))) E('ไม่มีหน้าต่างตอบโต้การโจมตี'); const f = own(m.u);
-      if (f.z === 'hand' && kdRich(r, i, f.c)) { richCounter(r, i, f); break; }
+      if (f.z === 'av' && kdRich(r, i, f.c)) { richCounter(r, i, f); break; }
       if (f.c.id === 'KT02-004' || f.c.kxg === 'KT02-004') { kxScream(r, i, f); break; }
       if (f.c.id === 'KT02-008') { kxHead(r, i, f); break; }
       if (f.c.id === 'KT03-003') { try { k3Fort(r, i, f); } catch (e) { E(e.message); } break; }
@@ -2590,7 +2592,7 @@ function act(r, i, m) {
   if (_snap) { try { undoAttach(r, i, _ask0, _snap); } catch (e) { console.log('undo err', e); } }
 }
 let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
-const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u).concat(r.p[w].hand.filter(a => richWinOK(r, w, a)).map(a => a.u)); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
+const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u).concat(r.p[w].av.filter(a => richWinOK(r, w, a)).map(a => a.u)); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
   d.hand.forEach(c => { if (c.id === 'BT05-023' && canPlaceAv(r, w, c) && gem >= 3) L.push(c.u); });   // ฮอล: อัญเชิญตอบโต้
   d.av.forEach(a => { if (a.id === 'BT05-044' && !noFx(r, a) && a.ou !== r.g.n && p.tg !== a.u) L.push(a.u); });
   d.mg.forEach(m => { if (kxHeadOK(r, w, m)) L.push(m.u); });   // KT02-008 หูฟังเกมมิ่งคู่ใจ
@@ -2741,6 +2743,34 @@ function bossSeatUp(r) {
   const bp = { name: '👹 บอส ' + k, deck: shuf(bd.main.map(inst)), hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [], bot: 1, eq: {} };
   r.p.push(bp); r.boss.on = 1; bp.life = bossLife(r);
 }
+
+// ===== โหมดทดสอบการ์ด/เด็ค (LAB): ผู้เล่นคนเดียวคุมทั้งสองฝั่ง =====
+// ฝั่ง 0 = เด็คของเรา (ตั้งมือได้) · ฝั่ง 1 = ฝั่งทดสอบ: ตั้งจำนวน Avatar ที่ลงสนาม + สี/Cost/POWER ได้เอง
+const LAB_COLS = () => [...new Set(Object.values(B).map(x => x && x.col).filter(Boolean))];
+const labClamp = (v, a, b) => Math.max(a, Math.min(b, v | 0));
+const labDummy = o => { o = o || {}; const cols = LAB_COLS(); return { n: String(o.n || 'ศัตรูทดสอบ').slice(0, 20), c: labClamp(o.c, 0, 20), p: labClamp(o.p, 0, 99), col: cols.includes(o.col) ? o.col : '', s: String(o.s || '').slice(0, 12) }; };
+const labMkTk = d => ({ u: UID++, id: 'LAB-T', pw: 0, tired: false, tk: { n: d.n, s: d.s, p: d.p, c: d.c, col: d.col, gc: d.col, g: 1 } });
+if (!B['LAB-T']) B['LAB-T'] = { id: 'LAB-T', n: 'ศัตรูทดสอบ', t: 'Token', c: 0, g: 0, p: 0, s: '', col: '', e: '', v: ['C'] };
+function labSeat(r) {   // ฝั่งที่ผู้ทดสอบกำลังควบคุม: ใครต้องตอบอยู่ → ฝั่งนั้น ไม่งั้นตามที่ล็อกไว้ / เจ้าของเทิร์น
+  const g = r.g, lk = r.lab.lock; if (!g) return 0;
+  if (g.ask) return g.ask.who;
+  if (g.pend && !g.over) { const w = g.pend.who; let hr = true; try { hr = hasReact(r, w); } catch (e) { } if (hr || lk == null) return w; }
+  return lk != null ? lk : g.turn;
+}
+function labHand(r, side, ids) {
+  const p = r.p[side]; if (!ids.length) return;
+  p.deck.push(...p.hand.splice(0)); const out = [];
+  ids.forEach(id => { const k = p.deck.findIndex(c => c.id === id || c.kd === id); out.push(k >= 0 ? p.deck.splice(k, 1)[0] : inst(id)); });
+  p.hand.push(...out); shuf(p.deck);
+}
+function labBegin(r) {
+  const g = r.g, cf = r.lab.cfg; g.turn = 0; g.phase = 'x'; g.used = [{}, {}]; r.p.forEach(x => { x.m = true; });
+  r.p[1].life = r.p[1].life.slice(0, cf.life || 5); r.p[0].life = r.p[0].life.slice(0, cf.life || 5);
+  cf.opp.forEach(d => { if (r.p[1].av.length < 6) r.p[1].av.push(labMkTk(d)); });
+  startTurn(r);
+  labHand(r, 0, cf.hand);
+  log(r, '🧪 โหมดทดสอบ: คุมได้ทั้งสองฝั่ง (ระบบสลับฝั่งให้อัตโนมัติ) · ศัตรูบนสนาม ' + r.p[1].av.length + ' ตัว');
+}
 function begin(r) {
   if (r.duo) return beginDuo(r);
   r.p.forEach(x => { hookHand(x); hookDeck(x); });
@@ -2750,6 +2780,7 @@ function begin(r) {
     const g = r.g; g.turn = Math.floor(Math.random() * (bossOn(r) ? r.p.length - 1 : r.p.length)); g.phase = 'mull'; g.dw = null; g.used = r.p.map(() => ({})); g.tg = {}; g.vw = {}; g.dcv = {}; g.rank = [];
     r.p.forEach(x => { if (x.life && x.life.length > 5 && !(bossOn(r) && x.bot)) x.life = x.life.slice(0, 5); }); log(r, bossOn(r) ? '👹 โหมดบอส ' + r.boss.k + ': ' + (r.p.length - 1) + ' คนรวมทีมสู้ ' + r.p[r.p.length - 1].name + ' (LIFE บอส ' + r.p[r.p.length - 1].life.length + ') เริ่มที่ ' + r.p[g.turn].name : 'โหมดอัดมั่ว ' + r.p.length + ' คน เริ่มที่ ' + r.p[g.turn].name);
   }
+  if (r.lab) { labBegin(r); return; }   // โหมดทดสอบ: ข้ามทอยเต๋า/เปลี่ยนมือ เริ่มที่เทิร์นเรา
   /* TEMP debug: แสดงใน Log เกม ว่ากุ่ย/ฮอล/นาย อยู่ในเด็ค/มือกี่ใบ */
   r.p.forEach(x => { try { const t = c => ['กุ่ย', 'ฮอล', 'นาย'].includes(B[c.id].n); r.g.log.push('🔎 ตรวจเด็ค ' + x.name + ': เด็ค ' + x.deck.length + ' ใบ · กุ่ย/ฮอล/นาย ในเด็ค ' + x.deck.filter(t).length + ' · ในมือ ' + x.hand.filter(t).length); } catch (e) { } });
 }
@@ -2763,6 +2794,12 @@ async function rematch(r, i) {
     (r.spec || []).forEach(w => w.readyState === 1 && w.send(JSON.stringify({ t: 'specend' })));
   } else { const o = r.p[opp(r, i)].ws; o && o.readyState === 1 && o.send(JSON.stringify({ t: 'rmq' })); }
   bc(r);
+}
+
+function labBc(r) {
+  const p = r.p[0]; if (!p.ws || p.ws.readyState !== 1) return;
+  if (r.g) { const sd = labSeat(r), v = view(r, sd); v.lab = { side: sd, lock: r.lab.lock, cfg: r.lab.cfg, names: r.p.map(x => x.name) }; p.ws.send(JSON.stringify({ t: 's', s: v })); }
+  else p.ws.send(JSON.stringify({ t: 'lobby', code: r.code, bot: 0, owner: p.name, exp: 0, clock: 0, react: 0, ban: false, kt: 1, tour: 0, rank: 0, rnd: 0, bs: null, max: 2, lab: r.lab.cfg, labCols: LAB_COLS(), players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0 })) }));
 }
 const dropRoom = c => { (rooms[c].spec || []).forEach(w => w.readyState === 1 && w.send(JSON.stringify({ t: 'specend' }))); delete rooms[c]; };
 let FTK = 0;
@@ -3224,6 +3261,7 @@ wss.on('connection', ws => {
   ws.on('message', async raw => {
     try {
       const m = JSON.parse(raw);
+      if (r && r.lab) i = 0;   // ห้องทดสอบ: เริ่มจากที่นั่งเรา แล้วค่อยให้ labSeat เลือกฝั่งตอนลงมือ
       if (m.t === 'reg' || m.t === 'login' || m.t === 'tok') {
         let n = String(m.name || '').trim().toLowerCase().slice(0, 16), d;
         if (m.t === 'tok') { n = unsign(String(m.tok)); if (!n) E('เซสชันหมดอายุ'); d = await dbGet(n); if (!d) E('ไม่พบบัญชี'); }
@@ -3598,7 +3636,6 @@ wss.on('connection', ws => {
       if (m.t === 'craft') {   // คราฟการ์ด: มีแล้ว = 1000 ผง / ยังไม่มี = 2500 Gem + 1500 ผง
         const d = await dbGet(ws.user), id = String(m.id), r = String(m.r), k = id + '|' + r;
         if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด');
-        if (/^(PRMO|FPRO|ODY1|CC0|B2SA|B2SB|STOR|RM01|KD00|APFD)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
         if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
         const own = ((d.cards && d.cards[k]) || 0) > 0, gem = own ? 0 : CRAFT_NEW_GEM, du = own ? CRAFT_OWN : CRAFT_NEW_DUST;
         if ((d.dust || 0) < du) E('ผงไม่พอ (ต้องใช้ ' + du + ')'); if (d.gems < gem) E('Gem ไม่พอ (ต้องใช้ ' + gem + ')');
@@ -3613,8 +3650,7 @@ wss.on('connection', ws => {
           const id = String(x.id), r = String(x.r), n = Math.max(0, Math.min(60, x.n | 0)), k = id + '|' + r; if (!n) continue;
           if (seen[k]) E('รายการซ้ำ'); seen[k] = 1;
           if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด');
-          if (/^(PRMO|FPRO|ODY1|CC0|B2SA|B2SB|STOR|RM01|KD00|APFD)/.test(id)) E('การ์ดโปรโม/พิเศษ คราฟไม่ได้');
-          if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
+            if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
           if ((d.cards[k] || 0) > 0) du += n * CRAFT_OWN; else { gem += CRAFT_NEW_GEM; du += CRAFT_NEW_DUST + (n - 1) * CRAFT_OWN; }
           tot += n;
         }
@@ -3654,6 +3690,37 @@ wss.on('connection', ws => {
       }); return;
       }
       if (m.t === 'chinfo') { ws.send(JSON.stringify(chInfo())); return; }
+      if (m.t === 'lab') {   // สร้างห้องทดสอบการ์ด/เด็ค (เล่นสองฝั่งเอง)
+        if (rjRoom(ws.user) && !Object.values(rooms).some(q => q.lab && q.p[0] && q.p[0].name === ws.user && q.g && !q.g.over)) E('มีเกมค้างอยู่ กดกลับเข้าเกมก่อน');
+        Object.keys(rooms).filter(c => rooms[c].lab && rooms[c].p[0] && rooms[c].p[0].name === ws.user).forEach(c => dropRoom(c));
+        const code = 'LAB' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const mkP = name => ({ name, deck: null, hand: [], hell: [], av: [], mg: [], co: [], dk: [], life: [], lf: [], noCost: [] });
+        r = rooms[code] = { p: [mkP(ws.user), mkP('🧪 ฝั่งทดสอบ')], g: null, code, exp: Date.now() + 36e5, cfg: { clock: 0, react: 0, ban: false }, lab: { lock: null, cfg: { opp: [], hand: [], life: 5 } } };
+        i = 0; r.p[0].ws = ws; { const ud = await dbGet(ws.user); r.p[0].eq = (ud && ud.eq) || {}; r.p[0].pic = (ud && ud.pic) || null; r.p[0].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; }
+        { const bp = r.p[1], bd = botDeck(); bp.eq = {}; bp.deck = shuf(bd.main.map(inst)); bp.life = shuf(bd.life.map(id => ({ ...inst(id), up: 0 }))); }
+        r.exp = 0; bc(r); return;
+      }
+      if (m.t === 'labcfg' || m.t === 'labadd' || m.t === 'labfield' || m.t === 'labside' || m.t === 'labquit') {
+        if (!r || !r.lab) E('ไม่ได้อยู่ในห้องทดสอบ');
+        if (m.t === 'labquit') { const c = r.code; r = null; if (rooms[c]) dropRoom(c); ws.send(JSON.stringify({ t: 'rmx' })); return; }
+        if (m.t === 'labcfg') {   // ตั้งค่าก่อนเริ่ม (หรือเก็บไว้ใช้รอบถัดไป): ศัตรูบนสนาม / การ์ดบนมือ / LIFE
+          const c = r.lab.cfg;
+          if (Array.isArray(m.opp)) c.opp = m.opp.slice(0, 6).map(labDummy);
+          if (Array.isArray(m.hand)) c.hand = m.hand.map(String).filter(id => B[id] && B[id].t !== 'Token').slice(0, 30);
+          if (m.life != null) c.life = labClamp(m.life, 1, 10);
+          bc(r); return;
+        }
+        if (m.t === 'labside') { r.lab.lock = (m.s === 0 || m.s === 1) ? m.s : null; bc(r); return; }
+        if (!r.g || r.g.over) E('เริ่มเกมทดสอบก่อน');
+        if (m.t === 'labadd') {   // เสกการ์ดขึ้นมือ (ฝั่ง 0 = เรา / 1 = ฝั่งทดสอบ)
+          const sd = m.side === 1 ? 1 : 0, id = String(m.id || ''); if (!B[id] || B[id].t === 'Token') E('ไม่พบการ์ดรหัสนี้');
+          r.p[sd].hand.push(inst(id)); log(r, '🧪 เสก ' + B[id].n + ' ขึ้นมือ ' + r.p[sd].name); bc(r); return;
+        }
+        if (m.t === 'labfield') {   // เสก Avatar ทดสอบลงสนาม (ตั้งสี/Cost/POWER เอง)
+          const sd = m.side === 0 ? 0 : 1, d = labDummy(m.d || m); if (r.p[sd].av.length >= 6) E('Avatar Zone เต็ม');
+          r.p[sd].av.push(labMkTk(d)); log(r, '🧪 เสก ' + d.n + ' (Cost ' + d.c + ' · POWER ' + d.p + (d.col ? ' · ' + d.col : '') + ') ลงสนาม ' + r.p[sd].name); bc(r); return;
+        }
+      }
       if (m.t === 'bot') {
         if (rjRoom(ws.user)) E('มีเกมค้างอยู่ กดกลับเข้าเกมก่อน');
         Object.keys(rooms).filter(c => rooms[c].bot && !rooms[c].g && rooms[c].p[0] && rooms[c].p[0].name === ws.user).forEach(c => dropRoom(c));
@@ -3724,11 +3791,15 @@ wss.on('connection', ws => {
         if (!r || r.g || i !== 0) E('เฉพาะเจ้าห้องเริ่มเกมได้');
         if (r.p.length < 2 || !r.p.every(x => x.deck)) E('ผู้เล่นยังไม่พร้อม');
         begin(r); bc(r);
+      } else if (m.t === 'rm' && r && r.lab) {   // ทดสอบใหม่: กลับล็อบบี้ (เก็บค่าที่ตั้งไว้) เลือกเด็คแล้วเริ่มใหม่
+        for (const x of r.p) { x.deck = null; x.life = []; x.hand = []; x.hell = []; x.av = []; x.mg = []; x.co = []; x.dk = []; x.lf = []; x.noCost = []; x.hg = 0; x.hgo = 0; x.m = false; x.go = 0; }
+        { const bp = r.p[1], bd = botDeck(); bp.deck = shuf(bd.main.map(inst)); bp.life = shuf(bd.life.map(id => ({ ...inst(id), up: 0 }))); }
+        r.g = null; r.lab.lock = null; r.exp = 0; bc(r);
       } else if (m.t === 'rm' && r && r.tour) { E('แมตช์ทัวร์นาเมนต์เล่นซ้ำไม่ได้');
       } else if (m.t === 'rm' && r && r.g && r.g.over) { await rematch(r, i);
       } else if (m.t === 'botff' && r && r.g) { botForceLose(r, i); bc(r); settle(r).catch(() => { });
       } else if (m.t === 'evok' && r && r.g) { evAck(r, i); bc(r); settle(r).catch(() => { });
-      } else if (r && r.g) { if (r.g.evw && !r.g.over && !['chat', 'surrender', 'dview', 'vw', 'tg', 'dcvote'].includes(m.t)) E('รอป๊อปอัปปิดก่อน'); if (r.duo && duoRoute(r, i, mi, m)) { bc(r); return; } act(r, i, m); bc(r); settle(r).catch(() => { }); }
+      } else if (r && r.g) { if (r.g.evw && !r.g.over && !['chat', 'surrender', 'dview', 'vw', 'tg', 'dcvote'].includes(m.t)) E('รอป๊อปอัปปิดก่อน'); if (r.lab) i = labSeat(r); if (r.duo && duoRoute(r, i, mi, m)) { bc(r); return; } act(r, i, m); bc(r); settle(r).catch(() => { }); }
     } catch (e) { err(e && e.message ? 'ผิดพลาด' : e); }
   });
 });
@@ -3737,8 +3808,8 @@ wss.on('connection', ws => {
 const ATK_TRIG = new Set(['ODY1-007', 'SD05-001', 'SD06-003', 'BT02-004', 'BT02-005', 'BT01-001', 'KD01-009', 'BT03-002', 'BT03-018', 'BT04-002']);
 function autoGuard(r, o, card, kind, fn) {
   if (!card || card.tk || r.g.ask || r.g.over) return false;
-  const rp = r.p[opp(r, o)], a = rp.hand.find(x => kdRich(r, opp(r, o), x));   // คนรวย ใช้จากมือ
-  if (!a || rp.hand.length < 2 || a === card || noFx(r, card)) return false;
+  const rp = r.p[opp(r, o)], a = rp.av.find(x => kdRich(r, opp(r, o), x));   // คนรวย: ต้องอยู่บนสนาม
+  if (!a || rp.hand.length < 1 || a === card || noFx(r, card)) return false;
   if (!(kind instanceof RegExp ? kind.test(B[card.id].e || '') : kind(card))) return false;
   ask(r, opp(r, o), { yn: true, text: 'คนรวย: ฝ่ายตรงข้ามจะใช้ความสามารถอัตโนมัติของ ' + nmOf(card) + ' — ใช้ คนรวย จากมือ ให้การ์ดบนมือเรา 1 ใบแก่เขา เพื่อยกเลิกความสามารถนั้น? (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', cb: y => {
     if (!y) return fn();
@@ -4049,18 +4120,18 @@ function open1(r, p) {
 }
 // คนรวย: เมื่ออีกฝ่ายสั่งใช้ความสามารถ ให้การ์ด 1 ใบเพื่อยกเลิก (เทิร์นละครั้ง) แล้วเราใช้ React ไม่ได้ในเทิร์นนี้
 // คนรวย ในหน้าต่างเคาน์เตอร์รวม: อีกฝ่ายใช้ความสามารถ Magic / Avatar / Construct → เลือกใช้ คนรวย ได้ (ทุกเทิร์น) โดยให้การ์ดบนมือเรา 1 ใบแก่อีกฝ่าย เพื่อยกเลิกความสามารถนั้น
-const richWinOK = (r, i, a) => { const p = r.g.pend; return !!(p && p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use') && p.who === i && p.ev.i !== i && !p.ev.cancelled && !(p.ev.cx && p.ev.cx.cancelled) && (p.ev.k !== 'cast' || (B[p.ev.id] && B[p.ev.id].t === 'Magic')) && r.p[i].hand.includes(a) && kdRich(r, i, a) && r.p[i].hand.length >= 2); };   // คนรวย ใช้จากมือ (ต้องมีการ์ดอื่นบนมืออีก ≥1 ใบไว้ให้)
+const richWinOK = (r, i, a) => { const p = r.g.pend; return !!(p && p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use') && p.who === i && p.ev.i !== i && !p.ev.cancelled && !(p.ev.cx && p.ev.cx.cancelled) && (p.ev.k !== 'cast' || (B[p.ev.id] && B[p.ev.id].t === 'Magic')) && r.p[i].av.includes(a) && kdRich(r, i, a) && r.p[i].hand.length >= 1); };   // คนรวย: ใช้ได้เมื่อลงสนาม (ต้องมีการ์ดบนมืออย่างน้อย 1 ใบไว้ให้)
 function richCounter(r, i, f) {
   const a = f.c, p0 = r.g.pend, me = r.p[i], o = r.p[opp(r, i)]; if (!richWinOK(r, i, a)) E('ใช้ คนรวย ตอนนี้ไม่ได้');
-  ask(r, i, { text: 'คนรวย (ใช้จากมือ): เลือกการ์ดบนมือเรา 1 ใบ ให้อีกฝ่าย เพื่อยกเลิกความสามารถนี้ (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', opts: me.hand.filter(c => c !== a).map(c => c.u), cancel: true, cb: us => {
+  ask(r, i, { text: 'คนรวย: เลือกการ์ดบนมือเรา 1 ใบ ให้อีกฝ่าย เพื่อยกเลิกความสามารถนี้ (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', opts: me.hand.filter(c => c !== a).map(c => c.u), cancel: true, cb: us => {
     if (!r.g.pend || r.g.pend !== p0 || !richWinOK(r, i, a)) return; const c = fromZone(r, i, 'hand', us[0]); if (!c) return; o.hand.push(c);
     a.rc = r.g.n; r.g.used[i].React = 1; if (p0.ev.k === 'cast') { if (p0.ev.cx) p0.ev.cx.cancelled = 1; } else p0.ev.cancelled = 1;
     fx({ k: 'say', id: a.id, t: 'ยกเลิกความสามารถ' }); log(r, '💰 คนรวย: ให้การ์ด 1 ใบ ยกเลิกความสามารถของฝ่ายตรงข้าม'); } });
 }
 function richGuard(r, i, f, m) {
   if (m.rj || m.rg17) return false;
-  const o = r.p[opp(r, i)], a = o.hand.find(x => kdRich(r, opp(r, i), x));   // คนรวย ใช้จากมือ
-  if (!a || o.hand.length < 2 || a === f.c) return false;
+  const o = r.p[opp(r, i)], a = o.av.find(x => kdRich(r, opp(r, i), x));   // คนรวย: ต้องอยู่บนสนาม
+  if (!a || o.hand.length < 1 || a === f.c) return false;
   ask(r, opp(r, i), { yn: true, text: 'คนรวย: ฝ่ายตรงข้ามใช้ความสามารถของ ' + nmOf(f.c) + ' — ให้การ์ดบนมือเรา 1 ใบแก่เขา เพื่อยกเลิกความสามารถนั้น? (เทิร์นนี้เราจะใช้ React Magic ไม่ได้)', cb: y => {
     if (!y) return act(r, i, { ...m, rj: 1 });
     ask(r, opp(r, i), { text: 'คนรวย: เลือกการ์ดบนมือเราที่จะให้อีกฝ่าย (ไม่รวมคนรวยใบที่ใช้)', opts: o.hand.filter(c => c !== a).map(c => c.u), cb: us => {
@@ -4338,7 +4409,7 @@ function kdPaid(r, i, pc, summoned) {
 function kdUseGate(r, i, f, m) {
   const g = r.g, o = opp(r, i);
   const monkey = !(g.used[o].React || (g.noReact && g.noReact.who === o)) && r.p[o].hand.some(h => h.id === 'KD03-017');
-  const rich = r.p[o].hand.length >= 2 && r.p[o].hand.some(x => kdRich(r, o, x));   // คนรวย: ขึ้นในหน้าต่างเคาน์เตอร์รวมด้วย
+  const rich = r.p[o].hand.length >= 1 && r.p[o].av.some(x => kdRich(r, o, x));   // คนรวย: ขึ้นในหน้าต่างเคาน์เตอร์รวมด้วย
   if (!monkey && !rich) return false;
   const pend = { who: o, k: 'ev', ev: { k: 'use', id: f.c.id, u: f.c.u, i } };
   g.q.push(() => { const ff = find(r, f.c.u); if (!ff || (ff.z !== 'av' && ff.z !== 'co')) return; if (pend.ev.cancelled) { ff.c.us = g.n; ff.c.ou = g.n; return log(r, '❌ ความสามารถของ ' + nmOf(ff.c) + ' ถูกยกเลิก (คนรวย)'); } if (ff.c.nf === g.n) return log(r, '❌ ความสามารถของ ' + nmOf(ff.c) + ' ถูกยกเลิก'); act(r, i, { ...m, rg17: 1 }); });
@@ -4428,7 +4499,7 @@ const isRobot = x => ['หุ่นยนต์', 'เครื่องจั�
 const isWeapon = c => !c.tk && B[c.id].t === 'Magic' && B[c.id].st === 'Modification' && B[c.id].n.startsWith('อาวุธหุ่นนักรบผู้กล้า');
 const isModC = c => !c.tk && B[c.id].t === 'Magic' && B[c.id].st === 'Modification';
 const dedupName = L => { const seen = new Set(); return L.filter(c => { const n = B[c.id].n; if (seen.has(n)) return false; seen.add(n); return true; }); };
-const kdRich = (r, w, x) => (x.id === 'BT02-006' || ((x.id === 'KD04-009' || x.id === 'CC02-022' || x.id === 'KD04-010') && !r.g.used[w].React && !(r.g.noReact && r.g.noReact.who === w))) && x.rc !== r.g.n && !noFx(r, x);
+const kdRich = (r, w, x) => !!r.p[w] && r.p[w].av.includes(x) && (x.id === 'BT02-006' || ((x.id === 'KD04-009' || x.id === 'CC02-022' || x.id === 'KD04-010') && !r.g.used[w].React && !(r.g.noReact && r.g.noReact.who === w))) && x.rc !== r.g.n && !noFx(r, x);
 const kdHellAb = (r, i, c) => (r.g.turn === i && (r.g.phase === 'main' || (r.g.phase === 'end' && ABIL[c.id] && ABIL[c.id].end)) && !r.g.ask && !r.g.pend && ABIL[c.id] && ABIL[c.id].cond(r, i, c)) ? 1 : 0;
 function kdMigScout(r, i, seen) {
   const p = r.p[i];
@@ -4850,7 +4921,8 @@ function bt5Paid(r, i, pc, summoned) {   // 008 / 009 / 019: ถูกจ่า�
   if (pc.id === 'BT05-019' && isCol(summoned, 'ฟ้า')) r.g.q.push(() => { const s = bt4Peek(r, i, 1, null), c = s[0]; if (!c) return;
     if (isAv(c) && symOf(c) === symOf(summoned)) { p.deck.splice(p.deck.indexOf(c), 1); p.hand.push(c); vfx(summoned.u, 'aura', 'สอดแนม → ขึ้นมือ', '#22c55e'); log(r, '✨ บอสทุเรียน: ' + B[c.id].n + ' Symbol ตรงกัน ขึ้นมือ'); } else log(r, 'บอสทุเรียน: ' + B[c.id].n + ' ไม่ใช่ Avatar Symbol เดียวกัน วางไว้ที่เดิม'); });
 }
-const costCols = c => B['BT08-020'] && c.n === B['BT08-020'].n ? [c.col, 'ม่วง'] : [c.col];   // เตียวเลี้ยว: Cost นับเป็นสีม่วงด้วย
+const isZL = c => !!c && ((B['BT08-020'] && c.n === B['BT08-020'].n) || /เตียวเลี้ยว/.test(c.n || ''));
+const costCols = c => isZL(c) ? [c.col, 'ม่วง'] : [c.col];   // เตียวเลี้ยว: Cost นับเป็นสีม่วงด้วย
 const isCol = (x, col) => colOf(x) === col || (x.id === 'BT09-006' && col === 'ม่วง') || x.id === 'BT05-016' || (x.id === 'BT08-020' && col === 'ม่วง') || (x.id === 'BT10-011' && col === 'เขียว') || (x.id === 'BT10-022' && col === 'แดง');   // BT05-016 โคลัมบัส ถือเป็น Avatar ทุกสี
 const isKnight = c => isAv(c) && B[c.id].n.includes('อัศวินโต๊ะกลม');
 Object.assign(SUM, {
@@ -8124,8 +8196,12 @@ Object.assign(AB, {
           Object.assign(got, { pw: 0, tp: 0, bp: 0, tired: false, mgAv: 1, mgOwner: i }); p.mg.push(got); vfx(got.u, 'aura', '🏙 วางใน Magic Zone', '#38bdf8'); log(r, '🏙 SD Plaza: วาง ' + B[got.id].n + ' ไว้ที่ Magic Zone'); } }); } });
       const o2 = () => ask(r, i, { text: 'SD Plaza: เลือก Avatar ใน Magic Zone ของเรา อัญเชิญลง Avatar Zone (สภาพตื่น)', opts: MA(), cancel: true, cb: us => { const k = p.mg.findIndex(c => c.u === us[0]); if (k < 0) return; const m = p.mg[k], own = m.oo ?? m.ow ?? m.mgOwner ?? i; p.mg.splice(k, 1); p.hand.push(m);
         if (summonAny(r, i, m.u, 'hand')) { delete m.mgAv; delete m.mgOwner; delete m.ow; delete m.nmo; delete m.sy; delete m.s24; if (own !== i) m.oo = own; vfx(m.u, 'burst', '🏙 อัญเชิญ', '#38bdf8'); log(r, '🏙 SD Plaza: อัญเชิญ ' + nmOf(m) + ' จาก Magic Zone'); r.g.q.unshift(() => fxSummon(r, i, m)); } else { p.hand.splice(p.hand.indexOf(m), 1); p.mg.splice(k, 0, m); } } });
-      const ch = [], fn = []; if (p.hand.length) { ch.push('1) ทิ้งมือ 1 ใบ: สอดแนม 3 เลือก Avatar วางที่ Magic Zone'); fn.push(o1); } if (MA().length) { ch.push('2) อัญเชิญ Avatar จาก Magic Zone ลง Avatar Zone'); fn.push(o2); }
-      if (!ch.length) return; if (ch.length === 1) return fn[0](); ask(r, i, { choices: ch, text: 'SD Plaza: เลือกปฏิบัติ', cb: k => fn[k]() }); } },
+      // ให้ผู้เล่นเลือกเองเสมอ (ไม่เลือกให้อัตโนมัติ) — ข้อที่ทำไม่ได้ก็แสดงเหตุผล แล้วถามใหม่
+      const no1 = () => !p.hand.length ? 'ไม่มีการ์ดบนมือ' : '', no2 = () => MA().length ? '' : (p.mg.some(m => !m.at && !m.fd8 && isAv(m)) ? 'Avatar Zone เต็ม' : 'ไม่มี Avatar ใน Magic Zone');
+      const menu = () => { if (!p.hand.length && !MA().length) return;
+        ask(r, i, { choices: ['1) ทิ้งมือ 1 ใบ: สอดแนม 3 เลือก Avatar วางที่ Magic Zone' + (no1() ? ' (ใช้ไม่ได้: ' + no1() + ')' : ''), '2) อัญเชิญ Avatar จาก Magic Zone ลง Avatar Zone' + (no2() ? ' (ใช้ไม่ได้: ' + no2() + ')' : '')], text: 'SD Plaza: เลือกปฏิบัติ',
+          cb: k => { if (k === 0) { if (no1()) { log(r, 'SD Plaza: ' + no1()); return menu(); } return o1(); } if (no2()) { log(r, 'SD Plaza: ' + no2()); return menu(); } return o2(); } }); };
+      menu(); } },
   'CC01-051': { z: 'land', steps: [{ key: 'd', pay: 1, text: 'สมชายห้องเช่าพันล้าน: ทิ้งการ์ดจากมือ 1 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }],
     run: (r, i) => { const p = r.p[i], L = p.deck.filter(c => !c.tk && isAv(c) && B[c.id].n.trim() === 'เสามงคล').map(c => c.u);
       const go = u => { if (u != null) { const c = p.deck.find(k => k.u === u); if (c && summonAny(r, i, u, 'deck')) { vfx(u, 'burst', '🏢 เสามงคลโผล่', '#f59e0b'); r.g.q.unshift(() => fxSummon(r, i, c)); } } shuf(p.deck); };
@@ -9728,7 +9804,7 @@ function costBanMsg(d) {
 }
 const isKunphon = c => (c.n || '').includes('ขุนพล') || /ถือว่ามี(?:ชื่อ|ชื่อด้วย)\s*["“]?ขุนพล/.test(c.e || '');
 const isForeignSym = c => c.s === 'ต่างชาติ' || (!!c.id && also9({ id: c.id }, 'ต่างชาติ'));
-function bt12CostBan(c, d) { if (d.id === 'BT12-040') return !(c.t === 'Avatar' && isKunphon(c) && isForeignSym(c));
+function bt12CostBan(c, d) { if (d.id === 'BT12-040') return !(c.t === 'Avatar' && ((isKunphon(c) && isForeignSym(c)) || isZL(c)));
   if (d.id === 'BT12-069') return !(c.t === 'Avatar' && (((c.n || '').includes('รถถัง') && c.s === 'ทหาร') || (c.n || '').includes('Tank Ranger'))); return false; }
 // ---- 009: หลังใช้ อัญเชิญได้เฉพาะ ผู้ฝึกมังกร / {มังกร} ทั้งเกม ----
 function b12NoPlace(r, i, c) { if (!r.p[i].k009 || !c) return false; const n = c.tk ? (c.tk.n || '') : ((B[c.id] && B[c.id].n) || ''), s = c.tk ? c.tk.s : (B[c.id] && symOf(c));
@@ -9816,12 +9892,15 @@ function cc3Kill(r, f, i) {
     return false;
   }
   let no = false;
-  if (c.id === 'CC03-002' && !noFx(r, c)) no = true;
+  if (c.id === 'CC03-002' && !noFx(r, c) && r.p[f.i].av.some(a => a.id === 'CC03-001' && !noFx(r, a))) no = true;   // ลิงค์ พระอิศวร ผู้เมตตา: ไม่ถูกทำลายจากความสามารถของการ์ดทุกชนิด
   if (c.nd3 === r.g.n) no = true;
   if (c.id === 'CC03-009' && !noFx(r, c)) { const opp = MGX > 0 ? (MGWHO !== f.i) : (r.g.turn !== f.i); if (opp) no = true; }
   if (no) { vfx(c.u, 'aura', '🛡 ไม่ถูกทำลาย', '#38bdf8'); log(r, '🛡 ' + nmOf(c) + ': ไม่ถูกทำลายจากความสามารถของการ์ด'); }
   return no;
 }
+{ const _h3 = hasKw; hasKw = function (r, x, kw) {   // CC03-002 พระนารายณ์ ผู้คุ้มครอง: มี โล่มนุษย์ ในตัวเสมอ (ตอนอยู่บน Avatar Zone)
+    if (kw === 'โล่มนุษย์' && x && !x.tk && x.id === 'CC03-002' && !noFx(r, x)) { const f = find(r, x.u); if (f && f.z === 'av') return true; }
+    return _h3(r, x, kw); }; }
 function cc3NoPlace(r, i, c) {
   if (!c || c.tk || !B[c.id]) return false;
   if ((c.id === 'CC03-006' || c.id === 'CC03-009') && !c.cc3ok) return true;   // อัญเชิญได้เฉพาะจากความสามารถของการ์ดใบนี้
