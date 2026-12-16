@@ -473,7 +473,7 @@ const SB = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_KEY, SEC = proce
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, mem = {};
 const RMAP = { UBR: 'CBR', SCR: 'SEC' };
 // แปลงชื่อระดับเก่าในข้อมูลผู้เล่น: CBR → CBR (และ SCR → SEC กรณีมีข้อมูลที่เคยย้ายไว้)
-const fixR = (id, r) => RMAP[r] || r;
+const fixR = (id, r) => { r = RMAP[r] || r; const v = B[id] && B[id].v; return (/^BT12-/.test(id) && v && v.length && !v.includes(r)) ? v[0] : r; };   // BT12: การ์ดที่ผู้เล่นมีไว้เป็นระดับ C (ก่อนปรับระดับ) → ย้ายไปเป็นระดับตั้งต้นใหม่ของใบนั้น (เช่น BT12-001 C → SR)
 const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : (v == null || v === '' ? [] : [v]));   // กันข้อมูลที่ควรเป็น array แต่เป็น object/ค่าเดี่ยว (เช่น decks[].tk)
 function mig(d) {
   if (!d || typeof CARDS === 'undefined') return d;
