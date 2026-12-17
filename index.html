@@ -381,7 +381,7 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none}
 #md.dkb .bh{position:static!important;box-shadow:none;margin-bottom:6px}
 #md.dkb .mb{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:10px;margin:0 -12px 6px;padding:4px 12px;background:var(--bg);border-bottom:1px solid #8886;font-size:.82em;font-weight:700}
 .mb .sp{flex:1}.mb button{margin:0;padding:2px 12px;min-height:0}
-#md.dkb .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#md.dkb .dg .dc>b{font-size:.84em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{width:32px;height:32px}#md.dkb .dg .ct span{font-size:.95em}
+#md.dkb .dg{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}#md.dkb .dg .dc>b{font-size:.84em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{width:27px;height:27px}#md.dkb .dg .ct span{font-size:.95em}
 @media(min-width:600px){#md.dkb .dg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 💻 PC / Chromebook / โน้ตบุ๊ก: 6 ใบ (>=900px) · 7 ใบ (>=1366px) · 8 ใบ (>=1700px) — มือถือคง 4 ใบ */
 @media(min-width:900px){#md.dkb .dg{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}#md.dkb .dg .dc>b{font-size:.86em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{min-height:32px}}
@@ -3923,7 +3923,7 @@ const css=document.createElement('style');css.textContent=`
 .tc u{position:absolute;right:-3px;top:-5px;text-decoration:none;font-size:.68rem;background:#be123c;color:#fff;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;opacity:.92}
 #labs .tp{width:46px;min-height:64px;aspect-ratio:5/7;padding:0;border:2px dashed var(--c);background:transparent;color:var(--c);font-size:1.3rem;border-radius:6px}
 .dm{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln)}.dl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.dc{background:#1e2c4a;border-radius:8px;padding:3px 4px 3px 9px;font-size:.84rem;display:inline-flex;align-items:center;gap:6px}.dc em{font-style:normal;color:var(--mu)}
+.dl .dc{background:#1e2c4a;border-radius:8px;padding:3px 4px 3px 9px;font-size:.84rem;display:inline-flex;align-items:center;gap:6px}.dl .dc em{font-style:normal;color:var(--mu)}
 #labs .dc button{min-height:28px;padding:0 8px;border-radius:7px}
 .df{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px}.df label{display:flex;flex-direction:column;font-size:.78rem;color:var(--mu);gap:3px}.df input{width:92px}.df label:first-child input{width:130px}
 .sv{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.sr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:6px 8px 6px 12px}.sr span{display:flex;gap:4px}
