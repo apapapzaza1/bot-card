@@ -6117,7 +6117,7 @@ Object.assign(AB, {
       if (modes.length === 1) return go(modes[0]); ask(r, i, { text: 'โคกอีสานนูน: เลือกความสามารถ', choices: ['1) คืนการ์ด 6 ใบจากนรกเข้า Deck แล้วจั่ว 1', '2) ให้ อีสานสลิงเกอร์ ต่อสู้กับ Avatar ฝ่ายตรงข้าม'], cb: k => go(modes[k] || modes[0]) }); } },
 });
 const bt8Sl = (r, i) => r.p[i].av.filter(a => B[a.id].n.startsWith('อีสานสลิงเกอร์'));
-function bt8K65(r, i) { const x = r.g.land && r.g.land.c, o = []; if (!x || x.id !== 'BT08-065') return o; const p = r.p[i];
+function bt8K65(r, i) { const x = [r.g.land, r.g.land2].map(l => l && l.c).find(c => c && c.id === 'BT08-065'), o = []; if (!x) return o; const p = r.p[i];
   if (x.u651 !== r.g.n && bt8Sl(r, i).length && p.hell.length >= 6 && p.hell.filter(c => !isMag8(c)).length + Math.min(2, p.hell.filter(isMag8).length) >= 6) o.push(1);
   if (x.u652 !== r.g.n && r.g.dk8 && r.g.dk8.n === r.g.n && r.g.dk8.c >= 6 && bt8Sl(r, i).length && r.p[opp(r, i)].av.length) o.push(2); return o; }
 function bt8K651(r, i, x) { const p = r.p[i];
