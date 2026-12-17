@@ -943,7 +943,7 @@ function pack(set, gar, K) {
 }
 /* ===== EVENT BOX (หลังบ้าน): ซองละ 5 ใบ · ช่อง 1-3 = ช่องพื้นฐาน, ช่อง 4 = ช่องกลาง, ช่อง 5 = ช่องลุ้น · เรทเน้นให้ได้ยากไว้ก่อน (ยากกว่าตู้ BT ปกติ)
    ไม่อยู่ในร้านค้า — แจกเป็นรางวัลเควส (ฟิลด์ eb ของเควส → qGive) · ใช้จาก: evPack(set) / grantEventBox(d, set, n) (ให้การ์ดเข้าบัญชีผู้เล่น สำหรับรางวัลอีเวนต์) / แอดมินส่ง {t:'evbox', set, n} เพื่อดูเรท+จำลองเปิด (ไม่บันทึก) */
-const EV_BOX_PRICE = 10000;   // ราคากล่องพิเศษในร้านค้า (ต่อ 1 ซอง)
+const EV_BOX_PRICE = 25000;   // ราคากล่องพิเศษในร้านค้า (ต่อ 1 ซอง)
 const EVENT_BOX_SETS = ['ODY1', 'PRMO', 'PRE0', 'FPRO', 'SL01', 'SL02', 'B2SA', 'B2SB', 'STOR', 'RM01', 'KD00', 'APFD'];   // กล่องพิเศษ 12 กล่อง (6 ชุดหลัง = ชุดใหม่ v1.14.1)
 // "สุ่มทุกกล่อง" (เควส / จดหมาย EV / เล่นจบ): น้ำหนักต่อกล่อง ODY1 (ได้ง่ายสุด) → APFD (ยากสุด) (รวม 100)
 const EV_ANY_W = { ODY1: 22, SL01: 18, SL02: 15, PRMO: 12, B2SA: 8, RM01: 7, B2SB: 5, PRE0: 4, FPRO: 3, KD00: 3, STOR: 2, APFD: 1 };   // รวม 100 · ชุดใหม่ (B2SA/B2SB/STOR/RM01/KD00/APFD) อยู่ในการสุ่มทุกกล่องด้วย — ปรับตัวเลขตรงนี้ที่เดียว
@@ -6514,6 +6514,7 @@ sweep = function (r) {
       p.av.filter(a => a.id === 'SD09-002' && linked9(r, a)).forEach(a => g.q.push(() => { if (!find(r, a.u)) return; vfx(a.u, 'burst', '🔗 Link หนุมาน!', '#22c55e'); sdMkTk9(r, i, 'นิลพัท'); sdMkTk9(r, i, 'นิลพัท'); }));
     });
     r.p.forEach((p, i) => p.av.forEach(x => { const l = linked9(r, x); if (l && !x.lk9) { x.lk9 = 1; lk9(r, i, x); } else if (!l) x.lk9 = 0;
+      if (x.id === 'CC03-001' || x.id === 'CC03-002') { const pn = partner9(x), ps = l && pn ? p.av.filter(y => y.u !== x.u && !y.tk && hasN9(y, pn)).map(y => y.u) : []; if (ps.length) x.k4l = ps; else delete x.k4l; }   // CC03: แสดง 🔗 เมื่อลิงค์กัน
       if (x.cp9 && x.cp9 !== g.n) { delete x.nmo; delete x.sy; x.cx = (x.cx || 0) - (x.cc9 || 0); x.cc9 = 0; x.cp9 = 0; }                          // สกินวอคเกอร์: คืนค่า
       if (x.id === 'BT09-035' && !noFx(r, x) && P(r, x) <= 0 && !x.dead9) { x.dead9 = 1; r.g.q.push(() => { log(r, '🗿 เนฟิล: POWER เหลือ 0 — ถูกทำลาย'); destroyAv(r, x.u); }); } }));
     if (g.q.length && !g.ask && !g.pend) { runQ(r); }
