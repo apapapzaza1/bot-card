@@ -341,8 +341,10 @@ let ART_FILES = {};   // { ชื่อไฟล์ไม่มีนามส�
 const ART_BYID = {};  // { รหัสการ์ด : Set ของระดับที่มีไฟล์รูป }
 function scanArt() {
   ART_FILES = {}; for (const k in ART_BYID) delete ART_BYID[k];
-  for (const dir of [IMG, __dirname, BOXDIR]) {
-    let fl = []; try { fl = fs.readdirSync(dir); } catch (e) { continue; }
+  // art_list.txt = รายชื่อไฟล์รูปที่อยู่บน CDN (บรรทัดละชื่อ) เซิร์ฟเวอร์จะได้รู้จักรูปที่ไม่มีในเครื่อง
+  const ls = d => { try { return fs.readdirSync(d); } catch (e) { return []; } };
+  let cdn = []; try { cdn = fs.readFileSync(path.join(__dirname, 'art_list.txt'), 'utf8').split(/\r?\n/); } catch (e) { }
+  for (const fl of [...[IMG, __dirname, BOXDIR].map(ls), cdn]) {
     for (const f of fl) {
       const m = ART_RE.exec(f); if (!m || BOX_RE.test(f) || /^sym_/i.test(f)) continue;   // รูปกล่อง (BT01.webp ฯลฯ) ไม่นับเป็นรูปการ์ด
       const nm = f.replace(/\.(webp|png)$/i, ''), have = ART_FILES[nm];
