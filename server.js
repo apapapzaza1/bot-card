@@ -3890,10 +3890,11 @@ function monkeyGate(r, o, card, why, fn, after) {   // o = เจ้าของ
   ask(r, w, { yn: true, text: 'เชาว์ปัญญาลิง: ฝ่ายตรงข้ามจะใช้ความสามารถ ' + why + ' ของ ' + nmOf(card) + ' — ใช้ React ให้ Avatar ใบนั้นสูญเสียความสามารถทั้งหมด จนจบเทิร์นไหม?', cb: y => {
     if (!y) return fn();
     const h = r.p[w].hand.find(x => x.u === m.u); if (!h || g.used[w].React) return fn();
+    // จ่ายการ์ดก่อนเปิดช่องเคาน์เตอร์ (เหมือน React ปกติใน castFinal): ลงนรก + ใช้ React ของเทิร์นนี้ทันที
+    // เดิมรอให้ไม่ถูกเคาน์เตอร์ก่อนค่อยจ่าย → ถ้าถูก อย่าให้มีครั้งที่ 2 / ชายจากอนาคต เคาน์เตอร์ การ์ดค้างมือ ไม่ลงนรก และใช้ซ้ำได้
+    take(r, h.u); r.p[w].hell.push(h); g.used[w].React = 1; ev(r, h.kd || h.id, h.ar);
     kdReactGate(r, w, B[h.id], canc => {
-      if (canc) return fn();
-      const h2 = r.p[w].hand.find(x => x.u === m.u); if (!h2) return fn();
-      take(r, h2.u); r.p[w].hell.push(h2); g.used[w].React = 1; ev(r, h2.kd || h2.id, h2.ar);
+      if (canc) { log(r, '❌ เชาว์ปัญญาลิง ถูกยกเลิก — ' + nmOf(card) + ' ใช้ความสามารถ ' + why + ' ตามปกติ'); return fn(); }
       card.nf = g.n; fx({ k: 'say', id: 'KD03-017', t: 'สูญเสียความสามารถ!' }); vfx(card.u, 'burst', 'สูญเสียความสามารถ', '#a3e635');
       log(r, '🐒 ' + r.p[w].name + ' ใช้ เชาว์ปัญญาลิง: ' + nmOf(card) + ' สูญเสียความสามารถทั้งหมด จนจบเทิร์น (' + why + ' ถูกยกเลิก)');
       if (after) after();
