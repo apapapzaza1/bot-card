@@ -381,11 +381,12 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none}
 #md.dkb .bh{position:static!important;box-shadow:none;margin-bottom:6px}
 #md.dkb .mb{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:10px;margin:0 -12px 6px;padding:4px 12px;background:var(--bg);border-bottom:1px solid #8886;font-size:.82em;font-weight:700}
 .mb .sp{flex:1}.mb button{margin:0;padding:2px 12px;min-height:0}
-#md.dkb .dg{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+#md.dkb .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#md.dkb .dg .dc>b{font-size:.84em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{width:32px;height:32px}#md.dkb .dg .ct span{font-size:.95em}
+@media(min-width:600px){#md.dkb .dg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 💻 PC / Chromebook / โน้ตบุ๊ก: 6 ใบ (>=900px) · 7 ใบ (>=1366px) · 8 ใบ (>=1700px) — มือถือคง 4 ใบ */
-@media(min-width:900px){#md.dkb .dg{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}#md.dkb .dg .dc>b{font-size:.86em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{min-height:32px}}
-@media(min-width:1366px){#md.dkb .dg{grid-template-columns:repeat(7,minmax(0,1fr))}}
-@media(min-width:1700px){#md.dkb .dg{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:900px){#md.dkb .dg{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}#md.dkb .dg .dc>b{font-size:.86em}#md.dkb .dg .dc>small{font-size:.72em}#md.dkb .dg .ct button{min-height:32px}}
+@media(min-width:1366px){#md.dkb .dg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1700px){#md.dkb .dg{grid-template-columns:repeat(7,minmax(0,1fr))}}
 /* ⚠ กล่องเตือนแหกกฎเด็ค */
 #bw{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:12;width:min(94vw,540px);max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#1b1320f2;color:#f5f0ff;border:2px solid #fb7185;box-shadow:0 10px 30px #000a;font-size:.88em;cursor:pointer;animation:fi .2s}#bw[hidden]{display:none}
 #bw .bwg{display:flex;flex-direction:column;gap:2px}#bw .bwg>b{font-size:1.05em}#bw .bwg>small{opacity:.8}#bw .bwg.blk>b{color:#f87171}#bw .bwg.hard>b{color:#fbbf24}#bw .bwg.ban>b{color:#fb7185}#bw>em{align-self:flex-end;font-size:.72em;opacity:.55;font-style:normal}
@@ -1026,8 +1027,8 @@ body.mpg #mid{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
 @media (prefers-reduced-motion:no-preference){
 button{transition:scale .12s,filter .15s}button:active:not(:disabled),.c[data-u]:active{scale:.95}
 .scr:not([hidden]),#game:not([hidden]){animation:uiIn .28s ease-out backwards}
-#md:not([hidden]),#zm:not([hidden]),#end:not([hidden]){animation:uiFade .2s ease-out backwards}
-#md:not([hidden])>*,#end:not([hidden])>*{animation:uiUp .3s cubic-bezier(.2,.9,.3,1.1) backwards}
+#md:not([hidden]){animation:uiIn .22s ease-out backwards}#zm:not([hidden]),#end:not([hidden]){animation:uiFade .18s ease-out backwards}
+#end:not([hidden])>*{animation:uiUp .24s ease-out backwards}
 #ts:not([hidden]){animation:uiDrop .25s cubic-bezier(.2,.9,.3,1.2) backwards}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){#mid .c[data-u]:hover{translate:0 -4px}}
@@ -1038,8 +1039,8 @@ button{transition:scale .12s,filter .15s}button:active:not(:disabled),.c[data-u]
 @media (prefers-reduced-motion:no-preference){#phb .pb::after{animation:sheen .8s .2s ease-out}.dropt{animation:dzp .7s ease-in-out infinite alternate}}
 @keyframes sheen{to{translate:100% 0}}@keyframes dzp{to{scale:1.07}}
 @keyframes uiFade{from{opacity:0}}
-@keyframes uiIn{from{opacity:0;translate:0 8px}}
-@keyframes uiUp{from{opacity:0;translate:0 18px;scale:.97}}
+@keyframes uiIn{from{opacity:0;translate:0 6px}}
+@keyframes uiUp{from{opacity:0;translate:0 8px}}
 @keyframes uiDrop{from{opacity:0;translate:0 -14px}}
 </style>
 <style id="k5ui">
@@ -1166,7 +1167,7 @@ button{transition:scale .12s,filter .15s}button:active:not(:disabled),.c[data-u]
 #aan .aac em{display:block;font-style:normal;background:#0f172ae6;border-radius:6px;padding:2px 4px;margin-top:3px;line-height:1.25}
 #aan .sw{font-size:2em;align-self:center;animation:pop .5s .3s both;text-shadow:0 0 14px #f60}
 #aan .abn{background:linear-gradient(90deg,transparent,#b45309 20%,#b45309 80%,transparent);color:#fff;font-weight:800;padding:5px 30px;width:100%;text-align:center;animation:bnIn .55s .1s both}
-#zm .zw,#zm .big{animation:cardIn .5s cubic-bezier(.2,1.2,.4,1) both}
+#zm .zw,#zm .big{animation:zmSoft .2s ease-out both}@keyframes zmSoft{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 #zm .zbn{position:absolute;left:0;right:0;top:8%;text-align:center;color:#fff;font-weight:900;padding:8px 0;font-size:1.2em;background:linear-gradient(90deg,transparent,#7c3aed 20%,#7c3aed 80%,transparent);text-shadow:0 2px 8px #000;animation:bnIn .55s both;pointer-events:none;z-index:2}#zm .zbn span{display:block;font-size:.65em;font-weight:700;opacity:.9}
 .fxsay{display:flex;align-items:center;gap:10px;text-align:left}.fxsay .sayc{width:54px;aspect-ratio:5/7;flex:none;background-size:100% 100%;border:2px solid #fff;border-radius:7px;animation:cardIn .55s cubic-bezier(.2,1.2,.4,1) both}.fxsay .sayt{text-align:center}.fxsay em{display:block;font-style:normal;font-size:.7em;opacity:.8;white-space:normal;max-width:240px}
 #rx .rxv{display:flex;align-items:flex-start;justify-content:center;gap:12px;margin:4px 0 2px}#rx .rxv>b{font-size:1.8em;align-self:center;color:#fc3}
