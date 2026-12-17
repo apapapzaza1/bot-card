@@ -8327,7 +8327,7 @@ function cc2PaySummon(r, i, m, off, title, col) {   // อัญเชิญ Ava
   const p = r.p[i]; if (!m || !p.hand.includes(m) || !canPlaceAv(r, i, m)) return;
   const hc = handCost(r, i, m), need = Math.max(0, (hc != null ? hc : (B[m.id].c || 0)) - off), def = { ...B[m.id], c: need };
   const go = ps => { ps.forEach(q => { const k = p.hand.indexOf(q); if (k >= 0) { p.hand.splice(k, 1); p.hell.push(q); } });
-    if (summonAny(r, i, m.u, 'hand')) { if (ps.length || !B[m.id].c) m.pc = 1; const gs = ps.reduce((a, q) => a + (B[q.id].g || 0), 0); if (need > 0 && gs === need) m.jt = 1; vfx(m.u, 'burst', '✨ ' + title, col || '#22c55e'); r.g.q.unshift(() => fxSummon(r, i, m)); if (ps.length) r.g.q.push(() => fxPaid(r, i, ps, m)); } };
+    if (summonAny(r, i, m.u, 'hand')) { m.pc = 1; const gs = ps.reduce((a, q) => a + (B[q.id].g || 0), 0); if (need > 0 && gs === need) m.jt = 1; vfx(m.u, 'burst', '✨ ' + title, col || '#22c55e'); r.g.q.unshift(() => fxSummon(r, i, m)); if (ps.length) r.g.q.push(() => fxPaid(r, i, ps, m)); } };
   if (!need) return go([]);
   const pay = () => { const O = p.hand.filter(h => h.u !== m.u && !h.stl).map(h => h.u); if (!O.length) return log(r, title + ': ไม่มีการ์ดจ่าย Cost');
     ask(r, i, { text: 'เลือกการ์ดบนมือเป็น Cost (Gem รวม ≥ ' + need + ' สีตรง/ไม่มีสี)', opts: O, n: O.length, min: 1, cancel: true, cb: us => { const ps = us.map(u => p.hand.find(h => h.u === u)).filter(Boolean); try { payOK(def, ps, p); } catch (e) { log(r, '❌ จ่าย Cost ไม่ถูกต้อง: ' + e); return pay(); } go(ps); } }); };
