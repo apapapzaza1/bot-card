@@ -5476,7 +5476,7 @@ Object.assign(AB, {
   'BT06-024': { z: 'av', can: (r, i) => r.p[i].hand.length >= 2 && r.p[opp(r, i)].av.length > 0, steps: [{ key: 'd', pay: 1, n: 2, text: 'พี่หน่วง: ทิ้งการ์ดบนมือ 2 ใบ', opts: (r, i) => r.p[i].hand.map(c => c.u) }, { key: 't', text: 'พี่หน่วง: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ (ถือเป็นการเปลี่ยนการควบคุมมาฝั่งเรา — Avatar ที่ไม่ถูกเปลี่ยนการควบคุมเลือกไม่ได้)', opts: (r, i) => r.p[opp(r, i)].av.filter(a => !pfC(r, i, a) && !ctlImmune(r, a)).map(a => a.u) }],
     run: (r, i, cx) => { const x = cx.card, t = find(r, cx.pick.t[0]); if (!t || t.z !== 'av' || !find(r, x.u)) return; const xf = take(r, x.u); xf.c.s24 = r.g.n; xf.c.pw = 0; xf.c.tp = 0; xf.c.bp = 0; r.p[i].mg.push(xf.c);
       const mv = () => { const tf = take(r, t.c.u); if (!tf) return;
-      tf.c.ow = opp(r, i); tf.c.pw = 0; tf.c.tp = 0; tf.c.bp = 0; tf.c.tired = false; r.p[i].mg.push(tf.c);
+      tf.c.ow = opp(r, i); tf.c.mgAv = 1; tf.c.mgOwner = opp(r, i); tf.c.pw = 0; tf.c.tp = 0; tf.c.bp = 0; tf.c.tired = false; r.p[i].mg.push(tf.c);
       vfx(tf.c.u, 'burst', '🌀 ถูกเก็บเข้า Magic Zone', '#a855f7'); log(r, '🌀 พี่หน่วง: นำ ' + nmOf(tf.c) + ' และตัวเองเข้า Magic Zone (ถือว่าเปลี่ยนการควบคุมมาฝั่งเรา) — เริ่ม Main Phase ถัดไปจะกลับลงสนาม'); };
       if (!docSave(r, t.c.u, mv, 0, 1)) mv(); } },
   'BT06-029': { z: 'av', can: (r, i) => r.p[i].deck.length >= 3, steps: [], run: (r, i, cx) => { mill(r, i, 3, cx.card); const f = find(r, cx.card.u); if (f && f.z === 'av') { addPw(cx.card, 1); vfx(cx.card.u, 'aura', 'POWER +1', '#a855f7'); log(r, '⚡ ซีกรุน: POWER +1'); } } },
