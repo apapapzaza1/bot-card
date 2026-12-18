@@ -2676,8 +2676,17 @@ function resolveAtk(r, p) {
     if (a.id === 'BT03-034' && !noFx(r, a)) { pa += 2; pd = Math.max(0, pd - 2); vfx(a.u, 'aura', 'พาลี +2 / ศัตรู -2', '#22c55e'); log(r, '🐒 พาลี: ' + an + ' +2 / ' + dn + ' -2'); }
     if (d.id === 'BT03-034' && !noFx(r, d)) { pd += 2; pa = Math.max(0, pa - 2); vfx(d.u, 'aura', 'พาลี +2 / ศัตรู -2', '#22c55e'); log(r, '🐒 พาลี: ' + dn + ' +2 / ' + an + ' -2'); }
     { // จอมหักกระดูก: ปรับ POWER ของ Avatar "ที่ต่อสู้ด้วย" (ฝั่งตรงข้าม) เป็นค่าตั้งต้น — จอมหักกระดูกเองไม่ถูกปรับ (ยังโดนลด POWER ได้)
-      // ค่าตั้งต้น + ผล "ต่อเนื่อง" (POWER ตั้งต้นที่ถูกเปลี่ยน เช่น ฮิมไลน์=7, Land/Construct/Modification ที่บวกให้แบบต่อเนื่อง) — ตัดทิ้งเฉพาะตัวบวก/ลบชั่วคราวและตัวนับ (tp/bp/pw/hd) กับผล +/- ที่เกิดตอนต่อสู้
-      const bp0 = x => { const f = find(r, x.u), onAv = f && f.z === 'av', tmp = (x.pw || 0) + (x.tp || 0) + (x.bp || 0) + (onAv ? (x.hd || []).reduce((s, h) => h.until >= r.g.n ? s + h.v : s, 0) : 0); return Math.max(0, P(r, x) - tmp); };
+      // ค่าตั้งต้น (รวมที่ถูกเปลี่ยนค่าตั้งต้น เช่น ฮิมไลน์=7) + ความสามารถต่อเนื่องของตัวเอง — ตัด +/- ที่มาจากการ์ดอื่น (Modification / Land / Construct ที่บวกธรรมดา) และตัวบวก/ลบชั่วคราวทั้งหมด
+      const keepBase = c => !!c && !c.tk && B[c.id] && (B[c.id].n.includes('สมบัติศักดิ์สิทธิ์') || (B[c.id].e || '').includes('POWER ตั้งต้น'));
+      const bp0 = x => { if (x.tk) return x.tk.p || 0; const f = find(r, x.u), onAv = f && f.z === 'av', tmp = (x.pw || 0) + (x.tp || 0) + (x.bp || 0) + (onAv ? (x.hd || []).reduce((s2, h) => h.until >= r.g.n ? s2 + h.v : s2, 0) : 0);
+        const offM = [], land0 = r.g.land, co0 = r.p.map(q => q.co); let v;
+        try {
+          r.p.forEach(q => q.mg.forEach(m => { if (m.at === x.u && !keepBase(m)) { offM.push([m, m.at]); m.at = '__off'; } }));   // Modification ที่สวมใส่ (ยกเว้นที่เปลี่ยนค่าตั้งต้น)
+          if (land0 && !keepBase(land0.c)) r.g.land = null;
+          r.p.forEach((q, qi) => { q.co = co0[qi].filter(keepBase); });
+          v = P(r, x) - tmp;
+        } finally { offM.forEach(([m, at]) => { m.at = at; }); r.g.land = land0; r.p.forEach((q, qi) => { q.co = co0[qi]; }); }
+        return Math.max(0, v); };
       const aB = a.id === 'BT04-001' && !noFx(r, a), dB = d.id === 'BT04-001' && !noFx(r, d), a0 = pa, d0 = pd;
       if (aB) pd = bp0(d); if (dB) pa = bp0(a);
       if (aB || dB) { vfx((aB ? a : d).u, 'aura', 'POWER ตั้งต้น', '#ef4444'); log(r, '🦴 จอมหักกระดูก: ' + (aB ? dn + ' (' + d0 + '→' + pd + ')' : '') + (aB && dB ? ' / ' : '') + (dB ? an + ' (' + a0 + '→' + pa + ')' : '') + ' POWER กลับเป็นค่าตั้งต้น'); } }
