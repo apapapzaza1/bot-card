@@ -8741,6 +8741,9 @@ Object.assign(AB, {
   // 016 คาร์ร่า — เทิร์นละครั้ง สั่งใช้: สอดแนม 3 อัญเชิญ "หน่วยรบ XVI" (ไม่ใช่ Only) ที่เหลือลงนรก
   'BT11-016': { z: 'av', can: () => true, steps: [], run: (r, i, cx) => { b11Say(cx.card, 'สอดแนม 3', '#38bdf8');
     b11Scout(r, i, 3, cx.card, c => isXVI(c) && !b11Only(c) && canPlaceAv(r, i, c), 'คาร์ร่า: เลือก "หน่วยรบ XVI" (ไม่ใช่ Only) 1 ใบ อัญเชิญลงสนาม (ที่เหลือลงนรก)', 'hell', (c, done) => { b11Summon(r, i, c, 'deck', cx.card, 'j', '#38bdf8'); done(); }); } },
+  // 006 มือปืนนคร นายหัว — เทิร์นละครั้ง สั่งใช้ ถ้าบน Construct Zone มี นครทินนอล เนรเทศ \"อาวุธนคร\" 1 ใบจากมือ → มิติมืด : จั่ว 2 ใบ
+  'BT11-006': { z: 'av', can: (r, i) => r.p[i].co.some(c => c.id === 'BT11-072') && r.p[i].hand.some(isWpn), steps: [{ key: 'w', text: 'นายหัว: เลือก \"อาวุธนคร\" บนมือ 1 ใบ เนรเทศไปมิติมืด (แล้วจั่ว 2 ใบ)', opts: (r, i) => r.p[i].hand.filter(isWpn).map(c => c.u) }],
+    run: (r, i, cx) => { const p = r.p[i], w = p.hand.find(h => h.u === cx.pick.w[0]); if (!w || !b11Exile(r, i, w, 'hand')) return; draw(r, p, 2); b11Say(cx.card, 'เนรเทศ อาวุธนคร · จั่ว 2', '#f97316'); log(r, '🔫 นายหัว: เนรเทศ ' + B[w.id].n + ' จากมือ → มิติมืด แล้วจั่ว 2 ใบ'); } },
   // 023 ตัวอะไรสักอย่างที่สุดเท่ฯ — เทิร์นละครั้ง สั่งใช้: เลือก "ตัวอะไรสักอย่าง" ใบอื่น: POWER + ครึ่งหนึ่งของ POWER ตั้งต้น
   'BT11-023': { z: 'av', can: (r, i, c) => r.p[i].av.some(a => a.u !== c.u && b11Has(a, 'ตัวอะไรสักอย่าง')), steps: [{ key: 't', text: 'เลือก Avatar "ตัวอะไรสักอย่าง" ใบอื่นบน Avatar Zone เรา', opts: (r, i, cx) => r.p[i].av.filter(a => a.u !== cx.card.u && b11Has(a, 'ตัวอะไรสักอย่าง')).map(a => a.u) }],
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (!t) return; const n = Math.floor((B[t.c.id].p || 0) / 2); addTp(cx.card, n); vfx(cx.card.u, 'aura', 'POWER +' + n, '#22c55e'); log(r, '✨ ' + nmOf(cx.card) + ' POWER +' + n + ' จนจบเทิร์น (ครึ่งหนึ่งของ POWER ตั้งต้น ' + nmOf(t.c) + ')'); } },
