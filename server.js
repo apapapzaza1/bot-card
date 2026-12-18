@@ -1045,8 +1045,8 @@ function chkSwapOwn(u, w, mm, ll) {   // ตรวจตอนใช้ Side ก
 }
 async function pickDeck(m, user, ban, r) { const d = await pickDeck0(m, user, ban); ktGuard(d, r); if (r && r.rank) rkGuard([...d.main, ...d.life]); return d; }   // ทุกโหมดเลือกเด็คผ่านที่นี่ → ตรวจสวิตช์ KT ที่เดียว
 async function pickDeck0(m, user, ban) {
-  if (m.mine) { const u = await dbGet(user), k = u.decks && u.decks[m.mine]; if (!k) E('ไม่พบเด็ค'); const sdv = m.sd != null ? (u.sides && u.sides[String(m.sd)]) : null; if (m.sd != null && !sdv) E('ไม่พบชุด Side'); const w = applySwap(k, sdv, m.sw), mm = w ? w.main : k.main, ll = w ? w.life : k.life; if (w) chkSwapOwn(u, w, mm, ll); return { ...mkDeck([...mm, ...ll].map(i => i + ' x1').join(' '), 0, 0, ban), art: k.art || {}, vr: w ? w.vr : (k.vr || null), tk: k.tk || [] }; }
-  if (m.pre) { const u = await dbGet(user); if (!ST[m.pre] || !(/^SD0[1-3]$/.test(m.pre) || (u.bought || []).includes(m.pre))) E('ยังไม่มีเด็คนี้'); return preDeck(m.pre); }
+  if (m.mine) { const u = await dbGet(user), k = u.decks && u.decks[m.mine]; if (!k) E('ไม่พบเด็ค'); const sdv = m.sd != null ? (u.sides && u.sides[String(m.sd)]) : null; if (m.sd != null && !sdv) E('ไม่พบชุด Side'); const w = applySwap(k, sdv, m.sw), mm = w ? w.main : k.main, ll = w ? w.life : k.life; if (w) chkSwapOwn(u, w, mm, ll); const vr0 = w ? w.vr : (k.vr || null); return { ...mkDeck([...mm, ...ll].map(i => i + ' x1').join(' '), 0, 0, ban), art: k.art || {}, vr: vr0, tk: k.tk || [], cover: rkCover({ main: mm, life: ll, cv: k.cv, art: k.art, vr: vr0 }) }; }
+  if (m.pre) { const u = await dbGet(user); if (!ST[m.pre] || !(/^SD0[1-3]$/.test(m.pre) || (u.bought || []).includes(m.pre))) E('ยังไม่มีเด็คนี้'); { const pd = preDeck(m.pre); pd.cover = rkCover({ main: pd.main, life: pd.life, vr: pd.vr }); return pd; } }
   if (!process.env.BOT_TEST) E('ปิดใช้งานเด็ควางลิสต์/เด็คทดสอบแล้ว');
   return mkDeck(m.text || '', m.rand, m.skip, ban);
 }
@@ -3842,7 +3842,7 @@ wss.on('connection', ws => {
       } else if (m.t === 'deck') {
         if (!r || r.g) E('ตั้งเด็คไม่ได้'); if (r.tour && r.tour.rnd) E('โหมดสุ่มเด็ค: ระบบสุ่มเด็คให้แล้ว เปลี่ยนเองไม่ได้');
         const d = await pickDeck(m, ws.user, r.cfg.ban, r), p = r.duo ? r.p[i].mem[mi] : r.p[i];
-        p.last = m; p.go = 0; { const y = deckInsts(d); p.deck = y.deck; p.life = y.life; } p.hand = [];
+        p.last = m; p.go = 0; p.cover = d.cover || null; { const y = deckInsts(d); p.deck = y.deck; p.life = y.life; } p.hand = [];
         bc(r);
       } else if (m.t === 'rcfg') {
         if (!r || r.g || i !== 0) E('เฉพาะเจ้าห้องตั้งกติกาได้'); if (r.tour || r.rank) E('แมตช์นี้ปรับกติกาไม่ได้');
@@ -12804,17 +12804,25 @@ const RKPT = new Map();   // ชื่อ -> แต้มแรงค์ซี�
 const rkOf = n => /^บอท/.test(String(n || '')) ? 0 : rkTier(RKPT.get(n) | 0);   // 0 = บอท (ไม่มีแรงค์)
 const rkPtOf = n => RKPT.get(n) | 0;
 const rkSync = d => { RKPT.clear(); Object.entries((d && d.pl) || {}).forEach(([n, v]) => RKPT.set(n, v.pt | 0)); };
-// สถิติเด็คโหมดแรงค์: ตั้งชื่อเด็คตาม Avatar ตัวหลักของเด็ค (ชื่อการ์ดที่ใส่จำนวนใบมากที่สุด · เท่ากันเอาใบ Cost สูงกว่า) — ไม่ใช้ชื่อเผ่าแล้ว
-// ถ้ามี Avatar ตัวที่สองที่ใส่มากใกล้เคียง (≥70% ของตัวหลัก และ ≥3 ใบ) แสดงเป็น "A + B"
-function rkArch(cards) {
+// สถิติเด็คโหมดแรงค์: แสดง "รูปเด็ค" ที่ใช้เล่นจริง = การ์ดโชว์ประจำเด็ค (cv) → ไม่มีใช้ใบ Only #1 → ไม่มีใช้ Avatar ที่ใส่มากที่สุด · ชื่อเด็ค = ชื่อการ์ดใบนั้น
+function rkTopAv(cards) {
   const c = {};
-  (cards || []).forEach(x => { const b = x && !x.tk && B[x.id]; if (!b || b.t !== 'Avatar') return; const nm = String(b.n || '').replace(/\s+/g, ' ').trim(); if (!nm) return; const e = c[nm] || (c[nm] = { n: 0, cost: 0 }); e.n++; e.cost = Math.max(e.cost, Number(b.c) || 0); });
+  (cards || []).forEach(x => { const b = x && !x.tk && B[x.id]; if (!b || b.t !== 'Avatar') return; const e = c[x.id] || (c[x.id] = { n: 0, cost: 0 }); e.n++; e.cost = Number(b.c) || 0; });
   const a = Object.entries(c).sort((x, y) => y[1].n - x[1].n || y[1].cost - x[1].cost || (x[0] < y[0] ? -1 : 1));
-  if (!a.length) return 'ไม่มี Avatar';
-  if (a.length > 1 && a[1][1].n >= 3 && a[1][1].n >= a[0][1].n * 0.7) return a[0][0] + ' + ' + a[1][0];
-  return a[0][0];
+  return a.length ? a[0][0] : null;
 }
-const rkDkList = dk => Object.entries(dk || {}).map(([k, v]) => ({ k, g: v.g | 0, w: v.w | 0 })).filter(x => x.g > 0).sort((a, b) => b.g - a.g || b.w - a.w).slice(0, 40);
+function rkCover(d) {   // d = { main, life, cv, art, vr } → { id, ar }
+  const all = [...(d.main || []), ...(d.life || [])];
+  const id = (d.cv && all.includes(d.cv)) ? d.cv : (d.main || []).find(i => B[i] && B[i].o === 'Only #1') || rkTopAv((d.main || []).map(i => ({ id: i })));
+  if (!id) return null;
+  const rk = Object.keys(d.vr || {}).find(x => x.startsWith(id + '|'));
+  return { id, ar: (d.art && d.art[id]) || (rk ? rk.split('|')[1] : undefined) };
+}
+const rkDeckOf = p => {   // รูป+ชื่อเด็คของผู้เล่นในแมตช์แรงค์
+  const cv = (p.cover && p.cover.id && B[p.cover.id]) ? p.cover : (() => { const id = rkTopAv([...(p.deck || []), ...(p.hand || [])]); return id ? { id } : null; })();
+  return cv ? { k: String(B[cv.id].n || cv.id).replace(/\s+/g, ' ').trim(), id: cv.id, ar: cv.ar } : null;
+};
+const rkDkList = dk => Object.entries(dk || {}).filter(([k, v]) => v && v.id).map(([k, v]) => ({ k, id: v.id, ar: v.ar, g: v.g | 0, w: v.w | 0 })).filter(x => x.g > 0).sort((a, b) => b.g - a.g || b.w - a.w).slice(0, 40);
 const RK_PRIZE = [
   { gems: 200000, dust: 50000, c: { PR: 1, USEC: 5, SEC: 10 } },
   { gems: 150000, dust: 25000, c: { USEC: 5, SEC: 10 } },
@@ -12861,7 +12869,7 @@ async function rkMsg(ws, m) {
   if (m.t === 'rkget') {
     const d = await rkLock(rkLoad), all = rkSort(d.pl);
     const k = all.findIndex(x => x.name === n);
-    return out(ws, { t: 'rkd', cfg: RKCFG, season: d.season, cards: d.prize, last: d.last, tg: RK_TIER_GEM, dk: rkDkList(d.dk), top: all.slice(0, 10), me: k < 0 ? { pt: 0, w: 0, l: 0, no: 0 } : { ...all[k], no: k + 1 } });
+    return out(ws, { t: 'rkd', cfg: RKCFG, season: d.season, cards: d.prize, last: d.last ? { ...d.last, dk: (d.last.dk || []).filter(x => x && x.id) } : null, tg: RK_TIER_GEM, dk: rkDkList(d.dk), top: all.slice(0, 10), me: k < 0 ? { pt: 0, w: 0, l: 0, no: 0 } : { ...all[k], no: k + 1 } });
   }
   if (Object.values(rooms).some(q => q.g && !q.g.over && q.p.some(p => p.name === n))) E('คุณยังมีเกมที่เล่นค้างอยู่');
   if (!RKCFG.on) { out(ws, { t: 'rkoff' }); E('โหมดแรงค์ปิดอยู่ (แอดมินปิดไว้)'); }
@@ -12883,7 +12891,7 @@ begin = function (r) {
   const g = r.g, e = Math.random() < 0.5 ? 0 : 1, d = 1 + Math.floor(Math.random() * 6);
   g.turn = d % 2 === 0 ? e : 1 - e; g.phase = 'mull';
   g.rk = { id: r.code, even: e, d, first: g.turn };
-  try { g.rkDk = r.p.map(p => rkArch([...p.deck, ...p.hand])); } catch (er) { g.rkDk = []; }   // ประเภทเด็คของแต่ละฝั่ง (ไว้ลงสถิติเด็คตอนจบเกม)
+  try { g.rkDk = r.p.map(p => rkDeckOf(p)); } catch (er) { g.rkDk = []; }   // ประเภทเด็คของแต่ละฝั่ง (ไว้ลงสถิติเด็คตอนจบเกม)
   log(r, '🏆 แรงค์: ' + r.p[e].name + ' ได้คู่ · ' + r.p[1 - e].name + ' ได้คี่ · เต๋าออก ' + d + ' → ' + r.p[g.turn].name + ' เริ่มก่อน');
 };
 const rkBonus = st => st >= 9 ? 3 : st >= 6 ? 2 : st >= 3 ? 1 : 0;   // โบนัสชนะต่อเนื่องในแรงค์: 3 ตา +1 · 6 ตา +2 · 9 ตาขึ้นไป +3 (ต่อทุกตาที่ชนะ นับแค่แมตช์แรงค์ ซีซั่นใหม่เริ่มนับใหม่)
@@ -12901,7 +12909,7 @@ settle = async function (r) {
       if (k === g.win) { v.rs = (v.rs | 0) + 1; bn = rkBonus(v.rs); v.w++; v.pt += 3 + bn; } else { v.rs = 0; v.l++; if (v.pt >= RK_STEP * 2) v.pt = Math.max(RK_STEP * 2, v.pt - 2); }
       RES[k] = { t: 'rku', b, a: v.pt | 0, w: k === g.win, rs: v.rs | 0, bn };
     });
-    { const dk = d.dk = d.dk || {}; (g.rkDk || []).forEach((a, k) => { if (!a) return; const x = dk[a] || (dk[a] = { g: 0, w: 0 }); x.g++; if (k === g.win) x.w++; }); }   // สถิติเด็คของซีซั่น: จำนวนเล่น / ชนะ แยกตามประเภทเด็ค
+    { const dk = d.dk = d.dk || {}; (g.rkDk || []).forEach((a, k) => { if (!a) return; const x = dk[a.k] || (dk[a.k] = { g: 0, w: 0 }); x.id = a.id; if (a.ar) x.ar = a.ar; x.g++; if (k === g.win) x.w++; }); Object.keys(dk).forEach(q => { if (!dk[q] || !dk[q].id) delete dk[q]; }); }   // สถิติเด็คของซีซั่น: จำนวนเล่น / ชนะ แยกตามประเภทเด็ค
     await dbPut('sys:rank', d); rkSync(d);
     r.p.forEach((p, k) => { try { if (p.ws && p.ws.readyState === 1 && RES[k]) p.ws.send(JSON.stringify(RES[k])); } catch (e) { } });
   }).catch(e => console.log('rank save err', e));
