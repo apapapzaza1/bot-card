@@ -10192,6 +10192,10 @@ Object.assign(MG, {
 function cc3Death(r, f) {
   const c = f.c, g = r.g; if (c.tk) return;
   if (cc3Av(c) && cc3Inc(c, 'ไมเกรน') && g.turn !== f.i) g.mg4 = { i: f.i, n: g.n, nm: cc3Nm(c) };
+  if (cc3Av(c) && cc3Inc(c, 'ไมเกรน') && g.turn !== f.i) g.q.push(() => {   // โพสโดรมไมเกรน (CC03-004): เด้งหน้าต่างถาม "ใช้/ไม่ใช้" ทันที (ปุ่มบนมือหายเพราะมี pend/ask ค้าง)
+    try { const p = r.p[f.i], ab = ABIL['CC03-004'], h = p.hand.find(x => x.id === 'CC03-004'); if (!h || g.over || noFx(r, h) || !ab.cond(r, f.i, h)) return;
+      ask(r, f.i, { yn: true, text: 'โพสโดรมไมเกรน: ' + nmOf(c) + ' ถูกส่งลงนรกในเทิร์นฝ่ายตรงข้าม — สั่งใช้จากมือ อัญเชิญ + ติดอาวุธจากนรก ไหม?', cb: y => { if (!y) return; const h2 = p.hand.find(x => x.u === h.u); if (!h2 || !ab.cond(r, f.i, h2) || !hospOK(r, f.i, h2)) return log(r, 'โพสโดรมไมเกรน: ใช้ไม่ได้แล้ว (เงื่อนไขไม่ครบ)'); log(r, '⚡ ' + p.name + ' ใช้สกิล ' + nmOf(h2) + ': ' + ab.label); ab.run(r, f.i, h2); } });
+    } catch (e) { console.error('cc3 004 ask', e); } });
   if (cc3Av(c)) { const q = r.p[opp(r, f.i)]; q.av.filter(a => a.id === 'CC03-012' && !noFx(r, a) && a.c12 !== g.n).slice(0, 1).forEach(a => { a.c12 = g.n; g.q.push(() => { vfx(a.u, 'rise', '🃏 จั่ว 1', '#38bdf8'); draw(r, q, 1); log(r, '🃏 ลอร์ดแชฟไฟร์: Avatar ฝ่ายตรงข้ามถูกทำลาย จั่ว 1 ใบ'); }); }); }
   if (c.id === 'CC03-019' && !noFx(r, c)) g.q.push(() => { const p = r.p[f.i], L = p.dk.filter(h => !h.tk && cc3Is(h, 'เครื่องบิน Super Air')).map(h => h.u); if (!L.length) return;
     ask(r, f.i, { text: 'คำสั่งเสีย แมมมอธ: นำ "เครื่องบิน Super Air" จากมิติมืดเรา กลับเข้าใต้ Deck 1 ใบไหม? (ยกเลิก = ไม่ใช้)', opts: L, cancel: true, cb: us => { const k = p.dk.findIndex(h => h.u === us[0]); if (k < 0) return; const m = p.dk.splice(k, 1)[0]; p.deck.unshift(m); vfx(c.u, 'rise', '⬇ เข้าใต้ Deck', '#22c55e'); log(r, '✈ คำสั่งเสีย: นำ เครื่องบิน Super Air จากมิติมืดเข้าใต้ Deck'); } }); });

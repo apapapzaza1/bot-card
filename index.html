@@ -3762,8 +3762,8 @@ function shelfList(){const q=(LS.q||'').trim().toLowerCase(),f=ZF[LS.zone];let L
  if(q)L=L.filter(x=>(x.id+' '+(x.n||'')+' '+(x.e||'')).toLowerCase().includes(q));
  return L}
 function rFilters(){const f=G('lsfl');if(!f)return;const locked=!!ZF[LS.zone];
- f.innerHTML=locked?`<label class="ck"><input type="checkbox" data-sel="all" ${LS.all?'checked':''}> แสดงการ์ดทุกประเภท (ไม่ใช่เฉพาะที่ใส่โซนนี้ได้)</label>`
-  :`<div class="chs" role="group" aria-label="ประเภทการ์ด">${[['all','ทั้งหมด'],['Avatar','Avatar'],['Magic','Magic'],['Construct','Construct'],['Land','Land'],['Life','LIFE']].map(([v,n])=>`<button class="ch${LS.ty==v?' on':''}" data-a="ty:${v}">${n}</button>`).join('')}</div>`}
+ f.innerHTML=locked?`<label class="lx-ck"><input type="checkbox" data-sel="all" ${LS.all?'checked':''}> แสดงการ์ดทุกประเภท (ไม่ใช่เฉพาะที่ใส่โซนนี้ได้)</label>`
+  :`<div class="lx-chs" role="group" aria-label="ประเภทการ์ด">${[['all','ทั้งหมด'],['Avatar','Avatar'],['Magic','Magic'],['Construct','Construct'],['Land','Land'],['Life','LIFE']].map(([v,n])=>`<button class="ch${LS.ty==v?' on':''}" data-a="ty:${v}">${n}</button>`).join('')}</div>`}
 function rRes(){const r=G('lsres');if(!r)return;const sc=r.scrollTop,L=shelfList(),here=LS.sc[LS.side][LS.zone],n={};here.forEach(i=>{n[i]=(n[i]||0)+1});
  r.innerHTML=L.slice(0,LS.lim).map(x=>`<button class="sc" data-a="add:${H(x.id)}" aria-label="เพิ่ม ${H(x.n||x.id)}">${thumb(x.id,'lt si')}${n[x.id]?`<em class="bg">×${n[x.id]}</em>`:''}<b>${H(x.n||x.id)}</b><small>${H(x.id)}${x.c!=null&&x.t=='Avatar'?' · Cost '+x.c:''}</small></button>`).join('')
   +(L.length>LS.lim?`<button class="more" data-a="more">ดูเพิ่มอีก (เหลือ ${L.length-LS.lim})</button>`:'')||'<p class="emt">ไม่พบการ์ดที่ตรงกัน ลองเปลี่ยนคำค้นหา</p>';
@@ -3774,32 +3774,32 @@ function rPick(){const t=G('lstg');if(!t)return;
 
 /* ---- ส่วนต่าง ๆ ของหน้าจัดฉาก ---- */
 const presetCard=(p,i)=>{const ids=[...(p.sc[0].land||[]),...(p.sc[0].av||[]),...(p.sc[1].av||[]),...(p.sc[0].hand||[])].slice(0,4),n0=Object.values(p.sc[0]).reduce((a,b)=>a+b.length,0),n1=Object.values(p.sc[1]).reduce((a,b)=>a+b.length,0)+(p.opp?p.opp.length:0);
- return`<div class="pc" style="--c:${p.c}"><b>${H(p.n)}</b><p>${H(p.d)}</p><div class="pt">${ids.map(id=>thumb(id,'lt s')).join('')}<small>เรา ${n0} · ศัตรู ${n1} ใบ</small></div><div class="pb"><button data-a="pre:${i}">ใช้ฉากนี้</button><button class="pri" data-a="prego:${i}">▶ เริ่มเลย</button></div></div>`};
+ return`<div class="lx-pc" style="--c:${p.c}"><b>${H(p.n)}</b><p>${H(p.d)}</p><div class="pt">${ids.map(id=>thumb(id,'lt s')).join('')}<small>เรา ${n0} · ศัตรู ${n1} ใบ</small></div><div class="lx-pb"><button data-a="pre:${i}">ใช้ฉากนี้</button><button class="lx-pri" data-a="prego:${i}">▶ เริ่มเลย</button></div></div>`};
 function rScene(){const b=G('bx-scn');if(!b)return;const t=LS.stab;
- b.innerHTML=`<div class="bh"><h3>ฉากสำเร็จรูป</h3><p class="sub">โหลดฉากที่ตั้งไว้ให้ แล้วแก้ต่อได้ หรือกด “เริ่มเลย” เพื่อทดสอบทันที</p></div>
- <div class="seg" role="tablist"><button role="tab" aria-selected="${t=='pre'}" class="${t=='pre'?'on':''}" data-a="stab:pre">สำเร็จรูป</button><button role="tab" aria-selected="${t=='my'}" class="${t=='my'?'on':''}" data-a="stab:my">ของฉัน${LS.saved.length?' ('+LS.saved.length+')':''}</button></div>
+ b.innerHTML=`<div class="lx-bh"><h3>ฉากสำเร็จรูป</h3><p class="sub">โหลดฉากที่ตั้งไว้ให้ แล้วแก้ต่อได้ หรือกด “เริ่มเลย” เพื่อทดสอบทันที</p></div>
+ <div class="lx-seg" role="tablist"><button role="tab" aria-selected="${t=='pre'}" class="${t=='pre'?'on':''}" data-a="stab:pre">สำเร็จรูป</button><button role="tab" aria-selected="${t=='my'}" class="${t=='my'?'on':''}" data-a="stab:my">ของฉัน${LS.saved.length?' ('+LS.saved.length+')':''}</button></div>
  ${t=='pre'?`<div class="lsp">${PRE.map(presetCard).join('')}</div>`
- :`<div class="sv">${LS.saved.map((s,i)=>`<div class="sr"><b>${H(s.name)}</b><span><button data-a="ls:${i}">โหลด</button><button class="pri" data-a="lsgo:${i}">เริ่ม</button><button data-a="lsx:${i}" aria-label="ลบฉาก ${H(s.name)}">✕</button></span></div>`).join('')||'<p class="emt">ยังไม่มีฉากที่บันทึกไว้ — จัดฉากเสร็จแล้วตั้งชื่อด้านล่างแล้วกดบันทึก</p>'}</div>
+ :`<div class="sv">${LS.saved.map((s,i)=>`<div class="sr"><b>${H(s.name)}</b><span><button data-a="ls:${i}">โหลด</button><button class="lx-pri" data-a="lsgo:${i}">เริ่ม</button><button data-a="lsx:${i}" aria-label="ลบฉาก ${H(s.name)}">✕</button></span></div>`).join('')||'<p class="emt">ยังไม่มีฉากที่บันทึกไว้ — จัดฉากเสร็จแล้วตั้งชื่อด้านล่างแล้วกดบันทึก</p>'}</div>
  <div class="svn"><input id="lsn" maxlength="30" placeholder="ตั้งชื่อฉากนี้" aria-label="ชื่อฉากที่จะบันทึก" autocomplete="off"><button data-a="save">บันทึกฉากนี้</button></div><small>เก็บไว้ในเครื่องนี้ได้สูงสุด 12 ฉาก</small>`}`}
 
 function dummies(){return`<div class="dm"><p class="sub">หุ่นซ้อมคือ Avatar ปลอมที่เกิดบนสนามศัตรูตอนเริ่ม ใช้ลองโจมตีหรือสกิลที่ต้องมีเป้าหมาย (${LS.opp.length}/6 ตัว)</p>
- <div class="dl">${LS.opp.map((d,i)=>`<span class="dc">${H(d.n)} <em>POWER ${d.p}</em><button data-a="dx:${i}" aria-label="ลบหุ่น">✕</button></span>`).join('')||'<small>ยังไม่มีหุ่นซ้อม</small>'}</div>
- <div class="chs"><button class="ch" data-a="dq:3">＋ POWER 3</button><button class="ch" data-a="dq:5">＋ POWER 5</button><button class="ch" data-a="dq:8">＋ POWER 8</button><button class="ch${DF?' on':''}" data-a="dform">กำหนดเอง</button></div>
- ${DF?`<div class="df"><label>ชื่อ<input id="df_n" value="หุ่นซ้อม" maxlength="20"></label><label>Cost<input id="df_c" type="number" min="0" max="20" value="3"></label><label>POWER<input id="df_p" type="number" min="0" max="99" value="5"></label><label>สี<select id="df_col"><option value="">ไม่มีสี</option>${((RM&&RM.labCols)||[]).map(c=>`<option>${H(c)}</option>`).join('')}</select></label><label>Symbol<input id="df_s" placeholder="เช่น เทพ" maxlength="12"></label><button class="pri" data-a="dadd">เพิ่มหุ่น</button></div>`:''}</div>`}
+ <div class="dl">${LS.opp.map((d,i)=>`<span class="lx-dc">${H(d.n)} <em>POWER ${d.p}</em><button data-a="dx:${i}" aria-label="ลบหุ่น">✕</button></span>`).join('')||'<small>ยังไม่มีหุ่นซ้อม</small>'}</div>
+ <div class="lx-chs"><button class="ch" data-a="dq:3">＋ POWER 3</button><button class="ch" data-a="dq:5">＋ POWER 5</button><button class="ch" data-a="dq:8">＋ POWER 8</button><button class="ch${DF?' on':''}" data-a="dform">กำหนดเอง</button></div>
+ ${DF?`<div class="df"><label>ชื่อ<input id="df_n" value="หุ่นซ้อม" maxlength="20"></label><label>Cost<input id="df_c" type="number" min="0" max="20" value="3"></label><label>POWER<input id="df_p" type="number" min="0" max="99" value="5"></label><label>สี<select id="df_col"><option value="">ไม่มีสี</option>${((RM&&RM.labCols)||[]).map(c=>`<option>${H(c)}</option>`).join('')}</select></label><label>Symbol<input id="df_s" placeholder="เช่น เทพ" maxlength="12"></label><button class="lx-pri" data-a="dadd">เพิ่มหุ่น</button></div>`:''}</div>`}
 function rHead(){const b=G('bh-head');if(!b)return;const k=LS.side,z=LS.zone,n=cnt(),zs=ZN.concat(k==1?[['dummy','หุ่นซ้อม']]:[]);
  let body;
  if(z=='dummy')body=dummies();
  else{const L=LS.sc[k][z];
   body=`<div class="plh"><div><b>${SD[k]} › ${ZL[z]}</b><small>${ZH[z]}</small></div><span class="cap">${L.length}/${CAP[z]}</span>${L.length?`<button class="lnk" data-a="zclr">ล้างโซนนี้</button>`:''}</div>
   <div class="ps">${L.map((id,i)=>`<button class="pcd" data-a="rm:${k}:${z}:${i}" aria-label="เอา ${H(cd(id).n||id)} ออก" title="กดเพื่อเอาออก">${thumb(id)}<span class="nm">${H(cd(id).n||id)}</span><u>✕</u></button>`).join('')||'<p class="emt">โซนนี้ยังว่าง — แตะการ์ดด้านล่างเพื่อเพิ่ม</p>'}</div>`}
- b.innerHTML=`<div class="seg sides" role="tablist" aria-label="เลือกฝั่ง">${[0,1].map(i=>`<button role="tab" aria-selected="${k==i}" class="${k==i?'on':''}" style="--c:${SC[i]}" data-a="side:${i}"><b><span class="dot"></span>${SD[i]}</b><small>${n[i]} ใบ</small></button>`).join('')}</div>
- <div class="zs" role="tablist" aria-label="เลือกโซน">${zs.map(([v,t])=>{const c=zcnt(k,v);return`<button role="tab" aria-selected="${z==v}" class="zc${z==v?' on':''}${c?' has':''}" style="--c:${SC[k]}" data-a="zone:${v}">${t}<i>${c}</i></button>`}).join('')}</div>
- <div class="pl">${body}</div>`}
+ b.innerHTML=`<div class="lx-seg sides" role="tablist" aria-label="เลือกฝั่ง">${[0,1].map(i=>`<button role="tab" aria-selected="${k==i}" class="${k==i?'on':''}" style="--c:${SC[i]}" data-a="side:${i}"><b><span class="dot"></span>${SD[i]}</b><small>${n[i]} ใบ</small></button>`).join('')}</div>
+ <div class="zs" role="tablist" aria-label="เลือกโซน">${zs.map(([v,t])=>{const c=zcnt(k,v);return`<button role="tab" aria-selected="${z==v}" class="lx-zc${z==v?' on':''}${lx-c?' has':''}" style="--c:${SC[k]}" data-a="zone:${v}">${t}<i>${c}</i></button>`}).join('')}</div>
+ <div class="lx-pl">${body}</div>`}
 function rBench(){const dm=LS.zone=='dummy',p=G('bh-pick'),bx=G('bx-bench');if(bx)bx.dataset.dm=dm?1:0;rHead();if(p)p.hidden=dm;if(!dm)rPick()}
 function rDeck(){const b=G('bx-deck');if(!b)return;
- b.innerHTML=`<div class="bh"><h3>เด็คและ LIFE</h3><p class="sub">เด็คใช้จั่วการ์ดฝั่งเรา · ฝั่งศัตรูใช้เด็คสุ่มจากระบบ</p></div>
+ b.innerHTML=`<div class="lx-bh"><h3>เด็คและ LIFE</h3><p class="sub">เด็คใช้จั่วการ์ดฝั่งเรา · ฝั่งศัตรูใช้เด็คสุ่มจากระบบ</p></div>
  <label class="fl">เด็คของเรา${deckSel()}</label>
- <div class="fl">จำนวน LIFE (ทั้งสองฝั่ง)<div class="chs" role="group" aria-label="จำนวน LIFE">${[3,5,7,10].map(v=>`<button class="ch${LS.life==v?' on':''}" data-a="life:${v}">${v}</button>`).join('')}</div></div>`}
+ <div class="fl">จำนวน LIFE (ทั้งสองฝั่ง)<div class="lx-chs" role="group" aria-label="จำนวน LIFE">${[3,5,7,10].map(v=>`<button class="ch${LS.life==v?' on':''}" data-a="life:${v}">${v}</button>`).join('')}</div></div>`}
 function deckSel(){const ds=Object.keys((ME&&ME.decks)||{}),d=LS.deck||{},cur=d.mine?'m:'+d.mine:d.pre?'p:'+d.pre:'';
  return`<select data-sel="deck" aria-label="เลือกเด็คของเรา"><option value="" ${cur==''?'selected':''}>เด็คตัวอย่าง (สุ่ม)</option>${ds.length?`<optgroup label="เด็คของฉัน">${ds.map(n=>`<option value="m:${H(n)}" ${cur=='m:'+n?'selected':''}>${H(n)}</option>`).join('')}</optgroup>`:''}<optgroup label="เด็คสำเร็จรูป">${['SD01','SD02','SD03'].map(n=>`<option value="p:${n}" ${cur=='p:'+n?'selected':''}>${n}</option>`).join('')}</optgroup></select>`}
 function rFoot(){const f=G('lsf');if(!f)return;const n=cnt(),e=n[0]+n[1]==0;
@@ -3808,10 +3808,10 @@ const rAll=()=>{rScene();rBench();rDeck();rFoot()};
 
 function shell(){return`<header class="lsh"><button class="bk" data-a="exit" aria-label="ออกจากห้องทดลอง">←</button><div class="ht"><h2>ห้องทดลองการ์ด</h2><p>จัดฉาก เสกการ์ด แล้วลองเล่นสองฝั่ง · ไม่มีรางวัล ไม่นับสถิติ</p></div></header>
 <main class="lsb" id="lsb"><div class="lsg">
- <section class="bx a" id="bx-scn"></section>
- <section class="bx b" id="bx-bench" aria-label="จัดการ์ดบนสนาม"><div class="bh"><h3>จัดการ์ดบนสนาม</h3><p class="sub">เลือกฝั่งและโซน แล้วแตะการ์ดเพื่อเพิ่ม</p></div><div id="bh-head"></div>
-  <div class="pk" id="bh-pick"><div id="lstg" class="tg"></div><input id="lsq" type="search" placeholder="ค้นหาชื่อ รหัส หรือข้อความสกิล" value="${H(LS.q)}" autocomplete="off" aria-label="ค้นหาการ์ด"><div id="lsfl"></div><div class="res" id="lsres"></div></div></section>
- <section class="bx c" id="bx-deck"></section></div></main>
+ <section class="lx-bx a" id="bx-scn"></section>
+ <section class="lx-bx lx-b" id="bx-bench" aria-label="จัดการ์ดบนสนาม"><div class="lx-bh"><h3>จัดการ์ดบนสนาม</h3><p class="sub">เลือกฝั่งและโซน แล้วแตะการ์ดเพื่อเพิ่ม</p></div><div id="bh-head"></div>
+  <div class="lx-pk" id="bh-pick"><div id="lstg" class="tg"></div><input id="lsq" type="search" placeholder="ค้นหาชื่อ รหัส หรือข้อความสกิล" value="${H(LS.q)}" autocomplete="off" aria-label="ค้นหาการ์ด"><div id="lsfl"></div><div class="res" id="lsres"></div></div></section>
+ <section class="lx-bx lx-c" id="bx-deck"></section></div></main>
 <footer class="lsf" id="lsf"></footer>`}
 
 function studio(){let el=G('labs');
@@ -3830,7 +3830,7 @@ function applyPre(p){LS.sc=mkSc(p.sc);LS.opp=(p.opp||[]).slice();sync();rBench()
 function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;const[a,...x]=b.dataset.a.split(':');
  if(a=='exit'){if(confirm('ออกจากห้องทดลอง?'))send({t:'labquit'});return}
  if(a=='stab'){LS.stab=x[0];rScene();return}
- if(a=='pre'){applyPre(PRE[+x[0]]);toastS('โหลดฉากแล้ว — แก้ต่อหรือกดเริ่มทดสอบได้เลย');const bn=G('bx-scn');if(bn&&matchMedia('(max-width:959px)').matches){const h=document.querySelector('#labs .b');h&&h.scrollIntoView({behavior:'smooth',block:'start'})}return}
+ if(a=='pre'){applyPre(PRE[+x[0]]);toastS('โหลดฉากแล้ว — แก้ต่อหรือกดเริ่มทดสอบได้เลย');const bn=G('bx-scn');if(bn&&matchMedia('(max-width:959px)').matches){const h=document.querySelector('#labs .lx-b');h&&h.scrollIntoView({behavior:'smooth',block:'start'})}return}
  if(a=='prego'){applyPre(PRE[+x[0]]);go();return}
  if(a=='side'){LS.side=+x[0];if(LS.side==0&&LS.zone=='dummy')LS.zone='hand';LS.lim=36;rBench();return}
  if(a=='zone'){LS.zone=x[0];LS.all=false;LS.lim=36;rBench();return}
@@ -3858,25 +3858,25 @@ const nmOf=x=>{try{return info(x).n||x.id}catch(e){return x.id}};
 const seat=k=>{const L=lab();return k==L.side?S.me:S.op};
 function gList(){const q=GQ.trim().toLowerCase(),f=ZF[GZ];let L=[];try{L=Object.values(C).filter(x=>x&&x.id&&x.t!='Token')}catch(e){}if(f&&!GA)L=L.filter(f);if(q)L=L.filter(x=>(x.id+' '+(x.n||'')+' '+(x.e||'')).toLowerCase().includes(q));return L}
 function gRes(){const r=G('gres');if(!r)return;const L=gList();r.innerHTML=L.slice(0,GL).map(x=>`<button class="sc" data-g="add:${H(x.id)}" aria-label="เสก ${H(x.n||x.id)}">${thumb(x.id,'lt si')}<b>${H(x.n||x.id)}</b><small>${H(x.id)}</small></button>`).join('')+(L.length>GL?`<button class="more" data-g="more">ดูเพิ่มอีก (เหลือ ${L.length-GL})</button>`:'')||'<p class="emt">ไม่พบการ์ดที่ตรงกัน</p>'}
-const rowAct=(k,z,x)=>{const o=(a,t,c)=>`<button class="${c||''}" data-g="fx:${x.u}:${a}">${t}</button>`;
- return`<div class="ra">${z=='av'?`<div class="rg"><small>สถานะ</small>${o('tap',x.tired?'ปลุกให้ตื่น':'สลับนอน')}${o('pw+','POWER +1')}${o('pw-','POWER −1')}${o('kill','ทำลาย','dg')}</div>`:''}<div class="rg"><small>ย้ายไป</small>${z!='hand'?o('hand','มือ'):''}${o('hell','นรก')}${o('top','บนสุด Deck')}${o('del','ลบออก','dg')}</div></div>`};
+const rowAct=(k,z,x)=>{const o=(a,t,c)=>`<button class="${lx-c||''}" data-g="fx:${x.u}:${a}">${t}</button>`;
+ return`<div class="ra">${z=='av'?`<div class="rg"><small>สถานะ</small>${o('tap',x.tired?'ปลุกให้ตื่น':'สลับนอน')}${o('pw+','POWER +1')}${o('pw-','POWER −1')}${o('kill','ทำลาย','lx-dg')}</div>`:''}<div class="rg"><small>ย้ายไป</small>${z!='hand'?o('hand','มือ'):''}${o('hell','นรก')}${o('top','บนสุด Deck')}${o('del','ลบออก','lx-dg')}</div></div>`};
 function boardHtml(){return[0,1].map(k=>{const s=seat(k),mine=k==lab().side,gr=[['av','Avatar'],['mg','Magic Zone'],['co','Construct']].concat(mine?[['hand','มือ']]:[]);
  const any=['av','mg','co'].some(z=>((s&&s[z])||[]).length);
  return`<div class="bd" style="--c:${SC[k]}"><h4><span class="dot"></span>${SD[k]}</h4>${gr.map(([z,n])=>{const L=(s&&s[z])||[];return L.length?`<div class="bz"><small>${n} · ${L.length}</small>${L.map(x=>`<div class="br${GU==x.u?' op':''}"><button class="bn" data-g="open:${x.u}" aria-expanded="${GU==x.u}">${thumb(x.id,'lt xs')}<span class="bnm">${H(nmOf(x))}${x.tired?' <em>นอน</em>':''}</span><i aria-hidden="true">${GU==x.u?'▴':'▾'}</i></button>${GU==x.u?rowAct(k,z,x):''}</div>`).join('')}</div>`:''}).join('')}${!any?'<small class="emt">ยังไม่มีการ์ดบนสนาม</small>':''}</div>`}).join('')}
-const gSeg=(attr,cur)=>`<div class="seg" role="group">${[0,1].map(k=>`<button class="${cur==k?'on':''}" aria-pressed="${cur==k}" style="--c:${SC[k]}" data-g="${attr}:${k}"><span class="dot"></span>${SD[k]}</button>`).join('')}</div>`;
+const gSeg=(attr,cur)=>`<div class="lx-seg" role="group">${[0,1].map(k=>`<button class="${cur==k?'on':''}" aria-pressed="${cur==k}" style="--c:${SC[k]}" data-g="${attr}:${k}"><span class="dot"></span>${SD[k]}</button>`).join('')}</div>`;
 function drawerHtml(){const L=lab(),lk=L.lock;
  const tabs=[['add','เสกการ์ด'],['board','จัดสนาม'],['scn','เริ่มใหม่']];
  let body='';
  if(GT=='add')body=`<div class="fl">ใส่ให้${gSeg('gs',GS)}</div>
- <div class="zs" role="group" aria-label="โซน">${ZN.map(([z,n])=>`<button class="zc${GZ==z?' on':''}" aria-pressed="${GZ==z}" style="--c:${SC[GS]}" data-g="gz:${z}">${n}</button>`).join('')}</div>
+ <div class="zs" role="group" aria-label="โซน">${ZN.map(([z,n])=>`<button class="lx-zc${GZ==z?' on':''}" aria-pressed="${GZ==z}" style="--c:${SC[GS]}" data-g="gz:${z}">${n}</button>`).join('')}</div>
  <p class="sub">${ZH[GZ]}</p>
- ${GZ=='av'?`<label class="ck"><input type="checkbox" data-gs="trig" ${GTR?'checked':''}> ลงแบบอัญเชิญ (จุติทำงาน)</label>`:''}
- ${ZF[GZ]?`<label class="ck"><input type="checkbox" data-gs="all" ${GA?'checked':''}> แสดงการ์ดทุกประเภท</label>`:''}
+ ${GZ=='av'?`<label class="lx-ck"><input type="checkbox" data-gs="trig" ${GTR?'checked':''}> ลงแบบอัญเชิญ (จุติทำงาน)</label>`:''}
+ ${ZF[GZ]?`<label class="lx-ck"><input type="checkbox" data-gs="all" ${GA?'checked':''}> แสดงการ์ดทุกประเภท</label>`:''}
  <input id="gq" type="search" placeholder="ค้นหาชื่อ รหัส หรือข้อความสกิล" value="${H(GQ)}" autocomplete="off" aria-label="ค้นหาการ์ด"><p class="st" id="gst" role="status" aria-live="polite">${GLAST?H(GLAST):'แตะการ์ดเพื่อเสกลง '+SD[GS]+' › '+ZL[GZ]}</p><div class="res" id="gres"></div>`;
  if(GT=='board')body=`<div class="qa"><button data-g="draw:0">จั่ว 1 ใบ · ${SD[0]}</button><button data-g="draw:1">จั่ว 1 ใบ · ${SD[1]}</button><button data-g="dum:0">＋ หุ่นซ้อม · ${SD[0]}</button><button data-g="dum:1">＋ หุ่นซ้อม · ${SD[1]}</button></div><p class="sub">แตะการ์ดเพื่อเปิดเมนูจัดการ</p>${boardHtml()}`;
- if(GT=='scn')body=`<p class="sub">เริ่มใหม่จะใช้เด็คและฉากที่ตั้งไว้เดิม ส่วน “แก้ฉาก” จะกลับไปหน้าจัดฉาก</p><div class="col"><button class="pri" data-g="again">🔄 เริ่มใหม่ด้วยฉากเดิม</button><button data-g="edit">✏️ กลับไปแก้ฉาก</button><button class="dg" data-g="quit">🚪 ออกจากห้องทดลอง</button></div>`;
+ if(GT=='scn')body=`<p class="sub">เริ่มใหม่จะใช้เด็คและฉากที่ตั้งไว้เดิม ส่วน “แก้ฉาก” จะกลับไปหน้าจัดฉาก</p><div class="col"><button class="lx-pri" data-g="again">🔄 เริ่มใหม่ด้วยฉากเดิม</button><button data-g="edit">✏️ กลับไปแก้ฉาก</button><button class="lx-dg" data-g="quit">🚪 ออกจากห้องทดลอง</button></div>`;
  return`<div class="grab" aria-hidden="true"></div><div class="dh"><b>🧪 ทดสอบ</b><span class="now">ตอนนี้คุม <em style="color:${SC[L.side]}">${H((L.names&&L.names[L.side])||SD[L.side])}</em>${lk==null?' (ตามเทิร์น)':''}</span><button class="x" data-g="close" aria-label="ปิดแผงเครื่องมือ">✕</button></div>
- <div class="lk"><span>คุมฝั่ง</span><div class="seg sm" role="group" aria-label="ล็อกฝั่งที่คุม">${[['auto','อัตโนมัติ',null],['0','เรา',0],['1','ศัตรู',1]].map(([v,n,k])=>`<button class="${lk===k?'on':''}" aria-pressed="${lk===k}" ${k!=null?`style="--c:${SC[k]}"`:''} data-g="lock:${v}">${n}</button>`).join('')}</div></div>
+ <div class="lk"><span>คุมฝั่ง</span><div class="lx-seg sm" role="group" aria-label="ล็อกฝั่งที่คุม">${[['auto','อัตโนมัติ',null],['0','เรา',0],['1','ศัตรู',1]].map(([v,n,k])=>`<button class="${lk===k?'on':''}" aria-pressed="${lk===k}" ${k!=null?`style="--c:${SC[k]}"`:''} data-g="lock:${v}">${n}</button>`).join('')}</div></div>
  <div class="tb" role="tablist">${tabs.map(([v,n])=>`<button role="tab" aria-selected="${GT==v}" class="${GT==v?'on':''}" data-g="tab:${v}">${n}</button>`).join('')}</div><div class="dbd ${GT}">${body}</div>`}
 function gClick(e){const b=e.target.closest('[data-g]');if(!b)return;const[a,...x]=b.dataset.g.split(':');
  if(a=='close'){DOPEN=false;gamePanel();return}
@@ -3925,9 +3925,9 @@ const css=document.createElement('style');css.textContent=`
 :is(#labs,#labd,#labb) :focus-visible,#labb:focus-visible{outline:2px solid var(--am);outline-offset:2px}
 :is(#labs,#labd) :is(h2,h3,h4,p){margin:0;color:var(--tx);font-family:inherit;letter-spacing:0}
 :is(#labs,#labd) small{color:var(--mu);font-size:.78rem}
-:is(#labs,#labd) .pri{background:var(--cy);border-color:var(--cy);color:#04222a;font-weight:800}
-:is(#labs,#labd) .pri:hover{background:#67e8f9;border-color:#67e8f9}
-:is(#labs,#labd) .dg{color:#fda4af}
+:is(#labs,#labd) .lx-pri{background:var(--cy);border-color:var(--cy);color:#04222a;font-weight:800}
+:is(#labs,#labd) .lx-pri:hover{background:#67e8f9;border-color:#67e8f9}
+:is(#labs,#labd) .lx-dg{color:#fda4af}
 :is(#labs,#labd) .sub{color:var(--mu);font-size:.84rem;margin:2px 0 0}
 :is(#labs,#labd) .emt{color:var(--mu);font-size:.88rem;padding:12px 4px}
 :is(#labs,#labd) .dot{width:10px;height:10px;border-radius:50%;background:var(--c,var(--cy));display:inline-block;flex:none}
@@ -3936,25 +3936,25 @@ const css=document.createElement('style');css.textContent=`
 :is(#labs,#labd) input[type=search],#labs .svn input{width:100%}
 :is(#labs,#labd) .fl{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--mu);margin-top:12px}
 :is(#labs,#labd) .fl select{width:100%;color:var(--tx)}
-:is(#labs,#labd) .ck{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--mu);margin:2px 0;min-height:36px}
+:is(#labs,#labd) .lx-ck{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--mu);margin:2px 0;min-height:36px}
 /* ปุ่มเลือก (segmented) และชิป */
-:is(#labs,#labd) .seg{display:flex;gap:4px;padding:4px;background:#0b1527;border:1px solid var(--ln);border-radius:14px}
-:is(#labs,#labd) .seg button{flex:1;border:0;background:transparent;border-radius:10px;color:var(--mu);font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px}
-:is(#labs,#labd) .seg button.on{background:var(--c,var(--cy));color:#04222a}
-:is(#labs,#labd) .seg button.on .dot{background:#04222a}
-:is(#labs,#labd) .seg.sm button{min-height:38px;padding:4px 8px;font-size:.86rem}
-:is(#labs,#labd) .seg.sides button{flex-direction:column;gap:0;min-height:56px;line-height:1.25}
-:is(#labs,#labd) .seg.sides button b{display:flex;align-items:center;gap:7px;font-size:.98rem}
-:is(#labs,#labd) .seg.sides button small{color:inherit;opacity:.8}
-:is(#labs,#labd) .chs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+:is(#labs,#labd) .lx-seg{display:flex;gap:4px;padding:4px;background:#0b1527;border:1px solid var(--ln);border-radius:14px}
+:is(#labs,#labd) .lx-seg button{flex:1;border:0;background:transparent;border-radius:10px;color:var(--mu);font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px}
+:is(#labs,#labd) .lx-seg button.on{background:var(--c,var(--cy));color:#04222a}
+:is(#labs,#labd) .lx-seg button.on .dot{background:#04222a}
+:is(#labs,#labd) .lx-seg.sm button{min-height:38px;padding:4px 8px;font-size:.86rem}
+:is(#labs,#labd) .lx-seg.sides button{flex-direction:column;gap:0;min-height:56px;line-height:1.25}
+:is(#labs,#labd) .lx-seg.sides button b{display:flex;align-items:center;gap:7px;font-size:.98rem}
+:is(#labs,#labd) .lx-seg.sides button small{color:inherit;opacity:.8}
+:is(#labs,#labd) .lx-chs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 :is(#labs,#labd) .ch{border-radius:999px;min-height:40px;padding:4px 16px}
 :is(#labs,#labd) .ch.on{background:var(--cy);border-color:var(--cy);color:#04222a;font-weight:800}
 :is(#labs,#labd) .zs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-:is(#labs,#labd) .zc{flex:none;display:flex;align-items:center;gap:7px;border-radius:999px;padding:4px 14px;min-height:42px;white-space:nowrap}
-:is(#labs,#labd) .zc i{font-style:normal;font-size:.76rem;min-width:22px;text-align:center;border-radius:999px;background:#0b1527;color:var(--mu);padding:1px 6px}
-:is(#labs,#labd) .zc.has i{background:#ffffff22;color:var(--tx)}
-:is(#labs,#labd) .zc.on{background:var(--c,var(--cy));border-color:var(--c,var(--cy));color:#04222a;font-weight:800}
-:is(#labs,#labd) .zc.on i{background:#04222a33;color:#04222a}
+:is(#labs,#labd) .lx-zc{flex:none;display:flex;align-items:center;gap:7px;border-radius:999px;padding:4px 14px;min-height:42px;white-space:nowrap}
+:is(#labs,#labd) .lx-zc i{font-style:normal;font-size:.76rem;min-width:22px;text-align:center;border-radius:999px;background:#0b1527;color:var(--mu);padding:1px 6px}
+:is(#labs,#labd) .lx-zc.has i{background:#ffffff22;color:var(--tx)}
+:is(#labs,#labd) .lx-zc.on{background:var(--c,var(--cy));border-color:var(--c,var(--cy));color:#04222a;font-weight:800}
+:is(#labs,#labd) .lx-zc.on i{background:#04222a33;color:#04222a}
 /* รูปการ์ด */
 :is(#labs,#labd) .lt{display:block;width:44px;aspect-ratio:5/7;border-radius:5px;background-color:var(--k,#334155);background-repeat:no-repeat;overflow:hidden;position:relative;flex:none;border:1px solid #0006}
 :is(#labs,#labd) .lt i{position:absolute;inset:0;font-style:normal;font-size:.6rem;line-height:1.15;padding:3px;display:flex;align-items:flex-end;color:#fff;background:linear-gradient(transparent 40%,#000a);word-break:break-word}
@@ -3966,18 +3966,18 @@ const css=document.createElement('style');css.textContent=`
 #labs .bk{width:46px;padding:0;font-size:1.25rem;flex:none}
 #labs .lsb{flex:1;overflow:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 #labs .lsg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
-#labs .bx{background:#0f1a31f2;border:1px solid var(--ln);border-radius:18px;padding:14px;min-width:0}
-#labs .bh{margin-bottom:8px}#labs .bh h3{font-size:1.05rem;font-weight:800}
+#labs .lx-bx{background:#0f1a31f2;border:1px solid var(--ln);border-radius:18px;padding:14px;min-width:0}
+#labs .lx-bh{margin-bottom:8px}#labs .lx-bh h3{font-size:1.05rem;font-weight:800}
 #labs .lsp{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 2px 6px;-webkit-overflow-scrolling:touch}
-#labs .pc{flex:none;width:min(280px,78vw);scroll-snap-align:start;border:1px solid var(--ln);border-left:5px solid var(--c);border-radius:14px;background:var(--pan);padding:12px;display:flex;flex-direction:column;gap:8px}
-#labs .pc b{font-size:.98rem}#labs .pc p{color:var(--mu);font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#labs .lx-pc{flex:none;width:min(280px,78vw);scroll-snap-align:start;border:1px solid var(--ln);border-left:5px solid var(--c);border-radius:14px;background:var(--pan);padding:12px;display:flex;flex-direction:column;gap:8px}
+#labs .lx-pc b{font-size:.98rem}#labs .lx-pc p{color:var(--mu);font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #labs .pt{display:flex;gap:5px;align-items:flex-end}#labs .pt small{margin-left:auto}
-#labs .pb{display:flex;gap:6px;margin-top:auto}#labs .pb button{flex:1;padding:6px 8px}
+#labs .lx-pb{display:flex;gap:6px;margin-top:auto}#labs .lx-pb button{flex:1;padding:6px 8px}
 #labs .sv{display:flex;flex-direction:column;gap:6px;margin:12px 0 8px}
 #labs .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:6px 8px 6px 14px}
 #labs .sr span{display:flex;gap:4px}#labs .sr button{min-height:40px;padding:4px 12px}
 #labs .svn{display:flex;gap:6px;margin-bottom:4px}#labs .svn button{flex:none}
-#labs .b .pl{margin-top:2px}
+#labs .lx-b .lx-pl{margin-top:2px}
 #labs .plh{display:flex;align-items:center;gap:10px}#labs .plh>div{flex:1;min-width:0;display:flex;flex-direction:column}#labs .plh b{font-size:.98rem}
 #labs .cap{font-size:.82rem;color:var(--mu);background:#0b1527;border-radius:999px;padding:2px 10px}
 #labs .lnk{min-height:38px;padding:2px 12px;font-size:.84rem;color:#fda4af;background:transparent}
@@ -3988,8 +3988,8 @@ const css=document.createElement('style');css.textContent=`
 #labs .pcd .nm{font-size:.68rem;line-height:1.2;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #labs .pcd u{position:absolute;right:-5px;top:-6px;text-decoration:none;font-size:.72rem;background:#be123c;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--pan)}
 #labs .pcd:hover .lt{outline:2px solid var(--ro)}
-#labs .pk{margin-top:6px;border-top:1px solid var(--ln);padding-top:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
-#labs .pk[hidden]{display:none}
+#labs .lx-pk{margin-top:6px;border-top:1px solid var(--ln);padding-top:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+#labs .lx-pk[hidden]{display:none}
 #labs .tg{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mu)}#labs .tg b{color:var(--tx)}
 :is(#labs,#labd) .res{overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;align-content:start;padding:2px 2px 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #labs .res{max-height:50vh;min-height:180px}
@@ -4000,8 +4000,8 @@ const css=document.createElement('style');css.textContent=`
 :is(#labs,#labd) .sc .bg{position:absolute;top:8px;right:8px;font-style:normal;font-size:.72rem;font-weight:800;background:var(--cy);color:#04222a;border-radius:999px;padding:0 7px}
 :is(#labs,#labd) .more,:is(#labs,#labd) .res .emt{grid-column:1/-1}
 #labs .dm{padding-top:8px}#labs .dl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-#labs .dc{background:#1e2c4a;border-radius:10px;padding:2px 4px 2px 12px;font-size:.86rem;display:inline-flex;align-items:center;gap:6px}#labs .dc em{font-style:normal;color:var(--mu)}
-#labs .dc button{min-height:34px;padding:0 10px;border-radius:8px}
+#labs .lx-dc{background:#1e2c4a;border-radius:10px;padding:2px 4px 2px 12px;font-size:.86rem;display:inline-flex;align-items:center;gap:6px}#labs .lx-dc em{font-style:normal;color:var(--mu)}
+#labs .lx-dc button{min-height:34px;padding:0 10px;border-radius:8px}
 #labs .df{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}#labs .df label{display:flex;flex-direction:column;font-size:.78rem;color:var(--mu);gap:3px}
 #labs .df input{width:92px}#labs .df label:first-child input{width:140px}#labs .df select{min-height:46px}
 #labs .lsf{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0a1220f7;border-top:1px solid var(--ln)}
@@ -4011,19 +4011,19 @@ const css=document.createElement('style');css.textContent=`
 @media(min-width:960px){
  #labs .lsb{padding:18px 24px 100px}
  #labs .lsg{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"c b" "a b";gap:16px;align-items:start}
- #labs .a{grid-area:a}#labs .c{grid-area:c}#labs .b{grid-area:b}
- #labs .lsp{flex-direction:column;overflow:visible;padding:12px 0 0}#labs .pc{width:auto}#labs .pc p{-webkit-line-clamp:3}
+ #labs .a{grid-area:a}#labs .lx-c{grid-area:c}#labs .lx-b{grid-area:b}
+ #labs .lsp{flex-direction:column;overflow:visible;padding:12px 0 0}#labs .lx-pc{width:auto}#labs .lx-pc p{-webkit-line-clamp:3}
  #labs .ps{flex-wrap:wrap;overflow:visible;min-height:0}
  #labs .ps .emt{padding:18px 8px}
  #labs .zs{flex-wrap:wrap;overflow:visible}
  #labs .res{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 }
 @media(min-width:1180px){
- #labs .b{position:sticky;top:0;height:calc(100dvh - 190px);min-height:520px;display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:20px}
- #labs .b .bh{grid-column:1/-1}
+ #labs .lx-b{position:sticky;top:0;height:calc(100dvh - 190px);min-height:520px;display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:20px}
+ #labs .lx-b .lx-bh{grid-column:1/-1}
  #labs #bh-head{grid-column:1;grid-row:2;overflow:auto;min-height:0;padding-right:2px}
- #labs .b[data-dm="1"] #bh-head{grid-column:1/-1}
- #labs .b .pk{grid-column:2;grid-row:2;margin:0;border-top:0;border-left:1px solid var(--ln);padding:0 0 0 20px;min-height:0}
+ #labs .lx-b[data-dm="1"] #bh-head{grid-column:1/-1}
+ #labs .lx-b .lx-pk{grid-column:2;grid-row:2;margin:0;border-top:0;border-left:1px solid var(--ln);padding:0 0 0 20px;min-height:0}
  #labs .res{flex:1;max-height:none;min-height:0}
 }
 /* ===== แผงเครื่องมือระหว่างเล่น ===== */
