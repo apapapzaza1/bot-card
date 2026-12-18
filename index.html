@@ -3538,7 +3538,7 @@ setInterval(()=>{let on=false;try{on=!document.getElementById('game').hidden&&!!
 .rpct{display:flex;gap:6px;align-items:center;padding:8px;background:#1a1530;flex-wrap:wrap}.rpct input[type=range]{flex:1;min-width:120px}
 .rpz{background:#00000066;border-radius:8px;padding:6px;margin:4px 0}
 .rpsv{display:flex;gap:6px;align-items:center;margin-top:4px;justify-content:flex-end;width:100%;grid-column:1/-1}.rpsv button{font-size:12px;padding:3px 8px}
-.rkdk td{padding:3px 6px}.rkdk i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#7bd88f,#ffd766)}.rkdk tr.lo{opacity:.55}
+.rkdk td{padding:3px 6px}.rkdk i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#7bd88f,#ffd766)}.rkdk tr.lo{opacity:.55}.rkdt{display:flex;gap:6px;margin:4px 0 8px}.rkdt button{flex:1;margin:0;padding:7px 4px;border-radius:10px;border:1px solid #fff4;background:#fff1;color:#fff;font-size:.85em;white-space:nowrap}.rkdt button.on{background:#ffd766;color:#1a1a1a;font-weight:700;border-color:#ffd766}
 
 /* ===== กรอบการ์ดซ้อน (LIFE / อุปกรณ์ที่สวม) ให้เนียนเหมือนการ์ดใบอื่น ===== */
 #mid .sd .c.im,#mid .sd .c.bk{border-radius:calc(var(--w)*.06)}
@@ -3668,10 +3668,15 @@ if(m.t=='rku'){setTimeout(()=>rkUp(m),1800);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop(1);return 0}
 
 /* ===== สถิติเด็คแรงค์ ===== */
+var RKDT=0;   // แท็บสถิติเด็ค: 0 เล่นเยอะ · 1 ชนะเยอะ · 2 ชนะ% สูงสุด
 function rkDkHtml(d){const es=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
- const tb=L=>L&&L.length?`<table class="rkdk"><tr><td></td><td>เล่น</td><td>ชนะ</td><td>ชนะ%</td></tr>${L.map(x=>{const p=x.g?Math.round(x.w/x.g*100):0;return`<tr class="${x.g<5?'lo':''}"><td>${es(x.k)}</td><td>${x.g}</td><td>${x.w}</td><td>${p}%<i style="width:${p}%"></i></td></tr>`}).join('')}</table>`:'<div style="opacity:.7">ยังไม่มีข้อมูล</div>';
+ const MIN=5,MD=['🥇','🥈','🥉'],wp=x=>x.g?x.w/x.g:0;
+ const srt=L=>{L=(L||[]).slice();if(RKDT==1)return L.filter(x=>x.w>0).sort((a,b)=>b.w-a.w||wp(b)-wp(a)||a.g-b.g);if(RKDT==2)return L.filter(x=>x.g>=MIN).sort((a,b)=>wp(b)-wp(a)||b.g-a.g);return L};
+ const tb=L=>{L=srt(L);return L.length?`<table class=\"rkdk\"><tr><td></td><td>เล่น</td><td>ชนะ</td><td>ชนะ%</td></tr>${L.map((x,k)=>{const p=x.g?Math.round(x.w/x.g*100):0;return`<tr class=\"${x.g<MIN?'lo':''}\"><td>${RKDT&&k<3?MD[k]+' ':''}${es(x.k)}</td><td>${x.g}</td><td>${x.w}</td><td>${p}%<i style=\"width:${p}%\"></i></td></tr>`}).join('')}</table>`:`<div style=\"opacity:.7\">${RKDT==2?'ยังไม่มีเด็คที่เล่นถึง '+MIN+' เกม':'ยังไม่มีข้อมูล'}</div>`};
+ const tabs=`<div class=\"rkdt\">${['🎮 เล่นเยอะ','🏆 ชนะเยอะ','📈 ชนะ% สูงสุด'].map((t,k)=>`<button class=\"${RKDT==k?'on':''}\" onclick=\"RKDT=${k};rkDraw()\">${t}</button>`).join('')}</div>`;
+ const nt=RKDT==2?`ชนะ% สูงสุด: นับเฉพาะเด็คที่เล่นตั้งแต่ ${MIN} เกมขึ้นไป · `:RKDT==1?'ชนะเยอะ: จัดอันดับตามจำนวนครั้งที่ชนะ · ':'';
  const lk=d&&d.last&&d.last.dk&&d.last.dk.length?`<details><summary>ซีซั่น ${es(d.last.season)} (ที่ผ่านมา)</summary>${tb(d.last.dk.slice(0,12))}</details>`:'';
- return`<div class="rkc"><h3>📊 สถิติเด็คโหมดแรงค์ ซีซั่น ${d?es(d.season):''}</h3>${tb(d&&d.dk)}<small>ทุกคนดูได้ · จัดประเภทเด็คจากเผ่าของ Avatar ที่ใช้เป็นหลัก (≥50% = เผ่านั้น · สองเผ่ารวม ≥60% = เผ่า A/B · ไม่งั้น = ผสมหลายเผ่า) · แถวจางๆ = เล่นน้อยกว่า 5 เกม ข้อมูลยังไม่แน่นอน</small>${lk}</div>`}
+ return`<div class=\"rkc\"><h3>📊 สถิติเด็คโหมดแรงค์ ซีซั่น ${d?es(d.season):''}</h3>${tabs}${tb(d&&d.dk)}<small>${nt}ทุกคนดูได้ · จัดประเภทเด็คจากเผ่าของ Avatar ที่ใช้เป็นหลัก (≥50% = เผ่านั้น · สองเผ่ารวม ≥60% = เผ่า A/B · ไม่งั้น = ผสมหลายเผ่า) · แถวจางๆ = เล่นน้อยกว่า ${MIN} เกม ข้อมูลยังไม่แน่นอน</small>${lk}</div>`}
 
 /* ===== รีเพลย์ ===== */
 let RPL=null,RPMAX=10,RPD=null,RPI=0,RPT=0,RPSP=1,RPZ='';
