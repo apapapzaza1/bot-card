@@ -3299,7 +3299,12 @@ async function wkHandle(ws, m) {
 }
 wss.on('connection', ws => {
   let r, i, mi = 0;
-  ws.on('close', () => { if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && r.duo && r.p[i] && r.p[i].mem && r.p[i].mem[mi] && r.p[i].mem[mi].ws === ws) { const M = r.p[i].mem[mi]; M.dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + M.name + ' หลุด (รอ 3 นาที)'); } bc(r); return; } if (r && !r.duo && r.p[i] && r.p[i].ws === ws && !r.p[i].out) { r.p[i].dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + r.p[i].name + ' หลุด (รอ 3 นาที)'); bc(r); } } });
+  ws.on('close', () => { if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && !r.g && !r.lab && !r.duo && !r.bot && r.p[i] && r.p[i].ws === ws) { try {   // ออกจากห้องก่อนเริ่มเกม (ล็อบบี้/เลือกเด็ค/เปลี่ยนการ์ด Side): แจ้งอีกฝ่ายทันที
+    const me = r.p[i], rest = r.p.filter(x => x !== me && !x.bot), note = o => rest.forEach(x => x.ws && x.ws.readyState === 1 && x.ws.send(JSON.stringify({ t: 'peerleft', name: me.name, ...o }))); me.ws = null;
+    if (i === 0 && rest.length && !r.tour && !r.rank && !r.boss) { note({ closed: 1 }); dropRoom(r.code); return; }
+    if (i === 0 && !rest.length && !r.tour && !r.rank && !r.boss) { dropRoom(r.code); return; }
+    note({}); if (i === r.p.length - 1 && !r.tour && !r.rank && !r.boss) { r.p.splice(i, 1); r.exp = Date.now() + 18e4; } else me.go = 0; r.p.forEach(x => { x.go = 0; }); bc(r); return;
+  } catch (e) { console.error('lobby leave', e); } } if (r && r.duo && r.p[i] && r.p[i].mem && r.p[i].mem[mi] && r.p[i].mem[mi].ws === ws) { const M = r.p[i].mem[mi]; M.dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + M.name + ' หลุด (รอ 3 นาที)'); } bc(r); return; } if (r && !r.duo && r.p[i] && r.p[i].ws === ws && !r.p[i].out) { r.p[i].dc = Date.now(); if (r.g && !r.g.over) { log(r, '⚠ ' + r.p[i].name + ' หลุด (รอ 3 นาที)'); bc(r); } } });
   const err = s => ws.send(JSON.stringify({ err: String(s) }));
   ws.on('message', async raw => {
     try {
