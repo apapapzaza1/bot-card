@@ -12804,15 +12804,15 @@ const RKPT = new Map();   // ชื่อ -> แต้มแรงค์ซี�
 const rkOf = n => /^บอท/.test(String(n || '')) ? 0 : rkTier(RKPT.get(n) | 0);   // 0 = บอท (ไม่มีแรงค์)
 const rkPtOf = n => RKPT.get(n) | 0;
 const rkSync = d => { RKPT.clear(); Object.entries((d && d.pl) || {}).forEach(([n, v]) => RKPT.set(n, v.pt | 0)); };
-// สถิติเด็คโหมดแรงค์: จัดประเภทเด็คตามเผ่า (symbol) ของ Avatar ที่ใช้เป็นหลัก — ≥50% = เผ่านั้นเผ่าเดียว · สองเผ่ารวม ≥60% = เผ่า A/B · ไม่งั้น = ผสมหลายเผ่า
+// สถิติเด็คโหมดแรงค์: ตั้งชื่อเด็คตาม Avatar ตัวหลักของเด็ค (ชื่อการ์ดที่ใส่จำนวนใบมากที่สุด · เท่ากันเอาใบ Cost สูงกว่า) — ไม่ใช้ชื่อเผ่าแล้ว
+// ถ้ามี Avatar ตัวที่สองที่ใส่มากใกล้เคียง (≥70% ของตัวหลัก และ ≥3 ใบ) แสดงเป็น "A + B"
 function rkArch(cards) {
-  const c = {}; let n = 0;
-  (cards || []).forEach(x => { const b = x && !x.tk && B[x.id]; if (!b || b.t !== 'Avatar') return; const sy = String(b.s || '').trim(); if (!sy) return; c[sy] = (c[sy] || 0) + 1; n++; });
-  if (!n) return 'ไม่ระบุเผ่า';
-  const a = Object.entries(c).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
-  if (a[0][1] / n >= 0.5) return a[0][0];
-  if (a.length > 1 && (a[0][1] + a[1][1]) / n >= 0.6) return a[0][0] + '/' + a[1][0];
-  return 'ผสมหลายเผ่า';
+  const c = {};
+  (cards || []).forEach(x => { const b = x && !x.tk && B[x.id]; if (!b || b.t !== 'Avatar') return; const nm = String(b.n || '').replace(/\s+/g, ' ').trim(); if (!nm) return; const e = c[nm] || (c[nm] = { n: 0, cost: 0 }); e.n++; e.cost = Math.max(e.cost, Number(b.c) || 0); });
+  const a = Object.entries(c).sort((x, y) => y[1].n - x[1].n || y[1].cost - x[1].cost || (x[0] < y[0] ? -1 : 1));
+  if (!a.length) return 'ไม่มี Avatar';
+  if (a.length > 1 && a[1][1].n >= 3 && a[1][1].n >= a[0][1].n * 0.7) return a[0][0] + ' + ' + a[1][0];
+  return a[0][0];
 }
 const rkDkList = dk => Object.entries(dk || {}).map(([k, v]) => ({ k, g: v.g | 0, w: v.w | 0 })).filter(x => x.g > 0).sort((a, b) => b.g - a.g || b.w - a.w).slice(0, 40);
 const RK_PRIZE = [
