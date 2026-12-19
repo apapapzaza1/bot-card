@@ -943,7 +943,7 @@ function pack(set, gar, K) {
 }
 /* ===== EVENT BOX (หลังบ้าน): ซองละ 5 ใบ · ช่อง 1-3 = ช่องพื้นฐาน, ช่อง 4 = ช่องกลาง, ช่อง 5 = ช่องลุ้น · เรทเน้นให้ได้ยากไว้ก่อน (ยากกว่าตู้ BT ปกติ)
    ไม่อยู่ในร้านค้า — แจกเป็นรางวัลเควส (ฟิลด์ eb ของเควส → qGive) · ใช้จาก: evPack(set) / grantEventBox(d, set, n) (ให้การ์ดเข้าบัญชีผู้เล่น สำหรับรางวัลอีเวนต์) / แอดมินส่ง {t:'evbox', set, n} เพื่อดูเรท+จำลองเปิด (ไม่บันทึก) */
-const EV_BOX_PRICE = 25000;   // ราคากล่องพิเศษในร้านค้า (ต่อ 1 ซอง)
+const EV_BOX_PRICE = 10000;   // ราคากล่องพิเศษในร้านค้า (ต่อ 1 ซอง)
 const EVENT_BOX_SETS = ['ODY1', 'PRMO', 'PRE0', 'FPRO', 'SL01', 'SL02', 'B2SA', 'B2SB', 'STOR', 'RM01', 'KD00', 'APFD'];   // กล่องพิเศษ 12 กล่อง (6 ชุดหลัง = ชุดใหม่ v1.14.1)
 // "สุ่มทุกกล่อง" (เควส / จดหมาย EV / เล่นจบ): น้ำหนักต่อกล่อง ODY1 (ได้ง่ายสุด) → APFD (ยากสุด) (รวม 100)
 const EV_ANY_W = { ODY1: 22, SL01: 18, SL02: 15, PRMO: 12, B2SA: 8, RM01: 7, B2SB: 5, PRE0: 4, FPRO: 3, KD00: 3, STOR: 2, APFD: 1 };   // รวม 100 · ชุดใหม่ (B2SA/B2SB/STOR/RM01/KD00/APFD) อยู่ในการสุ่มทุกกล่องด้วย — ปรับตัวเลขตรงนี้ที่เดียว
@@ -959,7 +959,7 @@ const EVW = {
   top: { R: 64, SR: 25, UR: 6.8, SEC: 4, PR: .15, CBR: .04, USEC: .01 },
 };
 // กล่องอีเวนต์: 1 ซอง = 1 ใบ
-EVW.one = { ...EVW.top };   // ใบเดียว = เรทช่องลุ้นเดิม (R 64 · SR 25 · UR 6.8 · SEC 4 · PR .15 · CBR .04 · USEC .01) — ปรับตรงนี้ได้
+EVW.one = { C: 20, ...EVW.top };   // ใบเดียว = เรทช่องลุ้นเดิม (R 64 · SR 25 · UR 6.8 · SEC 4 · PR .15 · CBR .04 · USEC .01) — ปรับตรงนี้ได้
 const EVS = ['one'];
 const evEff = (av, W) => { const o = {}, have = RT.filter(t => av.has(t)); for (const t of RT) { const w = W[t]; if (!w) continue; let k = RT.indexOf(t); while (k > 0 && !av.has(RT[k])) k--; const tt = av.has(RT[k]) ? RT[k] : have[0]; o[tt] = (o[tt] || 0) + w; } return o; };   // ระดับที่ไม่มีในกล่อง → ปัดลงไประดับที่มีจริง (ถ้าต่ำกว่าทุกระดับ → ระดับต่ำสุดที่มี)
 const evPool = set => { const o = []; CARDS.forEach(c => c.id.startsWith(set + '-') && c.v.forEach(r => o.push({ id: c.id, r }))); return o; };
@@ -1052,6 +1052,7 @@ async function pickDeck0(m, user, ban) {
 }
 const EV_END_BOT = 0.10, EV_END_PVP = 0.25;   // โอกาสได้กล่องอีเวนต์พิเศษ 1 ซอง หลังเล่นจบ: เล่นกับบอท 10% · เล่นกับเพื่อน (PvP) 25% — ปรับตรงนี้ที่เดียว
 // เจมจากเล่นกับเพื่อน (ไม่รวมอีเวนต์/แรงค์ ซึ่งได้ 750/250 ตามเดิม): ชนะ 200 / แพ้ 100 · ได้เจมวันละไม่เกิน 10 เกม และเจอคนเดิมไม่เกิน 3 เกม (รีเซ็ตเที่ยงคืนไทย)
+const END_BONUS = 500;   // โบนัสเจมเมื่อเล่นจบเกม (ชนะ/แพ้) — ปรับตรงนี้ที่เดียว
 const PVP_WIN = 200, PVP_LOSE = 100, PVP_DAY = 10, PVP_PAIR = 3;
 function pvpPay(d, win, foes) {
   const day = qTH().day; if (!d.pvpDay || d.pvpDay.day !== day) d.pvpDay = { day, n: 0, vs: {} };
@@ -1061,7 +1062,7 @@ function pvpPay(d, win, foes) {
 async function settle(r) { const g = r.g; if (r.lab) { if (g.over) g.paid = 1; return; }   // ห้องทดสอบ: ไม่มีรางวัล/สถิติ
   if (!g.over || g.paid || g.win == null) return; g.paid = 1; try { rpEnd(r); } catch (e) { console.log('rp end err', e); } const WON = k => bossOn(r) ? ((g.win === r.p.length - 1) === (k === r.p.length - 1)) : k === g.win; if (r.tour && !g.tourDone) { g.tourDone = 1; try { await wkResult(r, g.win); } catch (e) { console.log('wk result err', e); } }
   await qCh().catch(() => { });
-  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user), friend = !r.bot && !r.tour && !r.rank, got = friend ? pvpPay(d, WON(k), r.p.flatMap((T, j) => j === k ? [] : T.mem ? T.mem.map(M => (M.ws && M.ws.user) || M.name) : [T.name]).filter(Boolean)) : gn; d.gems += got; if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
+  for (const { k, w } of r.p.flatMap((T, k) => T.mem ? T.mem.map(M => ({ k, w: M.ws })) : [{ k, w: T.ws }])) { if (!w || !w.user) continue; const tb = !!(r.bot && r.tour), gn = tb ? 0 : r.bot ? (WON(k) ? BOT_LV[r.bot.lv].win : BOT_LOSE) : (WON(k) ? 750 : 250); const d = await dbGet(w.user), friend = !r.bot && !r.tour && !r.rank, got0 = friend ? pvpPay(d, WON(k), r.p.flatMap((T, j) => j === k ? [] : T.mem ? T.mem.map(M => (M.ws && M.ws.user) || M.name) : [T.name]).filter(Boolean)) : gn, got = tb ? got0 : got0 + END_BONUS; d.gems += got; /* END_BONUS: โบนัสเจมเล่นจบ +500 (ไม่ให้ในทัวร์กับบอท · เล่นกับเพื่อนได้ทุกเกม แม้โควตาวันเต็ม) */ if (bossOn(r)) { try { (g.brw = g.brw || {})[w.user] = WON(k) ? bossReward(r, d) : 0; } catch (e) { console.log('boss reward err', e); } } let box = null; if (!tb && Math.random() < (r.bot ? EV_END_BOT : EV_END_PVP)) {   // แมตช์ทัวร์กับบอท: ไม่ให้เจม/กล่องสุ่มท้ายเกม (กันฟาร์ม)
  try { const set = evAnyPick(EVENT_BOX_SETS.filter(q => evPool(q).length)), cs = set ? grantEventBox(d, set, 1) : []; if (cs.length) box = { set, cards: cs.map(x => ({ id: x.id, r: x.r })) }; } catch (e) { console.log('end box err', e); } } const pfx = pfGain(d, WON(k), !!r.bot, r.p[opp(r, k)].name, g.rpId); try { qGame(d, r, k, WON(k)); } catch (e) { console.log('quest err', e); } await dbPut(w.user, d); w.send(JSON.stringify({ t: 'me', me: prof(w.user, d), gain: got, pfx, box, note: (bossOn(r) && g.brw && g.brw[w.user]) ? '🏆 ปราบบอส ' + r.boss.k + ' สำเร็จ! กดรับการ์ดระดับ SEC ขึ้นไปที่ ✉️ กล่องจดหมาย' : (friend && !got) ? '💎 เกมนี้ไม่ได้เจม: ครบโควตาวันนี้แล้ว (' + PVP_DAY + ' เกม/วัน · คนเดิม ' + PVP_PAIR + ' เกม/วัน)' : undefined })); } }
 const wss = new WebSocketServer({ server: srv });
 const rooms = {}; let UID = 1, DRN = 0, BTN = 0, DCN = 0;
@@ -6211,7 +6212,8 @@ function bt8K651b(r, i, x) { const p = r.p[i], O = p.hell.filter(c => !isMag8(c)
 function bt8K652(r, i, x) { const p = r.p[i];
   ask(r, i, { text: 'โคกอีสานนูน: เลือก "อีสานสลิงเกอร์" ของเรา 1 ใบ', opts: bt8Sl(r, i).map(a => a.u), cancel: true, cb: us => {
     ask(r, i, { text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ที่จะต่อสู้', opts: r.p[opp(r, i)].av.map(a => a.u), cancel: true, cb: u2 => { const a = find(r, us[0]), t = find(r, u2[0]); if (!a || !t) return; vfx(a.c.u, 'burst', '⚔ ต่อสู้!', '#a855f7'); log(r, '⚔ โคกอีสานนูน: ' + nmOf(a.c) + ' ต่อสู้กับ ' + nmOf(t.c) + ' (ไม่เปลี่ยนเป็นสภาพนอน / ห้ามใช้ React Magic)');
-      const tired = a.c.tired; r.g.q.push(() => { fx({ k: 'atkp', i, a: a.c.u, tg: t.c.u, tk: 'av' }); try { resolveAtk(r, { who: opp(r, i), k: 'atk', ai: i, u: a.c.u, tg: t.c.u, tk: 'av' }); } finally { const q = find(r, a.c.u); if (q && q.z === 'av') q.c.tired = tired; } }); } }); } });
+      const tired = a.c.tired; r.g.q.push(() => { fx({ k: 'atkp', i, a: a.c.u, tg: t.c.u, tk: 'av' }); const nr0 = r.g.noReact; r.g.noReact = { who: opp(r, i), b5: 1 };   // ห้ามฝ่ายตรงข้ามใช้ React (หมอมาแล้วววว ฯลฯ) ตลอดการต่อสู้นี้
+      try { resolveAtk(r, { who: opp(r, i), k: 'atk', ai: i, u: a.c.u, tg: t.c.u, tk: 'av' }); } finally { if (r.g.noReact && r.g.noReact.b5) r.g.noReact = (nr0 && !nr0.b5) ? nr0 : null; const q = find(r, a.c.u); if (q && q.z === 'av') q.c.tired = tired; } }); } }); } });
 }
 Object.assign(SUM, {
   'BT08-029': (r, i, x) => {   // เนียจัง — จุติ ถ้า LIFE หงาย ≥3 หรือมี มยุราซัง: อัญเชิญ ทัตดนัยซัง จากมือ/Deck
@@ -7517,7 +7519,7 @@ const botPayerOnly = h => { if (!h || h.tk) return false; const d = B[h.id]; if 
 const botHoldPayer = (r, k, h) => botPayerOnly(h) && r.p[k].hand.length <= 7;
 // คะแนนความ "มีค่า" ของการ์ด (ใช้เทียบเป้าหมาย / เลือกใบที่จะจ่ายเป็น Cost)
 const botCv = (r, x) => { if (x.tk) return (x.tk.p || 0) + 1; const d = B[x.id]; if (!d) return 0; const f = find(r, x.u);
-  return (f && f.z === 'av' ? P(r, x) : (d.p || 0)) + (d.c || 0) * .6 + (d.t === 'Avatar' ? 1 : 0) + (d.t === 'Magic' && f && f.z === 'hand' ? (BOT_REACT.has(d.id) ? 3.5 : 1.5) * (r.bot && r.bot.w ? r.bot.w.hold : 1) : 0) + (r.bot && r.bot.cmb && f && f.i !== botIdx(r) && r.bot.cmb.has(x.id) ? 1.2 : 0); };   // ยาก: Magic/React บนมือมีค่า ไม่เอาไปจ่าย Cost ง่ายๆ
+  return (f && f.z === 'av' ? P(r, x) : (d.p || 0)) + (d.c || 0) * .6 + (d.t === 'Avatar' ? 1 : 0) + (d.t === 'Magic' && f && f.z === 'hand' ? (BOT_REACT.has(d.id) ? 3.5 : 1.5) * (r.bot && r.bot.w ? r.bot.w.hold : 1) : 0) + (chNew(r, 'cv') && d.t === 'Magic' && f && f.z === 'hand' && d.st !== 'React' ? (d.st === 'Land' ? (MG[d.id] || AB[d.id] || ABIL[d.id] ? 2.5 : 0) : (MG[d.id] || d.st === 'Modification' ? 1.2 : 0)) : 0) + (r.bot && r.bot.cmb && f && f.i !== botIdx(r) && r.bot.cmb.has(x.id) ? 1.2 : 0); };   // ยาก: Magic/React บนมือมีค่า ไม่เอาไปจ่าย Cost ง่ายๆ
 const botSync = r => { bc(r); settle(r).catch(() => { }); };
 function botAct(r, k, m) {
   const bt = r.bot;
@@ -7672,6 +7674,7 @@ function botZoneOps(r, k, W, lv, anyOnly) {   // รายการสกิล�
     else if (draw) gain = 1.2;
     else if (equip && z === 'hell') gain = 1.5 + (c.id === 'BT05-064' ? 1 : 0);
     else if (scout) gain = .6;
+    else if (chNew(r, 'skills') && z === 'hell' && /POWER\s*\+/.test(lbl) && !/จนจบ/.test(lbl) && me.av.length) gain = 1.0;   // บัฟถาวรจากนรก
     else return;   // บัฟชั่วคราว/อย่างอื่น: ไม่ใช้ตอน Main Phase
     gain -= (lbl.match(/ทิ้ง/g) || []).length * 1.2;                                              // ทิ้งการ์ดเป็น Cost
     if (/ทิ้ง/.test(lbl) && me.hand.length <= 2) gain -= 1.5;                                      // มือเหลือน้อย ไม่ควรทิ้ง
@@ -7684,7 +7687,7 @@ function botZoneOps(r, k, W, lv, anyOnly) {   // รายการสกิล�
     out.push({ c, z, gain, lbl });
   };
   if (anyOnly) { me.hand.forEach(c => add(c, 'hand')); }
-  else { me.hand.forEach(c => add(c, 'hand')); me.hell.forEach(c => add(c, 'hell')); }
+  else { me.hand.forEach(c => add(c, 'hand')); me.hell.forEach(c => add(c, 'hell')); (chNew(r, 'skills') ? me.dk || [] : []).forEach(c => add(c, 'dk')); }   // มิติมืด: ไวรัสอัญเชิญจากมิติมืด (เดิมบอทไม่เคยใช้)
   return out.sort((x, y) => y.gain - x.gain);
 }
 function botZonePick(r, k, W, lv, best, anyOnly) {   // best = ตัวเลือกลงการ์ดปกติที่ดีสุด (ถ้ามี) — สกิลมือ/นรกต้องคุ้มกว่าถึงจะใช้ก่อน
@@ -7696,6 +7699,7 @@ function botZonePick(r, k, W, lv, best, anyOnly) {   // best = ตัวเล�
 }
 function botMain(r, k) {
   const g = r.g, me = r.p[k], bt = r.bot, lv = Math.min(bt.lv, 3), W = bt.w || CHW0, T = bt.tried, ops = [];
+  if (chNew(r, 'land') && botLandPlay(r, k)) return true;   // ท้าทาย: วาง Land ก่อนลงการ์ด (กันถูกใช้เป็นตัวจ่าย Cost)
   if (bt.lv === 4) { for (const [x, z] of chZones(me)) { if (T.has('u' + x.u) || !abOf(r, k, x, z) || !chAbilEarly(r, k, x)) continue; T.add('u' + x.u); if (botAct(r, k, { t: 'use', u: x.u })) return true; } }   // ท้าทาย: สกิลจั่ว/ค้นหา ใช้ก่อนลงการ์ด
   me.hand.forEach(h => {
     const d = B[h.id]; if (!d || T.has('s' + h.u)) return;
@@ -7718,11 +7722,14 @@ function botMain(r, k) {
     for (const h of me.hand) {   // ร่าย Magic (เฉพาะที่ระบบรองรับ ไม่ใช่ React)
       const d = B[h.id]; if (!d || d.t !== 'Magic' || d.st === 'React' || d.id === 'BT02-041' || T.has('m' + h.u) || (bt.rsv && bt.rsv.has(h.u))) continue;   // BT02-041 หงาย LIFE ตัวเองทุกใบ บอทไม่ใช้
       if (!(MG[d.id] || d.st === 'Modification') || g.used[k][d.st]) continue;
+      const cs0 = chNew(r, 'cast') ? botCastSig(r, k) : null;
+      if (cs0 && ((bt.cf && bt.cf[h.u] === cs0) || (d.st !== 'Modification' && !chAbilOK(r, k, h)))) continue;   // ท้าทาย: ไร้เป้า/จ่ายแพง/เพิ่งร่ายไม่ผ่านในสถานการณ์เดิม
       T.add('m' + h.u); if (lv === 2 && Math.random() < .4) continue; (bt.played = bt.played || []).push(h.id);
       if (botAct(r, k, { t: 'cast', u: h.u })) return true;
+      if (cs0) (bt.cf = bt.cf || {})[h.u] = cs0;
     }
     for (const [x, z] of [...me.av.map(x => [x, 'av']), ...me.mg.map(x => [x, 'mg']), ...me.co.map(x => [x, 'co'])]) {   // ใช้ความสามารถ
-      if (T.has('u' + x.u) || !abOf(r, k, x, z) || (bt.lv === 4 && !chAbilOK(r, k, x))) continue;
+      if (T.has('u' + x.u) || !abOf(r, k, x, z) || (bt.lv === 4 && !chAbilOK(r, k, x)) || (chNew(r, 'can') && !botCanUse(r, k, x))) continue;   // ท้าทาย: เช็กเงื่อนไข (can/cond) ก่อนกด กันส่งคำสั่งที่ถูกปฏิเสธ
       T.add('u' + x.u); if (botAct(r, k, { t: 'use', u: x.u })) return true;
     }
     // บอส: ใช้สกิลเสริมของการ์ด KT (xuse: คุณไสย KT05 / KT06 ฯลฯ) — เดิมบอทไม่เคยส่ง xuse เลย บอสเลยไม่ใช้สกิล
@@ -7740,6 +7747,7 @@ function botMain(r, k) {
       }
     }
   }
+  if (chNew(r, 'skills') && botExtra(r, k)) return true;   // ท้าทาย: สกิล Land / การ์ดสวมใส่ / สกิลที่ 2 (เดิมบอทไม่เคยใช้)
   return botAct(r, k, { t: 'next' });
 }
 function botBattle(r, k) {
@@ -7788,8 +7796,98 @@ function botBattle(r, k) {
 function botEnd(r, k) {
   const me = r.p[k];
   if (r.bot.lv === 4 && me.hand.length <= 7) { const T = r.bot.tried; for (const [x, z] of chZones(me)) { if (T.has('e' + x.u)) continue; const d = AB[x.id] || ABIL[x.id]; if (!d || !d.end || !abOf(r, k, x, z) || !chAbilOK(r, k, x)) continue; T.add('e' + x.u); if (botAct(r, k, { t: 'use', u: x.u })) return true; } }   // ท้าทาย: ใช้สกิล End Phase
+  if (chNew(r, 'skills') && me.hand.length <= 6) { const T = r.bot.tried; for (const x of me.hell.slice()) { if (T.has('e' + x.u) || x.tk) continue; const a2 = ABIL[x.id]; if (!a2 || !a2.end || a2.zone !== 'hell' || !abOf(r, k, x, 'hell')) continue; try { if (a2.cond && !a2.cond(r, k, x)) continue; } catch (e) { continue; } T.add('e' + x.u); if (botAct(r, k, { t: 'use', u: x.u })) return true; } }   // ท้าทาย: สกิล End Phase จากนรก (เช่น พระอินทร์ ผู้ช่วยเหลือ)
   if (me.hand.length > 7) return botAct(r, k, { t: 'discardm', us: me.hand.slice().sort((a, b) => botCv(r, a) - botCv(r, b)).slice(0, me.hand.length - 7).map(c => c.u) });
   return botAct(r, k, { t: 'next' });
+}
+
+const chNew = (r, f) => !!(r.bot && r.bot.lv === 4 && !r.bot.old && (!r.bot.ft || r.bot.ft.has(f)));   // เปิดชุดอัปเกรดสกิลของบอทท้าทาย (old=1 ใช้เทียบกับของเดิมตอนทดสอบเท่านั้น)
+// ===== ท้าทาย: ใช้สกิลให้ครอบคลุม =====
+// สกิล Land (ใช้ได้ทั้งสองฝ่าย) / การ์ดสวมใส่ที่อัญเชิญได้ (unwear) / สกิลเสริม (exile, kxg) — ตรวจเงื่อนไขก่อนกด กันบอทส่งคำสั่งที่ถูกปฏิเสธ
+function botExtra(r, k) {
+  const g = r.g, me = r.p[k], T = r.bot.tried;
+  if (g.ask || g.pend || g.phase !== 'main' || g.turn !== k) return false;
+  for (const L of [g.land, g.land2]) {   // Land บนสนาม
+    if (!L || !L.c || T.has('L' + L.c.u)) continue;
+    const d = AB[L.c.id] || ABIL[L.c.id]; if (!d || d.end) continue;
+    T.add('L' + L.c.u);
+    try { if (!abOf(r, k, L.c, 'land')) continue; if (d.can && !d.can(r, k, L.c)) continue; if (d.cond && !d.cond(r, k, L.c)) continue; } catch (e) { continue; }
+    if (L.o !== k && !/สอดแนม|จั่ว|ขึ้นมือ|POWER\s*\+/.test(chTxt(L.c))) continue;   // Land ของศัตรู: ใช้เฉพาะสกิลที่ให้ประโยชน์กับเราเท่านั้น
+    if (!chAbilOK(r, k, L.c)) continue;
+    if (botAct(r, k, { t: 'use', u: L.c.u })) return true;
+  }
+  for (const x of me.av.slice()) {   // การ์ดสวมใส่ (unwear) + สกิลเสริมของ Avatar
+    for (const w of (x.wr || []).slice()) {
+      let sk = []; try { sk = wearSk(r, k, x, w) || []; } catch (e) { sk = []; }
+      for (const s of sk) { const key = 'x' + w.u + s.k; if (T.has(key) || s.k !== 'unwear') continue; if (botCv(r, w) < 2) continue; T.add(key); if (botAct(r, k, { t: 'xuse', u: w.u, k: s.k })) return true; }
+    }
+    let sk = []; try { sk = extraSk(r, k, x) || []; } catch (e) { sk = []; }
+    for (const s of sk) {
+      const key = 'x' + x.u + s.k; if (T.has(key) || !s || !s.k || s.off) continue;
+      if (s.k === 'exile') { const hv = me.hand.filter(h => h.u !== x.u).map(h => botCv(r, h)).sort((a, b) => a - b); if (me.hand.length < 3 || !hv.length || hv[0] > 3.5) continue; }
+      else if (s.k === 'kxg') { const d = AB[x.kxg]; if (!d || me.hand.length < 2 || !chAbilOK(r, k, { id: x.kxg, u: x.u })) continue; }
+      else continue;
+      T.add(key); if (botAct(r, k, { t: 'xuse', u: x.u, k: s.k })) return true;
+    }
+  }
+  return false;
+}
+
+
+
+const botCastSig = (r, k) => { const me = r.p[k], op = r.p[opp(r, k)]; return [me.av.length, op.av.length, op.co.length, me.hell.length, op.hell.length, me.hand.length, me.mg.length].join('|'); };
+function botCanUse(r, k, x) { try { const d = AB[x.id] || AB[bt8Gain(x)]; if (d && d.can && !d.can(r, k, x)) return false; const a2 = ABIL[x.id]; if (a2 && a2.cond && !a2.cond(r, k, x)) return false; } catch (e) { return false; } return true; }
+function botLandPlay(r, k) {   // วาง Land Magic: ทับ Land ของศัตรูได้ · ไม่ทับ Land ของเรา · ใบที่มีสกิลที่เราใช้ได้ก่อน
+  const g = r.g, me = r.p[k], T = r.bot.tried;
+  if (g.ask || g.pend || g.phase !== 'main' || g.turn !== k || (g.used[k] && g.used[k].Land)) return false;
+  if (g.land && g.land.o === k) return false;
+  const cs = me.hand.filter(h => !h.tk && !h.stl && B[h.id] && B[h.id].t === 'Magic' && B[h.id].st === 'Land' && !T.has('m' + h.u) && (MG[h.id] || AB[h.id] || ABIL[h.id]));
+  if (!cs.length) return false;
+  cs.sort((a, b) => ((AB[b.id] || ABIL[b.id]) ? 1 : 0) - ((AB[a.id] || ABIL[a.id]) ? 1 : 0));
+  const h = cs[0]; T.add('m' + h.u); (r.bot.played = r.bot.played || []).push(h.id);
+  return botAct(r, k, { t: 'cast', u: h.u });
+}
+// ท้าทาย: ตัดสินใจใช้ React Magic จาก \"ผลของการ์ด\" + สถานการณ์จริง (เดิมมีเฉพาะ 9 ใบ ที่เหลือใช้กฎกลางที่ไม่อ่านผลการ์ด)
+function botReactEval(r, k, h, d, def, p, atF, tgF) {
+  const me = r.p[k], op = r.p[opp(r, k)], tx = String(d.e || '').replace(/\s+/g, ' '), ci = tx.search(/[:：]/), cost = ci >= 0 ? tx.slice(0, ci) : '', eff = ci >= 0 ? tx.slice(ci + 1) : tx;
+  const sv = a => a.reduce((t, x) => t + botCv(r, x), 0), handN = me.hand.length - 1;
+  const isAtk = p.k === 'atk', life = isAtk && p.tk === 'life', mineAtk = isAtk && !!p.a2 && p.ai === k;
+  const myC = isAtk ? (mineAtk ? (atF && atF.c) : (tgF && tgF.c)) : null, thC = isAtk ? (mineAtk ? (tgF && tgF.c) : (atF && atF.c)) : null;
+  const myP = myC ? P(r, myC) : 0, thP = thC ? P(r, thC) : 0, losing = !!myC && !!thC && myP <= thP;   // ฝั่งเราแพ้/เสมอในการสู้นี้
+  const lifeLow = me.life.filter(l => !l.up).length <= 2;
+  // ราคา: ทิ้งมือ/เสียตัวเอง — ต้องคุ้ม
+  if (/ทิ้งการ์ดทั้งหมด/.test(cost) && handN > 1) return false;
+  const dm = cost.match(/ทิ้ง[^0-9:：]{0,30}(\d+)\s*ใบ/); if (dm && handN < +dm[1] + 1) return false;
+  const sac = /(ส่ง|ทำลาย|เซ่นไหว้)[^:：]{0,40}Avatar/.test(cost); if (sac && me.av.length < 2 && !(losing && myC && botCv(r, myC) >= 2.5)) return false;
+  const worth = myC ? botCv(r, myC) : 0, enemyTg = /อีกฝ่าย|ฝ่ายตรงข้าม/.test(tx);
+  if (isAtk) {
+    if (/ยกเลิก(การโจมตี|การประกาศโจมตี)/.test(eff)) {   // ยกเลิกการโจมตี
+      if (life) return lifeLow;
+      if (!thC || !myC) return false; return !mineAtk && !!(thP >= myP) && worth >= 2 - (sac ? 0 : .5);
+    }
+    if (/เปลี่ยนเป้าหมายการโจมตี/.test(eff) && !mineAtk) {   // ผลักการโจมตีไปให้ตัวที่แข็งกว่า
+      if (life) return false; if (!thC || !myC || !(thP >= myP) || worth < 2) return false;
+      return me.av.some(a => a.u !== myC.u && P(r, a) > thP);
+    }
+    const dn = eff.match(/POWER\s*-\s*(\d+)/);   // ลด POWER ศัตรู
+    if (dn && thC && myC && enemyTg) return thP >= myP && thP - (+dn[1]) < myP && (botCv(r, thC) >= 1.5 || worth >= 2);
+    const up = eff.match(/POWER\s*\+\s*(\d+)/);   // บัฟตัวเรา (ไม่รวมแบบคูณตามจำนวน — ประเมินแบบ +1 ต่อหน่วย)
+    if (up && myC && thC && !/ต่อจำนวน/.test(eff)) return myP <= thP && myP + (+up[1]) > thP && (worth >= 1.5 || mineAtk);
+    if (/ทำลาย Avatar ทั้งหมด/.test(eff)) return op.av.length >= 2 && sv(op.av) - sv(me.av.filter(a => !sac || !myC || a.u !== myC.u)) >= 3;   // ล้างกระดาน: เมื่อศัตรูมีของมากกว่าเรา
+    if (/ทำลาย/.test(tx) && enemyTg) { if (life) return lifeLow && !!thC && botCv(r, thC) >= 2; return !!thC && botCv(r, thC) >= 2.5 && (losing || botCv(r, thC) >= 4); }
+    if (/กลับขึ้นมือ|กลับมือ/.test(eff)) return !!thC && !mineAtk && botCv(r, thC) >= 3.5 && losing;
+    return false;   // ผลอื่น (ทอยเต๋า/สอดแนม ฯลฯ): ไม่ใช้พร่ำเพรื่อ
+  }
+  if (p.ev && p.ev.k === 'summon') {   // ศัตรูอัญเชิญ
+    const f = find(r, p.ev.u); if (!f || f.i === k) return false;
+    if (/ทำลาย|กลับขึ้นมือ|กลับมือ|ส่ง.*ลงนรก/.test(eff)) return botCv(r, f.c) >= 3.5;
+    return false;
+  }
+  if (p.ev && p.ev.k === 'use') { const f = p.ev.u && find(r, p.ev.u); return !!f && f.i !== k && botCv(r, f.c) >= 3 && /ยกเลิก|สูญเสียความสามารถ/.test(eff); }   // ศัตรูใช้สกิล: ตัดสกิลตัวที่สำคัญ
+  if (p.ev && p.ev.k === 'cast') return /ยกเลิก/.test(eff);   // ยกเลิก Magic ของศัตรู
+  if (p.ev && p.ev.k === 'mill') return /เนรเทศ/.test(eff) && op.hell.length >= 5;
+  if (def && def.react === 'bp5') return d.id === 'BT09-062' && me.av.filter(a => AB[a.id] || ABIL[a.id]).length < op.av.filter(a => AB[a.id] || ABIL[a.id]).length;   // ตัดเน็ต: เมื่อศัตรูพึ่งสกิลมากกว่าเรา
+  return false;
 }
 // เลือกเป้าหมายตอบคำถามของสกิล: จ่าย Cost -> ใบของเราที่ไม่สำคัญ / ทำลาย-ลด POWER -> ศัตรูที่แรงสุด / อื่นๆ -> ใบของเราที่ดีสุด
 function botSel(r, k, a) {
@@ -7901,7 +7999,7 @@ function botReact(r, k) {
     const key = 'r' + h.u + ':' + (p.u || (p.ev && p.ev.u)); if (T.has(key)) continue;
     const def = MG[h.id]; if (!def || !reactOK(r, k, d, def)) continue;
     let go = false;
-    if (!BOT_REACT.has(h.id)) go = botReactGen(r, k, p, atF, tgF);
+    if (!BOT_REACT.has(h.id)) go = chNew(r, 'react') ? botReactEval(r, k, h, d, def, p, atF, tgF) : botReactGen(r, k, p, atF, tgF);   // ท้าทาย: อ่านผลการ์ดแต่ละใบ แล้วตัดสินใจตามสถานการณ์
     else if (h.id === 'SD01-017') { const f = p.ev && find(r, p.ev.u); go = !!f && botCv(r, f.c) >= 3; }
     else if (h.id === 'BT01-039') go = !!atF && botCv(r, atF.c) >= 2.5;
     else if (h.id === 'BT02-049') go = me.hand.length <= 5;
