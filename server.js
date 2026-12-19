@@ -1012,7 +1012,7 @@ const mailView = d => (d.mail || []).map(x => ({ id: x.id, t: x.t, from: x.from,
 /* ===== 🎄 กิจกรรมคริสต์มาส: จดหมายซานต้า (เวลาไทย) =====
    ทำเควสสะสม "จดหมายซานต้า" (ไอเทมใหม่) → 23 ธ.ค. 00:00–24 ธ.ค. 19:00 เผาจดหมายที่ปล่องไฟ (จะเขียนข้อความหรือไม่ก็ได้ ข้อความไปอยู่ใต้ต้นคริสต์มาสให้ทุกคนเห็น)
    จดหมายที่เผา 1 ใบ = 1 สิทธิ์ → 24 ธ.ค. 19:00–23:59 เอาสิทธิ์ไปเลือกของ → 25 ธ.ค. 00:00 ส่งของเข้า ✉️ + อนิเมชันจดหมายซานต้า
-   ราคา: Gem 1 สิทธิ์=2,000 · ผง 1 สิทธิ์=8,000 · การ์ด SEC (BT/SD/KT)=1 · SEC (CC)=5 · การ์ดอื่นทุกกล่อง=10 · การ์ดกล่องพิเศษ=12
+   ราคา: Gem 1 สิทธิ์=2,000 · ผง 1 สิทธิ์=8,000 · การ์ด BT ระดับ C–SEC=1 · SEC (SD/KT)=1 · SEC (CC)=5 · การ์ดอื่นทุกกล่อง=10 · การ์ดกล่องพิเศษ=12
    ข้อมูลผู้เล่น d.xm = { u, day, L (จดหมายในกระเป๋า), b (เผาแล้วรวม), cd{e,m,h}, act{e,m,h}, pk[ของที่เลือก], sent, gr }  ·  ข้อความใต้ต้นไม้เก็บใน sys:xmas */
 const XM_T = { burn: Date.UTC(2026, 11, 22, 17), end: Date.UTC(2026, 11, 24, 12), send: Date.UTC(2026, 11, 24, 17) };   // 23 ธ.ค. 00:00 · 24 ธ.ค. 19:00 · 25 ธ.ค. 00:00 (เวลาไทย)
 const XM_GEM = 2000, XM_DUST = 8000, XM_NOTE_MAX = 500, XM_MSG_LEN = 160;
@@ -1049,7 +1049,8 @@ function xmCost(id, r) {   // ค่าสิทธิ์ของการ์�
   const c = B[id]; if (!c || !(c.v || []).includes(r)) return 0;
   const set = String(id).split('-')[0], pf = set.replace(/\d+/g, '');
   if (EVENT_BOX_SETS.includes(set)) return 12;
-  if (r === 'SEC') { if (pf === 'BT' || pf === 'SD' || pf === 'KT') return 1; if (pf === 'CC') return 5; }
+  if (pf === 'BT' && ['C', 'R', 'SR', 'UR', 'SEC'].includes(r)) return 1;   // BT: C ถึง SEC = 1 สิทธิ์
+  if (r === 'SEC') { if (pf === 'SD' || pf === 'KT') return 1; if (pf === 'CC') return 5; }
   return 10;
 }
 function xmView(d, u, N) {
