@@ -549,7 +549,7 @@ function pfGain(d, win, bot, opName, rid) {
   p.hist = [{ t: Date.now(), w: win ? 1 : 0, op: String(opName || '').slice(0, 24), bot: bot ? 1 : 0, ...(rid ? { rid } : {}) }, ...(p.hist || [])].slice(0, 20);
   return { xp, l0, l1, rw };
 }
-const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rnd: 0 }; } })() });
+const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, xl: (d.xm && d.xm.L) | 0, xg: (d.xm && d.xm.gr) | 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rnd: 0 }; } })() });
 const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'utf8'));
 // KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
@@ -677,7 +677,7 @@ function qInit(d) {   // เตรียม/รีเซ็ตข้อมูล
   return q;
 }
 function qAdd(d, m, n, modes) {
-  if (!(n > 0)) return; const q = qInit(d), MD = modes || ['any'];
+  if (!(n > 0)) return; const q = qInit(d), MD = modes || ['any']; try { xmBump(d, m, n, MD); } catch (e) { }
   MD.forEach(md => { const k = m + ':' + md; q.dp[k] = (q.dp[k] | 0) + n; q.wp[k] = (q.wp[k] | 0) + n; q.lt[k] = (q.lt[k] | 0) + n; });
   (QCH || []).forEach(c => { if (c.m === m && MD.includes(c.md) && !q.ch.includes(c.id)) q.cp[c.id] = (q.cp[c.id] | 0) + n; });
   if (QEV && QEV.length) { const now = Date.now(); QEV.forEach(e => { if (e.off || e.m !== m || !MD.includes(e.md)) return; if (qEvInfo(q, e, now).st === 'open') q.ev[e.id].p = (q.ev[e.id].p | 0) + n; }); }
@@ -1008,6 +1008,114 @@ function mailApply(d, x, out) {   // ใส่ของในจดหมาย�
     const K = KS[set] = KS[set] || {}, p = EVENT_BOX_SETS.includes(set) ? evPack(set, K) : pack(set, false, K); p.forEach(c => { add(d, c); out.push(c); }); } });
 }
 const mailView = d => (d.mail || []).map(x => ({ id: x.id, t: x.t, from: x.from, title: x.title, body: x.body, gems: x.gems | 0, dust: x.dust | 0, art: x.art | 0, cards: x.cards || [], boxes: x.boxes || [], rd: x.rd ? 1 : 0, cl: x.cl ? 1 : 0, has: mailHas(x) ? 1 : 0 }));
+
+/* ===== 🎄 กิจกรรมคริสต์มาส: จดหมายซานต้า (เวลาไทย) =====
+   ทำเควสสะสม "จดหมายซานต้า" (ไอเทมใหม่) → 23 ธ.ค. 00:00–24 ธ.ค. 19:00 เผาจดหมายที่ปล่องไฟ (จะเขียนข้อความหรือไม่ก็ได้ ข้อความไปอยู่ใต้ต้นคริสต์มาสให้ทุกคนเห็น)
+   จดหมายที่เผา 1 ใบ = 1 สิทธิ์ → 24 ธ.ค. 19:00–23:59 เอาสิทธิ์ไปเลือกของ → 25 ธ.ค. 00:00 ส่งของเข้า ✉️ + อนิเมชันจดหมายซานต้า
+   ราคา: Gem 1 สิทธิ์=2,000 · ผง 1 สิทธิ์=8,000 · การ์ด SEC (BT/SD/KT)=1 · SEC (CC)=5 · การ์ดอื่นทุกกล่อง=10 · การ์ดกล่องพิเศษ=12
+   ข้อมูลผู้เล่น d.xm = { u, day, L (จดหมายในกระเป๋า), b (เผาแล้วรวม), cd{e,m,h}, act{e,m,h}, pk[ของที่เลือก], sent, gr }  ·  ข้อความใต้ต้นไม้เก็บใน sys:xmas */
+const XM_T = { burn: Date.UTC(2026, 11, 22, 17), end: Date.UTC(2026, 11, 24, 12), send: Date.UTC(2026, 11, 24, 17) };   // 23 ธ.ค. 00:00 · 24 ธ.ค. 19:00 · 25 ธ.ค. 00:00 (เวลาไทย)
+const XM_GEM = 2000, XM_DUST = 8000, XM_NOTE_MAX = 500, XM_MSG_LEN = 160;
+const XM_LV = { e: { cap: 10, rw: 1 }, m: { cap: 5, rw: 2 }, h: { cap: 3, rw: 5 } };   // ง่าย/กลาง/ยาก: โควตาต่อวัน · จดหมายที่ได้
+// เควสสุ่ม [metric, mode, เป้า] — ความเหนื่อยโดยประมาณ: ง่าย ≈ ชนะ 1 · กลาง ≈ ชนะ 2-3 · ยาก ≈ ชนะ 5+
+const XM_Q = {
+  e: [['w', 'bot', 1], ['g', 'any', 2], ['sm', 'any', 8], ['mg', 'any', 5], ['ak', 'any', 8], ['bd', 'any', 3], ['us', 'any', 5]],
+  m: [['w', 'any', 2], ['w', 'pvp', 1], ['g', 'any', 4], ['sm', 'any', 15], ['mg', 'any', 10], ['ak', 'any', 15], ['s5', 'any', 3], ['us', 'any', 10]],
+  h: [['w', 'any', 4], ['w', 'pvp', 2], ['w', 'hard', 1], ['wf', 'any', 1], ['sm', 'any', 30], ['mg', 'any', 20], ['ak', 'any', 30], ['s5', 'any', 6], ['us', 'any', 20]] };
+let XSK = 0;   // ข้ามเวลา (เฉพาะแอดมิน ใช้ทดสอบ) — มีผลกับบัญชีแอดมินเท่านั้น
+const xmNow = u => Date.now() + (u === ADMIN ? XSK : 0);
+const xmPh = u => { const t = xmNow(u); return t >= XM_T.send ? 'sent' : t >= XM_T.end ? 'pick' : t >= XM_T.burn ? 'burn' : 'quest'; };
+const xmDay = u => Math.floor((xmNow(u) + 7 * 36e5) / 864e5);
+let XN = null;
+async function xmN() { if (!XN) { const o = await dbGet('sys:xmas'); XN = { notes: (o && Array.isArray(o.notes)) ? o.notes : [] }; } return XN; }
+const xmNSave = () => dbPut('sys:xmas', { notes: XN.notes });
+function xmInit(d, u) {   // เตรียม/รีเซ็ตรายวัน + สุ่มเควสให้ครบ 3 ระดับ
+  const x = d.xm = d.xm || { L: 0, b: 0, pk: [], cd: { e: 0, m: 0, h: 0 }, act: {}, day: -1 }; x.u = u; x.pk = x.pk || []; x.cd = x.cd || { e: 0, m: 0, h: 0 }; x.act = x.act || {};
+  const day = xmDay(u); if (x.day !== day) { x.day = day; x.cd = { e: 0, m: 0, h: 0 }; x.act = {}; }
+  const ph = xmPh(u);
+  if (ph === 'quest' || ph === 'burn') for (const lv of ['e', 'm', 'h']) if (!x.act[lv] && (x.cd[lv] | 0) < XM_LV[lv].cap) {
+    const P = XM_Q[lv], last = x.last && x.last[lv]; let i; do { i = Math.floor(Math.random() * P.length); } while (P.length > 1 && i === last);
+    (x.last = x.last || {})[lv] = i; x.act[lv] = { i, m: P[i][0], md: P[i][1], need: P[i][2], p: 0 };
+  }
+  return x;
+}
+function xmBump(d, m, n, MD) {   // เรียกจาก qAdd: นับความคืบหน้าเควสคริสต์มาส
+  const x = d.xm; if (!x || !x.act || Date.now() >= XM_T.end) return;
+  if (x.day !== xmDay(x.u)) xmInit(d, x.u);
+  for (const lv in x.act) { const a = x.act[lv]; if (a && a.m === m && MD.includes(a.md) && a.p < a.need) a.p = Math.min(a.need, a.p + n); }
+}
+const xmSpent = x => (x.pk || []).reduce((s, p) => s + (p.c | 0), 0);
+function xmCost(id, r) {   // ค่าสิทธิ์ของการ์ดใบนี้ (0 = เลือกไม่ได้)
+  const c = B[id]; if (!c || !(c.v || []).includes(r)) return 0;
+  const set = String(id).split('-')[0], pf = set.replace(/\d+/g, '');
+  if (EVENT_BOX_SETS.includes(set)) return 12;
+  if (r === 'SEC') { if (pf === 'BT' || pf === 'SD' || pf === 'KT') return 1; if (pf === 'CC') return 5; }
+  return 10;
+}
+function xmView(d, u, N) {
+  const x = xmInit(d, u), adm = u === ADMIN, ph = xmPh(u);
+  return { ph, now: xmNow(u), T: XM_T, L: x.L | 0, b: x.b | 0, rights: (x.b | 0) - xmSpent(x), sp: EVENT_BOX_SETS, gem: XM_GEM, dust: XM_DUST, adm: adm ? 1 : 0, skew: adm && XSK ? 1 : 0,
+    pk: x.pk.map(p => ({ id: p.id, k: p.k, cid: p.cid, r: p.r, c: p.c, nm: p.cid ? ((B[p.cid] && B[p.cid].n) || p.cid) : '' })),
+    q: ['e', 'm', 'h'].map(lv => { const a = x.act[lv]; return { lv, cap: XM_LV[lv].cap, rw: XM_LV[lv].rw, cd: x.cd[lv] | 0, a: a ? { tx: qText(a.m, a.md, a.need), p: a.p, n: a.need } : null }; }),
+    notes: N.notes.filter(n => !n.tst || adm).slice(0, 150).map(n => ({ id: n.id, u: n.u, n: n.n, msg: n.msg, t: n.t })) };
+}
+function xmDeliver(d, u) {   // ถึง 25 ธ.ค. 00:00: ส่งของขวัญเข้า ✉️ (สิทธิ์ที่ไม่ได้เลือก → Gem สิทธิ์ละ 1,000) + ตั้งธงอนิเมชันจดหมายซานต้า
+  if (xmPh(u) !== 'sent') return 0;
+  const x = d.xm = d.xm || { L: 0, b: 0, pk: [], cd: { e: 0, m: 0, h: 0 }, act: {}, day: -1, u }; if (x.sent) return 0; x.sent = 1;
+  let g = 0, du = 0; const cm = {}, lines = [];
+  (x.pk || []).forEach(p => { if (p.k === 'g') { g += XM_GEM; } else if (p.k === 'd') { du += XM_DUST; } else if (p.k === 'c' && B[p.cid]) { const k = p.cid + '|' + p.r; cm[k] = (cm[k] || 0) + 1; } });
+  const left = Math.max(0, (x.b | 0) - xmSpent(x)); if (left > 0) { g += left * XM_GEM; lines.push('สิทธิ์ที่ไม่ได้เลือก ' + left + ' สิทธิ์ แปลงเป็น Gem ให้แล้ว'); }
+  const cards = Object.entries(cm).map(([k, n]) => { const [id, r] = k.split('|'); return { id, r, n }; });
+  const has = g > 0 || du > 0 || cards.length > 0;
+  if (has) mailAdd(d, { from: 'ซานต้า 🎅', title: '🎁 ของขวัญคริสต์มาสจากซานต้า', body: 'โฮ่ โฮ่ โฮ่~ ซานต้าส่งของขวัญตามที่ขอมาแล้ว ขอให้มีความสุขในวันคริสต์มาส!' + (lines.length ? '\n' + lines.join('\n') : '') + '\nกด "รับทั้งหมด" เพื่อรับของ', gems: g, dust: du, cards });
+  x.gr = (u === ADMIN && XSK) || Date.now() < XM_T.send + 3 * 864e5 ? (has ? 2 : 1) : 0;   // 1 = จดหมายอวยพร · 2 = มีของขวัญใน ✉️
+  return 1;
+}
+const XM_MSG = ['xmget', 'xmclaim', 'xmburn', 'xmpick', 'xmunpick', 'xmgreet', 'xmnotedel', 'xmadm'];
+async function xmHandle(ws, m) {
+  if (!XM_MSG.includes(m.t)) return false;
+  const u = ws.user, d = await dbGet(u), N = await xmN(), adm = u === ADMIN, x = xmInit(d, u), ph = xmPh(u);
+  const sendX = () => ws.send(JSON.stringify({ t: 'xm', v: xmView(d, u, N) })), sendMe = note => ws.send(JSON.stringify({ t: 'me', me: prof(u, d), note }));
+  if (xmDeliver(d, u)) { await dbPut(u, d); sendMe('🎅 ซานต้ามาแล้ว!'); }
+  if (m.t === 'xmget') { await dbPut(u, d); sendX(); return true; }
+  if (m.t === 'xmgreet') { if (x.gr) { x.gr = 0; await dbPut(u, d); } sendMe(); return true; }
+  if (m.t === 'xmclaim') {
+    if (ph !== 'quest' && ph !== 'burn') E('หมดเวลาทำเควสแล้ว'); const lv = ['e', 'm', 'h'].includes(m.lv) ? m.lv : E('ระดับเควสผิด'), a = x.act[lv];
+    if (!a || a.p < a.need) E('ยังทำเควสไม่ครบ'); x.L = (x.L | 0) + XM_LV[lv].rw; x.cd[lv] = (x.cd[lv] | 0) + 1; x.act[lv] = null; xmInit(d, u);
+    await dbPut(u, d); sendX(); sendMe('💌 ได้จดหมายซานต้า +' + XM_LV[lv].rw); return true;
+  }
+  if (m.t === 'xmburn') {
+    if (ph !== 'burn') E(ph === 'quest' ? 'ปล่องไฟเปิดเผาจดหมาย 23 ธ.ค. 00:00' : 'ปิดรับจดหมายแล้ว'); const n = m.n | 0; if (n < 1 || n > (x.L | 0)) E('จำนวนจดหมายไม่ถูกต้อง');
+    const msg = String(m.msg || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, XM_MSG_LEN);
+    x.L -= n; x.b = (x.b | 0) + n;
+    if (msg) { N.notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), u, n, msg, t: Date.now(), tst: adm && XSK ? 1 : 0 }); if (N.notes.length > XM_NOTE_MAX) N.notes.length = XM_NOTE_MAX; await xmNSave(); }
+    await dbPut(u, d); sendX(); sendMe('🔥 ส่งจดหมาย ' + n + ' ใบให้ซานต้าแล้ว (+' + n + ' สิทธิ์)' + (msg ? ' · จดหมายของคุณอยู่ใต้ต้นคริสต์มาส' : '')); return true;
+  }
+  if (m.t === 'xmpick') {
+    if (ph !== 'pick') E(ph === 'sent' ? 'ซานต้าส่งของแล้ว' : 'เลือกของได้ 24 ธ.ค. หลัง 19:00'); const k = ['g', 'd', 'c'].includes(m.k) ? m.k : E('ประเภทผิด'); let c = 1, cid = '', r = '';
+    if (k === 'c') { cid = String(m.cid || ''); r = String(m.r || ''); c = xmCost(cid, r); if (!c) E('การ์ดใบนี้เลือกไม่ได้'); }
+    if (c > (x.b | 0) - xmSpent(x)) E('สิทธิ์ไม่พอ (ต้องใช้ ' + c + ' สิทธิ์)'); if (x.pk.length >= 300) E('เลือกครบจำนวนสูงสุดแล้ว');
+    x.pk.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k, cid, r, c }); await dbPut(u, d); sendX(); return true;
+  }
+  if (m.t === 'xmunpick') { if (ph !== 'pick') E('แก้ไม่ได้แล้ว'); const n = x.pk.length; x.pk = x.pk.filter(p => p.id !== String(m.id)); if (x.pk.length !== n) await dbPut(u, d); sendX(); return true; }
+  if (m.t === 'xmnotedel') { if (!adm) E('เฉพาะแอดมิน'); const n = N.notes.length; N.notes = N.notes.filter(z => z.id !== String(m.id)); if (N.notes.length !== n) await xmNSave(); sendX(); return true; }
+  if (m.t === 'xmadm') {   // ทดสอบ (เฉพาะแอดมิน มีผลกับบัญชีแอดมินเท่านั้น)
+    if (!adm) E('เฉพาะแอดมิน'); const a = String(m.a || '');
+    if (a === 'skew') { const P = { real: 0, burn: XM_T.burn + 12 * 36e5, pick: XM_T.end + 36e5, sent: XM_T.send + 5 * 6e4 }[m.ph]; if (P === undefined) E('เฟสผิด'); XSK = P ? P - Date.now() : 0; x.day = -1; xmInit(d, u); }
+    else if (a === 'letters') x.L = (x.L | 0) + Math.max(0, Math.min(500, m.n | 0));
+    else if (a === 'reset') { d.xm = null; N.notes = N.notes.filter(z => !z.tst); await xmNSave(); xmInit(d, u); }
+    await dbPut(u, d); sendX(); sendMe('🛠 ทดสอบคริสต์มาส: ' + (XSK ? 'ข้ามเวลาอยู่' : 'เวลาจริง')); return true;
+  }
+  return false;
+}
+const XM_DONE = new Set();
+setInterval(async () => {   // ถึงเที่ยงคืน 25 ธ.ค.: ส่งของให้คนที่ออนไลน์อยู่ทันที (คนออฟไลน์จะได้ตอนล็อกอิน)
+  try {
+    if (Date.now() < XM_T.send) return;
+    for (const w of wss.clients) { const u = w.user; if (!u || w.readyState !== 1 || u === ADMIN || XM_DONE.has(u)) continue; XM_DONE.add(u);
+      const d = await dbGet(u); if (d && xmDeliver(d, u)) { await dbPut(u, d); w.send(JSON.stringify({ t: 'me', me: prof(u, d), note: '🎅 ซานต้ามาแล้ว!' })); } }
+  } catch (e) { console.log('xm timer', e); }
+}, 30000);
 
 function qMiss(d, q, kind) {   // รางวัลเควสรายวัน/สัปดาห์ที่ทำครบแต่ไม่ได้กดรับตอนรีเซ็ต → ส่งเข้ากล่องจดหมาย
   const D = kind === 'd', TB = D ? QD : QW, I = qPick(TB.length, D ? 10 : 30, D ? 'D' + q.day : 'W' + q.wk), P = (D ? q.dp : q.wp) || {}, Cl = (D ? q.dc : q.wc) || [];
@@ -3337,6 +3445,7 @@ wss.on('connection', ws => {
             await dbPut(n, d);
           } else if (!d) E('ชื่อ/รหัสผิด'); else if (!d.s || !d.h || typeof d.s !== 'string') E('บัญชีนี้ไม่มีรหัสผ่านในระบบ — แจ้งแอดมินให้รีเซ็ตรหัส'); else if (d.h !== hash(pw, d.s)) E('ชื่อ/รหัสผิด');
         }
+        try { const j0 = JSON.stringify(d.xm || 0); xmInit(d, n); xmDeliver(d, n); if (JSON.stringify(d.xm) !== j0) await dbPut(n, d); } catch (e) { console.log('xm login', e); }
         let me0; try { me0 = prof(n, d); } catch (e) { console.log('login: โปรไฟล์เสีย → ซ่อมอัตโนมัติ', n, e); accRepair(d); await dbPut(n, d); me0 = prof(n, d); }
         ws.user = n; ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
       }
@@ -3414,6 +3523,7 @@ wss.on('connection', ws => {
       }
       if (await dlHandle(ws, m)) return;
       if (await qHandle(ws, m)) return;
+      if (await xmHandle(ws, m)) return;
       if (await wkHandle(ws, m)) return;
       if (m.t === 'mailget' || m.t === 'mailread' || m.t === 'mailclaim' || m.t === 'maildel') {   // กล่องจดหมาย
         if (MAIL_BUSY.has(ws.user)) return; MAIL_BUSY.add(ws.user);
