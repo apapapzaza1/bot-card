@@ -1016,12 +1016,12 @@ const mailView = d => (d.mail || []).map(x => ({ id: x.id, t: x.t, from: x.from,
    ข้อมูลผู้เล่น d.xm = { u, day, L (จดหมายในกระเป๋า), b (เผาแล้วรวม), cd{e,m,h}, act{e,m,h}, pk[ของที่เลือก], sent, gr }  ·  ข้อความใต้ต้นไม้เก็บใน sys:xmas */
 const XM_T = { burn: Date.UTC(2026, 11, 22, 17), end: Date.UTC(2026, 11, 24, 12), send: Date.UTC(2026, 11, 24, 17) };   // 23 ธ.ค. 00:00 · 24 ธ.ค. 19:00 · 25 ธ.ค. 00:00 (เวลาไทย)
 const XM_GEM = 2000, XM_DUST = 8000, XM_NOTE_MAX = 500, XM_MSG_LEN = 160;
-const XM_LV = { e: { cap: 10, rw: 1 }, m: { cap: 5, rw: 2 }, h: { cap: 3, rw: 5 } };   // ง่าย/กลาง/ยาก: โควตาต่อวัน · จดหมายที่ได้
-// เควสสุ่ม [metric, mode, เป้า] — ความเหนื่อยโดยประมาณ: ง่าย ≈ ชนะ 1 · กลาง ≈ ชนะ 2-3 · ยาก ≈ ชนะ 5+
+const XM_LV = { e: { cap: 6, rw: 1 }, m: { cap: 3, rw: 2 }, h: { cap: 2, rw: 5 } };   // ง่าย/กลาง/ยาก: โควตาต่อวัน · จดหมายที่ได้ (1 ใบ = 1 สิทธิ์ ≈ 2,000 Gem)
+// เควสสุ่ม [metric, mode, เป้า] — ความเหนื่อยโดยประมาณ: ง่าย ≈ ชนะ 4 · กลาง ≈ ชนะ 8 · ยาก ≈ ชนะ 15+ (ให้สมกับรางวัล)
 const XM_Q = {
-  e: [['w', 'bot', 1], ['g', 'any', 2], ['sm', 'any', 8], ['mg', 'any', 5], ['ak', 'any', 8], ['bd', 'any', 3], ['us', 'any', 5]],
-  m: [['w', 'any', 2], ['w', 'pvp', 1], ['g', 'any', 4], ['sm', 'any', 15], ['mg', 'any', 10], ['ak', 'any', 15], ['s5', 'any', 3], ['us', 'any', 10]],
-  h: [['w', 'any', 4], ['w', 'pvp', 2], ['w', 'hard', 1], ['wf', 'any', 1], ['sm', 'any', 30], ['mg', 'any', 20], ['ak', 'any', 30], ['s5', 'any', 6], ['us', 'any', 20]] };
+  e: [['w', 'bot', 4], ['g', 'any', 5], ['sm', 'any', 30], ['mg', 'any', 20], ['ak', 'any', 30], ['bd', 'any', 12], ['us', 'any', 20]],
+  m: [['w', 'any', 8], ['w', 'pvp', 4], ['g', 'any', 10], ['sm', 'any', 60], ['mg', 'any', 40], ['ak', 'any', 60], ['s5', 'any', 12], ['us', 'any', 40]],
+  h: [['w', 'any', 15], ['w', 'pvp', 8], ['w', 'hard', 5], ['wf', 'any', 5], ['sm', 'any', 120], ['mg', 'any', 80], ['ak', 'any', 120], ['s5', 'any', 25], ['us', 'any', 80]] };
 let XSK = 0;   // ข้ามเวลา (เฉพาะแอดมิน ใช้ทดสอบ) — มีผลกับบัญชีแอดมินเท่านั้น
 const xmNow = u => Date.now() + (u === ADMIN ? XSK : 0);
 const xmPh = u => { const t = xmNow(u); return t >= XM_T.send ? 'sent' : t >= XM_T.end ? 'pick' : t >= XM_T.burn ? 'burn' : 'quest'; };
