@@ -4713,7 +4713,10 @@ function kdMulti(r, p, a) {
   log(r, '⚔ THE END: ' + nmOf(a) + ' (' + pa + ') ต่อสู้กับ Avatar ฝ่ายตรงข้ามทุกใบพร้อมกัน');
   const dead = [];
   others.forEach(t => { const pt = P(r, t); log(r, '   ↳ สู้ ' + nmOf(t) + ' (' + pt + ')'); if (pa > pt) dead.push(t); else if (pa === pt && pa > 0) { dead.push(t); a.kdLose = true; } else if (pt > pa) a.kdLose = true; });
-  dead.forEach(t => { vfx(t.u, 'burst', 'THE END', '#ef4444'); kill(r, p.ai, t.u); });
+  // ความสามารถ "ไม่ถูกทำลายจากการต่อสู้" ต้องใช้กับ THE END ด้วย (พระเจ้านิโคไล BT03-028 / สว นาโนแมชชีน BT06-037)
+  const safe = t => !k6Izu(r) && !noFx(r, t) && ((t.id === 'BT03-028' && costNow(r, a) < costNow(r, t)) || (t.id === 'BT06-037' && pa < 10));
+  dead.filter(t => { if (!safe(t)) return true; vfx(t.u, 'burst', 'ไม่ถูกทำลาย', '#22c55e'); log(r, '🛡 ' + (t.id === 'BT03-028' ? 'พระเจ้านิโคไล: ไม่ถูกทำลายจากการต่อสู้กับ Avatar ที่ Cost น้อยกว่า' : 'สว นาโนแมชชีน: ไม่ถูกทำลายจากการต่อสู้กับ Avatar ที่ POWER น้อยกว่า 10')); return false; })
+    .forEach(t => { vfx(t.u, 'burst', 'THE END', '#ef4444'); kill(r, p.ai, t.u); });
 }
 // โปรโตไมเกรน: ชนะการต่อสู้ → ส่งลงนรก อัญเชิญ จุติ ไมเกรน จาก Deck ย้ายของสวมใส่ทั้งหมด
 function kdProto(r, wi, w) {
