@@ -3744,15 +3744,14 @@ if(m.t=='rku'){setTimeout(()=>rkUp(m),1800);return 1}
 if(m.t=='s')setTimeout(rkFx,0);if(m.err&&RKT)rkStop(1);return 0}
 
 /* ===== สถิติเด็คแรงค์ ===== */
-var RKDT=0;   // แท็บสถิติเด็ค: 0 เล่นเยอะ · 1 ชนะเยอะ · 2 ชนะ% สูงสุด
+var RKDT=0;   // แท็บสถิติเด็ค: 0 เล่นเยอะ · 1 ชนะเยอะ
 function rkDkHtml(d){const es=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
- const MIN=5,MD=['🥇','🥈','🥉'],wp=x=>x.g?x.w/x.g:0;
- const srt=L=>{L=(L||[]).slice();if(RKDT==1)return L.filter(x=>x.w>0).sort((a,b)=>b.w-a.w||wp(b)-wp(a)||a.g-b.g);if(RKDT==2)return L.filter(x=>x.g>=MIN).sort((a,b)=>wp(b)-wp(a)||b.g-a.g);return L};
- const tb=L=>{L=srt(L);return L.length?`<table class=\"rkdk\"><tr><td></td><td>เล่น</td><td>ชนะ</td><td>ชนะ%</td></tr>${L.map((x,k)=>{const p=x.g?Math.round(x.w/x.g*100):0;return`<tr class=\"${x.g<MIN?'lo':''}\"><td><div class=\"rkn\">${RKDT&&k<3?'<span>'+MD[k]+'</span>':''}${(()=>{const a=art(x.id,x.ar);return a?`<div class=\"rkth\" style=\"${a}\"></div>`:''})()}<b>${es(x.k)}</b></div></td><td>${x.g}</td><td>${x.w}</td><td>${p}%<i style=\"width:${p}%\"></i></td></tr>`}).join('')}</table>`:`<div style=\"opacity:.7\">${RKDT==2?'ยังไม่มีเด็คที่เล่นถึง '+MIN+' เกม':'ยังไม่มีข้อมูล'}</div>`};
- const tabs=`<div class=\"rkdt\">${['🎮 เล่นเยอะ','🏆 ชนะเยอะ','📈 ชนะ% สูงสุด'].map((t,k)=>`<button class=\"${RKDT==k?'on':''}\" onclick=\"RKDT=${k};rkDraw()\">${t}</button>`).join('')}</div>`;
- const nt=RKDT==2?`ชนะ% สูงสุด: นับเฉพาะเด็คที่เล่นตั้งแต่ ${MIN} เกมขึ้นไป · `:RKDT==1?'ชนะเยอะ: จัดอันดับตามจำนวนครั้งที่ชนะ · ':'';
- const lk=d&&d.last&&d.last.dk&&d.last.dk.length?`<details><summary>ซีซั่น ${es(d.last.season)} (ที่ผ่านมา)</summary>${tb(d.last.dk.slice(0,12))}</details>`:'';
- return`<div class=\"rkc\"><h3>📊 สถิติเด็คโหมดแรงค์ ซีซั่น ${d?es(d.season):''}</h3>${tabs}${tb(d&&d.dk)}<small>${nt}ทุกคนดูได้ · แสดงรูปเด็คที่ใช้เล่น (การ์ดโชว์ประจำเด็ค) · แถวจางๆ = เล่นน้อยกว่า ${MIN} เกม ข้อมูลยังไม่แน่นอน</small>${lk}</div>`}
+ const MD=['🥇','🥈','🥉'];
+ const srt=L=>(L||[]).filter(x=>x&&x.u&&x.dn).sort((a,b)=>RKDT==1?(b.w-a.w||b.g-a.g):(b.g-a.g||b.w-a.w)).filter(x=>RKDT==1?x.w>0:x.g>0).slice(0,10);
+ const tb=L=>{L=srt(L);return L.length?`<table class="rkdk"><tr><td></td><td>เล่น</td><td>ชนะ</td><td>ชนะ%</td></tr>${L.map((x,k)=>{const p=x.g?Math.round(x.w/x.g*100):0;return`<tr><td><div class="rkn"><span>${k<3?MD[k]:(k+1)+'.'}</span><div><b>${es(x.dn)}</b><small style="display:block;opacity:.75">ของ ${es(x.u)}</small></div></div></td><td>${x.g}</td><td>${x.w}</td><td>${p}%<i style="width:${p}%"></i></td></tr>`}).join('')}</table>`:`<div style="opacity:.7">ยังไม่มีข้อมูล</div>`};
+ const tabs=`<div class="rkdt">${['🎮 เล่นเยอะที่สุด','🏆 ชนะเยอะที่สุด'].map((t,k)=>`<button class="${RKDT==k?'on':''}" onclick="RKDT=${k};rkDraw()">${t}</button>`).join('')}</div>`;
+ const lk=d&&d.last&&d.last.dk&&d.last.dk.length?`<details><summary>ซีซั่น ${es(d.last.season)} (ที่ผ่านมา)</summary>${tb(d.last.dk)}</details>`:'';
+ return`<div class="rkc"><h3>📊 สถิติเด็คโหมดแรงค์ ซีซั่น ${d?es(d.season):''}</h3>${tabs}${tb(d&&d.dk)}<small>แสดงชื่อเด็คที่ผู้เล่นตั้งเอง พร้อมชื่อเจ้าของเด็ค · ทุกคนดูได้ · นับเฉพาะเด็คที่ใช้ตั้งแต่อัปเดตนี้</small>${lk}</div>`}
 
 /* ===== รีเพลย์ ===== */
 let RPL=null,RPMAX=10,RPD=null,RPI=0,RPT=0,RPSP=1,RPZ='';
