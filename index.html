@@ -4158,10 +4158,12 @@ const css=document.createElement('style');css.textContent=`
 </script>
 <script>
 wkSub=()=>{const e=$('evsm');if(e)e.textContent='สร้างห้อง / เข้าร่วม'};
+wkTabs=()=>'<button onclick="wkTab(0)">← หน้า Event</button>';
 wkRender=function(){const box=$('wkb');if(!box||$('md').dataset.pg!='event'||!WKS||box.contains(document.activeElement)&&document.activeElement.tagName=='INPUT')return;
+if(WKRND==2)return bsRender(box);
 const v=WKS,T=v.tour,x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=k=>({rnd:'🎲 สุ่มเด็ค'})[k]||(o=>o?o.ic+' '+o.n:k)(v.modes.find(o=>o.k==k)),btn=(t,f,d)=>`<button style="display:block;width:100%;margin:4px 0" ${d?'disabled':''} onclick="${f}">${t}</button>`;
 let h='';
-if(!T){h='<div class="cardx"><h3>➕ สร้างห้อง</h3>'+['big','ffa','duo','rnd'].map(k=>btn(M(k),`send({t:'wkmk',mode:'${k}'})`)).join('')+'</div><div class="cardx"><h3>🚪 ห้องที่เปิดอยู่</h3>'+(v.list.map(r=>btn(`${M(r.mode)} · ห้องของ ${x(r.host||'-')} · ${r.n} คน`,`send({t:'wkpick',id:'${r.id}'})`)).join('')||'ยังไม่มีห้อง')+'</div>'}
+if(!T){h='<div class="cardx"><h3>➕ สร้างห้อง</h3>'+['big','ffa','duo','rnd'].map(k=>btn(M(k),`send({t:'wkmk',mode:'${k}'})`)).join('')+btn('👹 บอส KT','wkTab(2)')+'</div><div class="cardx"><h3>🚪 ห้องที่เปิดอยู่</h3>'+(v.list.map(r=>btn(`${M(r.mode)} · ห้องของ ${x(r.host||'-')} · ${r.n} คน`,`send({t:'wkpick',id:'${r.id}'})`)).join('')||'ยังไม่มีห้อง')+'</div>'}
 else{h=btn('← รายการห้อง',"send({t:'wkpick',id:''})");
 if(T.state!='reg')h+=wkTour(T,0);else{const host=T.host==ME.name,inn=T.players.includes(ME.name),c=T.cost;
 h+=`<div class="cardx"><h3>${M(T.mode)} · ห้องของ ${x(T.host)}</h3>รางวัล (เจม) ${[0,1,2].map(i=>`<div>ท็อป ${i+1} <input id="wkp${i}" type="number" min="0" value="${T.prizes[i]}" ${host?'':'disabled'}></div>`).join('')}${host?btn('💾 บันทึกรางวัล',"send({t:'wkcfg',prizes:[0,1,2].map(i=>+$('wkp'+i).value)})"):''}<p>จ่ายตอนเริ่ม คนละ 💎 ${c.each} (ค่าห้อง 2500 + รางวัลรวม ${c.pool} หารกัน)</p></div>`;
