@@ -3040,9 +3040,29 @@ async function wkCancel(T, why) {
 }
 // วันใหม่: ทัวร์ที่ยังรับสมัครค้างจากเมื่อวานถูกยกเลิก+คืนเจม · ถ้าวันนี้เป็นวัน "ขาใหญ่" และยังไม่มีทัวร์วันนี้ → เปิดรับสมัครให้เอง
 async function wkEnsure() {
-  await wkLoad(); const day = wkTH(); let T = WK.tour;
-  if (T && T.state === 'reg' && T.ymd !== day.ymd) { await wkCancel(T, 'ข้ามวัน ไม่มีการเริ่มแข่ง (คืนค่าสมัครแล้ว)'); T = WK.tour; }
-  if (['big', 'ffa', 'duo'].includes(WK.sched[day.dow]) && (!T || ((T.state === 'done' || T.state === 'cancel') && T.ymd !== day.ymd))) { WK.tour = wkNew(day.ymd, WK.sched[day.dow]); await wkSave(); }
+  await wkLoad(); WK.list = WK.list || [];
+  for (const k of ['tour', 'rnd']) { const T = WK[k]; WK[k] = null; if (!T) continue; if (T.state === 'run') WK.list.push(T); else await wkCancel(T, 'เปลี่ยนเป็นระบบสร้างห้อง (คืนค่าสมัครแล้ว)'); }
+  const now = Date.now();
+  for (const T of WK.list) { if (T.state === 'reg' && now - T.at > 432e5) await wkCancel(T, 'ห้องหมดอายุ'); if (T.state === 'done' || T.state === 'cancel') T.end = T.end || now; }
+  WK.list = WK.list.filter(T => !T.end || now - T.end < 18e5);
+}
+// ค่าใช้จ่ายตอนกดเริ่ม: ค่าห้องคนละ WK_ROOM + รางวัลรวมหารเท่ากัน
+const WK_ROOM = 2500;
+function wkCost(T) {
+  const duo = T.mode === 'duo', names = duo ? T.teams.flatMap(t => [t.a, t.b]) : T.players.slice(), u = duo ? T.teams.length : names.length;
+  const third = T.fmt === 'ko' ? (u >= 4 ? 2 : u === 3 ? 1 : 0) : (u >= 3 ? 1 : 0);
+  const pool = (T.prizes[0] + (u >= 2 ? T.prizes[1] : 0) + T.prizes[2] * third) * (duo ? 2 : 1);
+  return { names, pool, each: names.length ? WK_ROOM + Math.ceil(pool / names.length) : WK_ROOM };
+}
+async function wkCharge(T) {
+  const min = T.mode === 'ffa' ? 3 : 2, c = wkCost(T), ds = [];
+  if ((T.mode === 'duo' ? T.teams.length : c.names.length) < min) E('ต้องมีอย่างน้อย ' + min + (T.mode === 'duo' ? ' ทีม' : ' คน'));
+  for (const n of c.names) { const d = await dbGet(n); if (!d || d.gems < c.each) E(n + ' เจมไม่พอ (ต้องใช้ ' + c.each + ')'); ds.push([n, d]); }
+  for (const [n, d] of ds) { d.gems -= c.each; await dbPut(n, d); T.paid[n] = c.each; pushMe(n).catch(() => { }); }
+}
+function wkLog(T) {
+  const old = T.seen || [], t = new Date(Date.now() + 7 * 36e5).toISOString().slice(11, 16);
+  T.log = (T.log || []).concat(T.players.filter(n => !old.includes(n)).map(n => t + ' ➕ ' + n + ' เข้าห้อง'), old.filter(n => !T.players.includes(n)).map(n => t + ' ➖ ' + n + ' ออกจากห้อง')).slice(-50); T.seen = T.players.slice();
 }
 const wkCode = T => { let c, used = new Set(); ((T && T.rounds) || []).forEach(R => R.forEach(m => m.room && used.add(m.room))); do c = 'T' + Math.random().toString(36).slice(2, 9).toUpperCase().padEnd(7, '0'); while (rooms[c] || used.has(c)); return c; };
 function wkMkRoom(T, rd, mi) {
@@ -3141,7 +3161,7 @@ async function wkSetWin(T, m, wn) { m.w = wn; m.fin = Date.now(); if (T.fmt === 
 async function wkResult(r, win) {   // เรียกจาก settle() เมื่อแมตช์ทัวร์จบ
   await wkLoad(); const t = r.tour;
   return wkLock(async () => {
-    const T = [WK.tour, WK.rnd].find(x => x && x.id === t.id); if (!T || T.state !== 'run' || t.rd !== T.rd) return;
+    const T = (WK.list || []).find(x => x.id === t.id); if (!T || T.state !== 'run' || t.rd !== T.rd) return;
     if (t.ffa) { const fm = T.rounds[t.rd][t.mi]; if (!fm || fm.w) return; const order = placeOf(r).map(k => r.p[k] && r.p[k].name).filter(Boolean); if (!order.length) return; return wkFfaDone(T, fm, order); }
     const m = T.rounds[t.rd][t.mi], wn = r.p[win] && (r.duo ? r.p[win].tid : r.p[win].name); if (!m || m.bye || m.w || !wn || ![m.a, m.b].includes(wn)) return;
     await wkSetWin(T, m, wn);
@@ -3150,8 +3170,7 @@ async function wkResult(r, win) {   // เรียกจาก settle() เม�
 async function wkTick() {   // ทุก 10 วิ: ดูแลวันใหม่ + ตัดสินแมตช์ที่ไม่มีใครเริ่มแข่งภายใน WK_NOSHOW
   await wkLock(async () => {
     await wkEnsure();
-    { const R = WK.rnd; if (R && R.one && R.state === 'done' && Date.now() - (R.fin || 0) > 12e4) { WK.rnd = wkNewRnd(wkTH().ymd, 'one', R); await wkSave(); } }   // จบตาเดียว: เปิดคิวรอบใหม่ให้เองหลังจบ 2 นาที (คงค่าสมัคร/รางวัลเดิม)
-    for (const T of [WK.tour, WK.rnd]) {
+    for (const T of WK.list) {
     if (!T || T.state !== 'run') continue;
     const rd0 = T.rd, now = Date.now();
     if (T.mode === 'ffa') {
@@ -3182,10 +3201,10 @@ async function wkTick() {   // ทุก 10 วิ: ดูแลวันให�
 }
 setTimeout(() => wkTick().catch(e => console.log('wk init', e)), 5000);
 setInterval(() => wkTick().catch(e => console.log('wk tick', e)), 10000);
-function wkView(n, isRnd) {
-  const day = wkTH(), T = isRnd ? WK.rnd : WK.tour, v = { t: 'wk', rnd: isRnd ? 1 : 0, adm: n === ADMIN ? 1 : 0, dow: day.dow, sched: WK.sched, days: WK_DAYS, modes: Object.entries(WK_MODES).map(([k, o]) => ({ k, n: o.n, ic: o.ic, on: o.on, d: o.d })), fmts: WK_FMTS, fee0: wkFee(isRnd ? 'rnd' : (T ? T.mode : 'big')), tour: null };
+function wkView(n, T) {
+  const day = wkTH(), v = { t: 'wk', rnd: 0, list: (WK.list || []).filter(x => x.state === 'reg' || x.players.includes(n)).map(x => ({ id: x.id, host: x.host, mode: x.mode, state: x.state, n: x.players.length, mine: x.players.includes(n) })), adm: n === ADMIN ? 1 : 0, dow: day.dow, sched: WK.sched, days: WK_DAYS, modes: Object.entries(WK_MODES).map(([k, o]) => ({ k, n: o.n, ic: o.ic, on: o.on, d: o.d })), fmts: WK_FMTS, fee0: 0, tour: null };
   if (!T) return v;
-  const my = T.players.includes(n), tv = { id: T.id, ymd: T.ymd, fmt: T.fmt, one: T.one ? 1 : 0, mode: T.mode, state: T.state, fee: T.fee, prizes: T.prizes, rw: [0, 1, 2].map(k => wkRwOf(T, k)), clock: T.clock, players: T.players, bots: T.bots || [], botok: WK_BOTOK(T) ? 1 : 0, reg: my ? 1 : 0, rd: T.rd, why: T.why || '', res: T.res || null, noshow: WK_NOSHOW / 6e4,
+  const my = T.players.includes(n), tv = { host: T.host, log: T.log || [], cost: wkCost(T), id: T.id, ymd: T.ymd, fmt: T.fmt, one: T.one ? 1 : 0, mode: T.mode, state: T.state, fee: T.fee, prizes: T.prizes, rw: [0, 1, 2].map(k => wkRwOf(T, k)), clock: T.clock, players: T.players, bots: T.bots || [], botok: WK_BOTOK(T) ? 1 : 0, reg: my ? 1 : 0, rd: T.rd, why: T.why || '', res: T.res || null, noshow: WK_NOSHOW / 6e4,
     rounds: T.rounds.map(R => R.map(m => ({ a: m.a, b: m.b, ps: m.ps, order: m.order, w: m.w, bye: m.bye ? 1 : 0, nos: m.nos ? 1 : 0, auto: m.auto ? 1 : 0, live: !!(rooms[m.room] && rooms[m.room].g && !rooms[m.room].g.over) }))) };
   tv.ready = Object.keys(T.ready || {}); tv.rdyLeft = T.rdyAt ? Math.max(0, Math.ceil((T.rdyAt + WK_RDY - Date.now()) / 1000)) : 0;
   if (T.fmt === 'rr' && T.state !== 'reg') tv.st = wkStand(T); if (T.mode === 'ffa' && T.st) tv.st = T.st;
@@ -3201,7 +3220,7 @@ function wkView(n, isRnd) {
   if (T.mode === 'duo') { const mt = T.teams.find(t => t.a === n || t.b === n); tv.teams = T.teams.map(t => ({ id: t.id, a: t.a, b: t.b })); tv.mt = mt ? mt.id : null; tv.invTo = (T.inv || {})[n] || null; tv.invFrom = Object.keys(T.inv || {}).filter(k => T.inv[k] === n); tv.solo = T.players.filter(p => !T.teams.some(t => t.a === p || t.b === p)); }
   v.tour = tv; return v;
 }
-function wkPush(T, note) { (T.players || []).forEach(n => userWs(n).forEach(w => { try { w.send(JSON.stringify({ ...wkView(n, T === WK.rnd), ...(note ? { note } : {}) })); } catch (e) { } })); }
+function wkPush(T, note) { (T.players || []).forEach(n => userWs(n).forEach(w => { try { w.wkId = T.id; w.send(JSON.stringify({ ...wkView(n, T), ...(note ? { note } : {}) })); } catch (e) { } })); }
 const TR_R = ['SEC', 'PR', 'CBR', 'USEC'], TRS = new Map(), trK = (x, y) => [x, y].sort().join('|');   // shortcut: ห้องเทรดอยู่ในหน่วยความจำ หายเมื่อรีสตาร์ต (การ์ดไม่ถูกกันไว้ ไม่เสียของ)
 const trFree = (d, k) => { let dk = 0, sd = 0; Object.values(d.decks || {}).forEach(x => { dk = Math.max(dk, (x.vr && x.vr[k]) || 0); }); Object.values(d.sides || {}).forEach(x => { sd = Math.max(sd, (x.side || []).filter(v => v === k).length + (x.so === k ? 1 : 0)); }); return ((d.cards || {})[k] || 0) - dk - sd; };
 const trList = d => Object.keys(d.cards || {}).filter(k => TR_R.includes(k.split('|')[1]) && trFree(d, k) > 0).map(k => [k, trFree(d, k)]);
@@ -3295,9 +3314,23 @@ setInterval(() => { if (WK) [WK.tour, WK.rnd].forEach((T, i) => { if (T && T.sta
 async function wkHandle(ws, m) {
   if (typeof m.t !== 'string' || m.t.slice(0, 2) !== 'wk') return false;
   await wkLock(async () => {
-    await wkEnsure(); const u = ws.user, adm = u === ADMIN, RN = m.rnd ? 1 : 0; let T = RN ? WK.rnd : WK.tour;
-    const done = async note => { await wkSave(); ws.send(JSON.stringify({ ...wkView(u, RN), ...(note ? { note } : {}) })); const TT = RN ? WK.rnd : WK.tour; if (TT) wkPush(TT); };
-    if (m.t === 'wkget') { ws.send(JSON.stringify(wkView(u, RN))); return; }
+    await wkEnsure(); const u = ws.user, adm = u === ADMIN, RN = 0;
+    const open = x => x.state === 'reg' || x.state === 'run', find = () => WK.list.find(x => x.id === ws.wkId);
+    if (m.t === 'wkget' || m.t === 'wkpick') { if (m.t === 'wkpick') ws.wkId = m.id; else if (!find()) ws.wkId = (WK.list.find(x => open(x) && x.players.includes(u)) || {}).id; ws.send(JSON.stringify(wkView(u, find()))); return; }
+    if (m.t === 'wkmk') {
+      if (!['big', 'ffa', 'duo', 'rnd'].includes(m.mode)) E('โหมดไม่ถูกต้อง'); if (WK.list.some(x => open(x) && x.host === u)) E('คุณมีห้องที่ยังไม่จบอยู่');
+      const N = wkNew(wkTH().ymd, m.mode); Object.assign(N, { host: u, at: Date.now(), fee: 0, prizes: [0, 0, 0] }); if (m.mode !== 'duo') { N.players.push(u); N.paid[u] = 0; }
+      wkLog(N); WK.list.push(N); ws.wkId = N.id; await wkSave(); ws.send(JSON.stringify(wkView(u, N))); return;
+    }
+    let T = find(); if (!T) E('ไม่พบห้อง (อาจปิดไปแล้ว)'); const host = T.host === u;
+    const done = async note => { wkLog(T); await wkSave(); ws.send(JSON.stringify({ ...wkView(u, T), ...(note ? { note } : {}) })); wkPush(T); };
+    if (m.t === 'wkkick') {
+      const k = String(m.who || ''); if (!host || T.state !== 'reg' || k === u || !T.players.includes(k)) E('เตะไม่ได้');
+      T.players = T.players.filter(x => x !== k); delete T.paid[k]; if (T.teams) T.teams = T.teams.filter(t => t.a !== k && t.b !== k); if (T.inv) Object.keys(T.inv).forEach(x => { if (x === k || T.inv[x] === k) delete T.inv[x]; });
+      userWs(k).forEach(w => { w.wkId = null; w.send(JSON.stringify({ ...wkView(k), note: 'คุณถูกเตะออกจากห้อง' })); }); await done(); return;
+    }
+    if (m.t === 'wkunreg' && host && T.state === 'reg') m.t = 'wkcancel';
+    if (m.t === 'wkready' || m.t === 'wkexpire') return;
     if (m.t === 'wkopen') {   // จบรอบแล้ว ผู้เล่นเปิดรอบใหม่ได้เอง
       const md = RN ? 'rnd' : WK.sched[wkTH().dow];
       if (T && (T.state === 'done' || T.state === 'cancel') && ['big', 'ffa', 'duo', 'rnd'].includes(md)) {
@@ -3315,7 +3348,7 @@ async function wkHandle(ws, m) {
         const pn = String(m.partner || '').trim().toLowerCase(); if (!pn) E('ใส่ชื่อคู่หู'); if (pn === u) E('เลือกตัวเองเป็นคู่หูไม่ได้');
         const pd = await dbGet(pn); if (!pd) E('ไม่พบผู้ใช้ชื่อ ' + pn); if (T.players.includes(pn) && inTeam(pn)) E(pn + ' มีทีมแล้ว'); if (Object.entries(T.inv).some(([k, v]) => v === pn && k !== u)) E(pn + ' ถูกคนอื่นเชิญไปแล้ว'); if (T.inv[pn] === u) { T.teams.push({ id: 'tm' + (T.teams.length + 1) + Math.random().toString(36).slice(2, 5), a: pn, b: u }); delete T.inv[pn]; delete T.inv[u]; return '🤝 ตั้งทีมกับ ' + pn + ' แล้ว (เชิญกันและกัน)'; }
         if (T.inv[pn]) E(pn + ' กำลังเชิญคนอื่นอยู่');
-        T.inv[u] = pn; userWs(pn).forEach(w => { try { w.send(JSON.stringify({ ...wkView(pn), note: '📨 ' + u + ' ชวนคุณเป็นคู่หูดูโอ้' })); } catch (e) { } }); return '📨 ส่งคำเชิญถึง ' + pn + ' แล้ว — รอเขากดรับ';
+        T.inv[u] = pn; userWs(pn).forEach(w => { try { w.send(JSON.stringify({ ...wkView(pn, T), note: '📨 ' + u + ' ชวนคุณเป็นคู่หูดูโอ้' })); } catch (e) { } }); return '📨 ส่งคำเชิญถึง ' + pn + ' แล้ว — รอเขากดรับ';
       };
       if (m.t === 'wkreg') {
         if (T.players.includes(u)) E('คุณสมัครแล้ว (ใช้ปุ่มเชิญคู่หูแทน)'); if (T.players.length >= 64) E('ผู้สมัครเต็มแล้ว');
@@ -3363,7 +3396,7 @@ async function wkHandle(ws, m) {
       if (!go) { await done(m.t === 'wkready' ? '✅ พร้อมแล้ว รอคนอื่นยืนยัน' : ''); return; }
       T.rdyAt = 0; m.t = 'wkstart';
     }
-    if (!adm && !go) E('เฉพาะแอดมิน');
+    if (!adm && !(host && ['wkstart', 'wkcancel', 'wkcfg'].includes(m.t))) E('เฉพาะหัวห้อง');
     if (m.t === 'wknew' && RN) {
       if (T && T.state !== 'done' && T.state !== 'cancel') E('ยังมีรอบสุ่มเด็คที่ยังไม่จบ');
       const f = ['one', 'ko', 'rr'].includes(m.fmt) ? m.fmt : (T ? (T.one ? 'one' : T.fmt) : 'one'); WK.rnd = wkNewRnd(wkTH().ymd, f, T && T.fee != null ? T : null); T = WK.rnd; await done('🎲 เปิดรับสมัครโหมดสุ่มเด็คแล้ว'); return;
@@ -3395,6 +3428,7 @@ async function wkHandle(ws, m) {
         const f0 = (WK_FMTS[T.mode] || []).find(x => x.k === m.fmt); if (!f0) E('รูปแบบไม่ถูกต้อง'); if (!f0.on) E('รูปแบบนี้ยังไม่เปิดให้เล่น (เร็วๆ นี้)');
         if (T.mode !== 'ffa' && T.mode !== 'duo') { if (m.fmt === 'one' && T.players.length > 2) E('มีผู้สมัครเกิน 2 คนแล้ว เลือกจบตาเดียวไม่ได้'); if (m.fmt === 'one' && (T.bots || []).length) E('จบตาเดียวใช้บอทไม่ได้ — เอาบอทออกก่อน'); T.one = m.fmt === 'one' ? 1 : 0; T.fmt = m.fmt === 'rr' ? 'rr' : 'ko'; }
       }
+      if (Array.isArray(m.prizes) && !host) E('เฉพาะหัวห้อง'); delete m.rw; delete m.fee;
       if (m.fee != null) { T.fee = Math.max(0, Math.min(1e6, m.fee | 0)); WK.fees = WK.fees || {}; WK.fees[T.mode] = T.fee; }   // เปลี่ยนค่าสมัครมีผลกับคนที่สมัครหลังจากนี้ (คนเดิมคืนตามที่จ่ายจริง)
       if (Array.isArray(m.rw)) { T.rw = wkRwClean(m.rw); T.prizes = T.rw.map(o => o.gems); }
       else if (Array.isArray(m.prizes)) { T.prizes = [0, 1, 2].map(k => Math.max(0, Math.min(1e7, m.prizes[k] | 0))); if (T.rw) T.rw.forEach((o, k) => { o.gems = T.prizes[k]; }); }
@@ -3402,6 +3436,7 @@ async function wkHandle(ws, m) {
       await done('บันทึกแล้ว'); return;
     }
     if (m.t === 'wkstart') {
+      if (T.state !== 'reg') E('เริ่มได้เฉพาะตอนรับสมัคร'); await wkCharge(T);
       if (T.state !== 'reg') E('เริ่มได้เฉพาะตอนรับสมัคร'); if (T.mode === 'ffa') { if (T.players.length < 3) E('ต้องมีผู้สมัครอย่างน้อย 3 คน'); T.state = 'run'; T.rd = 0; T.byes = []; T.out = {}; T.rounds = [wkFfaGroups(T.players)]; wkOpenRound(T, 0); await done('เริ่มแล้ว'); wkPush(T, 'เริ่มแล้ว! เข้าห้องแข่งได้ที่หน้า Event'); return; }
       if (T.mode === 'duo') {
         const solo = T.players.filter(p => !T.teams.some(t => t.a === p || t.b === p)); if (T.teams.length < 2) E('ต้องมีอย่างน้อย 2 ทีม (ทีมที่ครบ 2 คน)');
