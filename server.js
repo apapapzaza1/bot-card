@@ -13016,10 +13016,19 @@ if (process.env.BOT_TEST) Object.assign(module.exports, { extraSk, act, P, k6Set
 const RKQ = new Map();   // ชื่อ -> ws ที่กำลังรอจับคู่
 let rkChain = Promise.resolve();   // เขียนคะแนนทีละคิว กันทับกัน
 const rkMonth = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7);   // เวลาไทย
-const RK_STEP = 15;   // แต้มต่อ 1 แรงค์
-const RK_NAMES = ['ผู้เยาว์', 'นักเลงซอย', 'ขาประจำ', 'ยอดฝีมือ', 'เซียนการ์ด', 'มาสเตอร์', 'แกรนด์มาสเตอร์', 'ตำนานตลิ่งชัน', 'คิง ออฟ ตลิ่งชัน'];   // ต้องตรงกับ RKN ใน index.html
-const RK_TIER_GEM = [1000, 2500, 5000, 8000, 12000, 18000, 27000, 40000, 60000];   // เจมรางวัลสิ้นซีซั่นตามขั้นแรงค์ที่จบ (ขั้น 1..9) — ทุกคนที่เล่นอย่างน้อย 1 เกมในซีซั่น ได้ทางกล่องจดหมาย · ท็อป 3 ยังได้รางวัลพิเศษเพิ่มตามเดิม
-const rkTier = pt => Math.min(9, Math.floor((pt | 0) / RK_STEP) + 1);
+// ระบบแรงค์แบบ "ดาว ★": ขั้น 1–4 ขั้นละ 3 ดาว · ขั้น 5–12 ขั้นละ 5 ดาว · ขั้น 13 คิง ไม่ใช้ดาว (ใช้แต้มคิง = ดาวที่เกิน) · pt = ดาวสะสมทั้งหมด
+const RK_START = [0, 3, 6, 9, 12, 17, 22, 27, 32, 37, 42, 47, 52];   // ดาวสะสมที่เริ่มแต่ละขั้น (ต้องตรงกับ RKST ใน index.html)
+const RK_NAMES = ['ผู้เยาว์', 'เด็กซอย', 'นักเลงซอย', 'ขาประจำ', 'ยอดฝีมือ', 'เซียนการ์ด', 'เซียนใหญ่', 'จ้าวสนาม', 'มาสเตอร์', 'แกรนด์มาสเตอร์', 'ตำนานตลิ่งชัน', 'เจ้าพ่อตลิ่งชัน', 'คิง ออฟ ตลิ่งชัน'];   // ต้องตรงกับ RKN ใน index.html
+const RK_TIER_GEM = [10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000];   // เจมรางวัลสิ้นซีซั่นตามขั้นแรงค์ที่จบ (ขั้น 1..13) — ทุกคนที่เล่นอย่างน้อย 1 เกมในซีซั่น ได้ทางกล่องจดหมาย · ท็อป 3 ยังได้รางวัลพิเศษเพิ่มตามเดิม
+const rkTier = pt => { pt = Math.max(0, pt | 0); let t = 1; for (let i = 0; i < RK_START.length; i++) if (pt >= RK_START[i]) t = i + 1; return t; };
+const RK_OLD2NEW = [1, 3, 4, 5, 6, 9, 10, 11, 13];   // ขั้นเดิม 9 ขั้น → ขั้นใหม่ 13 ขั้น (ชื่อเดิมคงเดิม)
+const rkOldPt = pt => { pt = Math.max(0, pt | 0); const o = Math.min(9, Math.floor(pt / 15) + 1), nt = RK_OLD2NEW[o - 1]; if (nt >= 13) return RK_START[12] + Math.max(0, pt - 120); const sz = RK_START[nt] - RK_START[nt - 1]; return RK_START[nt - 1] + Math.min(sz - 1, Math.floor(((pt - (o - 1) * 15) / 15) * sz)); };   // แปลงแต้มเดิม (15 แต้ม/ขั้น) เป็นดาวใหม่
+const rkMig = d => {   // ย้ายข้อมูลแรงค์เดิมเป็นระบบดาว (ทำครั้งเดียว)
+  if (!d || d.v2) return false;
+  Object.values(d.pl || {}).forEach(v => { v.pt = rkOldPt(v.pt); v.sh = 0; });
+  (d.due || []).forEach(q => { if (q && q.tier) { q.tier = RK_OLD2NEW[q.tier - 1] || q.tier; q.pt = rkOldPt(q.pt); } });
+  d.v2 = 1; return true;
+};
 const RKPT = new Map();   // ชื่อ -> แต้มแรงค์ซีซั่นปัจจุบัน (แคชไว้ เพื่อแสดงแรงค์ในโปรไฟล์/ห้อง/ตอนแข่งทุกโหมดได้ทันที)
 const rkOf = n => /^บอท/.test(String(n || '')) ? 0 : rkTier(RKPT.get(n) | 0);   // 0 = บอท (ไม่มีแรงค์)
 const rkPtOf = n => RKPT.get(n) | 0;
@@ -13063,17 +13072,19 @@ function rkCards(old) {   // การ์ดประจำซีซั่น: �
 const rkSort = pl => Object.entries(pl).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.pt - a.pt || b.w - a.w);
 async function rkLoad() {
   let d = await dbGet('sys:rank');
+  if (d && rkMig(d)) await dbPut('sys:rank', d);
   if (!d || d.season !== rkMonth()) {   // ขึ้นเดือนใหม่: จดคิวแจกรางวัลของซีซั่นเก่า แล้วรีเซ็ตคะแนน + สุ่มการ์ดใหม่
     const top = d ? rkSort(d.pl).filter(x => x.w > 0).slice(0, 3) : [], old = d && (d.prize || rkCards());
     const tiers = d ? rkSort(d.pl).filter(x => ((x.w | 0) + (x.l | 0)) > 0).map(x => ({ name: x.name, tier: rkTier(x.pt), pt: x.pt | 0, season: d.season })) : [];   // รางวัลเจมตามขั้นที่จบซีซั่น (ทุกคนที่เล่น)
-    d = { season: rkMonth(), pl: {}, dk: {}, prize: rkCards(), due: ((d && d.due) || []).concat(top.map((x, k) => ({ name: x.name, k, cards: old })), tiers), last: d ? { season: d.season, top: top.map(x => x.name), dk: rkDkList(d.dk) } : null };
+    const carry = {}; if (d) Object.entries(d.pl || {}).forEach(([nm, v]) => { const pt0 = RK_START[Math.max(1, rkTier(v.pt) - 2) - 1]; if (pt0 > 0) carry[nm] = { pt: pt0, w: 0, l: 0 }; });   // ขึ้นซีซั่นใหม่: ลด 2 ขั้น (เริ่มที่ 0 ดาวของขั้นนั้น) ไม่รีเซ็ตเป็น 0
+    d = { v2: 1, season: rkMonth(), pl: carry, dk: {}, prize: rkCards(), due: ((d && d.due) || []).concat(top.map((x, k) => ({ name: x.name, k, cards: old })), tiers), last: d ? { season: d.season, top: top.map(x => x.name), dk: rkDkList(d.dk) } : null };
     await dbPut('sys:rank', d);
   }
   { const c = rkCards(d.prize); if (JSON.stringify(c) !== JSON.stringify(d.prize)) { d.prize = c; delete d.cards; await dbPut('sys:rank', d); } }   // ล็อกรางวัลไว้ทั้งซีซั่น (ห้ามตั้งชื่อ cards: mig() จะล้าง)
   while (d.due && d.due.length) {   // แจกทีละคน บันทึกหลังแจก (ถ้าล้มกลางทาง รอบหน้าแจกต่อ)
     const q = d.due[0], u = await dbGet(q.name), P = RK_PRIZE[q.k];
     if (u && q.tier) {   // เจมตามขั้นแรงค์: ส่งเข้ากล่องจดหมายให้กดรับ
-      mailAdd(u, { from: 'ระบบแรงค์', title: '🏆 รางวัลซีซั่น ' + q.season, body: 'จบซีซั่น ' + q.season + ' คุณอยู่ขั้น ' + q.tier + ' ' + RK_NAMES[q.tier - 1] + ' (' + q.pt + ' แต้ม) — กดรับเจมได้เลย', gems: RK_TIER_GEM[q.tier - 1] });
+      mailAdd(u, { from: 'ระบบแรงค์', title: '🏆 รางวัลซีซั่น ' + q.season, body: 'จบซีซั่น ' + q.season + ' คุณอยู่ขั้น ' + q.tier + ' ' + RK_NAMES[q.tier - 1] + ' — กดรับเจมได้เลย', gems: RK_TIER_GEM[q.tier - 1] });
       await dbPut(q.name, u); console.log('rank tier prize', q.name, q.tier); try { pushMe(q.name); } catch (e) { }
     } else if (u) {
       u.gems += P.gems; u.dust = (u.dust || 0) + P.dust;
@@ -13085,9 +13096,23 @@ async function rkLoad() {
   rkSync(d); return d;
 }
 const rkLock = f => (rkChain = rkChain.then(f, f));
+const RKQT = new Map();   // ชื่อ -> เวลาเข้าคิวแรงค์
+const RK_RANGE = 2, RK_WIDE_MS = 3e4;
+const rkOk = (a, b) => Math.abs(rkOf(a) - rkOf(b)) <= RK_RANGE || Date.now() - Math.min(RKQT.get(a) || Date.now(), RKQT.get(b) || Date.now()) >= RK_WIDE_MS;
+setInterval(() => {   // คนรอนานจะถูกขยายช่วงจับคู่: ตรวจคิวทุก 4 วิ
+  try {
+    const names = [...RKQ.keys()];
+    for (const a of names) {
+      const wa = RKQ.get(a); if (!wa) continue;
+      if (wa.readyState !== 1) { RKQ.delete(a); RKQT.delete(a); continue; }
+      const b = names.find(x => x !== a && RKQ.has(x) && RKQ.get(x).readyState === 1 && rkOk(a, x));
+      if (b) rkMatch(a, wa, b, RKQ.get(b), (w, o) => w.readyState === 1 && w.send(JSON.stringify(o))).catch(e => console.log('rk match', e));
+    }
+  } catch (e) { console.log('rk sweep', e); }
+}, 4000);
 async function rkMsg(ws, m) {
   const n = ws.user, out = (w, o) => w.readyState === 1 && w.send(JSON.stringify(o));
-  if (m.t === 'rkx') { RKQ.delete(n); return; }
+  if (m.t === 'rkx') { RKQ.delete(n); RKQT.delete(n); return; }
   if (m.t === 'rkn') return out(ws, { t: 'rkn', n: [...RKQ.values()].filter(w => w.readyState === 1).length });
   if (m.t === 'rkget') {
     const d = await rkLock(rkLoad), all = rkSort(d.pl);
@@ -13097,9 +13122,13 @@ async function rkMsg(ws, m) {
   if (Object.values(rooms).some(q => q.g && !q.g.over && q.p.some(p => p.name === n))) E('คุณยังมีเกมที่เล่นค้างอยู่');
   if (!RKCFG.on) { out(ws, { t: 'rkoff' }); E('โหมดแรงค์ปิดอยู่ (แอดมินปิดไว้)'); }
   for (const [name, w] of RKQ) if (w.readyState !== 1) RKQ.delete(name);
-  const op = [...RKQ.keys()].find(x => x !== n);
-  if (!op) { RKQ.set(n, ws); ws.once('close', () => { if (RKQ.get(n) === ws) RKQ.delete(n); }); return; }
-  const ow = RKQ.get(op); RKQ.delete(op); RKQ.delete(n);
+  if (!RKQT.has(n)) RKQT.set(n, Date.now());
+  const op = [...RKQ.keys()].find(x => x !== n && RKQ.get(x) && RKQ.get(x).readyState === 1 && rkOk(n, x));   // จับคู่ในช่วง ±2 ขั้น · รอเกิน 30 วิ ขยายเป็นทุกคน
+  if (!op) { RKQ.set(n, ws); ws.once('close', () => { if (RKQ.get(n) === ws) { RKQ.delete(n); RKQT.delete(n); } }); return; }
+  return rkMatch(n, ws, op, RKQ.get(op), out);
+}
+async function rkMatch(n, ws, op, ow, out) {
+  RKQ.delete(op); RKQ.delete(n); RKQT.delete(op); RKQT.delete(n);
   let code; do code = 'RK' + crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms[code]);
   rooms[code] = { p: [], g: null, code, exp: Date.now() + 18e4, cfg: { clock: 0, react: 0, ban: true }, rank: [n, op] };
   const I = {};   // ข้อมูลโชว์ในอนิเมชัน "พบคู่แข่ง": รูปโปรไฟล์ / แต้มแรงค์ / เลเวล (ถ้าโหลดไม่ได้ ก็ส่งค่าว่าง ไม่กระทบการจับคู่)
@@ -13117,7 +13146,6 @@ begin = function (r) {
   try { g.rkDk = r.p.map(p => rkDeckOf(p)); } catch (er) { g.rkDk = []; }   // ประเภทเด็คของแต่ละฝั่ง (ไว้ลงสถิติเด็คตอนจบเกม)
   log(r, '🏆 แรงค์: ' + r.p[e].name + ' ได้คู่ · ' + r.p[1 - e].name + ' ได้คี่ · เต๋าออก ' + d + ' → ' + r.p[g.turn].name + ' เริ่มก่อน');
 };
-const rkBonus = st => st >= 9 ? 3 : st >= 6 ? 2 : st >= 3 ? 1 : 0;   // โบนัสชนะต่อเนื่องในแรงค์: 3 ตา +1 · 6 ตา +2 · 9 ตาขึ้นไป +3 (ต่อทุกตาที่ชนะ นับแค่แมตช์แรงค์ ซีซั่นใหม่เริ่มนับใหม่)
 const rkSettle0 = settle;
 settle = async function (r) {
   const g = r.g, first = !!(r.rank && g && g.over && !g.rkd && g.win != null);
@@ -13129,7 +13157,9 @@ settle = async function (r) {
     r.p.forEach((p, k) => {
       const v = d.pl[p.name] || (d.pl[p.name] = { pt: 0, w: 0, l: 0 }), b = v.pt | 0;
       let bn = 0;
-      if (k === g.win) { v.rs = (v.rs | 0) + 1; bn = rkBonus(v.rs); v.w++; v.pt += 3 + bn; } else { v.rs = 0; v.l++; if (v.pt >= RK_STEP * 2) v.pt = Math.max(RK_STEP * 2, v.pt - 2); }
+      const t0 = rkTier(v.pt);
+      if (k === g.win) { v.rs = (v.rs | 0) + 1; bn = v.rs >= 3 ? 1 : 0; v.w++; v.pt += 1 + bn; if (rkTier(v.pt) > t0) v.sh = 1; }   // ชนะ +1★ · ชนะติดกัน 3 ตาขึ้นไป +2★ · เลื่อนขั้นได้โล่กันตก 1 ครั้ง
+      else { v.rs = 0; v.l++; const at0 = v.pt === RK_START[t0 - 1]; if (t0 >= 4 && at0) { if (v.sh) v.sh = 0; else v.pt -= 1; } else if (!(t0 <= 3 && at0)) v.pt -= 1; }   // แพ้ −1★ · 0 ดาวของขั้น 1–3 ไม่ตก · ขั้น 4 ขึ้นไป 0 ดาวแล้วแพ้ ใช้โล่ได้ 1 ครั้ง ไม่งั้นตกขั้น
       RES[k] = { t: 'rku', b, a: v.pt | 0, w: k === g.win, rs: v.rs | 0, bn };
     });
     { const dk = d.dk = d.dk || {}; (g.rkDk || []).forEach((a, k) => { if (!a) return; const x = dk[a.k] || (dk[a.k] = { g: 0, w: 0 }); x.id = a.id; x.u = a.u; x.dn = a.dn; if (a.ar) x.ar = a.ar; if (a.c && Object.keys(a.c).length) { x.c = a.c; x.l = a.l || {}; } x.g++; if (k === g.win) x.w++; }); Object.keys(dk).forEach(q => { if (!dk[q] || !dk[q].id) delete dk[q]; }); }   // สถิติเด็คของซีซั่น: จำนวนเล่น / ชนะ แยกตามประเภทเด็ค
