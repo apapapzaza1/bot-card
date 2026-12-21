@@ -3164,8 +3164,21 @@ async function wkResult(r, win) {   // เรียกจาก settle() เม�
     const T = (WK.list || []).find(x => x.id === t.id); if (!T || T.state !== 'run' || t.rd !== T.rd) return;
     if (t.ffa) { const fm = T.rounds[t.rd][t.mi]; if (!fm || fm.w) return; const order = placeOf(r).map(k => r.p[k] && r.p[k].name).filter(Boolean); if (!order.length) return; return wkFfaDone(T, fm, order); }
     const m = T.rounds[t.rd][t.mi], wn = r.p[win] && (r.duo ? r.p[win].tid : r.p[win].name); if (!m || m.bye || m.w || !wn || ![m.a, m.b].includes(wn)) return;
+    if (T.host) { m.sw = m.sw || {}; m.sw[wn] = (m.sw[wn] || 0) + 1; if (m.sw[wn] < 2) { m.room = null; m.t0 = Date.now(); wkMkRoom(T, t.rd, t.mi); await wkSave(); wkPush(T, '🏆 ' + wkScore(T, m) + ' — ผู้แข่งกดออกจากห้องเดิม แล้วเข้าห้องเกมต่อไป'); return; } }
     await wkSetWin(T, m, wn);
   });
+}
+function wkScore(T, m) {
+  const nm = id => { const t = (T.teams || []).find(x => x.id === id); return t ? t.a + ' & ' + t.b : id; }, w = m.sw || {}, a = w[m.a] | 0, b = w[m.b] | 0;
+  return 'รอบ ' + (T.rd + 1) + ' เกมที่ ' + (a + b + (m.w ? 0 : 1)) + ' · ' + nm(m.a) + ' ' + a + '-' + b + ' ' + nm(m.b);
+}
+// คนที่ในสายยังไม่ต้องแข่ง กดดูคู่อื่นได้
+function wkWatch(T, ws, i) {
+  const m = T.state === 'run' && T.mode !== 'ffa' && T.rounds[T.rd][i], q = m && rooms[m.room], u = ws.user;
+  if (!q || !q.g || q.g.over) E('คู่นี้ยังไม่เริ่มหรือจบแล้ว');
+  if (!T.players.includes(u) || q.p.some(p => pHas(p, u))) return;
+  q.spec = q.spec || []; if (!q.spec.includes(ws)) q.spec.push(ws);
+  ws.sp = q; ws.spK = 0; ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) }));
 }
 async function wkTick() {   // ทุก 10 วิ: ดูแลวันใหม่ + ตัดสินแมตช์ที่ไม่มีใครเริ่มแข่งภายใน WK_NOSHOW
   await wkLock(async () => {
@@ -3218,6 +3231,7 @@ function wkView(n, T) {
     tv.my = o;
   }
   if (T.mode === 'duo') { const mt = T.teams.find(t => t.a === n || t.b === n); tv.teams = T.teams.map(t => ({ id: t.id, a: t.a, b: t.b })); tv.mt = mt ? mt.id : null; tv.invTo = (T.inv || {})[n] || null; tv.invFrom = Object.keys(T.inv || {}).filter(k => T.inv[k] === n); tv.solo = T.players.filter(p => !T.teams.some(t => t.a === p || t.b === p)); }
+  if (T.state === 'run' && T.mode !== 'ffa') tv.pairs = T.rounds[T.rd].map((m, i) => m.bye ? null : { i, txt: wkScore(T, m), done: !!m.w, live: !!(rooms[m.room] && rooms[m.room].g && !rooms[m.room].g.over) }).filter(Boolean);
   v.tour = tv; return v;
 }
 function wkPush(T, note) { (T.players || []).forEach(n => userWs(n).forEach(w => { try { w.wkId = T.id; w.send(JSON.stringify({ ...wkView(n, T), ...(note ? { note } : {}) })); } catch (e) { } })); }
@@ -3324,6 +3338,7 @@ async function wkHandle(ws, m) {
     }
     let T = find(); if (!T) E('ไม่พบห้อง (อาจปิดไปแล้ว)'); const host = T.host === u;
     const done = async note => { wkLog(T); await wkSave(); ws.send(JSON.stringify({ ...wkView(u, T), ...(note ? { note } : {}) })); wkPush(T); };
+    if (m.t === 'wkwatch') { wkWatch(T, ws, m.i | 0); return; }
     if (m.t === 'wkkick') {
       const k = String(m.who || ''); if (!host || T.state !== 'reg' || k === u || !T.players.includes(k)) E('เตะไม่ได้');
       T.players = T.players.filter(x => x !== k); delete T.paid[k]; if (T.teams) T.teams = T.teams.filter(t => t.a !== k && t.b !== k); if (T.inv) Object.keys(T.inv).forEach(x => { if (x === k || T.inv[x] === k) delete T.inv[x]; });

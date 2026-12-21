@@ -4170,3 +4170,12 @@ h+=`<div style="display:flex;flex-wrap:wrap;gap:8px"><div class="cardx" style="f
 if(host)h+=btn('▶ เริ่มแข่ง',"send({t:'wkstart'})")+btn('ปิดห้อง',"send({t:'wkcancel'})");else if(inn)h+=btn('ออกจากห้อง',"send({t:'wkunreg'})");else if(T.mode!='duo')h+=btn('เข้าร่วม',"send({t:'wkreg'})")}}
 box.innerHTML=h};
 </script>
+<script>
+(()=>{const b=document.createElement('div');b.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 48px);z-index:9999;background:#000d;color:#fff;padding:6px;border-radius:10px;font-size:12px;max-width:80vw;max-height:40vh;overflow:auto;display:none';document.body.appendChild(b);
+let open=true,old='',n=0;
+b.onclick=e=>{const d=e.target.dataset;if(d.i!=null)send({t:'wkwatch',i:+d.i});else if(d.t){open=!open;old='';draw()}};
+function draw(){const T=typeof WKS!='undefined'&&WKS&&WKS.tour,show=T&&T.state=='run'&&T.pairs&&T.players.includes(ME.name)&&!(T.my&&T.my.room);b.style.display=show?'block':'none';if(!show)return;
+const x=s=>String(s).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';'),h='<div data-t="1" style="cursor:pointer">⚔️ คู่อื่นในสาย '+(open?'▲':'▼')+'</div>'+(open?T.pairs.map(p=>`<div style="margin-top:4px">${x(p.txt)} ${p.done?'✅':p.live?`<button data-i="${p.i}">👀 ดู</button>`:'⏳'}</div>`).join(''):'');
+if(h!=old)b.innerHTML=old=h}
+setInterval(()=>{const T=typeof WKS!='undefined'&&WKS&&WKS.tour;if(T&&T.state=='run'&&++n%5==0)send({t:'wkget'});draw()},1000)})();
+</script>
