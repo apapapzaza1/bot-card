@@ -1248,13 +1248,15 @@ const note=(f,d,v,ty,t0,f2)=>{try{ac();const o=AC.createOscillator(),g=AC.create
 /* noise(ความยาว,ความดัง,ความถี่เริ่ม,ความถี่ปลาย,ดีเลย์) — เสียงลม/สัมผัสกระดาษ/แรงกระแทก */
 const noise=(d,v,f1,f2,t0)=>{try{ac();const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+(t0||0);s.buffer=NB;b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(SB);s.start(t);s.stop(t+d+.02)}catch(e){}};
 const bell=(f,d,v,t0)=>{note(f,d,v,'sine',t0);note(f*2.01,d*.6,v*.35,'sine',t0);note(f*3.99,d*.3,v*.12,'sine',t0)};
+/* air: ลมพัดผ่านกระดาษ — noise ผ่าน lowpass ตัดเสียงแหลม + สั่นพลิ้วด้วย LFO */
+const air=(d,v,f1,f2,t0,hz)=>{try{ac();const s=AC.createBufferSource(),b=AC.createBiquadFilter(),l=AC.createBiquadFilter(),g=AC.createGain(),m=AC.createGain(),o=AC.createOscillator(),od=AC.createGain(),t=AC.currentTime+(t0||0);s.buffer=NB;s.loop=true;b.type='bandpass';b.Q.value=.5;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);l.type='lowpass';l.frequency.value=2000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);m.gain.value=.65;o.frequency.value=hz||14;od.gain.value=.35;o.connect(od);od.connect(m.gain);s.connect(b);b.connect(l);l.connect(m);m.connect(g);g.connect(SB);s.start(t);o.start(t);s.stop(t+d+.02);o.stop(t+d+.02)}catch(e){}};
 const pad=(f,d,v,t0)=>{try{ac();const t=AC.currentTime+(t0||0),g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(SB);g.connect(SE);[f,f*1.005].forEach(q=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=q;o.connect(g);o.start(t);o.stop(t+d+.05)})}catch(e){}};
 const SFXT={
 click:()=>{note(1900,.05,.05,'sine',0,1150);note(430,.07,.05,'triangle',0,300);noise(.015,.025,5500,4200)},
 sel:()=>{note(660,.09,.05,'sine',0,990);note(1320,.06,.02,'sine',.02)},
-pick:()=>{noise(.15,.032,1000,3600)},
-play:()=>{noise(.1,.05,2500,850);noise(.16,.04,1400,420,.02)},
-draw:()=>{noise(.22,.045,1500,4600);noise(.08,.025,3000,1800,.16)},
+pick:()=>air(.22,.03,900,2200,0,16),
+play:()=>air(.3,.045,1400,480,0,13),
+draw:()=>air(.36,.035,1000,2500,0,12),
 magic:()=>{[523,659,784,988].forEach(f=>pad(f,2.2,.025));pad(262,2.2,.03);[1047,1319,1568,1976,2349,2637].forEach((f,k)=>bell(f,1,.03,.05+k*.08));noise(1.2,.02,3500,12000,.1);note(3136,.5,.015,'sine',.55);note(3951,.6,.012,'sine',.65)},
 turn:()=>{bell(784,.55,.05);bell(1175,.7,.05,.13)},
 hit:()=>{note(150,.32,.18,'sine',0,42);note(95,.26,.1,'triangle',0,45);noise(.2,.14,120,1600)},
@@ -1262,6 +1264,10 @@ heal:()=>{[523,659,784].forEach((f,k)=>note(f,.25,.04,'sine',k*.07));noise(.3,.0
 coin:()=>{note(988,.07,.05,'square');note(1319,.28,.05,'square',.07)},
 err:()=>{note(210,.16,.06,'sawtooth',0,150);note(190,.2,.05,'square',.11,140)},
 tick:()=>note(1100,.03,.04,'triangle'),
+ok:()=>{note(880,.07,.05,'sine',0,1100);note(1320,.18,.05,'sine',.06);note(1980,.12,.02,'sine',.08)},
+back:()=>{note(700,.07,.04,'sine',0,480);note(480,.11,.035,'sine',.05,340)},
+warn:()=>{note(240,.12,.06,'triangle',0,170);note(180,.16,.05,'triangle',.07,130)},
+tog:()=>{note(1200,.04,.04,'triangle');note(1650,.06,.035,'triangle',.04)},
 oturn:()=>{bell(587,.4,.025);bell(440,.55,.025,.12)},
 ph_main:()=>{note(700,.08,.035,'sine',0,1000);note(1000,.11,.03,'sine',.06,1400)},
 ph_battle:()=>{note(98,.45,.1,'triangle',0,65);noise(.3,.08,400,3500);note(660,.15,.03,'square',.05,520);bell(880,.3,.025,.06)},
@@ -4244,8 +4250,11 @@ setInterval(()=>{const g=typeof S!='undefined'&&S;if(!g&&typeof inRoomNow=='func
 </script>
 <script>
 /* เสียง UI อัตโนมัติ: กดปุ่ม = click · แตะการ์ด = pick · ปลดล็อก AudioContext ตอนแตะครั้งแรก */
-document.addEventListener('pointerdown',e=>{if(!cfg.snd)return;try{ac()}catch(_){}const t=e.target&&e.target.closest?e.target:null;if(!t||t.closest('[data-nosnd],input,textarea'))return;
-if(t.closest('.c'))sfx('pick');else if(t.closest('button,a,select,summary,[onclick],.pill,.tab,.xb'))sfx('click')},true);
+document.addEventListener('pointerdown',e=>{if(!cfg.snd)return;try{ac()}catch(_){}const t=e.target&&e.target.closest?e.target:null;if(!t||t.closest('[data-nosnd]'))return;
+if(t.matches('input[type=checkbox],input[type=radio]')||t.closest('.sw,.tgl,[role=switch]'))return sfx('tog');if(t.closest('input,textarea'))return;
+if(t.closest('.c'))return sfx('pick');
+const el=t.closest('button,a,select,summary,[onclick],.pill,.tab,.xb,label,[role=tab]');if(!el)return;const x=(el.textContent||'').trim().slice(0,30);
+sfx(el.matches('.xb')||/^(←|✕|✖|×)/.test(x)||/ปิด|กลับ|ยกเลิก|ไม่เอา|ภายหลัง/.test(x)?'back':/ลบ|ระงับ|เตะ|ออกจากห้อง|ยอมแพ้|รีเซ็ต|ทิ้ง/.test(x)?'warn':/ยืนยัน|ตกลง|เริ่ม|บันทึก|ซื้อ|รับ|สร้าง|เข้าร่วม|ส่ง|ใช้|เข้าสู่|สมัคร|แลก|เปิด|OK/.test(x)?'ok':el.matches('.tab,.pill,[role=tab],select,summary,label')||el.dataset.a?'sel':'click')},true);
 const _toast=window.toast;if(typeof _toast=='function')window.toast=function(m){try{if(/ไม่|ผิด|ไม่พอ|ห้าม|ล้มเหลว|ขัดข้อง/.test(String(m)))sfx('err');else if(/เจม|\+|ได้รับ/.test(String(m)))sfx('coin')}catch(e){}return _toast.apply(this,arguments)};
 </script>
 <script>
