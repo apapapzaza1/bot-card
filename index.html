@@ -4336,6 +4336,34 @@ if(n==3||n==4){const d=add('details','');const u=document.createElement('summary
 if(n)add('button','ย้อน',()=>{n--;draw()});
 add('button',n<STEPS.length-1?'ต่อไป':'เข้าใจแล้ว',()=>{if(n<STEPS.length-1){n++;draw()}else box.style.display='none'});add('button','ข้าม',stop)};
 const WS=WebSocket.prototype.send;WebSocket.prototype.send=function(d){if(typeof d=='string'&&d.includes('"t":"reg"'))ls('new');return WS.call(this,d)};
+let G=null,free='',skip=new Set();
+const st0=document.createElement('style');st0.textContent='.tutHi{outline:4px solid #fbbf24!important;outline-offset:2px;box-shadow:0 0 18px 6px #fbbf24!important;animation:tutP 1s infinite alternate}@keyframes tutP{to{outline-color:#fff}}';document.head.appendChild(st0);
+const mark=els=>{document.querySelectorAll('.tutHi').forEach(e=>els.includes(e)||e.classList.remove('tutHi'));els.forEach(e=>e.classList.add('tutHi'))};
+const q=s=>[...document.querySelectorAll(s)],btns=re=>q('#bar button').filter(b=>!b.disabled&&re.test(b.textContent.trim())),cardEl=(z,u)=>q(z+' [data-u="'+u+'"]');
+const step=()=>{const tk=S.tn+':';
+if(S.phase=='mull')return{t:'นี่คือมือเริ่มต้น กดปุ่มที่ไฟกระพริบเพื่อเก็บมือ',els:q('#mlg button').filter(b=>/mullGo\((0|false|)\)/.test(b.getAttribute('onclick')||''))};
+if(S.ask)return S.ask.mine?{t:'การ์ดให้คุณเลือก ทำตามข้อความบนจอได้เลย'}:{t:'รอบอทเลือก',els:[],lock:1};
+if(S.pend)return S.pend.mine?{t:'บอทกำลังทำแอคชัน กด Pass เพื่อให้เล่นต่อ',els:btns(/^Pass|^⏳ รอ .*s\)/)}:{t:'รอบอทตอบโต้',els:[],lock:1};
+if(!S.mine)return{t:'เทิร์นของบอท ดูว่าบอทลงอะไรและโจมตีอย่างไร',els:[],lock:1};
+if(typeof mode!='undefined'&&mode)return{t:'จ่าย Cost: แตะการ์ดในมือที่มี GEM ให้ครบ แล้วกดยืนยัน'};
+const hand=S.me.hand,f=sel&&hand.find(c=>c.u===sel);
+if(f){const b=btns(/^(ร่าย|อัญเชิญ|ลง)/),i=info(f);if(b.length)return{t:'กดปุ่มที่กระพริบเพื่อลง '+i.n,sk:i.e,els:b,key:tk+f.u}}
+const av=hand.find(c=>info(c).t=='Avatar'&&!skip.has(tk+c.u)&&!skip.has(tk+'summon'));
+if(S.phase=='main'&&av)return{t:'แตะ '+info(av).n+' ในมือ (ไฟกระพริบ)',sk:info(av).e,els:cardEl('#hand',av.u),key:tk+av.u};
+const at=(S.me.av||[]).find(c=>!c.tired&&!skip.has(tk+c.u));
+const bt=btns(/Battle/);if(bt.length&&at&&!skip.has(tk+'atk'))return{t:'ได้เวลาโจมตี กดปุ่ม Battle',els:bt,key:tk+'atk'};
+if(S.phase=='battle'&&at){if(sel===at.u)return{t:'เลือกเป้าหมายที่จะโจมตี (LIFE หรือ Avatar ของบอท)',key:tk+at.u};return{t:'แตะ '+info(at).n+' บนสนามเพื่อสั่งโจมตี',sk:info(at).e,els:cardEl('body',at.u),key:tk+at.u}}
+return{t:'ทำครบแล้ว กดจบเทิร์น',els:btns(/^จบเทิร์น/)}};
+const guide=()=>{G=step();if(G.key&&G.els&&G.els.length&&cardEl('#hand',(S.me.hand[0]||{}).u).length===0&&S.phase=='main')G={t:G.t};
+if(free===S.tn||(G.els&&!G.els.length&&!G.lock))G={t:G.t};mark(G.els||[]);
+if(!box){box=document.createElement('div');box.id='tutBox';box.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:99999;background:#111d;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:8px;font-size:14px;max-height:30vh;overflow:auto';document.body.appendChild(box)}
+box.style.display='';const k=G.t+'|'+(G.sk||'');if(box.dataset.k===k)return;box.dataset.k=k;box.textContent='';
+const add=(tag,t,fn)=>{const e=document.createElement(tag);e.textContent=t;if(fn)e.onclick=fn;box.appendChild(e);return e};
+add('b','📘 '+G.t);if(G.sk)add('div','สกิล: '+G.sk);
+add('button','ทำไม่ได้ / ข้ามขั้นนี้',()=>{if(G.key)skip.add(G.key);else free=S.tn;if(G.key&&sel){free=S.tn}});add('button','ออกจากบทเรียน',()=>{G=null;mark([]);stop()})};
+['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'].forEach(ev=>window.addEventListener(ev,e=>{
+if(!G||!(G.lock||(G.els&&G.els.length))||(box&&box.contains(e.target))||(e.target.closest&&e.target.closest('#md,#pdlg')))return;
+if((G.els||[]).some(x=>x.contains(e.target)))return;e.stopImmediatePropagation();e.preventDefault()},{capture:true,passive:false}));
 let tb=null;
 const DECKS=['SD04','SD05','SD06','SD07','SD08','SD09','KD01','KD02','KD03','KD04'];
 const TOUR=[['ร้านค้า','BT และ CC คือกล่องสุ่มหาการ์ดมาใส่เด็ค มี Starter, ช่องใส่โค้ด และสกินกระดาน/สลีฟ ลองกดดูแต่ละแท็บ',()=>shop()],
@@ -4350,7 +4378,7 @@ add('b',(i+1)+'/'+TOUR.length+' '+TOUR[i][0]);add('div',TOUR[i][1]);
 if(i<TOUR.length-1){add('button','ต่อไป',()=>tour(i+1))}else{const s=add('select','');DECKS.forEach(k=>{const o=document.createElement('option');o.textContent=k;s.appendChild(o)});add('button','รับรางวัล',()=>{send({t:'tutdone',deck:s.value});tour(-1)})}
 add('button','ข้ามทัวร์',()=>tour(-1))};
 setInterval(()=>{const lob=$('lobby'),inLob=lob&&!lob.hidden,inG=document.body.classList.contains('ing');
-if(inLob&&!inG){if(box){box.remove();box=null}if(!btn){btn=document.createElement('button');btn.textContent='📘 สอนเล่น';btn.onclick=start;lob.appendChild(btn)}
+if(inLob&&!inG){G=null;mark([]);if(box){box.remove();box=null}if(!btn){btn=document.createElement('button');btn.textContent='📘 สอนเล่น';btn.onclick=start;lob.appendChild(btn)}
 if(ls()==='new'||(ls()==='1'&&!made))start();else if(ls()==='tour'&&!tb)tour(0)}
-else if(inG&&ls()==='1'&&made){if(S&&S.over){box&&box.remove();box=null;ls('tour')}else draw()}},800)})();
+else if(inG&&ls()==='1'&&made){if(S&&S.over){box&&box.remove();box=null;G=null;mark([]);ls('tour')}else guide()}},300)})();
 </script>
