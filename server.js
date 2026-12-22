@@ -3551,7 +3551,7 @@ wss.on('connection', ws => {
           if (m.t === 'reg' ? !NAME_OK.test(n) : !n) E('ชื่อ 3-16 ตัว'); try { d = await dbGet(n); } catch (e) { console.log('login: อ่านบัญชีไม่ได้', n, e); E('ข้อมูลบัญชีนี้มีปัญหา — แจ้งแอดมินให้ใช้เครื่องมือ "ซ่อมบัญชี"'); } const pw = String(m.pw || '');
           if (m.t === 'reg') {
             if (d) E('ชื่อถูกใช้'); if (pw.length < 4) E('รหัสผ่าน ≥ 4 ตัว');
-            const s = crypto.randomBytes(8).toString('hex'); d = { s, h: hash(pw, s), gems: 0, cards: {}, codes: [], cat: Date.now() };
+            const s = crypto.randomBytes(8).toString('hex'); d = { s, h: hash(pw, s), gems: 0, cards: {}, codes: [], cat: Date.now(), tutNew: 1 };
             ['SD01','SD02','SD03'].forEach(x => giveSt(d, x)); d.stg = ['SD01','SD02','SD03'];
             await dbPut(n, d);
           } else if (!d) E('ชื่อ/รหัสผิด'); else if (!d.s || !d.h || typeof d.s !== 'string') E('บัญชีนี้ไม่มีรหัสผ่านในระบบ — แจ้งแอดมินให้รีเซ็ตรหัส'); else if (d.h !== hash(pw, d.s)) E('ชื่อ/รหัสผิด');
@@ -4043,6 +4043,19 @@ wss.on('connection', ws => {
           r.p[sd].av.push(labMkTk(d)); log(r, '🧪 เสก ' + d.n + ' (Cost ' + d.c + ' · POWER ' + d.p + (d.col ? ' · ' + d.col : '') + ') ลงสนาม ' + r.p[sd].name); bc(r); return;
         }
       }
+      if (m.t === 'tutdone') {   // รางวัลเรียนจบ: ครั้งเดียว เฉพาะบัญชีใหม่ที่เล่นเกมสอนจบแล้ว
+        const n = ws.user, k = String(m.deck || '');
+        if (!/^(SD0[4-9]|KD0[1-4])$/.test(k) || !ST[k]) E('เลือก Starter ไม่ถูกต้อง');
+        if (TUTBUSY.has(n)) return; TUTBUSY.add(n);
+        try {
+          const d = await dbGet(n);
+          if (!d.tutNew || d.tutDone) E('รับรางวัลเรียนจบได้ครั้งเดียว เฉพาะบัญชีใหม่');
+          if (!d.tutPlayed) E('ต้องเล่นเกมสอนให้จบก่อนจึงรับรางวัลได้');
+          d.tutDone = 1; d.gems = (d.gems || 0) + 10000; giveSt(d, k); d.stg = (d.stg || []).concat(k); await dbPut(n, d);
+          ws.send(JSON.stringify({ t: 'me', me: prof(n, d), note: 'เรียนจบแล้ว! ได้ 10,000 เจม และ Starter ' + k }));
+        } finally { TUTBUSY.delete(n); }
+        return;
+      }
       if (m.t === 'bot') {
         if (rjRoom(ws.user)) E('มีเกมค้างอยู่ กดกลับเข้าเกมก่อน');
         Object.keys(rooms).filter(c => rooms[c].bot && !rooms[c].g && rooms[c].p[0] && rooms[c].p[0].name === ws.user).forEach(c => dropRoom(c));
@@ -4051,6 +4064,7 @@ wss.on('connection', ws => {
         r = rooms[code] = { p: [mkP(ws.user), mkP('บอท (' + BOT_LV[lv].n + ')')], g: null, code, exp: Date.now() + 18e5, cfg: { clock: 0, react: 0, ban: true }, bot: { lv, tried: new Set(), at: 0, fail: 0, tn: -1, w: null, arm: null } };
         i = 0; const bp = r.p[1], bd = botDeck(); bp.bot = 1; bp.eq = {}; bp.deck = shuf(bd.main.map(inst)); bp.life = shuf(bd.life.map(id => ({ ...inst(id), up: 0 })));
         r.p[0].ws = ws; { const ud = await dbGet(ws.user); r.p[0].eq = (ud && ud.eq) || {}; r.p[0].sv = ud && ud.decks ? Object.values(ud.decks).filter(x => x && x.main && x.main.length >= 30).map(x => x.main.slice()) : null; r.p[0].pic = (ud && ud.pic) || null; r.p[0].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; }
+        if (m.tut && ST.SD01) tutSetup(r);
         bc(r); return;
       }
       if (m.t === 'boss') {   // สร้างห้องบอส KT: m.boss = KT01..KT06, m.max = 2..4 (คนอื่นเข้าด้วยรหัสห้องผ่าน join เดิม)
@@ -13414,3 +13428,20 @@ async function rpMsg(ws, m) {
     await dbPut(key, d); out({ t: 'rpl', l: d.l.map(meta), max: RP_MAX, note: '💾 บันทึกรีเพลย์แล้ว' + (cut ? ' (ลบอันเก่าสุดออก 1 อัน)' : ''), ok: id });
   } finally { rpBusy.delete(n); }
 }
+
+/* ===== เกมสอนเล่น SD01 (รอบ 1): เด็คเรียงลำดับตายตัว เราเริ่มก่อน ไม่มีรางวัล ===== */
+function tutSetup(r) {
+  const flat = a => a.flatMap(([id, n]) => Array(n).fill(id)), D = ST.SD01, all = flat(D.main), cost = id => (B[CANON[id] || id] || {}).c || 0;
+  const uniq = [...new Set(all)].sort((a, b) => cost(a) - cost(b));
+  const top = [uniq[0], uniq[1], uniq[2], all[all.length - 1], uniq[0], ...uniq.slice(3)];   // ใบแรกของลิสต์ = จั่วก่อน
+  const rest = all.slice(); top.forEach(id => { const k = rest.indexOf(id); if (k >= 0) rest.splice(k, 1); else top.splice(top.lastIndexOf(id), 1); });
+  const p = r.p[0]; r.tut = 1;
+  p.deck = [...shuf(rest), ...top.reverse()].map(inst);   // จั่วจากท้ายอาเรย์
+  p.life = shuf(flat(D.life)).map(id => ({ ...inst(id), up: 0 }));
+  begin(r); r.g.turn = 0; r.g.phase = 'mull'; r.g.dw = null; log(r, '📘 เกมสอนเล่น: คุณเริ่มก่อน');
+}
+const TUTBUSY = new Set();
+const _settleTut = settle; settle = async r => {
+  if (!r.tut) return _settleTut(r);
+  if (r.g && r.g.over && !r.tutSaved) { r.tutSaved = 1; const n = r.p[0].name, d = await dbGet(n); if (d && !d.tutPlayed) { d.tutPlayed = 1; await dbPut(n, d); } }
+};

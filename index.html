@@ -4316,3 +4316,41 @@ else if(b!==null&&phPh!==null&&phPh!==b){const k={main:'ph_main',battle:'ph_batt
 /* เสียงใช้การ์ด Magic: เซิร์ฟเวอร์ส่ง fx 'castsnd' ตอนร่ายจริง ทั้งฝั่งเราและคู่แข่ง */
 if(typeof playFx=='function'){const _pf=playFx;let cs=null;playFx=function(){try{const L=(S&&S.fx)||[];if(cs===null)cs=Math.max(0,...L.filter(f=>f.k=='castsnd').map(f=>f.n));else L.forEach(f=>{if(f.k=='castsnd'&&f.n>cs){cs=f.n;if(f.m==2)sfx('skill');else if(f.m)sfx('magic')}})}catch(e){}return _pf.apply(this,arguments)}}
 </script>
+<script>
+(()=>{const K='tutOn',ls=(v)=>{try{if(v===undefined)return localStorage.getItem(K);v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
+const STEPS=[['ยินดีต้อนรับ','เป้าหมายคือโจมตี LIFE ของคู่ต่อสู้ให้หมด เด็คมี 50 ใบ และ LIFE อีก 5 ใบ'],
+['มือเริ่มต้น','ตอนนี้มีการ์ด 5 ใบ บทเรียนนี้ให้กดเก็บมือ (ไม่ต้องเปลี่ยน)'],
+['จ่ายค่าร่าย','การลงการ์ดต้องจ่าย Cost โดยทิ้งการ์ดในมือที่มี GEM ให้ครบ'],
+['ลง Avatar','แตะ Avatar ในมือ แล้วอัญเชิญลงสนาม อ่านสกิลของการ์ดในมือได้ด้านล่าง'],
+['Magic และการ์ดอื่น','Magic ใช้แล้วเกิดผลตามข้อความ ลองใช้เมื่อเงื่อนไขครบ'],
+['โจมตี','แตะ Avatar ที่พร้อมรบ แล้วเลือกเป้าหมาย การ์ดที่โจมตีแล้วจะนอน'],
+['จบเทิร์น','ทำเสร็จแล้วกดจบเทิร์น จากนั้นเล่นต่อจนจบเกมได้เลย']];
+let n=0,box=null,btn=null,made=false;
+const stop=()=>{ls('');box&&box.remove();box=null};
+const start=()=>{ls('1');n=0;made=true;box&&box.remove();box=null;send({t:'bot',lvl:1,tut:1})};
+const draw=()=>{if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:99999;background:#111c;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:10px;font-size:14px';document.body.appendChild(box)}
+const hand=(S&&S.me&&S.me.hand||[]).map(c=>info(c)).filter(Boolean),k=n+'|'+hand.map(c=>c.n).join();if(box.dataset.k===k)return;box.dataset.k=k;box.textContent='';
+const add=(tag,t,f)=>{const e=document.createElement(tag);e.textContent=t;if(f)e.onclick=f;box.appendChild(e);return e};
+add('b',(n+1)+'/'+STEPS.length+' '+STEPS[n][0]);add('div',STEPS[n][1]);
+if(n==3||n==4){const d=add('details','');const u=document.createElement('summary');u.textContent='สกิลการ์ดในมือ';d.appendChild(u);d.style.cssText='max-height:30vh;overflow:auto';hand.forEach(c=>{const x=document.createElement('p');x.textContent=c.n+': '+(c.e||'ไม่มีสกิล');d.appendChild(x)})}
+if(n)add('button','ย้อน',()=>{n--;draw()});
+add('button',n<STEPS.length-1?'ต่อไป':'เข้าใจแล้ว',()=>{if(n<STEPS.length-1){n++;draw()}else box.style.display='none'});add('button','ข้าม',stop)};
+const WS=WebSocket.prototype.send;WebSocket.prototype.send=function(d){if(typeof d=='string'&&d.includes('"t":"reg"'))ls('new');return WS.call(this,d)};
+let tb=null;
+const DECKS=['SD04','SD05','SD06','SD07','SD08','SD09','KD01','KD02','KD03','KD04'];
+const TOUR=[['ร้านค้า','BT และ CC คือกล่องสุ่มหาการ์ดมาใส่เด็ค มี Starter, ช่องใส่โค้ด และสกินกระดาน/สลีฟ ลองกดดูแต่ละแท็บ',()=>shop()],
+['จัดเด็ค','เด็คต้องมี 50 ใบ + LIFE 5 ใบ ลองเอาการ์ดออกแล้วใส่กลับให้ครบ ตั้งชื่อ แล้วกดบันทึก',()=>decks()],
+['โหมดการเล่น','มีเล่นกับบอท กับผู้เล่นอื่น และโหมดอื่นๆ ดูคร่าวๆ ได้เลย',()=>playPg()],
+['ธีมและตั้งค่า','เลือกธีมได้จากหน้านี้',()=>st()],
+['รับรางวัล','เลือก Starter ฟรี 1 เด็ค พร้อมรับ 10,000 เจม (บัญชีใหม่ ครั้งเดียว)',()=>{$('md').hidden=true}]];
+const tour=i=>{tb&&tb.remove();if(i<0){ls('');tb=null;return}ls('tour');TOUR[i][2]();
+tb=document.createElement('div');tb.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:99999;background:#111e;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:10px;font-size:14px';document.body.appendChild(tb);
+const add=(tag,t,f)=>{const e=document.createElement(tag);e.textContent=t;if(f)e.onclick=f;tb.appendChild(e);return e};
+add('b',(i+1)+'/'+TOUR.length+' '+TOUR[i][0]);add('div',TOUR[i][1]);
+if(i<TOUR.length-1){add('button','ต่อไป',()=>tour(i+1))}else{const s=add('select','');DECKS.forEach(k=>{const o=document.createElement('option');o.textContent=k;s.appendChild(o)});add('button','รับรางวัล',()=>{send({t:'tutdone',deck:s.value});tour(-1)})}
+add('button','ข้ามทัวร์',()=>tour(-1))};
+setInterval(()=>{const lob=$('lobby'),inLob=lob&&!lob.hidden,inG=document.body.classList.contains('ing');
+if(inLob&&!inG){if(box){box.remove();box=null}if(!btn){btn=document.createElement('button');btn.textContent='📘 สอนเล่น';btn.onclick=start;lob.appendChild(btn)}
+if(ls()==='new'||(ls()==='1'&&!made))start();else if(ls()==='tour'&&!tb)tour(0)}
+else if(inG&&ls()==='1'&&made){if(S&&S.over){box&&box.remove();box=null;ls('tour')}else draw()}},800)})();
+</script>
