@@ -13433,7 +13433,7 @@ async function rpMsg(ws, m) {
 function tutSetup(r) {
   const flat = a => a.flatMap(([id, n]) => Array(n).fill(id)), D = ST.SD01, all = flat(D.main), cost = id => (B[CANON[id] || id] || {}).c || 0;
   const uniq = [...new Set(all)].sort((a, b) => cost(a) - cost(b));
-  const top = [uniq[0], uniq[1], uniq[2], all[all.length - 1], uniq[0], ...uniq.slice(3)];   // ใบแรกของลิสต์ = จั่วก่อน
+  const top = ['004', '012', '003', '013', '005', '006', '002', '019', '001', '020', '016'].map(n => 'SD01-' + n).filter(id => uniq.includes(id));   // ลำดับบทเรียน: ใบแรก = จั่วก่อน
   const rest = all.slice(); top.forEach(id => { const k = rest.indexOf(id); if (k >= 0) rest.splice(k, 1); else top.splice(top.lastIndexOf(id), 1); });
   const p = r.p[0]; r.tut = 1;
   p.deck = [...shuf(rest), ...top.reverse()].map(inst);   // จั่วจากท้ายอาเรย์
