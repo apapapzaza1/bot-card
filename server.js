@@ -388,6 +388,7 @@ const COLORLESS_GEM = [
   'BT09-008', 'BT09-009', 'RM01-002', 'RM01-006', 'RM01-013', 'RM01-014',
   'BT07-023', 'FPRO-003',   // พี่หน่วง พิธีกรผมสวย: GEM ไร้สี
   'PRMO-092', 'PRMO-112', 'PRMO-118', 'PRMO-120', 'PRMO-121', 'PRMO-125', 'PRMO-128', 'PRMO-132', 'PRMO-135', 'PRMO-136', 'PRMO-138', 'PRMO-139', 'PRMO-148',
+  'BT09-030',   // ลาพิเน่ โพลีกอน: GEM ไร้สี
 ];   // GEM ไร้สี: อัศวินโต๊ะกลม + การ์ดแดงที่ผู้ดูแลระบุ
 const CARD_FIX = { 'CC03-025': { col: 'แดง' }, 'BT09-071': { gc: 'เขียว' } };   // ทริสทัน (CC03): Cost สีแดง + GEM ไร้สี
 function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
