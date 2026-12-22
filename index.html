@@ -1248,13 +1248,14 @@ const note=(f,d,v,ty,t0,f2)=>{try{ac();const o=AC.createOscillator(),g=AC.create
 /* noise(ความยาว,ความดัง,ความถี่เริ่ม,ความถี่ปลาย,ดีเลย์) — เสียงลม/สัมผัสกระดาษ/แรงกระแทก */
 const noise=(d,v,f1,f2,t0)=>{try{ac();const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+(t0||0);s.buffer=NB;b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(SB);s.start(t);s.stop(t+d+.02)}catch(e){}};
 const bell=(f,d,v,t0)=>{note(f,d,v,'sine',t0);note(f*2.01,d*.6,v*.35,'sine',t0);note(f*3.99,d*.3,v*.12,'sine',t0)};
+const pad=(f,d,v,t0)=>{try{ac();const t=AC.currentTime+(t0||0),g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(SB);g.connect(SE);[f,f*1.005].forEach(q=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=q;o.connect(g);o.start(t);o.stop(t+d+.05)})}catch(e){}};
 const SFXT={
 click:()=>{note(1900,.05,.05,'sine',0,1150);note(430,.07,.05,'triangle',0,300);noise(.015,.025,5500,4200)},
 sel:()=>{note(660,.09,.05,'sine',0,990);note(1320,.06,.02,'sine',.02)},
-pick:()=>{noise(.13,.05,1400,6500);noise(.04,.03,4000,2500,.1)},
-play:()=>{noise(.05,.1,5000,1900);noise(.1,.08,2800,800,.025);note(240,.05,.025,'sine',.04,150)},
-draw:()=>{noise(.17,.07,2200,7800);noise(.05,.04,5200,3000,.13)},
-magic:()=>{[1047,1319,1568,2093,2637].forEach((f,k)=>bell(f,.55,.035,k*.05));noise(.75,.03,2500,11500);note(392,.8,.03,'sine',0,784);note(3136,.28,.02,'sine',.3);note(3951,.32,.015,'sine',.38)},
+pick:()=>{noise(.15,.032,1000,3600)},
+play:()=>{noise(.1,.05,2500,850);noise(.16,.04,1400,420,.02)},
+draw:()=>{noise(.22,.045,1500,4600);noise(.08,.025,3000,1800,.16)},
+magic:()=>{[523,659,784,988].forEach(f=>pad(f,2.2,.025));pad(262,2.2,.03);[1047,1319,1568,1976,2349,2637].forEach((f,k)=>bell(f,1,.03,.05+k*.08));noise(1.2,.02,3500,12000,.1);note(3136,.5,.015,'sine',.55);note(3951,.6,.012,'sine',.65)},
 turn:()=>{bell(784,.55,.05);bell(1175,.7,.05,.13)},
 hit:()=>{note(150,.32,.18,'sine',0,42);note(95,.26,.1,'triangle',0,45);noise(.2,.14,120,1600)},
 heal:()=>{[523,659,784].forEach((f,k)=>note(f,.25,.04,'sine',k*.07));noise(.3,.02,3000,9000)},
@@ -2320,7 +2321,7 @@ feedUpd();
 document.querySelectorAll('.p').forEach(s=>{const u=s.dataset.k,v=+s.textContent;if(prev[u]!==undefined&&prev[u]!==v)s.classList.add('pop');prev[u]=v});
 if(S.mine&&lastMine===false)sfx('turn');lastMine=S.mine;
 if(S.log.length>lastLog&&/LIFE หงาย|สู้|ตาย/.test(S.log.slice(lastLog).join()))sfx('hit');lastLog=S.log.length;
-if(S.ev&&S.ev.n!=lastEv){lastEv=S.ev.n;{let mg=0;try{mg=(info(S.ev.id)||{}).t=='Magic'}catch(e){}sfx(mg?'magic':'play')}if(!S.evw){zoom.bn=evLb(S.ev.id);zoom(S.ev.id,2400,S.ev.ar)}}evUI();
+if(S.ev&&S.ev.n!=lastEv){lastEv=S.ev.n;{let mg=0;try{mg=(info(S.ev.id)||{}).t=='Magic'}catch(e){}if(!mg)sfx('play')}if(!S.evw){zoom.bn=evLb(S.ev.id);zoom(S.ev.id,2400,S.ev.ar)}}evUI();
 if(sel&&!find(sel))sel=null;diceUI();mullUI();akUI();if((!sel&&S.phase!='mull')||(S.ask&&S.ask.mine))hidePv();detail();bar();rx();btl();drt();endUI();try{lifeUI();phBn();atkAn()}catch(e){console.warn(e)}handFit();fitZones();try{scRest(SC)}catch(e){}try{zoneAnim()}catch(e){console.warn(e)}try{sleepAnim()}catch(e){console.warn(e)}playFx();updPos();scoutWin();if(!$('sgw').hidden&&(!S.mine||S.ask||S.over))sgClose()}
 let tt;const toast=t=>{const e=$('ts');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)};
 function sleeveSt(w){const pl=document.querySelector('.pl[data-dp="'+w+'"]'),host=pl&&pl.closest('.sd');if(!host)return null;const pr=document.createElement('div');pr.className='c bk';pr.style.cssText='position:absolute;visibility:hidden;--w:10px;pointer-events:none';host.append(pr);const cs=getComputedStyle(pr),r={backgroundImage:cs.backgroundImage,backgroundSize:cs.backgroundSize,backgroundPosition:cs.backgroundPosition,backgroundRepeat:cs.backgroundRepeat,backgroundColor:cs.backgroundColor,filter:cs.filter,borderColor:cs.borderColor};pr.remove();return r}
@@ -4253,4 +4254,8 @@ if(typeof phBn=='function'){const _pb=phBn;phBn=function(){const a=phTn,b=phPh;c
 if(a===null&&phTn!==null)sfx('start');
 else if(a!==null&&phTn!==null&&phTn!==a){if(!phMn)sfx('oturn')}
 else if(b!==null&&phPh!==null&&phPh!==b){const k={main:'ph_main',battle:'ph_battle',end:'ph_end'}[phPh];if(k)sfx(k)}}catch(e){}return r}}
+</script>
+<script>
+/* เสียงใช้การ์ด Magic: เซิร์ฟเวอร์ส่ง fx 'castsnd' ตอนร่ายจริง ทั้งฝั่งเราและคู่แข่ง */
+if(typeof playFx=='function'){const _pf=playFx;let cs=null;playFx=function(){try{const L=(S&&S.fx)||[];if(cs===null)cs=Math.max(0,...L.filter(f=>f.k=='castsnd').map(f=>f.n));else L.forEach(f=>{if(f.k=='castsnd'&&f.n>cs){cs=f.n;if(f.m)sfx('magic')}})}catch(e){}return _pf.apply(this,arguments)}}
 </script>

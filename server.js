@@ -1539,6 +1539,7 @@ function startCast(r, i, f, c, def, pre) {
 }
 const MASS030 = new Set(['BT01-036', 'BT05-053', 'BT07-056', 'BT04-042', 'BT06-049']);   // Magic ที่กระทบทั้งสนาม (มาติเนซยกเลิกได้)
 function castFinal(r, i, card, c, def, ctx, steps) {
+  fx({ k: 'castsnd', m: c && c.t === 'Magic' ? 1 : 0 });
   const g = r.g, me = r.p[i];
   const z = find(r, card.u); if (!z || z.i !== i || !['hand', 'hell'].includes(z.z)) E('การ์ดไม่อยู่แล้ว');
   steps.forEach(s => s.pay && (ctx.pick[s.key] || []).forEach(u => sendHell(r, u)));
