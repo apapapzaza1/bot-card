@@ -4391,25 +4391,44 @@ const add=(tag,t,fn)=>{const e=document.createElement(tag);e.textContent=t;if(fn
 add('b','📘 '+G.t);if(G.sk)add('div','สกิล: '+G.sk);
 if(G.ok)add('button','เข้าใจแล้ว',()=>{news=null});if(lk)add('button','ทำไม่ได้ / ข้ามขั้นนี้',()=>{if(G.key)skip.add(G.key);else free=S.tn;if(G.key&&sel){free=S.tn}});add('button','ออกจากบทเรียน',()=>{G=null;mark([]);ov&&ov.remove();ov=null;stop()})};
 ['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{
-const c=e.target.closest&&e.target.closest('#hand [data-u],#bar button,#mlg button,[data-u]');if(e.target.closest&&e.target.closest('#rx'))return;
+const c=e.target.closest&&e.target.closest('#hand [data-u],#bar button,#mlg button,[data-u]');if(G&&G.end){if(G.home.length&&!G.home.some(x=>x.contains(e.target))){e.stopImmediatePropagation();e.preventDefault()}return}
+if(e.target.closest&&e.target.closest('#rx'))return;
 if(G&&G.ok&&e.type=='click'&&!(box&&box.contains(e.target))){news=null;return}
 if(!G||reacting()||!(G.els&&G.els.length)||!c||(e.target.closest('#md,#pdlg'))||/ยอมแพ้|Pass|บังคับบอท/.test(c.textContent&&c.tagName=='BUTTON'?c.textContent:''))return;
 if((G.els||[]).some(x=>x.contains(e.target))){if(G.cast&&e.type=='click')done.add(G.cast);skip.add(G.ty);return}e.stopImmediatePropagation();e.preventDefault()},{capture:true,passive:false}));
 let tb=null;
-const DECKS=['SD04','SD05','SD06','SD07','SD08','SD09','KD01','KD02','KD03','KD04'];
-const TOUR=[['ร้านค้า','BT และ CC คือกล่องสุ่มหาการ์ดมาใส่เด็ค มี Starter, ช่องใส่โค้ด และสกินกระดาน/สลีฟ ลองกดดูแต่ละแท็บ',()=>shop()],
-['จัดเด็ค','เด็คต้องมี 50 ใบ + LIFE 5 ใบ ลองเอาการ์ดออกแล้วใส่กลับให้ครบ ตั้งชื่อ แล้วกดบันทึก',()=>decks()],
-['โหมดการเล่น','มีเล่นกับบอท กับผู้เล่นอื่น และโหมดอื่นๆ ดูคร่าวๆ ได้เลย',()=>playPg()],
-['ธีมและตั้งค่า','เลือกธีมได้จากหน้านี้',()=>st()],
-['รับรางวัล','เลือก Starter ฟรี 1 เด็ค พร้อมรับ 10,000 เจม (บัญชีใหม่ ครั้งเดียว)',()=>{$('md').hidden=true}]];
-const tour=i=>{tb&&tb.remove();if(i<0){ls('');tb=null;return}ls('tour');TOUR[i][2]();
-tb=document.createElement('div');tb.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:99999;background:#111e;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:10px;font-size:14px';document.body.appendChild(tb);
-const add=(tag,t,f)=>{const e=document.createElement(tag);e.textContent=t;if(f)e.onclick=f;tb.appendChild(e);return e};
-add('b',(i+1)+'/'+TOUR.length+' '+TOUR[i][0]);add('div',TOUR[i][1]);
-if(i<TOUR.length-1){add('button','ต่อไป',()=>tour(i+1))}else{const s=add('select','');DECKS.forEach(k=>{const o=document.createElement('option');o.textContent=k;s.appendChild(o)});add('button','รับรางวัล',()=>{send({t:'tutdone',deck:s.value});tour(-1)})}
-add('button','ข้ามทัวร์',()=>tour(-1))};
+const o=v=>'[onclick="'+v+'"]',tab=k=>o("shop('"+k+"')"),BACK='#md .xb';
+// [ข้อความ, จุดที่วงเหลือง, ชนิด] ชนิด: go=ต้องกดตรงวง, info=อ่านแล้วกดเข้าใจแล้ว, gem=รับเจม, pick=เลือก Starter ฟรี
+const TOUR=[['กดเข้า ร้านค้า',o('shop()'),'go'],
+['กดแท็บ BTCC',tab('box'),'go'],['BT และ CC คือกล่องสุ่ม ใช้เจมเปิดซองเพื่อหาการ์ดใส่เด็ค ปุ่มแว่นขยายดูเรตการออก','#md .shg .sh','info'],
+['กดแท็บ SDKD',tab('st'),'go'],['Starter คือเด็คสำเร็จรูปพร้อมเล่น คุณได้ SD01–03 ฟรีแล้ว เดี๋ยวจะได้เลือกเพิ่มฟรีอีก 1 เด็ค','#md .shg .sh','info'],
+['กดแท็บ โค้ด',tab('code'),'go'],['ใส่โค้ดรับของรางวัลได้ที่หน้านี้','#md .shb','info'],
+['กดแท็บ บอร์ด',tab('bsk'),'go'],['สกินกระดาน ส่วนแท็บข้างๆ คือสกินการ์ดหรือสลีฟ','#md .shb','info'],['กดย้อนกลับ',BACK,'go'],
+['กดเข้า จัดเด็ค',o('decks()'),'go'],['หน้าจัดเด็ค: 1 เด็คต้องมีการ์ด 50 ใบ + LIFE 5 ใบ จัดครบแล้วตั้งชื่อและกดบันทึก','#md','info'],['กดย้อนกลับ',BACK,'go'],
+['กดเข้า เล่น',o('playPg()'),'go'],['แรงค์ Ranking: จับคู่กับผู้เล่นอื่น ชนะแล้วไต่อันดับและได้รางวัล',o('rkOpen()'),'info'],
+['กด Event',o('evPg()'),'go'],['Event: กิจกรรมประจำสัปดาห์ สมัครและดูรางวัลได้ที่นี่','#wkb','info'],['กดย้อนกลับ',BACK,'go'],
+['กด เล่นกับบอท',o('botPg()'),'go'],['มีบอทง่าย กลาง ยาก และท้าทาย ยิ่งยากชนะแล้วได้เจมมาก แพ้ก็ยังได้เล็กน้อย เหมาะกับฝึกซ้อม','#md .cardx','info'],['กดย้อนกลับ',BACK,'go'],['กดย้อนกลับไปหน้าหลัก',BACK,'go'],
+['กดเข้า ห้องเล่นกับเพื่อน',o('roomPg()'),'go'],['สร้างห้องแล้วส่งรหัสให้เพื่อน หรือกรอกรหัสเพื่อเข้าห้องเพื่อน','#md','info'],['กดย้อนกลับ',BACK,'go'],
+['กดเข้า ตั้งค่า',o('st()'),'go'],['หน้านี้เลือกธีมที่ชอบได้ รวมถึงตั้งค่าอื่นๆ ของเกม','#md','info'],['กดย้อนกลับ',BACK,'go'],
+['เรียนจบแล้ว! รับรางวัล 10,000 เจม','#tutBox2','gem'],
+['ไปสุ่มการ์ดกัน กดเข้า ร้านค้า',o('shop()'),'go'],['กดแท็บ BTCC',tab('box'),'go'],['เลือกกล่องที่ชอบ แล้วกด 1 ซอง เพื่อสุ่ม (ดูการ์ดเสร็จปิดหน้าต่าง แล้วกดเข้าใจแล้ว)','#md [onclick^="buy("][onclick$=",1)"]','info'],
+['กดแท็บ SDKD',tab('st'),'go'],['เลือก Starter ฟรี 1 เด็ค: กดปุ่มซื้อของเด็คที่ชอบ (ฟรี ไม่เสียเจม)',"#md [onclick^=\"buyst('SD0\"],#md [onclick^=\"buyst('KD0\"]",'pick']];
+let ti=0,tt=0,shown=-1;
+const free1=el=>/buyst\('(SD0[4-9]|KD0[1-4])'\)/.exec(el.getAttribute('onclick')||'');
+const end=()=>{clearInterval(tt);tb&&tb.remove();tb=null;shown=-1;mark([]);ls('')};
+const paint=()=>{const [t,sel,ty]=TOUR[ti];let els=q(sel).filter(e=>e.getClientRects().length);if(ty==='pick')els=els.filter(free1);if(ty==='go')els=els.slice(0,1);mark(els);
+const k=ti*2+(els.length?1:0);if(k===shown)return;shown=k;tb.textContent='';const add=(tag,x,f)=>{const e=document.createElement(tag);e.textContent=x;if(f)e.onclick=f;tb.appendChild(e);return e};
+add('b','📘 '+(ti+1)+'/'+TOUR.length);add('div',t);if(els[0]&&ty!=='gem')els[0].scrollIntoView({block:'center'});
+if(ty==='info')add('button','เข้าใจแล้ว',next);if(ty==='gem')add('button','รับ 10,000 เจม',()=>{send({t:'tutdone'});next()});
+if(!els.length&&ty!=='gem'&&ty!=='info')add('button','หาไม่เจอ / ข้าม',next);add('button','ออกจากบทเรียน',end)};
+const next=()=>{if(++ti>=TOUR.length)return end();shown=-1;paint()};
+const tour=()=>{ti=0;shown=-1;ls('tour');tb=document.createElement('div');tb.id='tutBox2';tb.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:99999;background:#111e;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:10px;font-size:14px';document.body.appendChild(tb);paint();tt=setInterval(paint,300)};
+window.addEventListener('click',e=>{if(!tb||tb.contains(e.target))return;const [,sel,ty]=TOUR[ti],hit=e.target.closest&&e.target.closest(sel);const stopE=()=>{e.stopImmediatePropagation();e.preventDefault()};
+if(ty==='go'){if(hit)setTimeout(next,0);else if(q(sel).some(x=>x.getClientRects().length))stopE();return}
+if(ty==='pick'){const b=e.target.closest('button'),m=b&&free1(b);if(!m)return stopE();stopE();if(confirm('รับ '+m[1]+' ฟรี ใช่ไหม')){send({t:'tutdone',deck:m[1]});end()}return}
+if(ti===TOUR.length-3)return;if(ty==='info'||ty==='gem')stopE()},true);
 setInterval(()=>{const lob=$('lobby'),inLob=lob&&!lob.hidden,inG=document.body.classList.contains('ing');
-if(inLob&&!inG){G=null;mark([]);if(box){box.remove();box=null}if(!btn){btn=document.createElement('button');btn.textContent='📘 สอนเล่น';btn.onclick=start;lob.appendChild(btn)}
+if(inLob&&!inG){if(!tb){G=null;mark([])}else G=null;if(box){box.remove();box=null}if(!btn){btn=document.createElement('button');btn.textContent='📘 สอนเล่น';btn.onclick=start;lob.appendChild(btn)}
 if(ls()==='new'||(ls()==='1'&&!made))start();else if(ls()==='tour'&&!tb)tour(0)}
-else if(inG&&ls()==='1'&&made){if(S&&S.over){box&&box.remove();box=null;G=null;mark([]);ls('tour')}else guide()}},300)})();
+else if(inG&&ls()==='1'&&made){if(S&&S.over){ls('tour');const home=q('button').filter(b=>b.offsetParent&&/กลับหน้าหลัก|🏠 ออก/.test(b.textContent));G={end:1,home};mark(home);if(box){box.style.display='';box.dataset.k='';box.textContent='📘 จบเกมสอนแล้ว! กดกลับหน้าหลักตรงวงเหลือง'}}else guide()}},300)})();
 </script>

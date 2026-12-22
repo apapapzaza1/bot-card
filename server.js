@@ -4043,16 +4043,18 @@ wss.on('connection', ws => {
           r.p[sd].av.push(labMkTk(d)); log(r, '🧪 เสก ' + d.n + ' (Cost ' + d.c + ' · POWER ' + d.p + (d.col ? ' · ' + d.col : '') + ') ลงสนาม ' + r.p[sd].name); bc(r); return;
         }
       }
-      if (m.t === 'tutdone') {   // รางวัลเรียนจบ: ครั้งเดียว เฉพาะบัญชีใหม่ที่เล่นเกมสอนจบแล้ว
+      if (m.t === 'tutdone') {   // รางวัลเรียนจบ: เจมก่อน แล้วเลือก Starter ฟรีในร้านค้า (อย่างละครั้ง)
         const n = ws.user, k = String(m.deck || '');
-        if (!/^(SD0[4-9]|KD0[1-4])$/.test(k) || !ST[k]) E('เลือก Starter ไม่ถูกต้อง');
+        if (k && (!/^(SD0[4-9]|KD0[1-4])$/.test(k) || !ST[k])) E('เลือก Starter ไม่ถูกต้อง');
         if (TUTBUSY.has(n)) return; TUTBUSY.add(n);
         try {
           const d = await dbGet(n);
-          if (!d.tutNew || d.tutDone) E('รับรางวัลเรียนจบได้ครั้งเดียว เฉพาะบัญชีใหม่');
+          if (!d.tutNew) E('รางวัลเรียนจบมีเฉพาะบัญชีใหม่');
           if (!d.tutPlayed) E('ต้องเล่นเกมสอนให้จบก่อนจึงรับรางวัลได้');
-          d.tutDone = 1; d.gems = (d.gems || 0) + 10000; giveSt(d, k); d.stg = (d.stg || []).concat(k); await dbPut(n, d);
-          ws.send(JSON.stringify({ t: 'me', me: prof(n, d), note: 'เรียนจบแล้ว! ได้ 10,000 เจม และ Starter ' + k }));
+          if (!k) { if (d.tutDone) E('รับเจมไปแล้ว'); d.tutDone = 1; d.gems = (d.gems || 0) + 10000; }
+          else { if (!d.tutDone) E('รับเจมรางวัลก่อน'); if (d.tutDeck) E('เลือก Starter ฟรีไปแล้ว'); d.tutDeck = k; giveSt(d, k); d.stg = (d.stg || []).concat(k); }
+          await dbPut(n, d);
+          ws.send(JSON.stringify({ t: 'me', me: prof(n, d), note: k ? 'ได้ Starter ' + k + ' ฟรีแล้ว' : 'ได้รับ 10,000 เจม' }));
         } finally { TUTBUSY.delete(n); }
         return;
       }
