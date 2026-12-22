@@ -3468,7 +3468,9 @@ const KW={
 const KWRE=new RegExp('(【[^】]*】|\\[[^\\]]*\\])|('+Object.keys(KW).filter(k=>k[0]!='[').join('|')+')','g');
 const kwTag=(tag,k,t)=>'<'+tag+' class="kw" data-k="'+k+'" role="button" tabindex="0" style="background:'+KW[k][0]+';color:#fff;cursor:pointer;border-radius:5px;padding:0 4px;font-style:normal;font-weight:700">'+t+'</'+tag+'>';
 function kwFx(x){return x.replace(KWRE,(m,br,w)=>{if(w)return kwTag('b',w,w);const k=Object.keys(KW).find(k=>k[0]=='['?br.startsWith(k.slice(0,-1)):br.includes(k));return k?kwTag('em',k,br):'<em>'+br+'</em>'})}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.kw');if(!t)return;e.stopPropagation();e.preventDefault();const k=t.dataset.k;k6pop('<b style="color:'+KW[k][0]+';background:#fff;border-radius:5px;padding:0 6px">'+k+'</b><br>'+KW[k][1]+'<br>');document.getElementById('k5pop').style.zIndex=2147483647},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.kw'),q=document.getElementById('k5pop');
+if(q&&!t){q.remove();e.stopImmediatePropagation();e.preventDefault();return}   /* ป๊อปอัปเปิดอยู่: แตะที่ไหนก็ปิด โดยไม่กดโดนของข้างหลัง */
+if(!t)return;e.stopPropagation();e.preventDefault();const k=t.dataset.k;k6pop('<b style="display:inline-block;color:#fff;background:'+KW[k][0]+';border-radius:6px;padding:0 8px">'+k+'</b><br>'+KW[k][1]+'<br>');document.getElementById('k5pop').style.zIndex=2147483647},true);
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList&&e.target.classList.contains('kw'))e.target.click()});
 </script>
 <script id="k6-js">
