@@ -502,7 +502,8 @@ function mig(d) {
 const dbGet = async n => { if (!SB) return mig(mem[n]); const a = await (await fetch(`${SB}/rest/v1/users?name=eq.${encodeURIComponent(n)}&select=d`, { headers: H })).json(); return mig(a[0] && a[0].d); };
 const gtTrack = d => { const g = d.gems | 0; if (d._g == null) d.gt = Math.max(d.gt | 0, g); else if (g > d._g) d.gt = (d.gt | 0) + (g - d._g); d._g = g; };   // ตัวนับเจมที่หามาได้สะสม (เริ่มนับจากตอนที่ระบบเห็นบัญชีครั้งแรก)
 // ===== ประวัติการเปลี่ยนแปลงบัญชี + ระงับบัญชี =====
-let SUS = {}; const ALOGP = {}, ASNAP = {}, ADIRTY = new Set();
+let SUS = {}, SEEN = {}, SDIRTY = 0; const seen = n => { SEEN[n] = Date.now(); SDIRTY = 1; };
+setInterval(async () => { if (SDIRTY) { SDIRTY = 0; try { await dbPut('sys:seen', { m: SEEN }); } catch (e) { SDIRTY = 1; } } }, 6e4); const ALOGP = {}, ASNAP = {}, ADIRTY = new Set();
 const ahm = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(5, 16).replace('T', ' ');
 function alog(n, t) { (ALOGP[n] = ALOG_P(n)).push(ahm() + ' ' + t); ADIRTY.add(n); }
 const ALOG_P = n => ALOGP[n] || [];
@@ -516,7 +517,7 @@ function alogDiff(n, d) {
   ASNAP[n] = sn; if (ch.length) alog(n, ch.slice(0, 8).join(' · '));
 }
 setInterval(async () => { for (const n of [...ADIRTY]) { ADIRTY.delete(n); try { const o = (await dbGet('sys:alog:' + n)) || {}; await dbPut('sys:alog:' + n, { l: (o.l || []).concat(ALOGP[n] || []).slice(-120) }); delete ALOGP[n]; } catch (e) { ADIRTY.add(n); } } }, 6e4);
-setTimeout(() => { dbGet('sys:sus').then(d => { if (d && d.m) SUS = d.m; }).catch(() => { }); }, 500);
+setTimeout(() => { dbGet('sys:sus').then(d => { if (d && d.m) SUS = d.m; }).catch(() => { }); dbGet('sys:seen').then(d => { if (d && d.m) SEEN = Object.assign(d.m, SEEN); }).catch(() => { }); }, 500);
 const dbPut = async (n, d) => { if (d && typeof d === 'object' && !String(n).startsWith('sys:')) try { alogDiff(n, d); } catch (e) { }
   if (d && typeof d === 'object' && typeof d.gems === 'number' && !String(n).startsWith('sys:')) gtTrack(d); if (!SB) { mem[n] = d; return; } const r = await fetch(`${SB}/rest/v1/users`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ name: n, d }) }); if (!r.ok) throw 'บันทึกข้อมูลไม่สำเร็จ'; };
 const hash = (pw, s) => crypto.scryptSync(pw, s, 32).toString('hex');
@@ -3494,7 +3495,7 @@ async function wkHandle(ws, m) {
 }
 wss.on('connection', ws => {
   let r, i, mi = 0;
-  ws.on('close', () => { if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && !r.g && !r.lab && !r.duo && !r.bot && r.p[i] && r.p[i].ws === ws) { try {   // ออกจากห้องก่อนเริ่มเกม (ล็อบบี้/เลือกเด็ค/เปลี่ยนการ์ด Side): แจ้งอีกฝ่ายทันที
+  ws.on('close', () => { if (ws.user) seen(ws.user); if (ws.sp) ws.sp.spec = (ws.sp.spec || []).filter(w => w !== ws); if (r && !r.g && !r.lab && !r.duo && !r.bot && r.p[i] && r.p[i].ws === ws) { try {   // ออกจากห้องก่อนเริ่มเกม (ล็อบบี้/เลือกเด็ค/เปลี่ยนการ์ด Side): แจ้งอีกฝ่ายทันที
     const me = r.p[i], rest = r.p.filter(x => x !== me && !x.bot), note = o => rest.forEach(x => x.ws && x.ws.readyState === 1 && x.ws.send(JSON.stringify({ t: 'peerleft', name: me.name, ...o }))); me.ws = null;
     if (i === 0 && rest.length && !r.tour && !r.rank && !r.boss) { note({ closed: 1 }); dropRoom(r.code); return; }
     if (i === 0 && !rest.length && !r.tour && !r.rank && !r.boss) { dropRoom(r.code); return; }
@@ -3512,14 +3513,14 @@ wss.on('connection', ws => {
           if (m.t === 'reg' ? !NAME_OK.test(n) : !n) E('ชื่อ 3-16 ตัว'); try { d = await dbGet(n); } catch (e) { console.log('login: อ่านบัญชีไม่ได้', n, e); E('ข้อมูลบัญชีนี้มีปัญหา — แจ้งแอดมินให้ใช้เครื่องมือ "ซ่อมบัญชี"'); } const pw = String(m.pw || '');
           if (m.t === 'reg') {
             if (d) E('ชื่อถูกใช้'); if (pw.length < 4) E('รหัสผ่าน ≥ 4 ตัว');
-            const s = crypto.randomBytes(8).toString('hex'); d = { s, h: hash(pw, s), gems: 0, cards: {}, codes: [] };
+            const s = crypto.randomBytes(8).toString('hex'); d = { s, h: hash(pw, s), gems: 0, cards: {}, codes: [], cat: Date.now() };
             ['SD01','SD02','SD03'].forEach(x => giveSt(d, x)); d.stg = ['SD01','SD02','SD03'];
             await dbPut(n, d);
           } else if (!d) E('ชื่อ/รหัสผิด'); else if (!d.s || !d.h || typeof d.s !== 'string') E('บัญชีนี้ไม่มีรหัสผ่านในระบบ — แจ้งแอดมินให้รีเซ็ตรหัส'); else if (d.h !== hash(pw, d.s)) E('ชื่อ/รหัสผิด');
         }
         try { const j0 = JSON.stringify(d.xm || 0); xmInit(d, n); xmDeliver(d, n); if (JSON.stringify(d.xm) !== j0) await dbPut(n, d); } catch (e) { console.log('xm login', e); }
         let me0; try { me0 = prof(n, d); } catch (e) { console.log('login: โปรไฟล์เสีย → ซ่อมอัตโนมัติ', n, e); accRepair(d); await dbPut(n, d); me0 = prof(n, d); }
-        if (SUS[n]) E('บัญชีถูกระงับ: ' + SUS[n].r); alog(n, 'เข้าสู่ระบบ'); ws.user = n; ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
+        if (SUS[n]) E('บัญชีถูกระงับ: ' + SUS[n].r); alog(n, 'เข้าสู่ระบบ'); ws.user = n; seen(n); ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
       }
       if (!ws.user) E('ต้องล็อกอินก่อน');
       if (m.t === 'rkcfg') return await rkSetCfg(ws, m);
@@ -3704,11 +3705,13 @@ wss.on('connection', ws => {
       if (m.t === 'admview') {
         const w = String(m.who || '').trim(), d = await dbGet(w); if (!d) E('ไม่พบบัญชี');
         const f = {}; for (const [k, v] of Object.entries(d)) { if (/pass|pw|hash|salt|tok|sec/i.test(k)) continue; f[k] = typeof v === 'number' || typeof v === 'string' && v.length < 60 ? v : Array.isArray(v) ? '[' + v.length + ' รายการ]' : v && typeof v === 'object' ? '{' + Object.keys(v).length + ' รายการ}' : v; }
+        let cat = d.cat || null; delete f.cat;
+        if (!cat && SB) try { const a = await (await fetch(`${SB}/rest/v1/users?name=eq.${encodeURIComponent(w)}&select=created_at`, { headers: H })).json(); if (Array.isArray(a) && a[0] && a[0].created_at) cat = Date.parse(a[0].created_at) || null; } catch (e) { }
         const lg = (((await dbGet('sys:alog:' + w)) || {}).l || []).concat(ALOGP[w] || []).slice(-100).reverse();
         const rm = Object.values(rooms).find(x => x.p.some(p => p.name === w));
-        ws.send(JSON.stringify({ t: 'admview', who: w, f, fr: d.fr || [], sus: SUS[w] || null, on: [...wss.clients].some(x => x.user === w), room: rm ? rm.code : null, log: lg })); return;
+        ws.send(JSON.stringify({ t: 'admview', cat, seen: SEEN[w] || null, who: w, f, fr: d.fr || [], sus: SUS[w] || null, on: [...wss.clients].some(x => x.user === w), room: rm ? rm.code : null, log: lg })); return;
       }
-      if (m.t === 'admnames') { const names = await allUserNames(!!m.fresh), on = [...new Set([...wss.clients].filter(w => w.user && w.readyState === 1).map(w => w.user))]; ws.send(JSON.stringify({ t: 'admnames', names, on })); return; }
+      if (m.t === 'admnames') { const names = await allUserNames(!!m.fresh), on = [...new Set([...wss.clients].filter(w => w.user && w.readyState === 1).map(w => w.user))]; ws.send(JSON.stringify({ t: 'admnames', names, on, seen: SEEN })); return; }
         if (m.t === 'admmeta') { ws.send(JSON.stringify({ t: 'admmeta', bt: mailBt(), ev: mailEv() })); return; }
         if (m.t === 'admgrant') {
           const n = String(m.u || '').trim(), gems = Math.max(-1e7, Math.min(1e7, +m.gems | 0)), dust = Math.max(-1e6, Math.min(1e6, +m.dust | 0)); if (!n) E('ใส่ชื่อผู้เล่น');
