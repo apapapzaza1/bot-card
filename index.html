@@ -4327,7 +4327,7 @@ const STEPS=[['ยินดีต้อนรับ','เป้าหมาย�
 ['จบเทิร์น','ทำเสร็จแล้วกดจบเทิร์น จากนั้นเล่นต่อจนจบเกมได้เลย']];
 let n=0,box=null,btn=null,made=false;
 const stop=()=>{ls('');box&&box.remove();box=null};
-const start=()=>{ls('1');n=0;made=true;seen=new Set();news=null;skip=new Set();free='';box&&box.remove();box=null;send({t:'bot',lvl:1,tut:1})};
+const start=()=>{ls('1');n=0;made=true;read=new Set();done=new Set();ov&&ov.remove();ov=null;seen=new Set();news=null;skip=new Set();free='';box&&box.remove();box=null;send({t:'bot',lvl:1,tut:1})};
 const draw=()=>{if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:99999;background:#111c;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:10px;font-size:14px';document.body.appendChild(box)}
 const hand=(S&&S.me&&S.me.hand||[]).map(c=>info(c)).filter(Boolean),k=n+'|'+hand.map(c=>c.n).join();if(box.dataset.k===k)return;box.dataset.k=k;box.textContent='';
 const add=(tag,t,f)=>{const e=document.createElement(tag);e.textContent=t;if(f)e.onclick=f;box.appendChild(e);return e};
@@ -4344,17 +4344,32 @@ let seen=new Set(),news=null;
 const TIP={'004':'นนทกช่วยให้ Avatar เผ่าเทพของเราทุกใบ POWER +1 ตราบใดที่ยังอยู่บนสนาม ควรรักษาไว้','003':'พระอินทร์มีจุติ: ตอนลงแบบจ่าย Cost เลือก Avatar 1 ใบ POWER +3 จนจบเทิร์น','005':'เมียพระอิศวรมีจุติ: จั่วการ์ด 3 ใบ ใช้เติมมือ','002':'พระนารายณ์ POWER +2 ทุกครั้งที่โจมตี เหมาะเป็นตัวบุก','001':'พระอิศวรตัวใหญ่สุด มีจุติลด POWER การ์ดที่เลือก -4'};
 const num=c=>String(c.id).slice(-3),ORD=['004','003','005','002','001'];
 const gems=c=>S.me.hand.filter(x=>x.u!==c.u).reduce((a,x)=>a+(info(x).g||0),0);
+let read=new Set(),done=new Set(),ov=null;
+const anatomy=(c,after)=>{if(ov)return;const i=info(c),av=i.t=='Avatar';
+const P=[[8,7,13,11,'COST','ค่าร่าย '+(i.c||0)+': ต้องจ่าย GEM ให้ครบเท่านี้จึงลงได้'],[22,6,25,7,'GEM (◆)','การ์ดใบนี้มี GEM '+(i.g||0)+': ทิ้งจากมือเพื่อใช้จ่าย Cost ให้ใบอื่น'],
+...(av?[[80,6,14,10,'เผ่า','เผ่า '+(symOf2(i)||'ดูสัญลักษณ์มุมขวาบน')+': สกิลบางใบให้ผลเฉพาะเผ่า'],[8,79,19,15,'POWER','พลังต่อสู้ '+i.p+': ใช้ตอนโจมตีและป้องกัน']]:[[8,79,80,15,'ประเภท','Magic '+(i.st||'')+': ใช้แล้วเกิดผลตามข้อความ']]),
+[7,63,86,17,'ความสามารถ',i.e||'ใบนี้ไม่มีสกิล']];
+let k=0;ov=document.createElement('div');ov.id='tutCard';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#000d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px';document.body.appendChild(ov);
+const show=()=>{const p=P[k];ov.innerHTML='<div style="position:relative;width:min(78vw,40vh);aspect-ratio:388/528"><div style="'+(art(c.kd||c.id,c.ar)||'background:#333')+';position:absolute;inset:0;width:100%;height:100%;background-size:100% 100%"></div><div style="position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%;border:3px solid #fbbf24;border-radius:8px;box-shadow:0 0 14px 4px #fbbf24,0 0 0 999px #0007"></div></div>';
+const t=document.createElement('div');t.style.cssText='max-width:420px;max-height:28vh;overflow:auto;text-align:center';const bb=document.createElement('b');bb.textContent=i.n+' · '+p[4];const d=document.createElement('div');d.textContent=p[5];t.append(bb,d);
+const n=document.createElement('button');n.textContent=k<P.length-1?'ต่อไป ('+(k+1)+'/'+P.length+')':'เข้าใจแล้ว';n.onclick=()=>{if(++k<P.length)show();else{ov.remove();ov=null;after&&after()}};ov.append(t,n)};show()};
+const symOf2=i=>i.s||'';
 const step=()=>{const tk=S.tn+':';
 const nw=(S.me.av||[]).find(c=>!seen.has(c.u));if(nw&&!news){seen.add(nw.u);news=nw.u}
 if(news&&!S.ask&&!S.pend){const c=(S.me.av||[]).find(x=>x.u===news);if(c){const i=info(c);return{t:i.n+' ลงสนามแล้ว (POWER '+(c.cp!=null?c.cp:i.p)+') '+(TIP[num(c)]||'ใช้โจมตีและป้องกันได้'),sk:i.e,ring:cardEl('body',c.u),ok:1}}news=null}
 if(S.phase=='mull')return{t:'นี่คือมือเริ่มต้น กดปุ่มที่ไฟกระพริบเพื่อเก็บมือ',els:q('#mlg button').filter(b=>/mullGo\((0|false|)\)/.test(b.getAttribute('onclick')||''))};
 if(S.ask)return S.ask.mine?{t:'สกิลให้คุณเลือก แตะการ์ดตรงวงเหลือง แล้วกดยืนยัน',ring:[...q('.can'),...btns(/ยืนยัน|ใช่/)]}:{t:'รอบอทเลือก สักครู่'};
-if(S.pend)return{ring:S.pend.mine?btns(/^Pass/):[],t:S.pend.mine?'บอทกำลังทำแอคชัน กด Pass หรือเลือกการ์ดตอบโต้':'รอบอทตอบโต้ สักครู่'};
+if(S.pend)return{ring:S.pend.mine?btns(/^Pass/):[],t:S.pend.mine?'บอทกำลังทำแอคชัน ถ้ามี Magic React (เช่น อุบัติเหตุ!!! ใช้ตอนบอทอัญเชิญ) กดใช้ได้ ไม่งั้นกด Pass':'รอบอทตอบโต้ สักครู่'};
 if(!S.mine)return{t:'เทิร์นของบอท ดูว่าบอทลงอะไรและโจมตีอย่างไร'};
 if(typeof mode!='undefined'&&mode){const c=S.me.hand.find(x=>x.u===sel),need=c?info(c).c||0:0,got=S.me.hand.filter(x=>pay.includes(x.u)).reduce((a,x)=>a+(info(x).g||0),0),done=got>=need;
 const cards=q('#pdlg .pdw:not(.dis):not(.on)').sort((a,b)=>(b.querySelector('.gbd')?1:0)-(a.querySelector('.gbd')?1:0));
 return{t:'GEM (◆) คือตัวจ่าย Cost: การ์ดที่ใช้จ่ายจะถูกทิ้งจากมือ ต้องการ '+need+' เลือกแล้ว '+got+(done?' ครบแล้ว กดยืนยันตรงวงเหลือง':' แตะการ์ดตรงวงเหลือง'),ring:done?q('#pdlg button').filter(b=>!b.disabled&&!/ยกเลิก/.test(b.textContent)&&/ยืนยัน|อัญเชิญ|จ่าย|ร่าย/.test(b.textContent)):cards.filter(e=>e.querySelector('.gbd')).slice(0,1)}}
 const hand=S.me.hand,f=sel&&hand.find(c=>c.u===sel);
+if(S.phase=='main'){for(const ty of ['Avatar','Magic']){if(read.has(ty))continue;const c=hand.find(x=>info(x).t==ty&&(ty=='Magic'||info(x).p>0));if(!c)continue;
+if(sel===c.u){anatomy(c,()=>read.add(ty));return{t:'อ่านส่วนต่างๆ ของการ์ด'}}return{t:'แตะ '+info(c).n+' เพื่อเรียนรู้ส่วนต่างๆ ของการ์ด '+ty,els:cardEl('#hand',c.u),key:tk+c.u}}
+const mine=(S.me.av||[]).length,m=hand.find(c=>info(c).t=='Magic'&&!done.has(num(c))&&!skip.has(tk+c.u)&&(num(c)=='020'||(mine&&(num(c)=='019'||num(c)=='016'))));
+if(m){const b=sel===m.u?btns(/^ร่าย/):[],how={'020':'Magic Land: วางเป็นพื้นที่ เพิ่ม POWER ให้เผ่าเทพทุกใบ','019':'Magic Normal: ใช้ครั้งเดียว เลือกเผ่าเทพ 1 ใบ POWER +2','016':'Magic Modification: สวมให้ Avatar เพิ่ม POWER +1'}[num(m)];
+if(b.length){b[0].onmouseup=null;return{t:'กดร่ายตรงวงเหลือง — '+how,els:b,key:tk+m.u,cast:num(m)}}return{t:'มาใช้ Magic กัน แตะ '+info(m).n+' ('+how+')',sk:info(m).e,els:cardEl('#hand',m.u),key:tk+m.u}}}
 if(f){const b=btns(/^(ร่าย|อัญเชิญ|ลง)/),i=info(f);if(b.length)return{t:'กดปุ่มที่กระพริบเพื่อลง '+i.n,sk:i.e,els:b,key:tk+f.u}}
 const rank=c=>{const k=ORD.indexOf(num(c));return k<0?9:k};const av=hand.filter(c=>info(c).t=='Avatar'&&info(c).p>0&&gems(c)>=(info(c).c||0)&&!skip.has(tk+c.u)).sort((a,b)=>rank(a)-rank(b))[0];
 if(S.phase=='main'&&av)return{t:'แตะ '+info(av).n+' ในมือ (ไฟกระพริบ)',sk:info(av).e,els:cardEl('#hand',av.u),key:tk+av.u};
@@ -4362,16 +4377,16 @@ const at=(S.me.av||[]).find(c=>!c.tired&&!skip.has(tk+c.u));
 const bt=btns(/Battle/);if(bt.length&&at&&!skip.has(tk+'atk'))return{t:'ได้เวลาโจมตี กดปุ่ม Battle',els:bt,key:tk+'atk'};
 if(S.phase=='battle'&&at){if(sel===at.u)return{t:'เลือกเป้าหมาย: กดตี LIFE หรือแตะ Avatar ของบอท',ring:btns(/ตี LIFE/),key:tk+at.u};return{t:'แตะ '+info(at).n+' บนสนามเพื่อสั่งโจมตี',sk:info(at).e,els:cardEl('body',at.u),key:tk+at.u}}
 return{t:'ทำครบแล้ว กดจบเทิร์น',els:btns(/^จบเทิร์น/)}};
-const guide=()=>{G=step();if(G.key&&G.els&&G.els.length&&cardEl('#hand',(S.me.hand[0]||{}).u).length===0&&S.phase=='main')G={t:G.t};
+const guide=()=>{if(ov){G=null;mark([]);return}G=step();if(G.key&&G.els&&G.els.length&&cardEl('#hand',(S.me.hand[0]||{}).u).length===0&&S.phase=='main')G={t:G.t};
 if(free===S.tn||(G.els&&!G.els.length&&!G.lock))G={t:G.t};mark(G.els||G.ring||[]);
 if(!box){box=document.createElement('div');box.id='tutBox';box.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:99999;background:#111d;color:#fff;border:2px solid #fbbf24;border-radius:12px;padding:8px;font-size:14px;max-height:30vh;overflow:auto';document.body.appendChild(box)}
 box.style.display='';const lk=!!(G.els&&G.els.length),k=G.t+'|'+(G.sk||'')+'|'+lk+'|'+!!G.ok;if(box.dataset.k===k)return;box.dataset.k=k;box.textContent='';
 const add=(tag,t,fn)=>{const e=document.createElement(tag);e.textContent=t;if(fn)e.onclick=fn;box.appendChild(e);return e};
 add('b','📘 '+G.t);if(G.sk)add('div','สกิล: '+G.sk);
-if(G.ok)add('button','เข้าใจแล้ว',()=>{news=null});if(lk)add('button','ทำไม่ได้ / ข้ามขั้นนี้',()=>{if(G.key)skip.add(G.key);else free=S.tn;if(G.key&&sel){free=S.tn}});add('button','ออกจากบทเรียน',()=>{G=null;mark([]);stop()})};
+if(G.ok)add('button','เข้าใจแล้ว',()=>{news=null});if(lk)add('button','ทำไม่ได้ / ข้ามขั้นนี้',()=>{if(G.key)skip.add(G.key);else free=S.tn;if(G.key&&sel){free=S.tn}});add('button','ออกจากบทเรียน',()=>{G=null;mark([]);ov&&ov.remove();ov=null;stop()})};
 ['pointerdown','mousedown','click'].forEach(ev=>window.addEventListener(ev,e=>{
 const c=e.target.closest&&e.target.closest('#hand [data-u],#bar button,#mlg button,[data-u]');if(!G||!(G.els&&G.els.length)||!c||(e.target.closest('#md,#pdlg'))||/ยอมแพ้|Pass|บังคับบอท/.test(c.textContent&&c.tagName=='BUTTON'?c.textContent:''))return;
-if((G.els||[]).some(x=>x.contains(e.target)))return;e.stopImmediatePropagation();e.preventDefault()},{capture:true,passive:false}));
+if((G.els||[]).some(x=>x.contains(e.target))){if(G.cast&&e.type=='click')done.add(G.cast);return}e.stopImmediatePropagation();e.preventDefault()},{capture:true,passive:false}));
 let tb=null;
 const DECKS=['SD04','SD05','SD06','SD07','SD08','SD09','KD01','KD02','KD03','KD04'];
 const TOUR=[['ร้านค้า','BT และ CC คือกล่องสุ่มหาการ์ดมาใส่เด็ค มี Starter, ช่องใส่โค้ด และสกินกระดาน/สลีฟ ลองกดดูแต่ละแท็บ',()=>shop()],
