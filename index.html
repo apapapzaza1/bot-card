@@ -4181,3 +4181,32 @@ const x=s=>String(s).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';'),h='<div data-
 if(h!=old)b.innerHTML=old=h}
 setInterval(()=>{const T=typeof WKS!='undefined'&&WKS&&WKS.tour;if(T&&T.state=='run'&&++n%5==0)send({t:'wkget'});draw()},1000)})();
 </script>
+<script>
+(()=>{const b=document.createElement('div');b.style.cssText='position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);max-width:420px;margin:auto;z-index:9998;background:#000e;color:#fff;padding:8px;border-radius:10px;font-size:13px;display:none';document.body.appendChild(b);
+let ws,last=0;const x=s=>String(s).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';'),os=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){if(ws!==this){ws=this;this.addEventListener('message',on)}return os.call(this,d)};
+function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t!='bn')return;last=Date.now();
+let h=m.mine.length<3?`🚫 แบนเด็ค: เลือกเด็คส่งทีละใบ (${m.mine.length}/3)<br>${m.mine.map(x).join(' · ')}`:!m.opp?'✅ ส่งครบแล้ว รอคู่แข่งส่งเด็ค':m.opBan==null?'แบนเด็คคู่แข่ง 1 ใบ<br>'+m.opp.map((n,k)=>`<button data-k="${k}">🚫 ${x(n)}</button>`).join(' '):m.myBan==null?'✅ แบนแล้ว รอคู่แข่งแบน':'เลือกเด็คลงเล่น (เฉพาะใบที่ไม่ถูกแบน)<br>'+m.mine.map((n,k)=>k==m.myBan?`<s>${x(n)}</s>`:x(n)).join(' · ');
+b.innerHTML=h}
+b.onclick=e=>{const k=e.target.dataset.k;if(k!=null)send({t:'bnban',k:+k})};
+setInterval(()=>{const inGame=typeof S!='undefined'&&S;if(!inGame&&typeof inRoomNow=='function'&&inRoomNow())send({t:'bnget'});b.style.display=!inGame&&Date.now()-last<4000?'block':'none'},1500)})();
+</script>
+<script>
+(()=>{let box,o=admP;const x=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),W=new WeakSet(),os=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){if(!W.has(this)){W.add(this);this.addEventListener('message',on)}return os.call(this,d)};
+admP=function(){o();const c=document.createElement('div');c.className='cardx';c.innerHTML=`<h3>🔎 ตรวจบัญชี / ระงับบัญชี</h3><input id="av_u" class="pill" list="ag_nl" placeholder="ชื่อผู้เล่น" autocomplete="off"><input id="av_r" class="pill" placeholder="เหตุผลที่ระงับ" style="margin-top:4px"><div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0"><button onclick="avs('admview')">ดูบัญชี</button><button onclick="avs('admsus')">⛔ ระงับ</button><button onclick="avs('admuns')">✅ ปลดระงับ</button><button onclick="avs('admkick')">ตัดออกเกม</button></div><div id="av_o"></div>`;const p=document.querySelector('#md .in');if(p&&p.children[1])p.insertBefore(c,p.children[1]);else if(p)p.appendChild(c);box=$('av_o');send({t:'admsl'})};
+window.avs=t=>{const w=$('av_u').value.trim();if(!w)return toast('ใส่ชื่อก่อน');if(t=='admsus'&&!confirm('ระงับบัญชี '+w+' ?'))return;send({t,who:w,reason:$('av_r').value})};
+function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}box=$('av_o');if(!box)return;
+if(m.t=='admsl'){window.SUSL=m.sus;if(m.note)toast(m.note);if(!$('av_sl')){const d=document.createElement('div');d.id='av_sl';box.before(d)}$('av_sl').innerHTML='⛔ ที่ถูกระงับ ('+Object.keys(m.sus).length+'): '+Object.entries(m.sus).map(([n,v])=>x(n)+' ('+x(v.r)+')').join(', ')}
+if(m.t=='admview')box.innerHTML=`<b>${x(m.who)}</b> ${m.on?'🟢 ออนไลน์':'⚫ ออฟไลน์'}${m.room?' · ห้อง '+x(m.room):''}${m.sus?'<br>⛔ ระงับ: '+x(m.sus.r)+' ('+x(m.sus.at)+' โดย '+x(m.sus.by)+')':''}<table style="font-size:12px;width:100%">${Object.entries(m.f).map(([k,v])=>`<tr><td>${x(k)}</td><td>${x(v)}</td></tr>`).join('')}</table><div>👥 เพื่อน: ${m.fr.map(x).join(', ')||'-'}</div><div style="max-height:220px;overflow:auto;margin-top:6px;font-size:12px"><b>📜 ประวัติล่าสุด</b>${m.log.map(l=>'<div>'+x(l)+'</div>').join('')||'<div>ยังไม่มีบันทึก (เริ่มบันทึกตั้งแต่เวอร์ชันนี้)</div>'}</div>`}})();
+</script>
+<script>
+(()=>{const b=document.createElement('div');b.style.cssText='position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);max-width:420px;margin:auto;z-index:9998;background:#000e;color:#fff;padding:8px;border-radius:10px;font-size:13px;display:none';document.body.appendChild(b);
+let last=0,sel=[],W=new WeakSet(),M=null;const x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),os=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){if(!W.has(this)){W.add(this);this.addEventListener('message',on)}return os.call(this,d)};
+function draw(){const m=M;if(!m)return;const bt=(k,t,a)=>`<button data-${a}="${x(k)}" style="margin:2px">${x(t)}</button>`;
+b.innerHTML=!m.myPick?`🎯 เลือก ${m.need} เด็คของคู่แข่งให้เขาเลือกเล่น (${sel.length}/${m.need})<br>`+m.opp.map(o=>`<button data-s="${x(o.k)}" style="margin:2px;${sel.includes(o.k)?'background:#fc0;color:#000':''}">${x(o.n)}</button>`).join('')+(sel.length==m.need?'<br><button data-ok="1">ยืนยัน</button>':''):!m.allowed?'✅ เลือกแล้ว รอคู่แข่งเลือกให้คุณ':'คู่แข่งเลือกให้คุณ — เลือกเล่น 1 เด็ค<br>'+m.allowed.map(o=>bt(o.k,o.n,'p')).join('')}
+function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t!='pk')return;last=Date.now();M=m;draw()}
+b.onclick=e=>{const d=e.target.dataset;if(d.s){sel=sel.includes(d.s)?sel.filter(k=>k!=d.s):sel.length<M.need?sel.concat(d.s):sel;draw()}else if(d.ok)send({t:'pkpick',ks:sel});else if(d.p)send({t:'deck',mine:d.p})};
+setInterval(()=>{const g=typeof S!='undefined'&&S;if(!g&&typeof inRoomNow=='function'&&inRoomNow())send({t:'pkget'});b.style.display=!g&&Date.now()-last<4000?'block':'none'},1500)})();
+</script>

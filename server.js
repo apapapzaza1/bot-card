@@ -501,7 +501,24 @@ function mig(d) {
 }
 const dbGet = async n => { if (!SB) return mig(mem[n]); const a = await (await fetch(`${SB}/rest/v1/users?name=eq.${encodeURIComponent(n)}&select=d`, { headers: H })).json(); return mig(a[0] && a[0].d); };
 const gtTrack = d => { const g = d.gems | 0; if (d._g == null) d.gt = Math.max(d.gt | 0, g); else if (g > d._g) d.gt = (d.gt | 0) + (g - d._g); d._g = g; };   // ตัวนับเจมที่หามาได้สะสม (เริ่มนับจากตอนที่ระบบเห็นบัญชีครั้งแรก)
-const dbPut = async (n, d) => { if (d && typeof d === 'object' && typeof d.gems === 'number' && !String(n).startsWith('sys:')) gtTrack(d); if (!SB) { mem[n] = d; return; } const r = await fetch(`${SB}/rest/v1/users`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ name: n, d }) }); if (!r.ok) throw 'บันทึกข้อมูลไม่สำเร็จ'; };
+// ===== ประวัติการเปลี่ยนแปลงบัญชี + ระงับบัญชี =====
+let SUS = {}; const ALOGP = {}, ASNAP = {}, ADIRTY = new Set();
+const ahm = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(5, 16).replace('T', ' ');
+function alog(n, t) { (ALOGP[n] = ALOG_P(n)).push(ahm() + ' ' + t); ADIRTY.add(n); }
+const ALOG_P = n => ALOGP[n] || [];
+function alogDiff(n, d) {
+  const sn = {}, old = ASNAP[n], ch = [];
+  for (const [k, v] of Object.entries(d)) {
+    if (/pass|pw|hash|salt|tok|sec|(^|_)(at|ts|time|last|upd|seen|exp)|At$|Ts$/i.test(k)) continue;
+    const x = typeof v === 'number' ? v : Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : null;
+    if (x == null) continue; sn[k] = x; if (old && old[k] !== undefined && old[k] !== x) ch.push(k + ': ' + old[k] + '→' + x);
+  }
+  ASNAP[n] = sn; if (ch.length) alog(n, ch.slice(0, 8).join(' · '));
+}
+setInterval(async () => { for (const n of [...ADIRTY]) { ADIRTY.delete(n); try { const o = (await dbGet('sys:alog:' + n)) || {}; await dbPut('sys:alog:' + n, { l: (o.l || []).concat(ALOGP[n] || []).slice(-120) }); delete ALOGP[n]; } catch (e) { ADIRTY.add(n); } } }, 6e4);
+setTimeout(() => { dbGet('sys:sus').then(d => { if (d && d.m) SUS = d.m; }).catch(() => { }); }, 500);
+const dbPut = async (n, d) => { if (d && typeof d === 'object' && !String(n).startsWith('sys:')) try { alogDiff(n, d); } catch (e) { }
+  if (d && typeof d === 'object' && typeof d.gems === 'number' && !String(n).startsWith('sys:')) gtTrack(d); if (!SB) { mem[n] = d; return; } const r = await fetch(`${SB}/rest/v1/users`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ name: n, d }) }); if (!r.ok) throw 'บันทึกข้อมูลไม่สำเร็จ'; };
 const hash = (pw, s) => crypto.scryptSync(pw, s, 32).toString('hex');
 // ===== ซ่อมบัญชีที่เข้าไม่ได้ (ใช้กับเมนูแอดมิน + ซ่อมอัตโนมัติตอนล็อกอิน) =====
 const NAME_OK = /^[a-z0-9_\u0E00-\u0E7F]{3,16}$/;
@@ -3502,7 +3519,7 @@ wss.on('connection', ws => {
         }
         try { const j0 = JSON.stringify(d.xm || 0); xmInit(d, n); xmDeliver(d, n); if (JSON.stringify(d.xm) !== j0) await dbPut(n, d); } catch (e) { console.log('xm login', e); }
         let me0; try { me0 = prof(n, d); } catch (e) { console.log('login: โปรไฟล์เสีย → ซ่อมอัตโนมัติ', n, e); accRepair(d); await dbPut(n, d); me0 = prof(n, d); }
-        ws.user = n; ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
+        if (SUS[n]) E('บัญชีถูกระงับ: ' + SUS[n].r); alog(n, 'เข้าสู่ระบบ'); ws.user = n; ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
       }
       if (!ws.user) E('ต้องล็อกอินก่อน');
       if (m.t === 'rkcfg') return await rkSetCfg(ws, m);
@@ -3632,7 +3649,7 @@ wss.on('connection', ws => {
         console.log('banlist แก้โดย', ws.user, m.t, 'ban', BAN.ban.length, 'lim', Object.keys(BAN.lim).length);
         pushBan(); ws.send(JSON.stringify({ note: m.t === 'banreset' ? 'รีเซ็ตแบนลิสต์เป็นไฟล์ banlist.json แล้ว' : 'บันทึกแบนลิสต์ (' + (BAN.asof || 'ไม่ระบุเดือน') + ') และประกาศให้ผู้เล่นแล้ว' })); return;
       }
-      if (m.t === 'admgrant' || m.t === 'admgrantall' || m.t === 'admacc' || m.t === 'admmeta' || m.t === 'admnotice' || m.t === 'admnames') {   // เมนูแอดมิน: แจก/หักของ (จดหมาย) / ประกาศอัปเดต
+      if (m.t === 'admgrant' || m.t === 'admgrantall' || m.t === 'admacc' || /^adm(view|sus|uns|sl|kick)$/.test(m.t) || m.t === 'admmeta' || m.t === 'admnotice' || m.t === 'admnames') {   // เมนูแอดมิน: แจก/หักของ (จดหมาย) / ประกาศอัปเดต
         if (ws.user !== ADMIN) E('เฉพาะแอดมิน');
         if (m.t === 'admacc') {   // เครื่องมือซ่อมบัญชี: check / repair / resetpw / rename / scan
           const op = String(m.op || ''), raw = String(m.name || '').trim(), out = (lines, note) => ws.send(JSON.stringify({ t: 'admacc', lines, note }));
@@ -3675,7 +3692,23 @@ wss.on('connection', ws => {
           }
           E('คำสั่งไม่ถูกต้อง');
         }
-        if (m.t === 'admnames') { const names = await allUserNames(!!m.fresh), on = [...new Set([...wss.clients].filter(w => w.user && w.readyState === 1).map(w => w.user))]; ws.send(JSON.stringify({ t: 'admnames', names, on })); return; }
+        if (m.t === 'admsl') { ws.send(JSON.stringify({ t: 'admsl', sus: SUS })); return; }
+      if (m.t === 'admsus' || m.t === 'admuns' || m.t === 'admkick') {
+        const w = String(m.who || '').trim(), d = await dbGet(w); if (!d || w === ADMIN) E('ไม่พบบัญชี หรือทำกับแอดมินไม่ได้');
+        if (m.t === 'admsus') { SUS[w] = { r: String(m.reason || 'ทำผิดกฎ').slice(0, 120), at: ahm(), by: ws.user }; alog(w, '⛔ ถูกระงับ: ' + SUS[w].r); }
+        if (m.t === 'admuns') { delete SUS[w]; alog(w, '✅ ปลดระงับ'); }
+        if (m.t !== 'admkick') await dbPut('sys:sus', { m: SUS });
+        if (m.t !== 'admuns') [...wss.clients].filter(x => x.user === w).forEach(x => { try { x.send(JSON.stringify({ note: m.t === 'admsus' ? '⛔ บัญชีถูกระงับ: ' + SUS[w].r : 'ผู้ดูแลตัดการเชื่อมต่อ' })); x.close(); } catch (e) { } });
+        ws.send(JSON.stringify({ t: 'admsl', sus: SUS, note: 'สำเร็จ' })); m.t = 'admview'; m.who = w;
+      }
+      if (m.t === 'admview') {
+        const w = String(m.who || '').trim(), d = await dbGet(w); if (!d) E('ไม่พบบัญชี');
+        const f = {}; for (const [k, v] of Object.entries(d)) { if (/pass|pw|hash|salt|tok|sec/i.test(k)) continue; f[k] = typeof v === 'number' || typeof v === 'string' && v.length < 60 ? v : Array.isArray(v) ? '[' + v.length + ' รายการ]' : v && typeof v === 'object' ? '{' + Object.keys(v).length + ' รายการ}' : v; }
+        const lg = (((await dbGet('sys:alog:' + w)) || {}).l || []).concat(ALOGP[w] || []).slice(-100).reverse();
+        const rm = Object.values(rooms).find(x => x.p.some(p => p.name === w));
+        ws.send(JSON.stringify({ t: 'admview', who: w, f, fr: d.fr || [], sus: SUS[w] || null, on: [...wss.clients].some(x => x.user === w), room: rm ? rm.code : null, log: lg })); return;
+      }
+      if (m.t === 'admnames') { const names = await allUserNames(!!m.fresh), on = [...new Set([...wss.clients].filter(w => w.user && w.readyState === 1).map(w => w.user))]; ws.send(JSON.stringify({ t: 'admnames', names, on })); return; }
         if (m.t === 'admmeta') { ws.send(JSON.stringify({ t: 'admmeta', bt: mailBt(), ev: mailEv() })); return; }
         if (m.t === 'admgrant') {
           const n = String(m.u || '').trim(), gems = Math.max(-1e7, Math.min(1e7, +m.gems | 0)), dust = Math.max(-1e6, Math.min(1e6, +m.dust | 0)); if (!n) E('ใส่ชื่อผู้เล่น');
@@ -4009,10 +4042,37 @@ wss.on('connection', ws => {
         if (r.tour && r.tour.bot && !r.p.some(x => x.bot)) await wkSeatBot(r);
         if (r.tour && r.tour.rnd && !r.p[i].deck) await rndAssign(r, i, ws);   // สุ่มเด็คสาธารณะให้เองตอนเข้าห้อง
         r.p[i].ws = ws; delete LOST[name]; { const ud = await dbGet(name); r.p[i].eq = (ud && ud.eq) || {}; r.p[i].pic = (ud && ud.pic) || null; r.p[i].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; } if (r.boss) r.exp = Date.now() + 6e5; else if (r.p.length === 2) r.exp = 0; if (r.p[i].dc) { r.p[i].dc = null; if (r.g) log(r, '✔ ' + name + ' กลับมา'); } bc(r);
-      } else if (m.t === 'deck') {
+      } else if (m.t === 'pkget' || m.t === 'pkpick') {
+      if (!r || r.g || !r.pkOn) return; const pk = r.pk = r.pk || { pick: {} }, me = r.p[i].name, op = bnOpp(r, i);
+      if (m.t === 'pkpick') {
+        const od = ((await dbGet(op)) || {}).decks || {}, ks = [...new Set((m.ks || []).map(String))], need = Math.min(3, Object.keys(od).length);
+        if (pk.pick[me] || ks.length !== need || ks.some(k => !od[k])) E('เลือกเด็คไม่ถูกต้อง'); pk.pick[me] = ks; r.exp = Date.now() + 18e4;
+      }
+      await pkSend(r);
+    } else if (m.t === 'bnget' || m.t === 'bnban') {
+      const bn = r && !r.g && bnOf(r); if (!bn) return;
+      if (m.t === 'bnban') {
+        const me = r.p[i].name, op = bnOpp(r, i), k = m.k | 0;
+        if (!op || (bn.sub[me] || []).length < 3 || (bn.sub[op] || []).length < 3 || bn.ban[op] != null || k < 0 || k > 2) E('ตอนนี้แบนไม่ได้');
+        bn.ban[op] = k; r.exp = r.rank ? Date.now() + 18e4 : r.exp;
+      }
+      bnSend(r, bn);
+    } else if (m.t === 'deck') {
         if (!r || r.g) E('ตั้งเด็คไม่ได้'); if (r.tour && r.tour.rnd) E('โหมดสุ่มเด็ค: ระบบสุ่มเด็คให้แล้ว เปลี่ยนเองไม่ได้');
         const d = await pickDeck(m, ws.user, r.cfg.ban, r), p = r.duo ? r.p[i].mem[mi] : r.p[i];
-        p.last = m; p.go = 0; p.cover = d.cover || null; { const y = deckInsts(d); p.deck = y.deck; p.life = y.life; } p.hand = [];
+        if (r.pkOn) { const pk = r.pk || { pick: {} }, op = bnOpp(r, i); r.exp = Date.now() + 18e4; if (!op || !pk.pick[p.name] || !pk.pick[op]) E('รอเลือกเด็คให้คู่แข่งให้ครบทั้งสองฝั่งก่อน'); if (!m.mine || !pk.pick[op].includes(String(m.mine))) E('ต้องเลือกจาก 3 เด็คที่คู่แข่งเลือกให้เท่านั้น'); }
+      const bn = bnOf(r);
+      if (bn) {
+        const me = p.name, op = bnOpp(r, i), L = bn.sub[me] = bn.sub[me] || [], h = chHash(d);
+        if (r.rank) r.exp = Date.now() + 18e4;
+        if (L.length < 3) {
+          if (L.some(x => x.h === h)) E('เด็คนี้ส่งไปแล้ว เลือกเด็คอื่น');
+          L.push({ h, n: String(d.pname || d.name || 'เด็ค ' + (L.length + 1)).slice(0, 30) }); p.deck = null; bnSend(r, bn); return;
+        }
+        if (!op || bn.ban[me] == null || bn.ban[op] == null) E('รอแบนเด็คให้ครบทั้งสองฝั่งก่อน');
+        if (!L.some((x, k) => x.h === h && k !== bn.ban[me])) E('เลือกได้เฉพาะ 2 เด็คที่ส่งไว้และไม่ถูกแบน');
+      }
+      p.last = m; p.go = 0; p.cover = d.cover || null; { const y = deckInsts(d); p.deck = y.deck; p.life = y.life; } p.hand = [];
         bc(r);
       } else if (m.t === 'rcfg') {
         if (!r || r.g || i !== 0) E('เฉพาะเจ้าห้องตั้งกติกาได้'); if (r.tour || r.rank) E('แมตช์นี้ปรับกติกาไม่ได้');
@@ -13177,12 +13237,39 @@ async function rkMsg(ws, m) {
   if (!op) { RKQ.set(n, ws); ws.once('close', () => { if (RKQ.get(n) === ws) { RKQ.delete(n); RKQT.delete(n); } }); return; }
   return rkMatch(n, ws, op, RKQ.get(op), out);
 }
+// ===== แบนเด็ค: ส่งคนละ 3 เด็ค → คู่แข่งแบน 1 · ใช้กับทัวร์ 1v1 (จำไว้ทั้งคู่) และแรงค์ขั้น 5 ขึ้นไป =====
+const BN_TIER = 5, PK_TIER = 8;
+// ===== แรงค์ 8+: เลือก 3 เด็คของคู่แข่ง (จากเด็คที่เขาสร้างไว้) ให้เขาเลือกเล่น 1 ใน 3 =====
+const pkNm = (k, key) => String((k && (k.name || k.nm || k.title)) || key).slice(0, 30);
+async function pkSend(r) {
+  const pk = r.pk = r.pk || { pick: {} };
+  for (let i = 0; i < r.p.length; i++) {
+    const me = r.p[i].name, op = bnOpp(r, i); if (!op) continue;
+    const od = ((await dbGet(op)) || {}).decks || {}, md = ((await dbGet(me)) || {}).decks || {};
+    const lst = (dk, ks) => (ks || Object.keys(dk)).filter(k => dk[k]).map(k => ({ k, n: pkNm(dk[k], k) }));
+    userWs(me).forEach(w => w.send(JSON.stringify({ t: 'pk', need: Math.min(3, Object.keys(od).length), opp: lst(od), myPick: pk.pick[me] ? lst(od, pk.pick[me]) : null, allowed: pk.pick[op] ? lst(md, pk.pick[op]) : null })));
+  }
+}
+function bnOf(r) {
+  if (r.rank) return r.bnOn ? (r.bn = r.bn || { sub: {}, ban: {} }) : null;
+  const t = r.tour; if (!t || t.rnd || t.ffa || r.duo) return null;
+  const T = WK && (WK.list || []).find(x => x.id === t.id), mt = T && T.rounds[t.rd] && T.rounds[t.rd][t.mi];
+  return mt ? (mt.bn = mt.bn || { sub: {}, ban: {} }) : null;
+}
+const bnOpp = (r, i) => r.p[1 - i] && r.p[1 - i].name;
+function bnSend(r, bn) {
+  r.p.forEach((p, i) => {
+    const op = bnOpp(r, i), mine = bn.sub[p.name] || [], his = (op && bn.sub[op]) || [];
+    userWs(p.name).forEach(w => w.send(JSON.stringify({ t: 'bn', mine: mine.map(x => x.n), opp: his.length === 3 && mine.length === 3 ? his.map(x => x.n) : null, myBan: bn.ban[p.name], opBan: op ? bn.ban[op] : null })));
+  });
+}
 async function rkMatch(n, ws, op, ow, out) {
   RKQ.delete(op); RKQ.delete(n); RKQT.delete(op); RKQT.delete(n);
   let code; do code = 'RK' + crypto.randomBytes(3).toString('hex').toUpperCase(); while (rooms[code]);
   rooms[code] = { p: [], g: null, code, exp: Date.now() + 18e4, cfg: { clock: 0, react: 0, ban: true }, rank: [n, op] };
   const I = {};   // ข้อมูลโชว์ในอนิเมชัน "พบคู่แข่ง": รูปโปรไฟล์ / แต้มแรงค์ / เลเวล (ถ้าโหลดไม่ได้ ก็ส่งค่าว่าง ไม่กระทบการจับคู่)
   try { const [a, b, d] = await Promise.all([dbGet(n), dbGet(op), rkLock(rkLoad)]), v = (x, u) => ({ pic: (u && u.pic) || null, pt: ((d.pl[x] || {}).pt) | 0, lv: u ? pfLv(u.pf && u.pf.xp).lv : 1 }); I[n] = v(n, a); I[op] = v(op, b); } catch (e) { }
+  { const mt = Math.min(...[n, op].map(x => I[x] ? rkTier(I[x].pt) : 0)); rooms[code].pkOn = mt >= PK_TIER; rooms[code].bnOn = mt >= BN_TIER && !rooms[code].pkOn; }
   const inf = x => I[x] || { pic: null, pt: 0, lv: 1 };
   out(ws, { t: 'rkm', room: code, op, oi: inf(op), mi: inf(n) }); out(ow, { t: 'rkm', room: code, op: n, oi: inf(n), mi: inf(op) });
 }
