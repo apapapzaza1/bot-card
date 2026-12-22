@@ -1239,8 +1239,31 @@ h+='<div class="xfl"><div class="xsl" style="background-image:'+sl+'"></div><div
 h+='<div class="xel e3 rd"><div class="xbo xdr rd" style="background-image:'+dr(1)+'"></div></div>';
 for(let i=0;i<34;i++)h+='<span class="xsn" style="left:'+(i*3.1+Math.random()*2).toFixed(1)+'%;--s:'+(3+Math.random()*5).toFixed(1)+'px;--d:'+(8+Math.random()*9).toFixed(1)+'s;--l:-'+(Math.random()*14).toFixed(1)+'s;--x:'+(Math.random()*80-40).toFixed(0)+'px"></span>';
 const x=document.createElement('div');x.id='xm';x.innerHTML=h;$('bg').append(x)};xmBuild();
-let AC;const note=(f,d,v,ty)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.05,d/3));g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}catch(e){}};
-const sfx=k=>{if(cfg.snd)({turn:()=>{note(660,.3,.06);note(880,.4,.05)},hit:()=>note(120,.25,.12,'triangle'),play:()=>note(440,.15,.05),draw:()=>note(520,.08,.04),win:()=>{note(523,.3,.07);note(659,.4,.07);note(784,.7,.07)},lose:()=>{note(220,.5,.07);note(165,.9,.07)}})[k]()};
+let AC,SB,SE,NB;
+const ac=()=>{AC=AC||new AudioContext();if(AC.state=='suspended')AC.resume();if(!SB){const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=12;c.ratio.value=6;c.attack.value=.003;c.release.value=.15;const g=AC.createGain();g.gain.value=1.15;c.connect(g).connect(AC.destination);SB=c;
+const d=AC.createDelay(.5);d.delayTime.value=.075;const fb=AC.createGain();fb.gain.value=.25;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;SE=AC.createGain();SE.gain.value=.16;SE.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(SB);
+NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return AC};
+/* note(ความถี่,ความยาว,ความดัง,รูปคลื่น,ดีเลย์วินาที,ความถี่ปลาย) — attack สั้น + decay แบบ exp ไม่มีเสียงแตก */
+const note=(f,d,v,ty,t0,f2)=>{try{ac();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(t0||0);o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+Math.min(.008,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SB);g.connect(SE);o.start(t);o.stop(t+d+.02)}catch(e){}};
+/* noise(ความยาว,ความดัง,ความถี่เริ่ม,ความถี่ปลาย,ดีเลย์) — เสียงลม/สัมผัสกระดาษ/แรงกระแทก */
+const noise=(d,v,f1,f2,t0)=>{try{ac();const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+(t0||0);s.buffer=NB;b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(SB);s.start(t);s.stop(t+d+.02)}catch(e){}};
+const bell=(f,d,v,t0)=>{note(f,d,v,'sine',t0);note(f*2.01,d*.6,v*.35,'sine',t0);note(f*3.99,d*.3,v*.12,'sine',t0)};
+const SFXT={
+click:()=>{note(1500,.04,.05,'triangle',0,900);noise(.025,.03,3500,2500)},
+sel:()=>{note(660,.09,.05,'sine',0,990);note(1320,.06,.02,'sine',.02)},
+pick:()=>{noise(.1,.05,1200,5500);note(480,.08,.035,'sine',0,720)},
+play:()=>{noise(.07,.1,300,3200);note(170,.13,.12,'sine',0,70);note(900,.16,.025,'triangle',.02)},
+draw:()=>{noise(.13,.06,1800,8000);note(560,.07,.025,'sine',.03,760)},
+turn:()=>{bell(784,.55,.05);bell(1175,.7,.05,.13)},
+hit:()=>{note(150,.32,.18,'sine',0,42);note(95,.26,.1,'triangle',0,45);noise(.2,.14,120,1600)},
+heal:()=>{[523,659,784].forEach((f,k)=>note(f,.25,.04,'sine',k*.07));noise(.3,.02,3000,9000)},
+coin:()=>{note(988,.07,.05,'square');note(1319,.28,.05,'square',.07)},
+err:()=>{note(210,.16,.06,'sawtooth',0,150);note(190,.2,.05,'square',.11,140)},
+tick:()=>note(1100,.03,.04,'triangle'),
+rare:()=>{[1568,2093,2637,3136].forEach((f,k)=>note(f,.3,.03,'sine',k*.06));noise(.5,.025,4000,10000,.05);bell(523,.8,.04)},
+win:()=>{[523,659,784,1047].forEach((f,k)=>{bell(f,.45,.06,k*.1);note(f/2,.4,.04,'triangle',k*.1)});bell(1047,1,.06,.5);noise(.4,.03,3000,9000,.5)},
+lose:()=>{[392,349,311,262].forEach((f,k)=>{note(f,.6,.06,'triangle',k*.22);note(f/2,.7,.04,'sine',k*.22)})}};
+const sfxT={};const sfx=k=>{if(!cfg.snd)return;const f=SFXT[k],n=performance.now();if(!f||n-(sfxT[k]||0)<45)return;sfxT[k]=n;try{f()}catch(e){}};
 /* ===== ระบบเพลงใหม่ (สังเคราะห์ในโค้ด ไม่ใช้ไฟล์) : เพลงเปลี่ยนตามเหตุการณ์ในเกม =====
    เพลงพื้นหลัง (เลือกในตั้งค่า): classic / market / ghost   |   เหตุการณ์ "สาหัส" (LIFE ใครก็ได้ที่ยังคว่ำ <= 2) -> boss (ปิดได้ในตั้งค่า) */
 const MU={cur:'',on:0,boss:0,bt:0,tg:null,tm:0,i:0,nt:0,dem:'',dtm:0,nb:null};
@@ -4211,4 +4234,10 @@ b.innerHTML=!m.myPick?`🎯 เลือก ${m.need} เด็คของค�
 function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t!='pk')return;last=Date.now();M=m;draw()}
 b.onclick=e=>{const d=e.target.dataset;if(d.s){sel=sel.includes(d.s)?sel.filter(k=>k!=d.s):sel.length<M.need?sel.concat(d.s):sel;draw()}else if(d.ok)send({t:'pkpick',ks:sel});else if(d.p)send({t:'deck',mine:d.p})};
 setInterval(()=>{const g=typeof S!='undefined'&&S;if(!g&&typeof inRoomNow=='function'&&inRoomNow())send({t:'pkget'});b.style.display=!g&&Date.now()-last<4000?'block':'none'},1500)})();
+</script>
+<script>
+/* เสียง UI อัตโนมัติ: กดปุ่ม = click · แตะการ์ด = pick · ปลดล็อก AudioContext ตอนแตะครั้งแรก */
+document.addEventListener('pointerdown',e=>{if(!cfg.snd)return;try{ac()}catch(_){}const t=e.target&&e.target.closest?e.target:null;if(!t||t.closest('[data-nosnd],input,textarea'))return;
+if(t.closest('.c'))sfx('pick');else if(t.closest('button,a,select,summary,[onclick],.pill,.tab,.xb'))sfx('click')},true);
+const _toast=window.toast;if(typeof _toast=='function')window.toast=function(m){try{if(/ไม่|ผิด|ไม่พอ|ห้าม|ล้มเหลว|ขัดข้อง/.test(String(m)))sfx('err');else if(/เจม|\+|ได้รับ/.test(String(m)))sfx('coin')}catch(e){}return _toast.apply(this,arguments)};
 </script>
