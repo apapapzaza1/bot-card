@@ -1672,7 +1672,7 @@ $('md').innerHTML=`<div class="in"><div class="stk"><button onclick="md.hidden=t
 const dvm=(u,to)=>{send({t:'dmove',u,to});DV=DV.filter(x=>x.u!=u);dvs()},dvp=(u,t)=>{send({t:'dpos',u,top:t});DV=DV.filter(x=>x.u!=u);dvs()};
 let BG=null,BFO=null;
 function bgb(){BG=[];const m={};Object.values(C).forEach(c=>{const k=[c.n,c.t,c.c,c.g,c.p,c.s,c.st,c.col].join('|');if(!m[k]){m[k]={k,ids:[]};BG.push(m[k])}m[k].ids.push(c.id)});BG.forEach(g=>g.ids.sort());BG.n=Object.keys(C).length;BFO=null}
-function bfo(){if(BFO)return BFO;const s={set:new Set,cost:new Set,g:new Set,gc:new Set,s:new Set,st:new Set};Object.values(C).forEach(c=>{s.set.add(c.id.split('-')[0]);if(c.t!='Magic'&&c.c!=null)s.cost.add(c.c);if(c.g)s.g.add(c.g);if(c.gc)s.gc.add(c.gc);if(c.s)s.s.add(c.s);if(c.st)s.st.add(c.st)});return BFO={set:[...s.set].sort(),cost:[...s.cost].sort((a,b)=>a-b),g:[...s.g].sort((a,b)=>a-b),gc:[...s.gc],s:[...s.s].sort((a,b)=>(!SYMF[a]-!SYMF[b])||a.localeCompare(b,'th')),st:[...s.st]}}
+function bfo(){if(BFO)return BFO;const s={set:new Set,cost:new Set,g:new Set,gc:new Set,s:new Set,st:new Set};Object.values(C).forEach(c=>{s.set.add(c.id.split('-')[0]);if(c.t!='Magic'&&c.c!=null)s.cost.add(c.c);if(c.g)s.g.add(c.g);if(c.g&&c.gc)s.gc.add(c.gc);if(c.s)s.s.add(c.s);if(c.st)s.st.add(c.st)});return BFO={set:[...s.set].sort(),cost:[...s.cost].sort((a,b)=>a-b),g:[...s.g].sort((a,b)=>a-b),gc:[...s.gc],s:[...s.s].sort((a,b)=>(!SYMF[a]-!SYMF[b])||a.localeCompare(b,'th')),st:[...s.st]}}
 const bgv=g=>{const v={};g.ids.forEach(i=>RO.forEach(r=>{const n=ME.cards[i+'|'+r]||0;if(n>0)(v[r]=v[r]||[]).push([i,n])}));return v};
 const erar=i=>{const o=RO.filter(r=>(ME.cards[i+'|'+r]||0)>0).reverse(),a=bd.art[i];if(a&&o.includes(a))return a;const d=(C[i].v||[])[0]||'C';return o.includes(d)||!o.length?d:o[0]};
 const ghT=i=>Object.keys(bd.gh||{}).reduce((a,k)=>k.split('|')[0]==i?a+bd.gh[k]:a,0),ghN=()=>Object.values(bd.gh||{}).reduce((a,b)=>a+b,0);
@@ -1802,7 +1802,7 @@ if(bd.o1&&!g.ids.some(i=>C[i].o=='Only #1'))return;
 if(fa('col').length&&!fa('col').includes(c.col||'ไม่มีสี'))return;
 if(fa('set').length&&!g.ids.some(i=>fa('set').includes(i.split('-')[0])))return;
 if(fa('cost').length&&!(c.t!='Magic'&&c.c!=null&&fa('cost').includes(String(c.c))))return;
-if(fa('gc').length&&!fa('gc').includes(c.gc||'ไม่มี'))return;
+if(fa('gc').length&&!fa('gc').includes((c.g&&c.gc)||'ไม่มี'))return;
 if(fa('g').length&&!fa('g').includes(c.g?String(c.g):'ไม่มี'))return;
 if(fa('s').length&&!fa('s').includes(c.s||'ไม่มี'))return;
 if(fa('st').length&&!fa('st').includes(c.st||''))return;
@@ -1815,7 +1815,7 @@ nf=Object.values(f).reduce((a,x)=>a+x.length,0)+(q?1:0)+(qe?1:0)+(bd.t?1:0)+(bd.
 tile=({g,gi,c,r,ids,tot,n,s,gh,gk,only})=>{if(gh)return ghTile(gk,gh);const rid=ids[0],a=art(rid,r),sm=bd.tab=='side'||(bd.tab=='own'&&bd.tg=='s'),fn=sm?'bsc':'bgc',nn=sm?s:n;
 return`<div class="dc"><div class="di${a?'':' nt'}" onclick="zoom('${rid}',0,'${r}')" style="${a}">${a?'':esc(c.n)}</div><span class="rb r${r}">${r}</span><b>${esc(c.n)}</b><small class="dty"><u class="ty-${c.t}">${c.t=='Life'?'LIFE':c.t}</u>${c.st?'<span>'+esc(c.st)+'</span>':''}${c.s?'<span>'+symIc(c.s)+esc(c.s)+'</span>':''}</small><small>${c.t!='Magic'&&c.c!=null?'Cost '+c.c:''}${c.p!=null?' · Power '+c.p:''}</small><div class="ct"><button onclick="${fn}(${gi},'${r}',-1,'${only||''}')">−</button><span>${nn}<small> / ${tot}</small></span><button onclick="${fn}(${gi},'${r}',1,'${only||''}')">+</button></div>${(bd.gh||{})[rid+'|'+r]?'<small class="bad">ขาดอีก '+bd.gh[rid+'|'+r]+' ใบ</small>':''}</div>`},
 row=(lab,k,o)=>`<div class="fr"><span class="lab">${lab}</span>${o.map(([x,t])=>`<button class="chip${fa(k).includes(String(x))?' on':''}" onclick="bflt('${k}','${x}')">${t??x}</button>`).join('')}</div>`,
-panel=bd.fo?`<div class="fp"><div class="srch sk"><span>📜</span><input placeholder="ค้นหาจากข้อความสกิล" value="${esc(bd.qe||'')}" onchange="bd.qe=this.value;bd.lim=60;bdr()"></div>${row('สีการ์ด','col',['แดง','ฟ้า','ม่วง','เขียว','ไม่มีสี'].map(x=>[x,gemDot(x)+x]))}${row('ชุดการ์ด','set',O.set.map(x=>[x]))}${row('Cost','cost',O.cost.map(x=>[x]))}${row('ความหายาก','rar',RO.slice().reverse().map(x=>[x]))}${row('สี gem','gc',[...O.gc,'ไม่มี'].map(x=>[x,gemDot(x)+x]))}${row('จำนวน gem','g',[...O.g,'ไม่มี'].map(x=>[x]))}<div class="fr"><span class="lab">เผ่า</span><div class="symg">${[...O.s,'ไม่มี'].map(x=>`<button class="chip symc${fa('s').includes(String(x))?' on':''}" title="${esc(x)}" onclick="bflt('s','${esc(x)}')">${x=='ไม่มี'?'<span class="symi" style="--sc:#888">∅</span>':symIc(x)}<small>${esc(x)}</small></button>`).join('')}</div></div>${row('Magic','st',O.st.map(x=>[x]))}<div class="fr"><span class="lab">เรียง:</span>${[['id','รหัส'],['cost','Cost'],['name','ชื่อ'],['deck','ตามเด็ค']].map(([x,t])=>`<button class="chip${bd.so==x?' on':''}" onclick="bd.so='${x}';bdr()">${t}</button>`).join('')}</div></div>`:'';
+panel=bd.fo?`<div class="fp"><div class="srch sk"><span>📜</span><input placeholder="ค้นหาจากข้อความสกิล" value="${esc(bd.qe||'')}" onchange="bd.qe=this.value;bd.lim=60;bdr()"></div>${row('สีการ์ด','col',['แดง','ฟ้า','ม่วง','เขียว','ไม่มีสี'].map(x=>[x,gemDot(x)+x]))}${row('ชุดการ์ด','set',O.set.map(x=>[x]))}${row('Cost','cost',O.cost.map(x=>[x]))}${row('ความหายาก','rar',RO.slice().reverse().map(x=>[x]))}${row('สี gem','gc',[...O.gc,'ไม่มี'].map(x=>[x,gemDot(x)+(x=='ไม่มี'?'ไร้สี/ไม่มี':x)]))}${row('จำนวน gem','g',[...O.g,'ไม่มี'].map(x=>[x]))}<div class="fr"><span class="lab">เผ่า</span><div class="symg">${[...O.s,'ไม่มี'].map(x=>`<button class="chip symc${fa('s').includes(String(x))?' on':''}" title="${esc(x)}" onclick="bflt('s','${esc(x)}')">${x=='ไม่มี'?'<span class="symi" style="--sc:#888">∅</span>':symIc(x)}<small>${esc(x)}</small></button>`).join('')}</div></div>${row('Magic','st',O.st.map(x=>[x]))}<div class="fr"><span class="lab">เรียง:</span>${[['id','รหัส'],['cost','Cost'],['name','ชื่อ'],['deck','ตามเด็ค']].map(([x,t])=>`<button class="chip${bd.so==x?' on':''}" onclick="bd.so='${x}';bdr()">${t}</button>`).join('')}</div></div>`:'';
 const bvB=bdViol().filter(v=>v.k=='ban'),dn=(bd.n||'').trim(),saved=!!ME.decks[dn],
 miss=okk?'':[ghN()?'มีการ์ดจาง '+ghN()+' ใบ (คราฟหรือเอาออกก่อน)':'',mn!=50?'Main ขาด/เกิน '+Math.abs(50-mn)+' ใบ':'',ln!=5?'LIFE ต้องมี 5 ใบ':'',lifeDup()?'LIFE ห้ามชื่อซ้ำ':'',...bdViol().filter(v=>v.k=='hard'&&v.t!='l'&&!/^Main เกิน/.test(v.msg)).map(v=>v.msg)].filter(Boolean).join(' · '),
 pg=(l,v,t)=>`<span class="pg${v==t?' ok':v>t?' ov':''}" style="--p:${Math.min(100,v/t*100)}%">${l} <b>${v}/${t}</b></span>`,
@@ -2343,7 +2343,7 @@ if(!w){lifeUI.d=0;if(!e.hidden&&!e.classList.contains('lfo')){e.classList.add('l
 if(e.classList.contains('lfo')){clearTimeout(lifeUI.o);e.classList.remove('lfo');e.dataset.n=''}
 if(e.dataset.n==String(w.n)&&!e.hidden)return;clearTimeout(lifeUI.w);if((shown('aan')||shown('bt2')||btWait())&&(lifeUI.d=lifeUI.d||Date.now(),Date.now()-lifeUI.d<1500)){lifeUI.w=setTimeout(lifeUI,200);return}lifeUI.d=0;e.dataset.n=String(w.n);
 const l=w.life,c=C[l.id]||{n:l.nm,e:l.e},mine=l.who==S.i,a=art(l.id);
-const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map((x,pi)=>'<p style="--i:'+Math.min(pi,8)+'">'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
+const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map((x,pi)=>'<p style="--i:'+Math.min(pi,8)+'">'+kwFx(x)+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
 const ms=2600+Math.min(2600,String(l.e||'').length*16);
 e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S.pl&&S.pl[l.who]?S.pl[l.who].name:'ผู้เล่น'):S.op.name)} ถูกตี!</div><div class="lfc"><div class="lfi${a?'':' nt'}" style="${a}">${a?'':esc(l.nm)}</div><div class="lft"><b>${esc(l.nm)}</b><small>LIFE Card · ความสามารถทำงานตอนนี้</small>${ef}</div></div><div class="lfp"><i style="animation-duration:${ms}ms"></i></div><button class="lfs" onclick="event.stopPropagation();lifeSkip()">ข้าม ▶</button><small class="skh">แตะที่ไหนก็ได้เพื่อข้าม</small>`;
 e.hidden=false;sfx('hit');clearTimeout(lifeUI.t);const n=w.n;
@@ -2448,7 +2448,7 @@ const symIc=s=>{const v=SYMI[s],f=SYMF[s],em=v?v[0]:'❔';return'<span class="sy
 function symFb(im){im.parentNode.classList.remove('symr');im.replaceWith(document.createTextNode(im.alt))}
 const colHl=g=>{const L=String(g||'').split('/').map(x=>GEMC[x]).filter(Boolean);return L.length?'--hc:'+L[0]+';--hc2:'+(L[1]||L[0])+';':''};
 const gemDot=g=>String(g||'').split('/').map(x=>GEMC[x]?'<span class="gdot" style="--gc:'+GEMC[x]+'"></span>':'').join('');
-const bigHtml=(c,r)=>{const id=c.id||'',set=id.split('-')[0],bx=(typeof ST!=='undefined'&&ST[set]||{}).name,ty=c.t=='Life'?'LIFE':(c.t||''),rar=r||((c.v||[])[0]),ef=esc(c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/(【[^】]*】|\[[^\]]*\])/g,'<em>$1</em>')+'</p>').join(''),ch=[c.t&&(ty+(c.st?' — '+c.st:''))].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+(c.s?'<span class="symb">'+symIc(c.s)+'เผ่า '+esc(c.s)+'</span>':'')+(c.col?'<span'+(colHl(c.col)?' class="colhl" style="'+colHl(c.col)+'"':'')+'>'+gemDot(c.col)+'สี '+esc(c.col)+'</span>':'')+(c.o?'<span>'+esc(c.o)+'</span>':''),sb=[];if(c.t!='Magic'&&c.t!='Life'&&c.c!=null)sb.push('<span'+(c.col&&colHl(c.col)?' class="gmhl" style="'+colHl(c.col)+'"':'')+'><i>Cost'+(c.col?' · '+gemDot(c.col)+esc(c.col):'')+'</i><b>'+c.c+'</b></span>');if(c.g)sb.push('<span'+(c.gc&&colHl(c.gc)?' class="gmhl" style="'+colHl(c.gc)+'"':'')+'><i>Gem'+(c.gc?' · '+gemDot(c.gc)+esc(c.gc):'')+'</i><b>'+c.g+'</b></span>');if(c.p!=null)sb.push('<span><i>Power</i><b>'+c.p+'</b></span>');const mt=[rar&&'ระดับ '+rar,id,bx?'📦 '+bx:(set&&/^[A-Z]{2}\d/.test(set)?'📦 '+set:'')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(''),kn=keyNotes(c).map(([k,t])=>'<div class="kn-'+k+'">'+esc(t)+'</div>').join('');return`<div class="cdh"><b class="cdn">${esc(c.n)}</b><span class="cdt ty-${esc(c.t||'')}">${esc(ty)}</span></div>${ch?'<div class="cdm">'+ch+'</div>':''}${sb.length?'<div class="cds">'+sb.join('')+'</div>':''}${mt?'<div class="cdm cdm2">'+mt+'</div>':''}${kn?'<div class="cdk"><b>ข้อความเงื่อนไขสำคัญ</b>'+kn+'</div>':''}<div class="cdl">สกิล / ข้อความการ์ด</div><div class="cde">${ef||'<span style="opacity:.6">ไม่มีข้อความความสามารถ</span>'}</div>`};
+const bigHtml=(c,r)=>{const id=c.id||'',set=id.split('-')[0],bx=(typeof ST!=='undefined'&&ST[set]||{}).name,ty=c.t=='Life'?'LIFE':(c.t||''),rar=r||((c.v||[])[0]),ef=esc(c.e||'').split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+kwFx(x)+'</p>').join(''),ch=[c.t&&(ty+(c.st?' — '+c.st:''))].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+(c.s?'<span class="symb">'+symIc(c.s)+'เผ่า '+esc(c.s)+'</span>':'')+(c.col?'<span'+(colHl(c.col)?' class="colhl" style="'+colHl(c.col)+'"':'')+'>'+gemDot(c.col)+'สี '+esc(c.col)+'</span>':'')+(c.o?'<span>'+esc(c.o)+'</span>':''),sb=[];if(c.t!='Magic'&&c.t!='Life'&&c.c!=null)sb.push('<span'+(c.col&&colHl(c.col)?' class="gmhl" style="'+colHl(c.col)+'"':'')+'><i>Cost'+(c.col?' · '+gemDot(c.col)+esc(c.col):'')+'</i><b>'+c.c+'</b></span>');if(c.g)sb.push('<span'+(c.gc&&colHl(c.gc)?' class="gmhl" style="'+colHl(c.gc)+'"':'')+'><i>Gem'+(c.gc?' · '+gemDot(c.gc)+esc(c.gc):'')+'</i><b>'+c.g+'</b></span>');if(c.p!=null)sb.push('<span><i>Power</i><b>'+c.p+'</b></span>');const mt=[rar&&'ระดับ '+rar,id,bx?'📦 '+bx:(set&&/^[A-Z]{2}\d/.test(set)?'📦 '+set:'')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(''),kn=keyNotes(c).map(([k,t])=>'<div class="kn-'+k+'">'+esc(t)+'</div>').join('');return`<div class="cdh"><b class="cdn">${esc(c.n)}</b><span class="cdt ty-${esc(c.t||'')}">${esc(ty)}</span></div>${ch?'<div class="cdm">'+ch+'</div>':''}${sb.length?'<div class="cds">'+sb.join('')+'</div>':''}${mt?'<div class="cdm cdm2">'+mt+'</div>':''}${kn?'<div class="cdk"><b>ข้อความเงื่อนไขสำคัญ</b>'+kn+'</div>':''}<div class="cdl">สกิล / ข้อความการ์ด</div><div class="cde">${ef||'<span style="opacity:.6">ไม่มีข้อความความสามารถ</span>'}</div>`};
 function pv(id,rr){const c=C[id];if(!c)return hidePv();const a=art(id,rr);$('pvw').innerHTML=(a?`<div class="zi" style="${a}"></div>`:'')+`<div class="zt2">${bigHtml(c)}</div>`;{const e=$('pvw');e.hidden=false;e.classList.remove('grow');void e.offsetWidth;e.classList.add('grow')}}
 const hidePv=()=>{$('pvw').hidden=true};$('pvw').onclick=hidePv;
 /* ===== DICE3D: ลูกเต๋า 3 มิติ (WebGL ray-march · ขอบมน · แต้มเป็นหลุมจริง) — ไม่ใช้ CSS 3D แล้ว =====
@@ -3440,6 +3440,37 @@ F.copy=function(f){const S=where(f.u),T=where(f.to),ms=2100,L=layer(ms);
 .k6wob{animation:k6wobA .9s ease-in-out 2}@keyframes k6wobA{25%{transform:rotate(-7deg) translateX(-3px)}75%{transform:rotate(7deg) translateX(3px)}}
 #k5pop .k6row{display:block;margin-top:2px}
 </style>
+<script id="kw-js">
+/* คีย์เวิร์ดในคำอธิบายการ์ด: ไฮไลท์สี + แตะดูความหมาย (แก้/เพิ่มคำได้ที่ KW) */
+const KW={
+'จุติ':['#16a34a','ความสามารถทำงานเมื่อ Avatar ใบนี้ลงสนาม'],
+'คำสั่งเสีย':['#7c3aed','ความสามารถทำงานเมื่อการ์ดใบนี้ถูกทำลาย / ถูกส่งจากสนามลงนรก'],
+'สามัคคี':['#2563eb','ตอนโจมตี ให้ตัวที่มีสามัคคี (ยังไม่นอน) นอน เพื่อบวก Power ให้ตัวที่โจมตี'],
+'โล่มนุษย์':['#64748b','ถ้ายังไม่นอน สามารถรับการโจมตีแทนเป้าหมายได้'],
+'ลูกฮึด':['#dc2626','ต่อสู้กับ Power เท่ากัน ใบนี้เป็นฝ่ายชนะ (ถ้าอีกฝ่ายไม่มีลูกฮึด) และ POWER +1 เมื่อ LIFE ฝ่ายเราหงายหมด'],
+'พอดี':['#d97706','อัญเชิญโดยจ่าย Gem รวมเท่ากับ Cost พอดี'],
+'สั่งใช้':['#ea580c','ความสามารถที่ผู้เล่นต้องกดใช้เอง ตามเงื่อนไขบนการ์ด'],
+'อัตโนมัติ':['#0d9488','ทำงานเองเมื่อเกิดเหตุการณ์ตามที่การ์ดระบุ'],
+'ต่อเนื่อง':['#0284c7','มีผลตลอดเวลาที่เงื่อนไขยังเป็นจริง ไม่ต้องกดใช้'],
+'เทิร์นละครั้ง':['#a16207','ใช้ได้เทิร์นละ 1 ครั้ง'],
+'คู่หู':['#db2777','ความสามารถทำงานเมื่อการ์ดคู่หู (Link) อยู่บนสนามด้วยกัน'],
+'สอดแนม':['#4f46e5','ดูการ์ดบนสุดของ Deck ตามจำนวนที่ระบุ แล้วทำตามข้อความการ์ด'],
+'ธรณีสูบ':['#92400e','ส่งการ์ดจากบนสุดของ Deck ลงนรกตามจำนวนที่ระบุ'],
+'เนรเทศ':['#6b21a8','นำการ์ดออกไปไว้ที่มิติมืด'],
+'เซ่นไหว้':['#991b1b','ส่งการ์ดของเราลงนรก เพื่อจ่ายเป็นเงื่อนไขของความสามารถ'],
+'สวมใส่':['#047857','นำการ์ดไปติดเป็นอุปกรณ์ให้ Avatar'],
+'[เมา]':['#be185d','สถานะ: POWER -1 (Avatar เด็ค Grand Blue ได้ POWER +1 แทน)'],
+'[ดำน้ำ]':['#0369a1','สถานะใต้น้ำ: ออกซิเจนลดเมื่อจบเทิร์น ถ้าหมดขณะดำน้ำจะจมน้ำลงนรก'],
+'[ออกซิเจน]':['#0891b2','จำนวนที่เหลือให้ดำน้ำได้'],
+'[คำสาป]':['#581c87','สถานะ: POWER -1'],
+'เรย์จู':['#b91c1c','คาถาบังคับ มีจำนวนครั้งจำกัดต่อใบ'],
+'แฟนคลับ':['#c026d3','การ์ดที่สอดไว้ใต้ Avatar ใบนี้ (สูงสุด 4)']};
+const KWRE=new RegExp('(【[^】]*】|\\[[^\\]]*\\])|('+Object.keys(KW).filter(k=>k[0]!='[').join('|')+')','g');
+const kwTag=(tag,k,t)=>'<'+tag+' class="kw" data-k="'+k+'" role="button" tabindex="0" style="background:'+KW[k][0]+';color:#fff;cursor:pointer;border-radius:5px;padding:0 4px;font-style:normal;font-weight:700">'+t+'</'+tag+'>';
+function kwFx(x){return x.replace(KWRE,(m,br,w)=>{if(w)return kwTag('b',w,w);const k=Object.keys(KW).find(k=>k[0]=='['?br.startsWith(k.slice(0,-1)):br.includes(k));return k?kwTag('em',k,br):'<em>'+br+'</em>'})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.kw');if(!t)return;e.stopPropagation();e.preventDefault();const k=t.dataset.k;k6pop('<b style="color:'+KW[k][0]+';background:#fff;border-radius:5px;padding:0 6px">'+k+'</b><br>'+KW[k][1]+'<br>');document.getElementById('k5pop').style.zIndex=2147483647},true);
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList&&e.target.classList.contains('kw'))e.target.click()});
+</script>
 <script id="k6-js">
 /* ===== KT06 Grand Blue R1: แตะป้าย/สัญลักษณ์ทุกแบบดูคำอธิบาย · อนิเมชันเมา/ดำน้ำ/จมน้ำ/แว่นดำน้ำ ===== */
 (function(){

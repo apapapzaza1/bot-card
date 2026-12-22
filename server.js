@@ -420,6 +420,10 @@ const CARD_FIX = { 'CC03-025': { col: 'แดง' }, 'BT09-071': { gc: 'เข�
   [{ gc: null }, 'PRMO-052'],   // แม่นาค พระปะแดง (สะกดต่าง ใบเดียวกับ แม่นาค พระประแดง)
   [{ col: 'เขียว' }, 'BT09-048'],   // พี่ NUT
   [{ col: 'แดง' }, 'BT03-004 FPRO-002 KD04-003 PRMO-078'],   // หุ่นนักรบผู้กล้า : ไมเกรน
+  [{ gc: null }, 'CC01-007 BT12-019 BT04-016 BT08-020 SL02-004'],   // GEM ใส (SL02-004 ชื่อเดียวกับ BT08-020)
+  [{ n: 'ริกกี้ คุณตาใจดี' }, 'BT04-016'],
+  [{ n: 'คาถาปลดอาวุธสิวะ' }, 'BT07-051 PRMO-090 CC03-055'],
+  [{ n: 'พรของพระอิศวร' }, 'CC01-042'],
 ].forEach(([patch, ids]) => ids.split(' ').forEach(id => { CARD_FIX[id] = { ...CARD_FIX[id], ...patch }; }));
 function patchGem(c) { if (c && COLORLESS_GEM.includes(c.id)) delete c.gc; if (c && CARD_FIX[c.id]) Object.assign(c, CARD_FIX[c.id]); }
 CARDS.forEach(patchGem);
