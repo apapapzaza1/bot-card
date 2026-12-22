@@ -433,7 +433,9 @@ const IMG = path.join(require('os').tmpdir(), 'bot-img');
 const ART_VER = (() => { try { return require('crypto').createHash('md5').update(fs.readdirSync(__dirname).filter(n => /^imgs.*\.zip$/i.test(n)).sort().map(n => n + ':' + fs.statSync(path.join(__dirname, n)).size).join('|')).digest('hex').slice(0, 8); } catch (e) { return Date.now().toString(36); } })();   // เปลี่ยนเฉพาะตอนไฟล์ imgs*.zip เปลี่ยน (ไม่เปลี่ยนทุก deploy แล้ว) → เบราว์เซอร์จำรูปได้ยาว
 const CDN_LIST = String(process.env.CDN_URL || '').split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);   // ใส่ได้ 1 ลิงก์ หรือหลายลิงก์คั่นด้วย , (เรียงตามชุดที่ 1,2,3,...)
 const cdnH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };   // ต้องเหมือนใน index.html และ make-cdn.js
-const cdnBase = n => CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ใส่ลิงก์ Cloudflare Pages ใน Environment (เช่น https://bot-cards.pages.dev) ถ้าเว้นว่าง = ส่งรูปจากเซิร์ฟเวอร์นี้เหมือนเดิม
+const cdnG = n => { const m = /^(BT|CC|SD|KD|KT)(\d\d)/.exec(n); return !m ? 'ETC' : m[1] === 'BT' ? (+m[2] <= 6 ? 'BT1' : 'BT2') : m[1]; };   // ต้องเหมือนใน index.html และ make-cdn.js
+const CDN_MAP = Object.fromEntries(CDN_LIST.map(x => /^(\w+)\s*=\s*(.+)$/.exec(x)).filter(Boolean).map(m => [m[1].toUpperCase(), m[2]]));   // CDN_URL แบบแยกหมวด: BT1=ลิงก์,BT2=ลิงก์,CC=ลิงก์,...
+const cdnBase = n => Object.keys(CDN_MAP).length ? CDN_MAP[cdnG(n)] || '' : CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ไม่มี = ใน CDN_URL ใช้แบบ cdn_1..4 เดิม
 console.log('CDN_URL:', CDN_LIST.length ? CDN_LIST.join(' , ') : '(ไม่ได้ตั้ง — ส่งรูปจากเซิร์ฟเวอร์เอง)', '| ART_VER:', ART_VER);
 const BG_CDN = String(process.env.BG_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของวิดีโอพื้นหลัง (ไฟล์ใน bg_cdn.zip) เว้นว่าง = ส่งจากเซิร์ฟเวอร์นี้
 const SYM_CDN = String(process.env.SYM_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของไอคอน symbol (sym_*.png) แยกชุดต่างหาก เว้นว่าง = ใช้ชุด CDN_URL เดิม

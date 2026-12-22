@@ -1206,7 +1206,9 @@ button{transition:scale .12s,filter .15s}button:active:not(:disabled),.c[data-u]
 <script>
 const CDNL=__CDNL__;   // รายชื่อ CDN (ว่าง = ใช้รูปจากเซิร์ฟเวอร์นี้) · ถ้ามีหลายตัว รูปแต่ละใบถูกเลือกตามชื่อไฟล์
 const cdnH=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-const cdnU=n=>CDNL.length?CDNL[cdnH(n)%CDNL.length]+'/'+n:'/'+n;
+const cdnG = n => { const m = /^(BT|CC|SD|KD|KT)(\d\d)/.exec(n); return !m ? 'ETC' : m[1] === 'BT' ? (+m[2] <= 6 ? 'BT1' : 'BT2') : m[1]; };
+const CDNM=Object.fromEntries(CDNL.map(x=>/^(\w+)\s*=\s*(.+)$/.exec(x)).filter(Boolean).map(m=>[m[1].toUpperCase(),m[2]]));
+const cdnU=n=>Object.keys(CDNM).length?(CDNM[cdnG(n)]||'')+'/'+n:CDNL.length?CDNL[cdnH(n)%CDNL.length]+'/'+n:'/'+n;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KC={แดง:'#e5484d',ฟ้า:'#3b9eff',เขียว:'#3dd68c',ม่วง:'#a78bfa'},PH={dice:'ทอยเต๋า',pick:'เลือกลำดับ',mull:'เปลี่ยนมือ',main:'Main Phase',battle:'Battle Phase',end:'End Phase',x:''};
 let RM=null,RMX=0,SHT='box',dcSeen=0,rollEnd=0,dcKey='',ws,S,ME,cur,C={},sel=null,mode=null,atk=null,pay=[],xp=[],akSel=[],supl=[],lastAk='',prev={},lastEv=0,lastMine=null,lastLog=0,rxSel=null,lastBt=-1,lastDr=0,handSeen=null,NEW=new Set(),endHide=false,GAIN=0,BOXG=null,RMQ=0,MYRM=0,lp=null,lpd=0,MYDK=null,VB=null,cfg={dt:'toon',img:1,bg:'line',bgv:'',tok:'',th:'dark',cs:'crayon',snd:1,mus:1,fs:16,wl:1,tm:'off',tb:1,tpn:1,tbt:1,tft:1,tfx:1,tin:1,mt:'classic',mfl:1,k6m:1,k6b:1,mboss:1,mv:'mid'};
@@ -3439,6 +3441,18 @@ F.copy=function(f){const S=where(f.u),T=where(f.to),ms=2100,L=layer(ms);
 .k6tx.pk{color:#fce7f3;text-shadow:0 0 10px #ec4899,0 0 3px #000;background:#500724cc;border-color:#f472b6}
 .k6wob{animation:k6wobA .9s ease-in-out 2}@keyframes k6wobA{25%{transform:rotate(-7deg) translateX(-3px)}75%{transform:rotate(7deg) translateX(3px)}}
 #k5pop .k6row{display:block;margin-top:2px}
+</style>
+<style id="bar-full">
+/* แถบหัว/ปิดของหน้าต่าง: ชิดขอบบนและเต็มความกว้างจอ */
+#md:has(.in>:is(.ph2,.bh,.bh1,.mb,.dkh):first-child,.cr>.crh:first-child){padding-top:0}
+#md .in:has(>:is(.ph2,.bh,.bh1,.mb,.dkh):first-child){margin-top:0;padding-top:0;border-radius:0}
+#md .cr:has(>.crh:first-child){padding-top:0}
+#md .in>:is(.ph2,.bh,.bh1,.mb,.dkh):first-child,#md .cr>.crh:first-child{top:0;margin-top:0!important;border-radius:0;background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax -2px)}
+#md .in>:is(.bh,.bh1,.mb,.dkh):first-child,#md .cr>.crh:first-child{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#rt:has(.rtbar){padding-top:0}
+#rt .bxx:has(>.rtbar:first-child){margin-top:0;padding-top:0}
+#rt{overflow-x:hidden}
+#rt .bxx>.rtbar:first-child{margin:0 calc(50% - 50vw) 6px!important;border-radius:0}
 </style>
 <script id="kw-js">
 /* คีย์เวิร์ดในคำอธิบายการ์ด: ไฮไลท์สี + แตะดูความหมาย (แก้/เพิ่มคำได้ที่ KW) */
