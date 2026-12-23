@@ -1599,7 +1599,7 @@ function cvSet(i){bd.cv=i;const o=$('cvp');o&&o.remove();bdr();toast(i?'เล�
 function delDeck(){const n=(bd.n||'').trim();if(!ME.decks[n])return;if(!confirm('ลบเด็ค "'+n+'" ?'))return;send({t:'deldeck',name:n});bd.n='';bd.m={};bd.l={};bd.vr={};toast('ลบเด็คแล้ว');setTimeout(bdr,500)}
 
 function ldst(s){const x=ST[s];if(!x)return;if(!confirm('โหลด '+x.name+' ลงตัวจัดเด็ค? (แทนที่ลิสต์ปัจจุบัน)'))return;bd={n:bd.n||x.name.slice(0,20),m:{},l:{},q:'',t:'',art:{},vr:{},sk:bd.sk,sx:bd.sx,sn:bd.sn};x.main.forEach(([i,n,r])=>{bd.m[i]=(bd.m[i]||0)+n;if(r)bd.vr[i+'|'+r]=(bd.vr[i+'|'+r]||0)+n});x.life.forEach(([i,n,r])=>{bd.l[i]=(bd.l[i]||0)+n;if(r)bd.vr[i+'|'+r]=(bd.vr[i+'|'+r]||0)+n});bdr()}
-function ldd(n){const k=ME.decks[n];if(!k)return;bd={n,m:{},l:{},q:'',t:'',cv:k.cv||'',art:{...(k.art||{})},vr:{...(k.vr||{})},sk:{...((bd||{}).sk||{})},sx:(bd||{}).sx||null,sn:(bd||{}).sn||'',tk:(k.tk||[]).slice()};k.main.forEach(i=>bd.m[i]=(bd.m[i]||0)+1);k.life.forEach(i=>bd.l[i]=(bd.l[i]||0)+1);bdr()}
+function ldd(n){const o=ME.decks[n];if(!o)return;const ok=a=>(a||[]).filter(i=>C[i]),k={...o,main:ok(o.main),life:ok(o.life)},lost=(o.main||[]).length+(o.life||[]).length-k.main.length-k.life.length;if(lost)toast('⚠ เด็คนี้มี '+lost+' ใบที่ไม่มีในระบบแล้ว (เอาออกให้) เติมให้ครบก่อนบันทึก');bd={n,m:{},l:{},q:'',t:'',cv:k.cv||'',art:{...(k.art||{})},vr:{...(k.vr||{})},sk:{...((bd||{}).sk||{})},sx:(bd||{}).sx||null,sn:(bd||{}).sn||'',tk:(k.tk||[]).slice()};k.main.forEach(i=>bd.m[i]=(bd.m[i]||0)+1);k.life.forEach(i=>bd.l[i]=(bd.l[i]||0)+1);bdr()}
 /* ===== คราฟ / ย่อยการ์ด (ผงวิเศษ) ===== */
 const CR_R=['C','R','SR','UR'],DUSTV={C:50,R:100,SR:150,UR:200,SEC:250,PR:250,CBR:250,USEC:250};
 let CP={tab:'sell',q:'',rf:''};
@@ -1676,7 +1676,7 @@ let BG=null,BFO=null;
 function bgb(){BG=[];const m={};Object.values(C).forEach(c=>{const k=[c.n,c.t,c.c,c.g,c.p,c.s,c.st,c.col].join('|');if(!m[k]){m[k]={k,ids:[]};BG.push(m[k])}m[k].ids.push(c.id)});BG.forEach(g=>g.ids.sort());BG.n=Object.keys(C).length;BFO=null}
 function bfo(){if(BFO)return BFO;const s={set:new Set,cost:new Set,g:new Set,gc:new Set,s:new Set,st:new Set};Object.values(C).forEach(c=>{s.set.add(c.id.split('-')[0]);if(c.t!='Magic'&&c.c!=null)s.cost.add(c.c);if(c.g)s.g.add(c.g);if(c.g&&c.gc)s.gc.add(c.gc);if(c.s)s.s.add(c.s);if(c.st)s.st.add(c.st)});return BFO={set:[...s.set].sort(),cost:[...s.cost].sort((a,b)=>a-b),g:[...s.g].sort((a,b)=>a-b),gc:[...s.gc],s:[...s.s].sort((a,b)=>(!SYMF[a]-!SYMF[b])||a.localeCompare(b,'th')),st:[...s.st]}}
 const bgv=g=>{const v={};g.ids.forEach(i=>RO.forEach(r=>{const n=ME.cards[i+'|'+r]||0;if(n>0)(v[r]=v[r]||[]).push([i,n])}));return v};
-const erar=i=>{const o=RO.filter(r=>(ME.cards[i+'|'+r]||0)>0).reverse(),a=bd.art[i];if(a&&o.includes(a))return a;const d=(C[i].v||[])[0]||'C';return o.includes(d)||!o.length?d:o[0]};
+const erar=i=>{const o=RO.filter(r=>(ME.cards[i+'|'+r]||0)>0).reverse(),a=bd.art[i];if(a&&o.includes(a))return a;const d=((C[i]||{}).v||[])[0]||'C';return o.includes(d)||!o.length?d:o[0]};
 const ghT=i=>Object.keys(bd.gh||{}).reduce((a,k)=>k.split('|')[0]==i?a+bd.gh[k]:a,0),ghN=()=>Object.values(bd.gh||{}).reduce((a,b)=>a+b,0);
 function bgRec(){const g=bd.gh;if(!g)return;Object.keys(g).forEach(k=>{const a=(ME.cards[k]||0)-((bd.vr||{})[k]||0),h=Math.min(g[k],a);if(h>0){bd.vr=bd.vr||{};bd.vr[k]=(bd.vr[k]||0)+h;g[k]-=h;if(!g[k])delete g[k]}})}
 function bnorm(){bd.sk=bd.sk||{};bd.tk=bd.tk||[];bd.vr=bd.vr||{};bd.art=bd.art||{};bd.gh=bd.gh||{};const ids=new Set([...Object.keys(bd.m),...Object.keys(bd.l)]);
