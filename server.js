@@ -13265,9 +13265,9 @@ async function rkLoad() {
 }
 const rkLock = f => (rkChain = rkChain.then(f, f));
 const RKQT = new Map();   // ชื่อ -> เวลาเข้าคิวแรงค์
-const RK_RANGE = 2, RK_WIDE_MS = 3e4;
+const RK_RANGE = 2, RK_WIDE_MS = 1e4;
 const rkOk = (a, b) => Math.abs(rkOf(a) - rkOf(b)) <= RK_RANGE || Date.now() - Math.min(RKQT.get(a) || Date.now(), RKQT.get(b) || Date.now()) >= RK_WIDE_MS;
-setInterval(() => {   // คนรอนานจะถูกขยายช่วงจับคู่: ตรวจคิวทุก 4 วิ
+setInterval(() => {   // คนรอนานจะถูกขยายช่วงจับคู่: ตรวจคิวทุก 1 วิ
   try {
     const names = [...RKQ.keys()];
     for (const a of names) {
@@ -13277,7 +13277,7 @@ setInterval(() => {   // คนรอนานจะถูกขยายช่�
       if (b) rkMatch(a, wa, b, RKQ.get(b), (w, o) => w.readyState === 1 && w.send(JSON.stringify(o))).catch(e => console.log('rk match', e));
     }
   } catch (e) { console.log('rk sweep', e); }
-}, 4000);
+}, 1000);
 async function rkMsg(ws, m) {
   const n = ws.user, out = (w, o) => w.readyState === 1 && w.send(JSON.stringify(o));
   if (m.t === 'rkx') { RKQ.delete(n); RKQT.delete(n); return; }
@@ -13291,7 +13291,7 @@ async function rkMsg(ws, m) {
   if (!RKCFG.on) { out(ws, { t: 'rkoff' }); E('โหมดแรงค์ปิดอยู่ (แอดมินปิดไว้)'); }
   for (const [name, w] of RKQ) if (w.readyState !== 1) RKQ.delete(name);
   if (!RKQT.has(n)) RKQT.set(n, Date.now());
-  const op = [...RKQ.keys()].find(x => x !== n && RKQ.get(x) && RKQ.get(x).readyState === 1 && rkOk(n, x));   // จับคู่ในช่วง ±2 ขั้น · รอเกิน 30 วิ ขยายเป็นทุกคน
+  const op = [...RKQ.keys()].find(x => x !== n && RKQ.get(x) && RKQ.get(x).readyState === 1 && rkOk(n, x));   // จับคู่ในช่วง ±2 ขั้น · รอเกิน 10 วิ ขยายเป็นทุกคน
   if (!op) { RKQ.set(n, ws); ws.once('close', () => { if (RKQ.get(n) === ws) { RKQ.delete(n); RKQT.delete(n); } }); return; }
   return rkMatch(n, ws, op, RKQ.get(op), out);
 }
