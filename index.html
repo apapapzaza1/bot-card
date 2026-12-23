@@ -4288,14 +4288,38 @@ if(m.t=='admsl'){window.SUSL=m.sus;avl();if(m.note)toast(m.note);if(!$('av_sl'))
 if(m.t=='admview')box.innerHTML=`<b>${x(m.who)}</b> ${m.on?'🟢 ออนไลน์อยู่':'⚫ ออฟไลน์'}<br>📅 สร้างบัญชี: ${m.cat?dt(m.cat):'ไม่ทราบ (บัญชีเก่า)'}<br>🕒 ออนไลน์ล่าสุด: ${m.on?'ตอนนี้':m.seen?dt(m.seen)+' ('+ag(m.seen)+')':'ยังไม่มีบันทึก'}${m.room?' · ห้อง '+x(m.room):''}${m.sus?'<br>⛔ ระงับ: '+x(m.sus.r)+' ('+x(m.sus.at)+' โดย '+x(m.sus.by)+')':''}<table style="font-size:12px;width:100%">${Object.entries(m.f).map(([k,v])=>`<tr><td>${x(k)}</td><td>${x(v)}</td></tr>`).join('')}</table><div>👥 เพื่อน: ${m.fr.map(x).join(', ')||'-'}</div><div style="max-height:220px;overflow:auto;margin-top:6px;font-size:12px"><b>📜 ประวัติล่าสุด</b>${m.log.map(l=>'<div>'+x(l)+'</div>').join('')||'<div>ยังไม่มีบันทึก (เริ่มบันทึกตั้งแต่เวอร์ชันนี้)</div>'}</div>`}})();
 </script>
 <script>
-(()=>{const b=document.createElement('div');b.style.cssText='position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);max-width:420px;margin:auto;z-index:9998;background:#000e;color:#fff;padding:8px;border-radius:10px;font-size:13px;display:none';document.body.appendChild(b);
-let last=0,sel=[],W=new WeakSet(),M=null;const x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),os=WebSocket.prototype.send;
+/* แรงค์ 5+: หน้าต่างแบน/เลือกเด็ค แยกสีทีละขั้น */
+(()=>{const st=document.createElement('style');st.textContent=`#dpo{position:fixed;inset:0;z-index:9998;background:#0b0f1af5;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(90px + env(safe-area-inset-bottom,0px));display:none}
+#dpo .in{max-width:640px;margin:auto}#dpo .hd{border-radius:14px;padding:12px;text-align:center;background:var(--c)}#dpo .hd h2{margin:0;font-size:1.25rem}
+#dpo .sts{display:flex;gap:4px;margin:8px 0;font-size:.75rem}#dpo .sts span{flex:1;text-align:center;border-bottom:4px solid #fff3;padding:3px;opacity:.55}#dpo .sts span.on{opacity:1;border-color:var(--c)}
+#dpo .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}#dpo .g button{margin:0;padding:6px;border:3px solid #fff3;border-radius:12px;background:#ffffff14;color:#fff}
+#dpo .g button.on{border-color:var(--c);box-shadow:0 0 12px var(--c)}#dpo .g i{display:block;aspect-ratio:5/7;border-radius:6px;background-color:#0006;margin-bottom:4px}#dpo .g b{font-size:.8rem;word-break:break-word}
+#dpo .ft{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#000e}#dpo .ft button{margin:0;min-height:44px}#dpo .ok{background:var(--c);color:#fff;font-weight:700;flex:1;max-width:420px}#dpo .ok:disabled{opacity:.4}
+#dpb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:9997;display:none}`;document.head.appendChild(st);
+const o=document.createElement('div'),chip=document.createElement('button');o.id='dpo';chip.id='dpb';chip.className='pri';document.body.append(o,chip);
+let M=null,sel=[],last=0,hide=false,key='',W=new WeakSet(),os=WebSocket.prototype.send;
+const x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 WebSocket.prototype.send=function(d){if(!W.has(this)){W.add(this);this.addEventListener('message',on)}return os.call(this,d)};
-function draw(){const m=M;if(!m)return;const bt=(k,t,a)=>`<button data-${a}="${x(k)}" style="margin:2px">${x(t)}</button>`;
-b.innerHTML=!m.myPick?`🎯 เลือก ${m.need} เด็คของคู่แข่งให้เขาเลือกเล่น (${sel.length}/${m.need})<br>`+m.opp.map(o=>`<button data-s="${x(o.k)}" style="margin:2px;${sel.includes(o.k)?'background:#fc0;color:#000':''}">${x(o.n)}</button>`).join('')+(sel.length==m.need?'<br><button data-ok="1">ยืนยัน</button>':''):!m.allowed?'✅ เลือกแล้ว รอคู่แข่งเลือกให้คุณ':'คู่แข่งเลือกให้คุณ — เลือกเล่น 1 เด็ค<br>'+m.allowed.map(o=>bt(o.k,o.n,'p')).join('')}
-function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t!='pk')return;last=Date.now();M=m;draw()}
-b.onclick=e=>{const d=e.target.dataset;if(d.s){sel=sel.includes(d.s)?sel.filter(k=>k!=d.s):sel.length<M.need?sel.concat(d.s):sel;draw()}else if(d.ok)send({t:'pkpick',ks:sel});else if(d.p)send({t:'deck',mine:d.p})};
-setInterval(()=>{const g=typeof S!='undefined'&&S;if(!g&&typeof inRoomNow=='function'&&inRoomNow())send({t:'pkget'});b.style.display=!g&&Date.now()-last<4000?'block':'none'},1500)})();
+function show(){const live=M&&!(typeof S!='undefined'&&S)&&!$('room').hidden&&Date.now()-last<4000,open=live&&!hide;o.style.display=open?'block':'none';chip.style.display=live&&hide?'block':'none';
+ if(live&&hide)chip.textContent=M.use?'✅ เด็คของคุณ: '+M.use+' · เปลี่ยน':'📂 เปิดหน้าแบน/เลือกเด็ค'}
+function draw(){const m=M,names=['🚫 แบนเด็คคู่แข่ง',...(m.t8?['🎯 เลือก 3 ใบให้คู่แข่ง']:[]),'🃏 เลือกเด็คของคุณ'],at=m.step=='ban'?0:m.step=='pick'?1:names.length-1;
+ const col={ban:'#dc2626',pick:'#d97706',use:'#16a34a',wait:'#475569'}[m.step];
+ const T={ban:['🚫 แบนเด็คของคู่แข่ง','นี่คือเด็คของ '+m.op+' · แตะ 1 ใบที่ไม่อยากให้เขาเล่น'],pick:['🎯 เลือกเด็คให้คู่แข่ง','นี่คือเด็คของ '+m.op+' · เลือก '+m.need+' ใบ เขาจะได้เล่น 1 จากในนี้'],
+  wait:['⏳ รอคู่แข่ง',m.op+' กำลังเลือกอยู่'],use:['🃏 เลือกเด็คของคุณ',!(m.list||[]).length?'คุณไม่มีเด็คที่ลงแรงค์ได้ เลือกเด็คจากหน้าห้องได้เลย':m.t8?m.op+' เลือกเด็คของคุณมาให้ เล่นได้ 1 ใบ':'เด็คของคุณเอง · เลือก 1 ใบลงเล่น']}[m.step];
+ const need=m.step=='use'?1:m.need,list=m.step=='wait'?[]:m.list;
+ const tile=d=>`<button data-k="${x(d.k)}" class="${sel.includes(d.k)?'on':''}"><i style="${art(d.cv)}"></i><b>${x(d.k)}</b></button>`;
+ const ok=m.step=='ban'?'🚫 ยืนยันแบน'+(sel[0]?' “'+x(sel[0])+'”':''):m.step=='pick'?'🎯 ส่ง '+sel.length+'/'+need+' ใบให้คู่แข่ง':'✅ ใช้เด็คนี้';
+ o.style.setProperty('--c',col);
+ o.innerHTML=`<div class="in"><div class="hd"><h2>${T[0]}</h2><div>${x(T[1])}</div></div><div class="sts">${names.map((n,k)=>`<span class="${k==at?'on':''}">${k+1}. ${n}</span>`).join('')}</div>
+ ${m.step=='use'&&m.lost?`<p style="color:#fca5a5">⛔ ${x(m.op)} แบนเด็ค “${x(m.lost)}” ของคุณ</p>`:''}${m.myBan&&m.step!='ban'?`<p style="opacity:.7">คุณแบน “${x(m.myBan)}” ของคู่แข่ง</p>`:''}
+ <div class="g">${(list||[]).map(tile).join('')}</div></div><div class="ft"><button data-h="1">ดูห้อง</button>${list&&list.length?`<button class="ok" data-ok="1" ${sel.length==need?'':'disabled'}>${ok}</button>`:''}</div>`}
+function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='rkm'){M=null;key='';return}if(m.t!='dp')return;last=Date.now();M=m;
+ const k=JSON.stringify(m);if(k!=key){const p=key&&JSON.parse(key);key=k;if(!p||p.step!=m.step){sel=[];hide=false}if(m.use)hide=true;draw()}show()}
+o.onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;const d=b.dataset,need=M.step=='use'?1:M.need;
+ if(d.k!=null){sel=sel.includes(d.k)?sel.filter(k=>k!=d.k):need==1?[d.k]:sel.length<need?sel.concat(d.k):sel;const y=o.scrollTop;draw();o.scrollTop=y}
+ else if(d.h){hide=true;show()}else if(d.ok&&sel.length==need){if(M.step=='use'){if(sel[0]===M.use){hide=true;return show()}send({t:'deck',mine:sel[0]});send({t:'dpget'})}else send({t:'dp'+M.step,ks:sel})}};
+chip.onclick=()=>{hide=false;show()};
+setInterval(()=>{if(!(typeof S!='undefined'&&S)&&typeof inRoomNow=='function'&&inRoomNow())send({t:'dpget'});show()},1500)})();
 </script>
 <script>
 /* เสียง UI อัตโนมัติ: กดปุ่ม = click · แตะการ์ด = pick · ปลดล็อก AudioContext ตอนแตะครั้งแรก */

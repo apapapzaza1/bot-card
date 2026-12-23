@@ -4100,13 +4100,11 @@ wss.on('connection', ws => {
         if (r.tour && r.tour.bot && !r.p.some(x => x.bot)) await wkSeatBot(r);
         if (r.tour && r.tour.rnd && !r.p[i].deck) await rndAssign(r, i, ws);   // สุ่มเด็คสาธารณะให้เองตอนเข้าห้อง
         r.p[i].ws = ws; delete LOST[name]; { const ud = await dbGet(name); r.p[i].eq = (ud && ud.eq) || {}; r.p[i].pic = (ud && ud.pic) || null; r.p[i].lv = ud ? pfLv(ud.pf && ud.pf.xp).lv : 1; } if (r.boss) r.exp = Date.now() + 6e5; else if (r.p.length === 2) r.exp = 0; if (r.p[i].dc) { r.p[i].dc = null; if (r.g) log(r, '✔ ' + name + ' กลับมา'); } bc(r);
-      } else if (m.t === 'pkget' || m.t === 'pkpick') {
-      if (!r || r.g || !r.pkOn) return; const pk = r.pk = r.pk || { pick: {} }, me = r.p[i].name, op = bnOpp(r, i);
-      if (m.t === 'pkpick') {
-        const od = ((await dbGet(op)) || {}).decks || {}, ks = [...new Set((m.ks || []).map(String))], need = Math.min(3, Object.keys(od).length);
-        if (pk.pick[me] || ks.length !== need || ks.some(k => !od[k])) E('เลือกเด็คไม่ถูกต้อง'); pk.pick[me] = ks; r.exp = Date.now() + 18e4;
-      }
-      await pkSend(r);
+      } else if (m.t === 'dpget' || m.t === 'dpban' || m.t === 'dppick') {
+      if (!r || r.g || !r.dp) return; const me = r.p[i].name, op = bnOpp(r, i); if (!op) return;
+      await dpLoad(r);
+      if (m.t !== 'dpget') { dpAct(r.dp, me, op, m); r.exp = Date.now() + 18e4; }
+      r.p.forEach((p, k) => { const o = bnOpp(r, k), msg = JSON.stringify(dpView(r.dp, p.name, o)); userWs(p.name).forEach(w => w.send(msg)); });
     } else if (m.t === 'bnget' || m.t === 'bnban') {
       const bn = r && !r.g && bnOf(r); if (!bn) return;
       if (m.t === 'bnban') {
@@ -4118,7 +4116,10 @@ wss.on('connection', ws => {
     } else if (m.t === 'deck') {
         if (!r || r.g) E('ตั้งเด็คไม่ได้'); if (r.tour && r.tour.rnd) E('โหมดสุ่มเด็ค: ระบบสุ่มเด็คให้แล้ว เปลี่ยนเองไม่ได้');
         const d = await pickDeck(m, ws.user, r.cfg.ban, r), p = r.duo ? r.p[i].mem[mi] : r.p[i];
-        if (r.pkOn) { const pk = r.pk || { pick: {} }, op = bnOpp(r, i); r.exp = Date.now() + 18e4; if (!op || !pk.pick[p.name] || !pk.pick[op]) E('รอเลือกเด็คให้คู่แข่งให้ครบทั้งสองฝั่งก่อน'); if (!m.mine || !pk.pick[op].includes(String(m.mine))) E('ต้องเลือกจาก 3 เด็คที่คู่แข่งเลือกให้เท่านั้น'); }
+        if (r.dp) { const op = bnOpp(r, i); if (!op) E('รอคู่แข่งเข้าห้องก่อน'); await dpLoad(r); r.exp = Date.now() + 18e4;
+          const v = dpView(r.dp, p.name, op); if (v.step !== 'use') E('ต้องแบน/เลือกเด็คในหน้าต่างแรงค์ให้ครบทั้งสองฝั่งก่อน');
+          if (v.list.length && !v.list.some(x => x.k === String(m.mine || ''))) E('เด็คนี้เล่นไม่ได้ (ถูกแบน หรือคู่แข่งไม่ได้เลือกให้)');
+          r.dp.use[p.name] = String(m.mine || ''); }
       const bn = bnOf(r);
       if (bn) {
         const me = p.name, op = bnOpp(r, i), L = bn.sub[me] = bn.sub[me] || [], h = chHash(d);
@@ -13295,21 +13296,41 @@ async function rkMsg(ws, m) {
   if (!op) { RKQ.set(n, ws); ws.once('close', () => { if (RKQ.get(n) === ws) { RKQ.delete(n); RKQT.delete(n); } }); return; }
   return rkMatch(n, ws, op, RKQ.get(op), out);
 }
-// ===== แบนเด็ค: ส่งคนละ 3 เด็ค → คู่แข่งแบน 1 · ใช้กับทัวร์ 1v1 (จำไว้ทั้งคู่) และแรงค์ขั้น 5 ขึ้นไป =====
+// ===== แบนเด็ค: ส่งคนละ 3 เด็ค → คู่แข่งแบน 1 · ใช้กับทัวร์ 1v1 (จำไว้ทั้งคู่) · แรงค์ใช้ระบบ dp ด้านล่าง =====
 const BN_TIER = 5, PK_TIER = 8;
-// ===== แรงค์ 8+: เลือก 3 เด็คของคู่แข่ง (จากเด็คที่เขาสร้างไว้) ให้เขาเลือกเล่น 1 ใน 3 =====
-const pkNm = (k, key) => String((k && (k.name || k.nm || k.title)) || key).slice(0, 30);
-async function pkSend(r) {
-  const pk = r.pk = r.pk || { pick: {} };
-  for (let i = 0; i < r.p.length; i++) {
-    const me = r.p[i].name, op = bnOpp(r, i); if (!op) continue;
-    const od = ((await dbGet(op)) || {}).decks || {}, md = ((await dbGet(me)) || {}).decks || {};
-    const lst = (dk, ks) => (ks || Object.keys(dk)).filter(k => dk[k]).map(k => ({ k, n: pkNm(dk[k], k) }));
-    userWs(me).forEach(w => w.send(JSON.stringify({ t: 'pk', need: Math.min(3, Object.keys(od).length), opp: lst(od), myPick: pk.pick[me] ? lst(od, pk.pick[me]) : null, allowed: pk.pick[op] ? lst(md, pk.pick[op]) : null })));
+// ===== แรงค์ 5-7: แบนเด็คคู่แข่ง 1 → เลือกเด็คตัวเองจากที่เหลือ · แรงค์ 8+: แบน 1 → เลือกให้คู่แข่ง 3 → แต่ละคนเลือกเล่น 1 จาก 3 =====
+async function dpLoad(r) {   // เด็คที่ลงแรงค์ได้จริงของแต่ละคน (โหลดครั้งเดียวต่อห้อง)
+  for (const p of r.p) { if (r.dp.L[p.name]) continue;
+    const decks = ((await dbGet(p.name)) || {}).decks || {}, L = [];
+    for (const k in decks) {
+      try { await pickDeck({ mine: k }, p.name, r.cfg.ban, r); } catch (e) { continue; }
+      const d = decks[k], all = [...d.main, ...(d.life || [])], cv = d.cv && all.includes(d.cv) ? d.cv : d.main.find(c => B[c] && B[c].o === 'Only #1') || d.main[0];
+      L.push({ k, cv });
+    }
+    r.dp.L[p.name] = L;
   }
 }
+function dpState(dp, me, op) {   // me กำลังทำขั้นไหนกับเด็คของ op
+  const his = dp.L[op] || [];
+  if (his.length >= 2 && dp.ban[me] == null) return { step: 'ban', list: his, need: 1 };
+  const rest = his.filter(x => x.k !== dp.ban[me]);
+  if (dp.t8 && rest.length && !dp.pick[me]) return { step: 'pick', list: rest, need: Math.min(3, rest.length) };
+  return null;
+}
+function dpView(dp, me, op) {
+  const base = { t: 'dp', t8: dp.t8, op, myBan: dp.ban[me] || null }, mine = dpState(dp, me, op);
+  if (mine) return { ...base, ...mine };
+  if (dpState(dp, op, me)) return { ...base, step: 'wait' };
+  const list = (dp.L[me] || []).filter(x => dp.t8 ? (dp.pick[op] || []).includes(x.k) : x.k !== dp.ban[op]);
+  return { ...base, step: 'use', list, lost: dp.ban[op] || null, use: dp.use[me] == null ? null : dp.use[me] };
+}
+function dpAct(dp, me, op, m) {
+  const s = dpState(dp, me, op), ks = [...new Set((Array.isArray(m.ks) ? m.ks : []).map(String))];
+  if (!s || m.t !== 'dp' + s.step || ks.length !== s.need || ks.some(k => !s.list.some(x => x.k === k))) E('เลือกเด็คไม่ถูกต้อง');
+  if (s.step === 'ban') dp.ban[me] = ks[0]; else dp.pick[me] = ks;
+}
 function bnOf(r) {
-  if (r.rank) return r.bnOn ? (r.bn = r.bn || { sub: {}, ban: {} }) : null;
+  if (r.rank) return null;   // แรงค์ใช้ r.dp แทน
   const t = r.tour; if (!t || t.rnd || t.ffa || r.duo) return null;
   const T = WK && (WK.list || []).find(x => x.id === t.id), mt = T && T.rounds[t.rd] && T.rounds[t.rd][t.mi];
   return mt ? (mt.bn = mt.bn || { sub: {}, ban: {} }) : null;
@@ -13327,7 +13348,7 @@ async function rkMatch(n, ws, op, ow, out) {
   rooms[code] = { p: [], g: null, code, exp: Date.now() + 18e4, cfg: { clock: 0, react: 0, ban: true }, rank: [n, op] };
   const I = {};   // ข้อมูลโชว์ในอนิเมชัน "พบคู่แข่ง": รูปโปรไฟล์ / แต้มแรงค์ / เลเวล (ถ้าโหลดไม่ได้ ก็ส่งค่าว่าง ไม่กระทบการจับคู่)
   try { const [a, b, d] = await Promise.all([dbGet(n), dbGet(op), rkLock(rkLoad)]), v = (x, u) => ({ pic: (u && u.pic) || null, pt: ((d.pl[x] || {}).pt) | 0, lv: u ? pfLv(u.pf && u.pf.xp).lv : 1 }); I[n] = v(n, a); I[op] = v(op, b); } catch (e) { }
-  { const mt = Math.min(...[n, op].map(x => I[x] ? rkTier(I[x].pt) : 0)); rooms[code].pkOn = mt >= PK_TIER; rooms[code].bnOn = mt >= BN_TIER && !rooms[code].pkOn; }
+  { const mt = Math.min(...[n, op].map(x => I[x] ? rkTier(I[x].pt) : 0)); if (mt >= BN_TIER) rooms[code].dp = { t8: mt >= PK_TIER, L: {}, ban: {}, pick: {}, use: {} }; }
   const inf = x => I[x] || { pic: null, pt: 0, lv: 1 };
   out(ws, { t: 'rkm', room: code, op, oi: inf(op), mi: inf(n) }); out(ow, { t: 'rkm', room: code, op: n, oi: inf(n), mi: inf(op) });
 }
