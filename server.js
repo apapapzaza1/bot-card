@@ -333,7 +333,7 @@ const CHANGELOG = [
     'แถบเวอร์ชันหน้าล็อบบี้: กดเพื่อดูรายการอัปเดตได้'
   ] }
 ];
-const BOX_RE = /^(BT|KD|SD|CC|KT)\d{2}\.(webp|png)$/i;   // รูปกล่อง: อ่านจาก imgs_boxes.zip (หรือ imgs*.zip ใดๆ) ใช้ที่หน้า Event ภายหลัง
+const BOX_RE = /^((BT|KD|SD|CC|KT)\d{2}|KTBT\d{2})\.(webp|png)$/i;   // รูปกล่อง: อ่านจาก imgs_boxes.zip (หรือ imgs*.zip ใดๆ) ใช้ที่หน้า Event ภายหลัง
 // ===== ระดับการ์ด = ตามชื่อไฟล์รูป (สแกนอัตโนมัติ) =====
 const ART_R = ['C', 'R', 'SR', 'UR', 'SEC', 'PR', 'CBR', 'USEC'];   // ลำดับระดับ ต่ำ→สูง
 const ART_RE = new RegExp('^(.+?)(?:-(' + ART_R.filter(r => r !== 'C').join('|') + '))?\\.(webp|png)$', 'i');   // ID-ระดับ.webp / .png (ไม่มีคำต่อท้าย = C)
@@ -433,9 +433,9 @@ const IMG = path.join(require('os').tmpdir(), 'bot-img');
 const ART_VER = (() => { try { return require('crypto').createHash('md5').update(fs.readdirSync(__dirname).filter(n => /^imgs.*\.zip$/i.test(n)).sort().map(n => n + ':' + fs.statSync(path.join(__dirname, n)).size).join('|')).digest('hex').slice(0, 8); } catch (e) { return Date.now().toString(36); } })();   // เปลี่ยนเฉพาะตอนไฟล์ imgs*.zip เปลี่ยน (ไม่เปลี่ยนทุก deploy แล้ว) → เบราว์เซอร์จำรูปได้ยาว
 const CDN_LIST = String(process.env.CDN_URL || '').split(',').map(x => x.trim().replace(/\/+$/, '')).filter(Boolean);   // ใส่ได้ 1 ลิงก์ หรือหลายลิงก์คั่นด้วย , (เรียงตามชุดที่ 1,2,3,...)
 const cdnH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };   // ต้องเหมือนใน index.html และ make-cdn.js
-const cdnG = n => { const m = /^(BT|CC|SD|KD|KT)(\d\d)/.exec(n); return !m ? 'ETC' : m[1] === 'BT' ? (+m[2] <= 6 ? 'BT1' : 'BT2') : m[1]; };   // ต้องเหมือนใน index.html และ make-cdn.js
+const cdnG = n => { const m = /^(BT|CC|SD|KD|KT)(\d\d)/.exec(n); return !m ? (/^(ODY1|PRMO|PRE0|FPRO|SL01|SL02|B2SA)[-.]/.test(n) ? 'ETC1' : 'ETC2') : m[1] === 'BT' ? (+m[2] <= 6 ? 'BT1' : 'BT2') : m[1]; };   // ต้องเหมือนใน index.html และ make-cdn.js
 const CDN_MAP = Object.fromEntries(CDN_LIST.map(x => /^(\w+)\s*=\s*(.+)$/.exec(x)).filter(Boolean).map(m => [m[1].toUpperCase(), m[2]]));   // CDN_URL แบบแยกหมวด: BT1=ลิงก์,BT2=ลิงก์,CC=ลิงก์,...
-const cdnBase = n => Object.keys(CDN_MAP).length ? CDN_MAP[cdnG(n)] || '' : CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ไม่มี = ใน CDN_URL ใช้แบบ cdn_1..4 เดิม
+const cdnBase = n => Object.keys(CDN_MAP).length ? CDN_MAP[cdnG(n)] || (cdnG(n).startsWith('ETC') && CDN_MAP.ETC) || '' : CDN_LIST.length ? CDN_LIST[cdnH(n) % CDN_LIST.length] : '';   // ไม่มี = ใน CDN_URL ใช้แบบ cdn_1..4 เดิม
 console.log('CDN_URL:', CDN_LIST.length ? CDN_LIST.join(' , ') : '(ไม่ได้ตั้ง — ส่งรูปจากเซิร์ฟเวอร์เอง)', '| ART_VER:', ART_VER);
 const BG_CDN = String(process.env.BG_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของวิดีโอพื้นหลัง (ไฟล์ใน bg_cdn.zip) เว้นว่าง = ส่งจากเซิร์ฟเวอร์นี้
 const SYM_CDN = String(process.env.SYM_CDN || '').trim().replace(/\/+$/, '');   // ลิงก์ Cloudflare Pages ของไอคอน symbol (sym_*.png) แยกชุดต่างหาก เว้นว่าง = ใช้ชุด CDN_URL เดิม
@@ -465,7 +465,7 @@ const BOXDIR = path.join(require('os').tmpdir(), 'bot-box');   // รูปก�
   } catch (err) { console.log('unzip error', err.message); }
 })();
 scanArt(); CARDS.forEach(applyArtV);
-['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'].forEach(st => { const n = CARDS.filter(x => x.id.startsWith(st + '-') && (x.v || []).length).length; console.log('set', st, 'cards:', n, n ? '' : '⚠ ไม่มีการ์ด — เปิดซองชุดนี้ไม่ได้'); });
+['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03','KTBT01'].forEach(st => { const n = CARDS.filter(x => x.id.startsWith(st + '-') && (x.v || []).length).length; console.log('set', st, 'cards:', n, n ? '' : '⚠ ไม่มีการ์ด — เปิดซองชุดนี้ไม่ได้'); });
 { const k = CARDS.find(c => c.id === 'RM01-015'); console.log('RM01-015 ระดับ:', k ? (k.v || []).join('/') : 'ไม่พบการ์ดใน cards.json', '| ไฟล์รูป:', [...(ART_BYID['RM01-015'] || [])].join('/') || 'ไม่พบ'); }
 console.log('art files:', Object.keys(ART_FILES).length, '| ระดับ CBR:', CARDS.filter(c => (c.v || []).includes('CBR')).length, 'ใบ');
 const srv = http.createServer((q, r) => {
@@ -622,7 +622,9 @@ const rollTier = (id, base) => { const W = { R: 12, SR: 12, UR: 12, SEC: 12, PR:
 const stR = (id, r) => { const v = (B[id] && B[id].v) || ['C']; return r && v.includes(r) ? r : v[0]; };   // ระดับในกล่องที่การ์ดใบนั้นไม่มีจริง (เช่น SD08-018 ใน starters.json = SR แต่ cards.json มีแค่ C) → ใช้ระดับแรกที่มี
 const stBase = (id, r) => r === 'UR' ? 'UR' : stR(id, r);   // ใบ UR ในสูตรเด็คนับเป็น UR เสมอ
 const giveSt = (d, k) => { const out = []; ST[k].main.concat(ST[k].life, ST[k].extra || []).forEach(([id, n, r]) => { for (let j = 0; j < n; j++) { const rr = rollTier(id, stBase(id, r)); out.push({ id, r: rr }); add(d, { id, r: rr }); } }); return out; };
-const SETS = ['BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
+const SETS = ['KTBT01','BT01','BT02','BT03','BT04','BT05','BT06','BT07','BT08','BT09','BT10','BT11','BT12','CC01','CC02','CC03'];
+const SOON = ['KTBT01'];   // ชุดที่ยังไม่เปิดสุ่ม (ดูเรท/การ์ดได้) — ใส่การ์ดครบแล้วลบออกจากรายการนี้ และใน index.html
+const isSoon = id => SOON.includes(String(id).split('-')[0]);
 // BOC (CC): ซองละ 5 ใบ ใบ 1-4 = SR, ใบที่ 5 = ช่องลุ้น · ราคา 200/1,800 · การันตีแยกจาก BT (ทุก 15 ซอง)
 const isCC = set => /^CC/.test(set), CC_PITY = 15;
 const CCW = { SR: 82.97, UR: 10, SEC: 7, PR: .03 }, CCG = { UR: 74.9, SEC: 25, PR: .1 };   // v1.9.2: เรทยากขึ้น · PR ต่อใบยากกว่า SEC ต่อใบเสมอ (ดู capPC)
@@ -1037,7 +1039,7 @@ function grantEventBox(d, set, n) { const K = {}, out = []; for (let k = 0; k < 
    ส่งเข้ากล่องจาก: แอดมิน (admgrant) · โค้ด (code) · รางวัลเควสรายวัน/สัปดาห์ที่ทำครบแต่ไม่ได้กดรับก่อนรีเซ็ต (qMiss)
    boxes.set: ชื่อชุด (BT01.. / CC01.. / กล่องอีเวนต์) หรือ 'ANY' สุ่มทุกกล่อง · 'BT' สุ่มกล่องปกติ · 'EV' สุ่มกล่องอีเวนต์ — สุ่มซองตอนกดรับ (ไม่นับการันตี/เควสเปิดซอง) */
 const MAIL_MAX = 60, MAIL_KEEP = 7 * 864e5, MAIL_BUSY = new Set(), MAIL_LEG = { UBR: 'CBR', SCR: 'SEC' };
-const mailBt = () => SETS.filter(s => CARDS.some(c => c.id.startsWith(s + '-') && (c.v || []).length));
+const mailBt = () => SETS.filter(s => !SOON.includes(s) && CARDS.some(c => c.id.startsWith(s + '-') && (c.v || []).length));
 const mailEv = () => EVENT_BOX_SETS.filter(s => evPool(s).length);
 const mailHas = x => (x.gems | 0) > 0 || (x.dust | 0) > 0 || (x.art | 0) > 0 || (x.cards || []).length > 0 || (x.boxes || []).length > 0;
 function mailPrune(d) {
@@ -1101,7 +1103,7 @@ function xmBump(d, m, n, MD) {   // เรียกจาก qAdd: นับค�
 }
 const xmSpent = x => (x.pk || []).reduce((s, p) => s + (p.c | 0), 0);
 function xmCost(id, r) {   // ค่าสิทธิ์ของการ์ดใบนี้ (0 = เลือกไม่ได้)
-  const c = B[id]; if (!c || !(c.v || []).includes(r)) return 0;
+  const c = B[id]; if (!c || !(c.v || []).includes(r) || isSoon(id)) return 0;
   const set = String(id).split('-')[0], pf = set.replace(/\d+/g, '');
   if (EVENT_BOX_SETS.includes(set)) return 12;
   if (pf === 'BT' && ['C', 'R', 'SR', 'UR', 'SEC'].includes(r)) return 1;   // BT: C ถึง SEC = 1 สิทธิ์
@@ -3939,7 +3941,7 @@ wss.on('connection', ws => {
       }
       if (m.t === 'craft') {   // คราฟการ์ด: มีแล้ว = 1000 ผง / ยังไม่มี = 2500 Gem + 1500 ผง
         const d = await dbGet(ws.user), id = String(m.id), r = String(m.r), k = id + '|' + r;
-        if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด');
+        if (!B[id] || !(B[id].v || []).includes(r)) E('ไม่พบการ์ด'); if (isSoon(id)) E('การ์ดชุดนี้ยังไม่เปิดให้คราฟ');
         if (!CRAFT_R.includes(r)) E('การ์ดระดับ ' + r + ' คราฟไม่ได้');
         const own = ((d.cards && d.cards[k]) || 0) > 0, gem = own ? 0 : CRAFT_NEW_GEM, du = own ? CRAFT_OWN : CRAFT_NEW_DUST;
         if ((d.dust || 0) < du) E('ผงไม่พอ (ต้องใช้ ' + du + ')'); if (d.gems < gem) E('Gem ไม่พอ (ต้องใช้ ' + gem + ')');
@@ -3980,8 +3982,8 @@ wss.on('connection', ws => {
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d), note: '💠 กล่องพิเศษ ' + set + ' · ' + EV_BOX_PRICE.toLocaleString('en-US') + '💎' })); return;
       }
       if (m.t === 'open') {
-        const d = await dbGet(ws.user), n = m.n === 10 ? 10 : 1, cc = isCC(String(m.set)), cost = (n === 10 ? 900 : 100) * (cc ? 2 : 1);
-        if (!SETS.includes(m.set)) E('ไม่มีชุดนี้'); if (!CARDS.some(c => c.id.startsWith(m.set + '-') && (c.v || []).length)) E('ชุด ' + m.set + ' ยังไม่มีการ์ดในระบบ (cards.json / รูปการ์ดยังไม่ถูกอัปโหลดครบ) — ยังไม่หักเจม'); if (d.gems < cost) E('Gem ไม่พอ'); d.gems -= cost;
+        const d = await dbGet(ws.user), n = m.n === 10 ? 10 : 1, cc = isCC(String(m.set)), cost = (n === 10 ? 900 : 100) * (cc || String(m.set).startsWith('KTBT') ? 2 : 1);
+        if (!SETS.includes(m.set)) E('ไม่มีชุดนี้'); if (SOON.includes(m.set)) E('กล่อง ' + m.set + ' ยังไม่เปิดให้สุ่ม — ยังไม่หักเจม'); if (!CARDS.some(c => c.id.startsWith(m.set + '-') && (c.v || []).length)) E('ชุด ' + m.set + ' ยังไม่มีการ์ดในระบบ (cards.json / รูปการ์ดยังไม่ถูกอัปโหลดครบ) — ยังไม่หักเจม'); if (d.gems < cost) E('Gem ไม่พอ'); d.gems -= cost;
         const ps = [], PKC = { ru: (d.ru || {})[m.set] || null }; const pk = cc ? 'pityCC' : 'pity', lim = cc ? CC_PITY : 30; for (let k = 0; k < n; k++) { d[pk] = (d[pk] || 0) + 1; const p = pack(m.set, d[pk] >= lim, PKC); if (p.some(x => ['UR','SEC','PR','CBR','USEC'].includes(x.r))) d[pk] = 0; p.forEach(x => add(d, x)); ps.push(p); }
         await qCh(); qAdd(d, 'op', n);
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d) })); return;
