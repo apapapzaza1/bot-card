@@ -4297,16 +4297,16 @@ if(m.t=='admview')box.innerHTML=`<b>${x(m.who)}</b> ${m.on?'🟢 ออนไล
 #dpo .g button.on{border-color:var(--c);box-shadow:0 0 12px var(--c)}#dpo .g i{display:block;aspect-ratio:5/7;border-radius:6px;background-color:#0006;margin-bottom:4px}#dpo .g b{font-size:.8rem;word-break:break-word}
 #dpo .ft{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#000e}#dpo .ft button{margin:0;min-height:44px}#dpo .ok{background:var(--c);color:#fff;font-weight:700;flex:1;max-width:420px}#dpo .ok:disabled{opacity:.4}`;document.head.appendChild(st);
 const o=document.createElement('div');o.id='dpo';document.body.append(o);
-let M=null,sel=[],last=0,hide=false,key='',W=new WeakSet(),os=WebSocket.prototype.send;
+let M=null,sel=[],last=0,hide=false,key='',pend=null,W=new WeakSet(),os=WebSocket.prototype.send;
 const x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 WebSocket.prototype.send=function(d){if(!W.has(this)){W.add(this);this.addEventListener('message',on)}return os.call(this,d)};
 function show(){const live=M&&!$('rkmf')&&!(typeof S!='undefined'&&S)&&!$('room').hidden&&Date.now()-last<4000,open=live&&!hide&&M.step!='use';o.style.display=open?'block':'none'}
 window.dpCard=()=>{const u=M&&M.step=='use';
  if(!u)return`<div class="cardx"><h3>🏆 เด็คแรงค์</h3><button class="pri" onclick="dpOpen()">📂 เปิดหน้าแบน / เลือกเด็ค</button></div>`;
  if(!M.list.length)return`<div class="cardx"><h3>🃏 เลือกเด็คของคุณ</h3>${deckBtn()}${swBtn()}</div>`;
- return`<div class="cardx"><h3>🏆 เด็คแรงค์ · แตะเพื่อเลือก</h3><div class="dpcg">${M.mine.map(d=>{const ban=(M.lost||[]).includes(d.k),ok=M.list.some(v=>v.k==d.k);return`<button class="dpct${ban?' ch':ok?'':' no'}${M.use==d.k?' on':''}" data-k="${x(d.k)}" ${ok?'onclick="dpUse(this.dataset.k)"':'disabled'}><i style="${art(d.cv)}"></i><b>${x(d.k)}</b><small>${ban?'⛓ ถูกแบน':!ok?'ไม่ถูกเลือก':M.use==d.k?'✅ ใช้เด็คนี้':''}</small></button>`}).join('')}</div>${swBtn()}</div>`};
-window.dpUse=k=>{MYDK='mine:'+k;MYSW=null;send({t:'deck',mine:k});send({t:'dpget'})};
-window.dpOpen=()=>{hide=false;show()};
+ return`<div class="cardx"><h3>🏆 เด็คแรงค์ · แตะเพื่อเลือก</h3><div class="dpcg">${M.mine.map(d=>{const ban=(M.lost||[]).includes(d.k),ok=M.list.some(v=>v.k==d.k);return`<button class="dpct${ban?' ch':ok?'':' no'}${(pend||M.use)==d.k?' on':''}" data-k="${x(d.k)}" ${ok?'onclick="dpUse(this.dataset.k)"':'disabled'}><i style="${art(d.cv)}"></i><b>${x(d.k)}</b><small>${ban?'⛓ ถูกแบน':!ok?'ไม่ถูกเลือก':pend==d.k?'⏳ กำลังเลือก…':(pend||M.use)==d.k?'✅ ใช้เด็คนี้':''}</small></button>`}).join('')}</div>${swBtn()}</div>`};
+window.dpUse=k=>{pend=k;MYDK='mine:'+k;MYSW=null;send({t:'deck',mine:k});roomUI()};   // ไฮไลต์ทันที · เซิร์ฟเวอร์ส่ง dp กลับมาเองเมื่อบันทึกเสร็จ
+window.dpOpen=()=>{hide=false;show();if(o.style.display!='block'){send({t:'dpget'});toast('⏳ ยังไม่ได้ข้อมูลเด็ค — รอคู่แข่งเข้าห้องและระบบโหลดสักครู่')}};
 function draw(){const m=M,names=['🚫 แบนเด็คคู่แข่ง',...(m.t8?['🎯 เลือก 3 ใบให้คู่แข่ง']:[]),'🃏 เลือกเด็คของคุณ'],at=m.step=='ban'?0:m.step=='pick'?1:names.length-1;
  const col={ban:'#dc2626',pick:'#d97706',use:'#16a34a',wait:'#475569'}[m.step];
  const T={ban:['🚫 แบนเด็คของคู่แข่ง','นี่คือเด็คของ '+m.op+' · เลือกแบน '+m.need+' เด็ค'],pick:['🎯 เลือกเด็คให้คู่แข่ง','นี่คือเด็คของ '+m.op+' · เลือก '+m.need+' ใบ เขาจะได้เล่น 1 จากในนี้'],
@@ -4318,8 +4318,8 @@ function draw(){const m=M,names=['🚫 แบนเด็คคู่แข่�
  o.innerHTML=`<div class="in"><div class="hd"><h2>${T[0]}</h2><div>${x(T[1])}</div></div><div class="sts">${names.map((n,k)=>`<span class="${k==at?'on':''}">${k+1}. ${n}</span>`).join('')}</div>
  ${m.step=='use'&&m.lost?`<p style="color:#fca5a5">⛔ ${x(m.op)} แบนเด็คของคุณ: ${names_(m.lost)}</p>`:''}${m.myBan&&m.step!='ban'?`<p style="opacity:.7">คุณแบนของคู่แข่ง: ${names_(m.myBan)}</p>`:''}
  <div class="g">${(list||[]).map(tile).join('')}</div></div><div class="ft"><button data-h="1">ดูห้อง</button>${list&&list.length?`<button class="ok" data-ok="1" ${sel.length==need?'':'disabled'}>${ok}</button>`:''}</div>`}
-function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='rkm'){M=null;key='';return}if(m.t!='dp')return;last=Date.now();M=m;
- const k=JSON.stringify(m);if(k!=key){const p=key&&JSON.parse(key);key=k;if(!p||p.step!=m.step){sel=[];hide=false}if(m.use)hide=true;draw();if(RM&&!$('room').hidden)roomUI()}show()}
+function on(e){let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t=='rkm'){M=null;key='';pend=null;return}if(m.err&&pend){pend=null;roomUI();return}if(m.t!='dp')return;const done=pend&&m.use===pend;if(done)pend=null;last=Date.now();M=m;
+ const k=JSON.stringify(m);if(k!=key){const p=key&&JSON.parse(key);key=k;if(!p||p.step!=m.step){sel=[];hide=false}if(m.use)hide=true;draw();if(RM&&!$('room').hidden)roomUI()}else if(done)roomUI();show()}
 o.onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;const d=b.dataset,need=M.step=='use'?1:M.need;
  if(d.k!=null){sel=sel.includes(d.k)?sel.filter(k=>k!=d.k):need==1?[d.k]:sel.length<need?sel.concat(d.k):sel;const y=o.scrollTop;draw();o.scrollTop=y}
  else if(d.h){hide=true;show()}else if(d.ok&&sel.length==need){if(M.step=='use'){if(sel[0]===M.use){hide=true;return show()}send({t:'deck',mine:sel[0]});send({t:'dpget'})}else send({t:'dp'+M.step,ks:sel})}};

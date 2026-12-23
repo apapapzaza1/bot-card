@@ -1207,9 +1207,9 @@ function chkSwapOwn(u, w, mm, ll) {   // ตรวจตอนใช้ Side ก
   for (const kk in (w.vr || {})) if (w.vr[kk] > ((u.cards || {})[kk] || 0)) E('การ์ดไม่พอหลังสลับ Side: ' + B[kk.split('|')[0]].n);
   for (const i in cnt) if (cnt[i] > (own[i] || 0)) E('การ์ดไม่พอหลังสลับ Side: ' + B[i].n);
 }
-async function pickDeck(m, user, ban, r) { const d = await pickDeck0(m, user, ban); ktGuard(d, r); if (r && r.rank) rkGuard([...d.main, ...d.life]); return d; }   // ทุกโหมดเลือกเด็คผ่านที่นี่ → ตรวจสวิตช์ KT ที่เดียว
-async function pickDeck0(m, user, ban) {
-  if (m.mine) { const u = await dbGet(user), k = u.decks && u.decks[m.mine]; if (!k) E('ไม่พบเด็ค'); const sdv = m.sd != null ? (u.sides && u.sides[String(m.sd)]) : null; if (m.sd != null && !sdv) E('ไม่พบชุด Side'); const w = applySwap(k, sdv, m.sw), mm = w ? w.main : k.main, ll = w ? w.life : k.life; if (w) chkSwapOwn(u, w, mm, ll); const vr0 = w ? w.vr : (k.vr || null); return { ...mkDeck([...mm, ...ll].map(i => i + ' x1').join(' '), 0, 0, ban), art: k.art || {}, vr: vr0, tk: k.tk || [], cover: rkCover({ main: mm, life: ll, cv: k.cv, art: k.art, vr: vr0 }) }; }
+async function pickDeck(m, user, ban, r, acc) { const d = await pickDeck0(m, user, ban, acc); ktGuard(d, r); if (r && r.rank) rkGuard([...d.main, ...d.life]); return d; }   // ทุกโหมดเลือกเด็คผ่านที่นี่ → ตรวจสวิตช์ KT ที่เดียว
+async function pickDeck0(m, user, ban, acc) {   // acc = บัญชีที่โหลดไว้แล้ว (ส่งจากเซิร์ฟเวอร์เท่านั้น)
+  if (m.mine) { const u = acc || await dbGet(user), k = u.decks && u.decks[m.mine]; if (!k) E('ไม่พบเด็ค'); const sdv = m.sd != null ? (u.sides && u.sides[String(m.sd)]) : null; if (m.sd != null && !sdv) E('ไม่พบชุด Side'); const w = applySwap(k, sdv, m.sw), mm = w ? w.main : k.main, ll = w ? w.life : k.life; if (w) chkSwapOwn(u, w, mm, ll); const vr0 = w ? w.vr : (k.vr || null); return { ...mkDeck([...mm, ...ll].map(i => i + ' x1').join(' '), 0, 0, ban), art: k.art || {}, vr: vr0, tk: k.tk || [], cover: rkCover({ main: mm, life: ll, cv: k.cv, art: k.art, vr: vr0 }) }; }
   if (m.pre) { const u = await dbGet(user); if (!ST[m.pre] || !(/^SD0[1-3]$/.test(m.pre) || (u.bought || []).includes(m.pre))) E('ยังไม่มีเด็คนี้'); { const pd = preDeck(m.pre); pd.cover = rkCover({ main: pd.main, life: pd.life, vr: pd.vr }); return pd; } }
   if (!process.env.BOT_TEST) E('ปิดใช้งานเด็ควางลิสต์/เด็คทดสอบแล้ว');
   return mkDeck(m.text || '', m.rand, m.skip, ban);
@@ -4133,7 +4133,7 @@ wss.on('connection', ws => {
         if (!L.some((x, k) => x.h === h && k !== bn.ban[me])) E('เลือกได้เฉพาะ 2 เด็คที่ส่งไว้และไม่ถูกแบน');
       }
       p.last = m; p.go = 0; p.cover = d.cover || null; { const y = deckInsts(d); p.deck = y.deck; p.life = y.life; } p.hand = [];
-        bc(r);
+        bc(r); if (r.dp) dpPush(r);   // ยืนยันเด็คที่เลือกทันที ไม่ต้องรอรอบ dpget
       } else if (m.t === 'rcfg') {
         if (!r || r.g || i !== 0) E('เฉพาะเจ้าห้องตั้งกติกาได้'); if (r.tour || r.rank) E('แมตช์นี้ปรับกติกาไม่ได้');
         if (m.clock != null) r.cfg.clock = [5, 10, 20].includes(+m.clock) ? +m.clock : 0;
@@ -13301,11 +13301,12 @@ async function rkMsg(ws, m) {
 const BN_TIER = 5, PK_TIER = 8;
 // ===== แรงค์ 5-7: แบนเด็คคู่แข่งสูงสุด 3 → เลือกเด็คตัวเองจากที่เหลือ · แรงค์ 8+: แบนสูงสุด 3 → เลือกให้คู่แข่ง 3 → แต่ละคนเลือกเล่น 1 จาก 3 =====
 function dpPush(r) { r.p.forEach((p, k) => { const msg = JSON.stringify(dpView(r.dp, p.name, bnOpp(r, k))); userWs(p.name).forEach(w => w.send(msg)); }); }
-async function dpLoad(r) {   // เด็คที่ลงแรงค์ได้จริงของแต่ละคน (โหลดครั้งเดียวต่อห้อง)
+function dpLoad(r) { return r.dp.busy || (r.dp.busy = dpLoad0(r).finally(() => { r.dp.busy = null; })); }   // กำลังโหลดอยู่ให้รอรอบเดิม ไม่เริ่มซ้ำ
+async function dpLoad0(r) {   // เด็คที่ลงแรงค์ได้จริงของแต่ละคน (โหลดครั้งเดียวต่อห้อง)
   for (const p of r.p) { if (r.dp.L[p.name]) continue;
-    const decks = ((await dbGet(p.name)) || {}).decks || {}, L = [];
+    const acc = (await dbGet(p.name)) || {}, decks = acc.decks || {}, L = [];
     for (const k in decks) {
-      try { await pickDeck({ mine: k }, p.name, r.cfg.ban, r); } catch (e) { continue; }
+      try { await pickDeck({ mine: k }, p.name, r.cfg.ban, r, acc); } catch (e) { continue; }
       const d = decks[k], all = [...d.main, ...(d.life || [])], cv = d.cv && all.includes(d.cv) ? d.cv : d.main.find(c => B[c] && B[c].o === 'Only #1') || d.main[0];
       L.push({ k, cv });
     }
