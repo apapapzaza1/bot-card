@@ -1826,6 +1826,7 @@ function fxAtk2(r, i, a) {
 }
 function deathFx0(r, f, nf) {
   if (!nf && f.c.id === 'KTBT01-014') santaDie14(r, f.i);
+  if (!nf && f.c.id === 'KTBT01-017') momoDie14(r, f.i);
   deathFx2(r, f, nf); if (nf) return;
   deathFx03(r, f);
   bt6Death(r, f);
@@ -7596,6 +7597,44 @@ Object.assign(AB, {
 });
 ABIL['KTBT01-010'] = { zone: 'hand', once: 1, label: 'ลด Cost การ์ดทหารบนมือ 4', cond: (r, i, c) => r.p[i].hand.some(h => h.u !== c.u && !h.tk && B[h.id].s === 'ทหาร'),
   run: (r, i, x) => ask(r, i, { text: 'กี้: เลือกการ์ดทหารบนมือ 1 ใบ ลด Cost 4 (เทิร์นนี้)', opts: r.p[i].hand.filter(h => h.u !== x.u && !h.tk && B[h.id].s === 'ทหาร').map(h => h.u), cancel: true, cb: us => { const c = r.p[i].hand.find(h => h.u === us[0]); if (!c) return; x.ou = r.g.n; c.cut4 = r.g.n; fx14(null, 'rise', '🍢 Cost -4', '#f97316'); log(r, '🍢 กี้ อัศวินหมูปิ้ง: ลด Cost ' + B[c.id].n + ' 4'); } }) };
+
+// ----- KTBT01-015 ถึง 017 -----
+const wounded14 = (r, i) => r.p[i].life.length > 0 && r.p[i].life.every(l => l.up);
+const foeAv14 = (r, i) => allAvT(r, i).filter(u => find(r, u).i !== i);
+function peek14(r, i, title, pred, then) {   // สอดแนมการ์ดบนสุดของเด็คคู่แข่ง 2 ใบ (ลำดับเด็คคงเดิม · เห็นเฉพาะผู้ใช้)
+  const seen = r.p[opp(r, i)].deck.slice(-2).reverse(); if (!seen.length) return;
+  log(r, '🔮 ' + r.p[i].name + ': สอดแนมเด็คฝ่ายตรงข้าม ' + seen.length + ' ใบ');
+  ask(r, i, { yn: true, text: title + ' เห็น: ' + seen.map(c => B[c.id].n + ' (' + B[c.id].t + ')').join(' · ') + ' — กดตกลงเพื่อทำต่อ', cb: () => { if (seen.some(pred)) then(); } });
+}
+function momoSum14(r, i) {
+  peek14(r, i, 'แม่หมอ (จุติ)', c => isAv(c), () => { const L = allAvT(r, i); if (L.length) ask(r, i, { text: 'แม่หมอ: เลือก Avatar 1 ใบ POWER ตั้งต้น +3', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; t.c.pw = (t.c.pw || 0) + 3; fx14(us[0], 'rise', '🔮 +3', '#a855f7'); } }); });
+}
+function momoDie14(r, i) {
+  r.g.q.push(() => peek14(r, i, 'แม่หมอ (คำสั่งเสีย)', c => B[c.id].t === 'Magic', () => { const L = allAvT(r, i); if (L.length) ask(r, i, { text: 'แม่หมอ: เลือก Avatar 1 ใบ ลบความสามารถทั้งหมด', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; t.c.mute17 = 1; fx14(us[0], 'beam', '📵 ลบความสามารถ', '#a855f7'); log(r, '🔮 ' + nmOf(t.c) + ' สูญเสียความสามารถ'); } }); }));
+}
+function raise14(r, i, u, src) {   // อัญเชิญ จุติ จากนรกฝั่งไหนก็ได้ มาฝั่งเรา
+  const k = r.p.findIndex(p => p.hell.some(c => c.u === u)); if (k < 0) return;
+  const c = r.p[k].hell.find(h => h.u === u); if (c.h40) return;
+  if (k !== i) { r.p[k].hell.splice(r.p[k].hell.indexOf(c), 1); r.p[i].hell.push(c); if (c.oo == null) c.oo = k; }
+  if (!summonAny(r, i, u, 'hell', src)) { if (k !== i) { const x = fromZone(r, i, 'hell', u); if (x) { delete x.oo; r.p[k].hell.push(x); } } return; }
+  JK(c); fx14(c.u, 'rise', '🪳', '#b45309'); r.g.q.push(() => { if (find(r, c.u)) fxSummon(r, i, c); });
+}
+Object.assign(MG, {
+  'KTBT01-015': { cond: (r, i) => foeAv14(r, i).length > 0,
+    steps: [{ key: 'c', n: 2, text: 'ยัดเงินใต้โต๊ะ: เลือกการ์ดบนมือ 2 ใบ ให้ฝ่ายตรงข้าม', opts: (r, i, cx) => r.p[i].hand.filter(h => h.u !== cx.card.u && !h.tk).map(h => h.u) },
+      { key: 't', text: 'ยัดเงินใต้โต๊ะ: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ ย้ายมาฝั่งเรา', opts: (r, i) => foeAv14(r, i) }],
+    run: (r, i, cx) => { const o = opp(r, i); (cx.pick.c || []).forEach(u => { if (r.p[i].hand.some(h => h.u === u)) r.p[o].hand.push(take(r, u).c); }); fx14(null, 'bolt', '💸 ยัดใต้โต๊ะ', '#22c55e'); log(r, '💸 ยัดเงินใต้โต๊ะ: ให้การ์ดฝ่ายตรงข้าม 2 ใบ'); if (cx.pick.t) stealCard(r, i, cx.pick.t[0]); } },
+  'KTBT01-016': { cond: (r, i) => wounded14(r, i),
+    steps: [{ key: 'c', text: 'ท่าไม้ตาย: เนรเทศการ์ดบนสนามฝ่ายเรา 1 ใบ', opts: (r, i) => [...r.p[i].av, ...r.p[i].co, ...r.p[i].mg].map(c => c.u) }],
+    run: (r, i, cx) => { const u = cx.pick.c[0], f = find(r, u); if (!f) return; if (f.z === 'av') exileAv(r, u); else r.p[i].dk.push(take(r, u).c); if (r.p[i].av.some(a => a.u === u)) return;
+      fx14(null, 'ring', '🪳 สิ่งมีชีวิตเหนือทุกสิ่ง', '#b45309'); const L = foeAv14(r, i); if (!L.length) return;
+      ask(r, i, { text: 'ท่าไม้ตาย: เลือก Avatar ฝ่ายตรงข้าม 2 ใบ ย้ายมาฝั่งเรา', opts: L, n: Math.min(2, L.length), cb: us => us.forEach(x => stealCard(r, i, x)) }); } },
+});
+ABIL['KTBT01-016'] = { zone: 'hell', label: 'เนรเทศ: อัญเชิญ จุติ 2 ใบจากนรกทั้งสองฝั่ง (สาหัส)', cond: (r, i) => wounded14(r, i) && r.p.some(p => p.hell.some(c => isAv(c) && !c.tk && !c.h40)),
+  run: (r, i, x) => { const c = fromZone(r, i, 'hell', x.u); if (!c) return; r.p[i].dk.push(c); fx14(null, 'burst', '🪳', '#b45309');
+    const L = r.p.flatMap(p => p.hell.filter(h => isAv(h) && !h.tk && !h.h40).map(h => h.u)); if (!L.length) return;
+    ask(r, i, { text: 'ท่าไม้ตาย: เลือก Avatar จากนรก 2 ใบ อัญเชิญ จุติ มาฝั่งเรา', opts: L, n: Math.min(2, L.length), cb: us => us.forEach(u => raise14(r, i, u, c)) }); } };
+SUM['KTBT01-017'] = momoSum14;
 
 // ความสามารถที่กำลังทำงานเป็นของฝ่ายอื่นหรือไม่ (เจ้าของ = i)
 function foeSrc10(r, i) {
