@@ -1119,10 +1119,11 @@ function xmView(d, u, N) {
 }
 function xmDeliver(d, u) {   // ถึง 25 ธ.ค. 00:00: ส่งของขวัญเข้า ✉️ (สิทธิ์ที่ไม่ได้เลือก → Gem สิทธิ์ละ 1,000) + ตั้งธงอนิเมชันจดหมายซานต้า
   if (xmPh(u) !== 'sent') return 0;
-  const x = d.xm = d.xm || { L: 0, b: 0, pk: [], cd: { e: 0, m: 0, h: 0 }, act: {}, day: -1, u }; if (x.sent) return 0; x.sent = 1;
+  const x = d.xm = d.xm || { L: 0, b: 0, pk: [], cd: { e: 0, m: 0, h: 0 }, act: {}, day: -1, u }; const first = !x.sent, bag = Math.max(0, x.L | 0); if (!first && !bag) return 0; x.sent = 1;
   let g = 0, du = 0; const cm = {}, lines = [];
-  (x.pk || []).forEach(p => { if (p.k === 'g') { g += XM_GEM; } else if (p.k === 'd') { du += XM_DUST; } else if (p.k === 'c' && B[p.cid]) { const k = p.cid + '|' + p.r; cm[k] = (cm[k] || 0) + 1; } });
-  const left = Math.max(0, (x.b | 0) - xmSpent(x)); if (left > 0) { g += left * XM_GEM; lines.push('สิทธิ์ที่ไม่ได้เลือก ' + left + ' สิทธิ์ แปลงเป็น Gem ให้แล้ว'); }
+  (first && x.pk || []).forEach(p => { if (p.k === 'g') { g += XM_GEM; } else if (p.k === 'd') { du += XM_DUST; } else if (p.k === 'c' && B[p.cid]) { const k = p.cid + '|' + p.r; cm[k] = (cm[k] || 0) + 1; } });
+  const left = first ? Math.max(0, (x.b | 0) - xmSpent(x)) : 0; if (left > 0) { g += left * XM_GEM; lines.push('สิทธิ์ที่ไม่ได้เลือก ' + left + ' สิทธิ์ แปลงเป็น Gem ให้แล้ว'); }
+  if (bag > 0) { g += bag * XM_GEM; x.L = 0; lines.push('จดหมายซานต้าที่ค้างในกระเป๋า ' + bag + ' ใบ แปลงเป็น Gem ให้แล้ว'); }
   const cards = Object.entries(cm).map(([k, n]) => { const [id, r] = k.split('|'); return { id, r, n }; });
   const has = g > 0 || du > 0 || cards.length > 0;
   if (has) mailAdd(d, { from: 'ซานต้า 🎅', title: '🎁 ของขวัญคริสต์มาสจากซานต้า', body: 'โฮ่ โฮ่ โฮ่~ ซานต้าส่งของขวัญตามที่ขอมาแล้ว ขอให้มีความสุขในวันคริสต์มาส!' + (lines.length ? '\n' + lines.join('\n') : '') + '\nกด "รับทั้งหมด" เพื่อรับของ', gems: g, dust: du, cards });
@@ -2288,7 +2289,7 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
 const flipOK = (r, i) => { const g = r.g, p = r.p[i]; if (!g || g.over || r.p.length <= 2 || !p || p.mem || p.out || p.noflip || g.turn === i) return false; const t = r.p[g.turn]; if (!t || t.out) return false; if (g.phase === 'mull' || g.phase === 'pick' || g.phase === 'dice') return false; if (g.ask && (g.ask.who === i || g.ask.ai === i)) return false; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) return false; return true; };
 const sviewFlip = (r, i) => { const v = sview(r, {}); v.flip = 1; v.fln = r.p[i].name; v.fli = i; return v; };
 const RPR = new Map();   // รีเพลย์ของเกมที่เพิ่งเล่น (อยู่ในหน่วยความจำ 3 ชม.) — ผู้เล่นกด "บันทึกรีเพลย์" จากประวัติ เพื่อเก็บถาวร (สูงสุด 10 อัน/คน)
-const bc = r => { try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
+const bc = r => { dpSetup(r);  try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.lab ? labBc(r) : r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
   if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && mpOn(r) && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour || r.rank ? 1 : 0, rank: r.rank ? 1 : 0, dp: r.dp ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, rk: rkOf(x.name) })) }));
@@ -13444,8 +13445,21 @@ function dpAct(dp, me, op, m) {
   if (!s || m.t !== 'dp' + s.step || ks.length !== s.need || ks.some(k => !s.list.some(x => x.k === k))) E('เลือกเด็คไม่ถูกต้อง');
   if (s.step === 'ban') dp.ban[me] = ks; else dp.pick[me] = ks;
 }
+// โหมดอื่นที่เป็น 1v1 คนกับคน (ห้องธรรมดา/ทัวร์) ใช้แบนเด็คแบบแรงค์ · ทัวร์จำการแบนไว้ทั้งคู่แข่ง (mt) · ห้องธรรมดาเริ่มแบนใหม่หลังจบเกม
+function dpSetup(r) {
+  if (r.rank) return;   // แรงค์ตั้งค่าเองตอนจับคู่ (rkMatch)
+  const t = r.tour;
+  if (r.duo || r.boss || r.lab || (t && (t.rnd || t.ffa || t.bot)) || r.p.length > 2 || r.p.some(p => p.bot)) { if (r.dp) delete r.dp; return; }
+  if (r.g) { if (r.dp) r.dp.played = 1; return; }
+  const T = t && WK && (WK.list || []).find(x => x.id === t.id), mt = T && T.rounds[t.rd] && T.rounds[t.rd][t.mi];
+  const key = JSON.stringify([r.p.map(p => p.name).sort(), r.cfg.ban, r.cfg.kt !== false]);
+  if (r.dp && r.dp.key === key && (mt || !r.dp.played)) return;
+  r.dp = (mt && mt.dp && mt.dp.key === key) ? mt.dp : { key, t8: false, L: {}, ban: {}, pick: {}, use: {} };
+  if (mt) mt.dp = r.dp;
+  r.p.forEach(p => { p.deck = null; });   // ต้องเลือกเด็คใหม่จากหน้าต่างแบน
+}
 function bnOf(r) {
-  if (r.rank) return null;   // แรงค์ใช้ r.dp แทน
+  if (r.rank || r.dp) return null;   // แรงค์ใช้ r.dp แทน
   const t = r.tour; if (!t || t.rnd || t.ffa || r.duo) return null;
   const T = WK && (WK.list || []).find(x => x.id === t.id), mt = T && T.rounds[t.rd] && T.rounds[t.rd][t.mi];
   return mt ? (mt.bn = mt.bn || { sub: {}, ban: {} }) : null;
