@@ -1434,12 +1434,26 @@ function P(r, x) {
 const kick = (r, a) => !noFx(r, a) && (a.kk === r.g.n || a.k8p === r.g.n || (!a.tk && a.hero === r.g.n) || a.k31 === r.g.n || (a.id === 'BT04-032' && r.p.some(q => q.av.includes(a) && q.av.some(x => nmOf(x).includes('พระเจ้านิโคไล')))) || /เตะไข่/.test(a.tk || a.id === 'BT04-032' || B7NK[a.id] ? '' : B[a.id].e) || (a.id === 'BT07-025' && !noFx(r, a) && hasHn(r, r.p.findIndex(q => q.av.includes(a)))) || (a.id === 'BT09-038' && !a.tk && hasKw(r, a, 'เตะไข่')) || r.p.some(q => q.mg.some(m => m.at === a.u && B[m.id].e.includes('เตะไข่') && (m.id !== 'BT08-059' || B[a.id].n.includes('มอเดรด')))));
 const allCards = (r, u) => { for (let i = 0; i < r.p.length; i++) for (const z of [...ZN, 'deck']) { const c = r.p[i][z].find(x => x.u === u); if (c) return { i, z, c }; } return null; };
 function runQ(r) { CR = r; const g = r.g; let n = 0; if (g && g.pendAfter && !g.ask && !g.pend) { const f = g.pendAfter; g.pendAfter = null; try { f(); } catch (e) { console.error('fx', e); } } while (g && !g.over && !g.ask && !g.pend && !g.lifeW && g.q.length && n++ < 100) { const f = g.q.shift(); try { f(r); } catch (e) { console.error('fx', e); } } try { bt6Own(r); bt6Cage(r); } catch (e) { console.error('bt6', e); } try { bt5Sand(r); } catch (e) { console.error('sand', e); } if (g && !g.pend && !g.ask && !g.q.length) { g.docPass = null; g.docNext = null; r.p.forEach(q => q.av.forEach(a => { if (a.docW) delete a.docW; })); } sweep(r); }
+// ลูกศรเป้าหมายของ Magic: รวมเป้าที่เลือก + การ์ดบนสนามที่โดนผล แล้วส่ง fx 'mgt' ให้นำหน้าแอนิเมชันผล
+let MGC = null;
+function mgRun(r, card, i, fn, picks) {
+  const on = new Set(r.p.flatMap(p => [...p.av, ...p.co, ...p.mg]).map(x => x.u)); if (r.g.land) on.add(r.g.land.c.u);
+  const n0 = FXN, prev = MGC; MGC = { card, i };
+  try { fn(); } finally {
+    MGC = prev;
+    const L = r.g.fxl || [], hit = L.filter(f => f.n > n0 && (['die', 'bounce', 'exile'].includes(f.k) || (f.k === 'buff' && f.v)) && on.has(f.u));
+    const shown = new Set(L.filter(f => f.n > n0 && f.k === 'mgt').flatMap(f => f.us));
+    const us = [...new Set([...(picks || []), ...hit.map(f => f.u)])].filter(u => on.has(u) && !shown.has(u));
+    if (us.length) { const k = hit.length ? L.indexOf(hit[0]) : L.length; L.splice(k, 0, { n: ++FXN, k: 'mgt', id: card.kd || card.id, ar: card.ar, us }); r.g.fxl = L; }
+  }
+}
 function ask(r, who, o) {
   if (MGX > 0) { const mw = MGWHO, keep = f => f && ((...a) => { const w0 = MGWHO; MGX++; MGWHO = mw; try { return f(...a); } finally { MGX--; MGWHO = w0; } }); o = { ...o, cb: keep(o.cb) }; }   // ผลของ Magic ที่ต้องเลือกก่อน ยังนับเป็นผลของ Magic
+  if (MGC && o.cb) { const m = MGC, f = o.cb; o = { ...o, quiet: 1, cb: a => mgRun(r, m.card, m.i, () => f(a), Array.isArray(a) ? a : []) }; }
   const opts = (o.yn || o.choices) ? [] : o.opts;
   if (!o.yn && !o.choices && !opts.length) { o.none && o.none(); return false; }
   const n = Math.min(o.n || 1, opts.length), min = Math.min(o.min == null ? n : o.min, n);
-  r.g.ask = { blind: !!o.blind, src: HAND_SRC, who, mem: r.p[who] && r.p[who].mem ? r.p[who].cur : null, text: o.text, hint: o.hint, rps: !!o.rps, rx: o.rx || null, opts, n, min, cancel: !!o.cancel, yn: !!o.yn, choices: o.choices || null, cb: o.cb, onCancel: o.onCancel,
+  r.g.ask = { quiet: !!o.quiet, blind: !!o.blind, src: HAND_SRC, who, mem: r.p[who] && r.p[who].mem ? r.p[who].cur : null, text: o.text, hint: o.hint, rps: !!o.rps, rx: o.rx || null, opts, n, min, cancel: !!o.cancel, yn: !!o.yn, choices: o.choices || null, cb: o.cb, onCancel: o.onCancel,
     cards: o.blind ? opts.map(u => ({ u, bk: 1 })) : (opts.length ? opts : (o.pool || []).map(c => c.u)).map(u => { const f = allCards(r, u); if (f) return { u, id: f.c.kd || f.c.id, ar: f.c.ar, tk: f.c.tk ? f.c.tk.n : null, i: f.i, z: f.z }; const l = r.g.land; if (l && l.c.u === u) return { u, id: l.c.kd || l.c.id, ar: l.c.ar, i: l.o, z: 'land' }; const c = (o.pool || []).find(x => x.u === u); return c ? { u, id: c.kd || c.id, ar: c.ar, tk: c.tk ? c.tk.n : null, i: who, z: 'deck' } : { u }; }) };   // o.pool = การ์ดที่ถูกดึงออกจากโซนชั่วคราว (เช่น ตอนสอดแนมเรียง Deck) ให้ client ยังเห็นภาพ
   return true;
 }
@@ -1624,7 +1638,7 @@ function startCast(r, i, f, c, def, pre) {
   let k = 0;
   const next = () => { while (pre != null && k < steps.length && steps[k].key === 'tg' && ctx.pick.tg) k++; if (k >= steps.length) return castFinal(r, i, f.c, c, def, ctx, steps);
     const s = steps[k++], used = Object.values(ctx.pick).flat();
-    ask(r, i, { text: s.text, opts: s.opts(r, i, ctx).filter(u => !used.includes(u)), n: s.n || 1, min: s.min, cancel: true, cb: us => { ctx.pick[s.key] = us; next(); }, none: next }); };
+    ask(r, i, { quiet: c.t === 'Magic', text: s.text, opts: s.opts(r, i, ctx).filter(u => !used.includes(u)), n: s.n || 1, min: s.min, cancel: true, cb: us => { ctx.pick[s.key] = us; next(); }, none: next }); };
   next();
 }
 const MASS030 = new Set(['BT01-036', 'BT05-053', 'BT07-056', 'BT04-042', 'BT06-049']);   // Magic ที่กระทบทั้งสนาม (มาติเนซยกเลิกได้)
@@ -1648,9 +1662,12 @@ function castFinal(r, i, card, c, def, ctx, steps) {
     const tk = picked[0] || (mass ? r.p[opp(r, i)].av.filter(x => isTank(x) && w030(x)).map(x => ({ i: opp(r, i), c: x, z: 'av' }))[0] : null), massOnly = !picked.length;
     if (tk) { const w = tk.c.wr.find(q => (CANON[q.id] || q.id) === 'BT04-030');
       ask(r, tk.i, { yn: true, text: 'มาติเนซ Tank Ranger: ' + nmOf(tk.c) + (massOnly ? ' ได้รับผลของ Magic "' : ' ตกเป็นเป้าหมายของ Magic "') + c.n + (massOnly ? '" ที่กระทบทั้งสนาม' : '"') + ' — ทำลาย มาติเนซ จากสภาพสวมใส่ เพื่อยกเลิกความสามารถของ Magic ใบนั้นไหม?', cb: y => { if (!y) return; const k = tk.c.wr.indexOf(w); if (k < 0) return; tk.c.wr.splice(k, 1); r.p[tk.i].hell.push(w); ctx.cancelled = 1; vfx(tk.c.u, 'burst', 'มาติเนซ ยกเลิก Magic', '#22c55e'); log(r, '🛡 มาติเนซ Tank Ranger: ทำลายตัวเองจากสภาพสวมใส่ ยกเลิกความสามารถของ ' + c.n); } }); } }
-  if (c.st === 'React' || r049(r, i, c)) kdReactGate(r, i, c, cancelled => { if (!cancelled && !ctx.cancelled) side(); if (!cancelled && !ctx.cancelled) def.run && (HAND_SRC = ctx.card, def.run(r, i, ctx)); else if (!cancelled && ctx.cancelled) log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่มีผล'); const p = g.pend; if (p && p.who === i) { g.pend = null; if (p.k === 'atk' && !p.cancel) { if (g.ask) g.pendAfter = () => resolveAtk(r, p); else resolveAtk(r, p); } } });
+  const run = () => { HAND_SRC = ctx.card; if (c.t !== 'Magic' || def.mod || c.st === 'Modification') return def.run(r, i, ctx);   // Mod/อาวุธ ไม่มีลูกศร
+    const picks = steps.filter(s => !s.pay).flatMap(s => ctx.pick[s.key] || []); if (c.st === 'React' && ctx.ev && ctx.ev.k === 'summon') picks.push(ctx.ev.u);
+    mgRun(r, card, i, () => def.run(r, i, ctx), picks); };
+  if (c.st === 'React' || r049(r, i, c)) kdReactGate(r, i, c, cancelled => { if (!cancelled && !ctx.cancelled) side(); if (!cancelled && !ctx.cancelled) def.run && run(); else if (!cancelled && ctx.cancelled) log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่มีผล'); const p = g.pend; if (p && p.who === i) { g.pend = null; if (p.k === 'atk' && !p.cancel) { if (g.ask) g.pendAfter = () => resolveAtk(r, p); else resolveAtk(r, p); } } });
   else { g.q.push(() => { if (ctx.cancelled) return log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่เกิดทริกเกอร์ "เมื่อมีการใช้ Magic"'); const n0 = g.q.length; side(); const add = g.q.splice(n0); g.q.unshift(...add); });
-    if (def.run) g.q.push(() => ctx.cancelled ? log(r, '❌ ' + c.n + ' ถูกยกเลิก') : (HAND_SRC = ctx.card, def.run(r, i, ctx))); open(r, { who: opp(r, i), k: 'ev', ev: { k: 'cast', id: card.kd || c.id, i, cx: ctx } }); }
+    if (def.run) g.q.push(() => ctx.cancelled ? log(r, '❌ ' + c.n + ' ถูกยกเลิก') : run()); open(r, { who: opp(r, i), k: 'ev', ev: { k: 'cast', id: card.kd || c.id, i, cx: ctx } }); }
 }
 
 /* ===== SD04-06 helpers ===== */
@@ -2672,7 +2689,7 @@ function act(r, i, m) {
       if (a.yn) { g.ask = null; a.cb(!!m.yes); break; }
       const us = [...new Set((m.us || []).map(Number))];
       if (us.length < a.min || us.length > a.n || us.some(u => !a.opts.includes(u))) E('เลือกไม่ถูกต้อง (' + (a.min === a.n ? a.n : a.min + '-' + a.n) + ' ใบ)');
-      g.ask = null; { const tu = us.filter(u => { const f = allCards(r, u); return f ? ['av', 'co', 'mg'].includes(f.z) : !!(r.g.land && r.g.land.c.u === u); }); if (tu.length) fx({ k: 'tgt', us: tu }); } a.cb(us); break;
+      g.ask = null; { const tu = us.filter(u => { const f = allCards(r, u); return f ? ['av', 'co', 'mg'].includes(f.z) : !!(r.g.land && r.g.land.c.u === u); }); if (tu.length && !a.quiet) fx({ k: 'tgt', us: tu }); } a.cb(us); break;
     }
     case 'atk': {
       if (!mine) E('เฉพาะ Battle Phase'); if (g.phase === 'main' && !noAtkTurn(r)) { g.phase = 'battle'; enterBattle03(r); } if (g.phase !== 'battle') E('เฉพาะ Battle Phase');
