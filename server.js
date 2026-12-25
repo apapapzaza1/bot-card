@@ -10683,11 +10683,11 @@ Object.assign(ABIL, {
           if (got.some(d => sum - (B[d.id].g || 0) >= need)) { log(r, '👹 พญายม: เลือกเกินจำเป็น (มีใบที่ตัดออกได้) — เลือกใหม่'); return pick(); }
           got.forEach(d => { p.deck.splice(p.deck.indexOf(d), 1); p.hell.push(d); }); shuf(p.deck); vfx(c.u, 'aura', '👹 ใช้ GEM ' + sum, '#a855f7'); cc2PaySummon(r, i, c, sum, 'พญายม', '#a855f7'); if (p.av.includes(c)) c.pc = 1; } }); };   // pc = จ่าย Cost แล้ว จุติจึงทำงาน
       pick(); } },
-  'CC03-015': { zone: 'av', once: 1, label: 'ธรณีสูบ ตามต้องการ: อีสานสลิงเกอร์ POWER +1 ต่อทุก 3 ใบ', hint: 'ต้องมี Land Magic "โคกอีสานนูน" และ Deck มากกว่า 3 ใบ',
+  'CC03-015': { zone: 'av', once: 1, label: 'ธรณีสูบ ตามต้องการ: อีสานสลิงเกอร์ POWER +1 ถาวร ต่อทุก 3 ใบ', hint: 'ต้องมี Land Magic "โคกอีสานนูน" และ Deck มากกว่า 3 ใบ',
     cond: (r, i) => cc3Land(r, 'โคกอีสานนูน') && r.p[i].deck.length > 3,
     run: (r, i, x) => { const p = r.p[i], mx = Math.min(5, Math.floor((p.deck.length - 1) / 3)), ch = []; for (let k = 1; k <= mx; k++) ch.push(k * 3 + ' ใบ (POWER +' + k + ')');
       ask(r, i, { text: 'อีสานสลิงเกอร์ ดิว: เลือกจำนวนที่จะธรณีสูบ', choices: ch, cb: k => { const n = (k + 1) * 3; mill(r, i, n, x);
-        r.g.q.push(() => { const L = p.av.filter(a => cc3Inc(a, 'อีสานสลิงเกอร์')).map(a => a.u); if (!L.length) return; ask(r, i, { text: 'เลือก Avatar "อีสานสลิงเกอร์" 1 ใบ POWER +' + (k + 1) + ' จนจบเทิร์น', opts: L, cb: us => { const t = find(r, us[0]); if (t && t.z === 'av') { addTp(t.c, k + 1); vfx(t.c.u, 'rise', '⛏ POWER +' + (k + 1), '#a855f7'); } } }); }); } }); } },
+        r.g.q.push(() => { const L = p.av.filter(a => cc3Inc(a, 'อีสานสลิงเกอร์')).map(a => a.u); if (!L.length) return; ask(r, i, { text: 'เลือก Avatar "อีสานสลิงเกอร์" 1 ใบ POWER +' + (k + 1) + ' (ถาวร)', opts: L, cb: us => { const t = find(r, us[0]); if (t && t.z === 'av') { addPw(t.c, k + 1); vfx(t.c.u, 'rise', '⛏ POWER +' + (k + 1) + ' ถาวร', '#a855f7'); } } }); }); } }); } },
   'CC03-018': { zone: 'av', once: 1, label: 'สอดแนม 3 ใบ แล้วเรียงไว้บนสุดของ Deck', cond: (r, i) => r.p[i].deck.length > 0,
     run: (r, i, x) => { const seen = bt4Peek(r, i, 3, x); vfx(x.u, 'ring', '🔮 สอดแนม 3', '#a855f7'); bt4Arrange(r, i, seen); } },
   'CC03-021': { zone: 'hand', label: 'ส่ง Avatar "มะม่วง"{ต้นไม้} 2 ใบ จาก Magic Zone ลงนรก แล้วอัญเชิญ', hint: 'ต้องมี Avatar "มะม่วง" {ต้นไม้} ใน Magic Zone เรา 2 ใบขึ้นไป (และอย่างน้อย 1 ใบต้องเหลือเพื่อให้ Avatar นี้อยู่ได้) + มีที่ว่าง',
