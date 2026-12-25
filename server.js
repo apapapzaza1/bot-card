@@ -740,7 +740,8 @@ const DPASS_Q = [   // [ตัวนับ, เป้า] · ทำเสร็�
   { name: 'กลาง', xp: 50, list: [['w', 2], ['us', 8], ['sm', 15], ['mg', 8]] },
   { name: 'ยาก', xp: 100, list: [['w', 4], ['s5', 6], ['ak', 25], ['us', 20]] }];
 const DPASS_ART = [['SEC', 80], ['UBR', 8], ['PR', 6], ['USEC', 4], ['CBR', 2]];   // การ์ด SEC ขึ้นไป (โอกาส %)
-const dpassReward = lv => ({ dust: 100, cards: lv % 5 ? 0 : lv / 5, gems: lv % 10 ? 0 : 12000 * (lv / 10) });
+const DPASS_OVER = 10000;   // เลเวลหลัง 50: เจมอย่างเดียว ไม่จำกัด
+const dpassReward = lv => lv > DPASS_MAX ? { dust: 0, cards: 0, gems: DPASS_OVER } : ({ dust: 100, cards: lv % 5 ? 0 : lv / 5, gems: lv % 10 ? 0 : 12000 * (lv / 10) });
 function dpassInit(d) {
   const mon = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7);
   if (!d.dpass || d.dpass.mon !== mon) d.dpass = { mon, xp: 0, q: DPASS_Q.map(() => ({ i: 0, p: 0 })) };
@@ -753,9 +754,9 @@ function dpassCard() {
   return pool.length ? pick(pool) : qArt();
 }
 function dpassClaim(d, t) {   // รับเควส + แจกรางวัลเลเวลที่ขึ้นทันที
-  const P2 = dpassInit(d), s = P2.q[t], T = DPASS_Q[t]; if (!s || s.p < T.list[s.i][1] || P2.xp >= DPASS_MAX * DPASS_LVXP) return null;
+  const P2 = dpassInit(d), s = P2.q[t], T = DPASS_Q[t]; if (!s || s.p < T.list[s.i][1]) return null;
   const from = Math.floor(P2.xp / DPASS_LVXP), got = { gems: 0, dust: 0, cards: [] };
-  P2.xp = Math.min(DPASS_MAX * DPASS_LVXP, P2.xp + T.xp); s.i = (s.i + 1) % T.list.length; s.p = 0;
+  P2.xp += T.xp; s.i = (s.i + 1) % T.list.length; s.p = 0;
   for (let lv = from + 1; lv <= Math.floor(P2.xp / DPASS_LVXP); lv++) {
     const w = dpassReward(lv); got.gems += w.gems; got.dust += w.dust;
     for (let k = 0; k < w.cards; k++) { const c = dpassCard(); if (c) { add(d, c); got.cards.push(c); } }
@@ -764,7 +765,7 @@ function dpassClaim(d, t) {   // รับเควส + แจกรางว�
 }
 function dpassView(d) {
   const P2 = dpassInit(d);
-  return { mon: P2.mon, xp: P2.xp, lvxp: DPASS_LVXP, max: DPASS_MAX, rw: Array.from({ length: DPASS_MAX }, (_, i) => dpassReward(i + 1)),
+  return { mon: P2.mon, xp: P2.xp, lvxp: DPASS_LVXP, max: DPASS_MAX, over: DPASS_OVER, rw: Array.from({ length: DPASS_MAX }, (_, i) => dpassReward(i + 1)),
     q: P2.q.map((s, t) => { const [m, goal] = DPASS_Q[t].list[s.i]; return { name: DPASS_Q[t].name, xp: DPASS_Q[t].xp, text: QT[m].replace('N', goal), p: s.p, goal }; }) };
 }
 function qAdd(d, m, n, modes) {
@@ -936,7 +937,7 @@ async function qHandle(ws, m) {   // ข้อความ WebSocket ของ�
     const d = await dbGet(ws.user); let got = null; const lv0 = Math.floor(dpassInit(d).xp / DPASS_LVXP);
     if (m.t === 'dpassclaim') { got = dpassClaim(d, m.k | 0); if (!got) E('ยังรับไม่ได้'); }
     dpassInit(d); await dbPut(ws.user, d);
-    const note = got && (got.dust ? '🎉 เลเวลอัป ✨ ' + got.dust.toLocaleString('en-US') + (got.gems ? ' 💎 ' + got.gems.toLocaleString('en-US') : '') + (got.cards.length ? ' 🃏 ' + got.cards.length + ' ใบ' : '') : '✅ รับ EXP แล้ว');
+    const note = got && (got.dust || got.gems ? '🎉 เลเวลอัป' + (got.dust ? ' ✨ ' + got.dust.toLocaleString('en-US') : '') + (got.gems ? ' 💎 ' + got.gems.toLocaleString('en-US') : '') + (got.cards.length ? ' 🃏 ' + got.cards.length + ' ใบ' : '') : '✅ รับ EXP แล้ว');
     const lv = Math.floor(d.dpass.xp / DPASS_LVXP); if (got && lv > lv0) ws.send(JSON.stringify({ t: 'dpassup', lv, r: got }));
     if (got && got.cards.length) { const ps = []; for (let i = 0; i < got.cards.length; i += 5) ps.push(got.cards.slice(i, i + 5)); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d), note })); return true; }
     if (got) ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note }));
@@ -2671,7 +2672,7 @@ function act(r, i, m) {
       if (a.yn) { g.ask = null; a.cb(!!m.yes); break; }
       const us = [...new Set((m.us || []).map(Number))];
       if (us.length < a.min || us.length > a.n || us.some(u => !a.opts.includes(u))) E('เลือกไม่ถูกต้อง (' + (a.min === a.n ? a.n : a.min + '-' + a.n) + ' ใบ)');
-      g.ask = null; a.cb(us); break;
+      g.ask = null; { const tu = us.filter(u => { const f = allCards(r, u); return f ? ['av', 'co', 'mg'].includes(f.z) : !!(r.g.land && r.g.land.c.u === u); }); if (tu.length) fx({ k: 'tgt', us: tu }); } a.cb(us); break;
     }
     case 'atk': {
       if (!mine) E('เฉพาะ Battle Phase'); if (g.phase === 'main' && !noAtkTurn(r)) { g.phase = 'battle'; enterBattle03(r); } if (g.phase !== 'battle') E('เฉพาะ Battle Phase');
