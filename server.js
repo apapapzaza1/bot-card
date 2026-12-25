@@ -733,8 +733,42 @@ function qInit(d) {   // เตรียม/รีเซ็ตข้อมูล
   q.cp = q.cp || {}; q.ch = q.ch || []; q.ac = q.ac || {}; q.ev = q.ev || {};
   return q;
 }
+// ===== Duel Pass: 50 เลเวล · เลเวลมาจากเควส Duel Pass เท่านั้น · รีเซ็ตต้นเดือน (เวลาไทย) =====
+const DPASS_MAX = 50, DPASS_LVXP = 100;
+const DPASS_Q = [   // [ตัวนับ, เป้า] · ทำเสร็จแล้ววนไปข้อถัดไปในระดับเดียวกัน
+  { name: 'ง่าย', xp: 25, list: [['g', 2], ['sm', 5], ['mg', 3], ['ak', 5]] },
+  { name: 'กลาง', xp: 50, list: [['w', 2], ['us', 8], ['sm', 15], ['mg', 8]] },
+  { name: 'ยาก', xp: 100, list: [['w', 4], ['s5', 6], ['ak', 25], ['us', 20]] }];
+const DPASS_ART = [['SEC', 80], ['UBR', 8], ['PR', 6], ['USEC', 4], ['CBR', 2]];   // การ์ด SEC ขึ้นไป (โอกาส %)
+const dpassReward = lv => ({ dust: 100, cards: lv % 5 ? 0 : lv / 5, gems: lv % 10 ? 0 : 12000 * (lv / 10) });
+function dpassInit(d) {
+  const mon = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7);
+  if (!d.dpass || d.dpass.mon !== mon) d.dpass = { mon, xp: 0, q: DPASS_Q.map(() => ({ i: 0, p: 0 })) };
+  return d.dpass;
+}
+function dpassAdd(d, m, n) { dpassInit(d).q.forEach((s, t) => { const [qm, goal] = DPASS_Q[t].list[s.i]; if (qm === m) s.p = Math.min(goal, s.p + n); }); }
+function dpassCard() {
+  let x = Math.random() * 100, r = 'SEC'; for (const [t, w] of DPASS_ART) if ((x -= w) < 0) { r = t; break; }
+  const pool = []; CARDS.forEach(c => (c.v || []).includes(r) && pool.push({ id: c.id, r }));
+  return pool.length ? pick(pool) : qArt();
+}
+function dpassClaim(d, t) {   // รับเควส + แจกรางวัลเลเวลที่ขึ้นทันที
+  const P2 = dpassInit(d), s = P2.q[t], T = DPASS_Q[t]; if (!s || s.p < T.list[s.i][1] || P2.xp >= DPASS_MAX * DPASS_LVXP) return null;
+  const from = Math.floor(P2.xp / DPASS_LVXP), got = { gems: 0, dust: 0, cards: [] };
+  P2.xp = Math.min(DPASS_MAX * DPASS_LVXP, P2.xp + T.xp); s.i = (s.i + 1) % T.list.length; s.p = 0;
+  for (let lv = from + 1; lv <= Math.floor(P2.xp / DPASS_LVXP); lv++) {
+    const w = dpassReward(lv); got.gems += w.gems; got.dust += w.dust;
+    for (let k = 0; k < w.cards; k++) { const c = dpassCard(); if (c) { add(d, c); got.cards.push(c); } }
+  }
+  d.gems += got.gems; d.dust = (d.dust || 0) + got.dust; return got;
+}
+function dpassView(d) {
+  const P2 = dpassInit(d);
+  return { mon: P2.mon, xp: P2.xp, lvxp: DPASS_LVXP, max: DPASS_MAX, rw: Array.from({ length: DPASS_MAX }, (_, i) => dpassReward(i + 1)),
+    q: P2.q.map((s, t) => { const [m, goal] = DPASS_Q[t].list[s.i]; return { name: DPASS_Q[t].name, xp: DPASS_Q[t].xp, text: QT[m].replace('N', goal), p: s.p, goal }; }) };
+}
 function qAdd(d, m, n, modes) {
-  if (!(n > 0)) return; const q = qInit(d), MD = modes || ['any']; try { xmBump(d, m, n, MD); } catch (e) { }
+  if (!(n > 0)) return; const q = qInit(d), MD = modes || ['any']; dpassAdd(d, m, n); try { xmBump(d, m, n, MD); } catch (e) { }
   MD.forEach(md => { const k = m + ':' + md; q.dp[k] = (q.dp[k] | 0) + n; q.wp[k] = (q.wp[k] | 0) + n; q.lt[k] = (q.lt[k] | 0) + n; });
   (QCH || []).forEach(c => { if (c.m === m && MD.includes(c.md) && !q.ch.includes(c.id)) q.cp[c.id] = (q.cp[c.id] | 0) + n; });
   if (QEV && QEV.length) { const now = Date.now(); QEV.forEach(e => { if (e.off || e.m !== m || !MD.includes(e.md)) return; if (qEvInfo(q, e, now).st === 'open') q.ev[e.id].p = (q.ev[e.id].p | 0) + n; }); }
@@ -898,6 +932,16 @@ async function lbBuild(me) {
 }
 async function qHandle(ws, m) {   // ข้อความ WebSocket ของระบบเควส (คืน true ถ้าจัดการแล้ว)
   if (m.t === 'lbget') { ws.send(JSON.stringify(await lbBuild(ws.user))); return true; }
+  if (m.t === 'dpassget' || m.t === 'dpassclaim') {
+    const d = await dbGet(ws.user); let got = null; const lv0 = Math.floor(dpassInit(d).xp / DPASS_LVXP);
+    if (m.t === 'dpassclaim') { got = dpassClaim(d, m.k | 0); if (!got) E('ยังรับไม่ได้'); }
+    dpassInit(d); await dbPut(ws.user, d);
+    const note = got && (got.dust ? '🎉 เลเวลอัป ✨ ' + got.dust.toLocaleString('en-US') + (got.gems ? ' 💎 ' + got.gems.toLocaleString('en-US') : '') + (got.cards.length ? ' 🃏 ' + got.cards.length + ' ใบ' : '') : '✅ รับ EXP แล้ว');
+    const lv = Math.floor(d.dpass.xp / DPASS_LVXP); if (got && lv > lv0) ws.send(JSON.stringify({ t: 'dpassup', lv, r: got }));
+    if (got && got.cards.length) { const ps = []; for (let i = 0; i < got.cards.length; i += 5) ps.push(got.cards.slice(i, i + 5)); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d), note })); return true; }
+    if (got) ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note }));
+    ws.send(JSON.stringify({ t: 'dpass', dp: dpassView(d) })); return true;
+  }
   if (!['qget', 'qclaim', 'qchadd', 'qchdel', 'qevacc', 'qevadd', 'qevdel', 'qevtog', 'qxadd', 'qxdel', 'qxedit', 'qevedit'].includes(m.t)) return false;
   await qCh(); await qEv(); await qEx(); const d = await dbGet(ws.user), adm = ws.user === ADMIN, sendQ = () => ws.send(JSON.stringify({ t: 'qs', q: qView(d, adm) }));
   if (m.t === 'qget') { sendQ(); return true; }
@@ -1584,7 +1628,7 @@ function startCast(r, i, f, c, def, pre) {
 }
 const MASS030 = new Set(['BT01-036', 'BT05-053', 'BT07-056', 'BT04-042', 'BT06-049']);   // Magic ที่กระทบทั้งสนาม (มาติเนซยกเลิกได้)
 function castFinal(r, i, card, c, def, ctx, steps) {
-  fx({ k: 'castsnd', m: c && c.t === 'Magic' ? 1 : 0 });
+  fx({ k: 'castsnd', m: c && c.t === 'Magic' ? 1 : 0, id: c && c.id });
   const g = r.g, me = r.p[i];
   const z = find(r, card.u); if (!z || z.i !== i || !['hand', 'hell'].includes(z.z)) E('การ์ดไม่อยู่แล้ว');
   steps.forEach(s => s.pay && (ctx.pick[s.key] || []).forEach(u => sendHell(r, u)));
