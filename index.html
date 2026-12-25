@@ -1325,12 +1325,27 @@ blue:{dt:.25,f:(i,t)=>{if(!MU.bl){const E=new Array(192),N=n=>{const m=/^([A-G])
  [[5,'F5'],[6,'Eb5'],[7,'Db5']].forEach(([s,n])=>ad(184+s,N(n),1,.09));
  MU.bl=E}
  const e=MU.bl[i%192];if(!e)return;e.forEach(([m,l,v])=>{const fr=440*Math.pow(2,(m-69)/12),d=Math.min(3,.5+l*.4);mT(fr,t,d,'sine',v,{at:.003});mT(fr*2,t,d*.55,'sine',v*.4,{at:.002});mT(fr*3,t,d*.3,'sine',v*.16,{at:.002});mT(fr*4.01,t,d*.15,'sine',v*.07,{at:.001});mN(t,.02,v*.12,3500)})}},
-/* ผีหลอกชิลล์ : พาดเบาๆ ระฆังห่างๆ เสียงหวีดผี ไม่รำคาญ */
-ghost:{dt:.4167,f:(i,t)=>{const s=i%32,CH=[[220,261.63,329.63],[174.61,220,261.63],[146.83,174.61,220],[164.81,207.65,246.94]],bl=[659.25,783.99,880,1046.5,987.77,1174.66],B={3:0,10:2,14:1,21:3,27:4,30:5};
- if(s%8==0)CH[s>>3].forEach((x,k)=>mT(x,t+k*.05,3.8,'sine',.035,{at:1}));
- if(s==0)mT(55,t,13,'sine',.04,{at:2});
- if(B[s]!==undefined){mT(bl[B[s]],t,2.6,'sine',.04,{at:.005});mT(bl[B[s]]*2.01,t,1.2,'sine',.012,{at:.005})}
- if(s==18)mT(880,t,1.8,'sine',.014,{to:620,at:.6})}}};
+/* ยามเย็น (คีย์ ghost เดิม ค่าที่ผู้เล่นตั้งไว้จึงยังใช้ได้) : lo-fi 76 bpm เปียโนไฟฟ้านุ่ม กลองเบา เสียงแผ่นเสียง · 8 ห้อง แต่งขึ้นเอง */
+ghost:{dt:.395,f:(i,t)=>{const s=i&7,bar=(i>>3)&7,c=bar&3,w=s&1?.05:0,T=t+w,
+ CH=[[174.61,220,261.63,329.63],[164.81,196,246.94,293.66],[146.83,174.61,220,261.63],[130.81,164.81,196,246.94]],BS=[87.31,82.41,73.42,65.41],
+ M=[[659.25,0,0,523.25,0,440,0,0],[587.33,0,0,0,493.88,0,392,0],[523.25,0,440,0,0,349.23,0,0],[392,0,0,0,0,0,0,0],[0,0,440,523.25,0,659.25,0,0],[587.33,0,493.88,0,0,0,0,0],[0,349.23,0,440,0,523.25,0,587.33],[493.88,0,0,0,0,0,0,0]],n=M[bar][s];
+ if(s==0||s==5)CH[c].forEach((x,k)=>{mT(x,T+k*.025,s?1.4:2.6,'sine',s?.018:.03,{at:.03});mT(x*2,T+k*.025,.7,'sine',.004,{at:.02})});
+ if(n){mT(n,T,1.8,'triangle',.038,{at:.02,lp:1600});mT(n,T+.3,1,'sine',.01,{at:.04})}
+ if(s==0||s==5)mT(BS[c],T,s?.6:1.3,'sine',.085,{at:.02});
+ if(s==0||s==5)mT(105,T,.18,'sine',.09,{to:45,at:.004});
+ if(s==2||s==6)mN(T,.12,.018,1800);
+ mN(T,.035,s&1?.008:.012,7500);
+ mN(t+Math.random()*.35,.012,.01,2500)}},
+/* คืนหิมะ : คริสต์มาส lo-fi 84 bpm กระดิ่งใส คอร์ดอุ่นๆ กระดิ่งเลื่อนเบาๆ · แต่งขึ้นเอง */
+xmas2:{dt:.357,f:(i,t)=>{const s=i&7,bar=(i>>3)&7,c=bar&3,T=t+(s&1?.045:0),
+ CH=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,261.63,293.66,349.23]],BS=[65.41,55,87.31,98],
+ M=[[783.99,0,659.25,0,783.99,987.77,0,0],[880,0,0,783.99,0,659.25,0,0],[698.46,0,880,0,1046.5,0,880,0],[783.99,0,0,0,0,0,587.33,0],[1046.5,0,987.77,0,783.99,0,659.25,0],[659.25,783.99,0,880,0,0,0,0],[880,0,783.99,698.46,0,659.25,0,587.33],[523.25,0,0,0,0,0,0,0]],n=M[bar][s];
+ if(n){mT(n,T,1.6,'sine',.042,{at:.004});mT(n*3,T,.45,'sine',.007,{at:.002})}
+ if(s==0)CH[c].forEach((x,k)=>mT(x,T+k*.06,2.8,'triangle',.022,{at:.08,lp:1100}));
+ if(s==0||s==4)mT(BS[c],T,1.1,'sine',.085,{at:.02});
+ if(s==0||s==5)mT(100,T,.16,'sine',.07,{to:45,at:.004});
+ if(s==2||s==6){mN(T,.1,.016,3500);mN(T+.03,.08,.01,7000)}
+ mN(T,.05,s&1?.012:.006,8500)}}};
 MU.tick=()=>{const a=AC,T=TR[MU.cur];if(!T||!a||!MU.tg)return;if(MU.nt<a.currentTime-.3)MU.nt=a.currentTime+.05;while(MU.nt<a.currentTime+.2){T.f(MU.i++,MU.nt);MU.nt+=T.dt}};
 MU.play=k=>{if(!k&&!MU.cur)return;try{AC=AC||new AudioContext();const a=AC;if(a.state=='suspended')a.resume();const lv=({low:.5,mid:1,high:1.6})[cfg.mv]||1;
  if(k===MU.cur){MU.tg&&MU.tg.gain.setTargetAtTime(.9*lv,a.currentTime,.1);return}
@@ -2103,7 +2118,7 @@ function skinAp(){document.body.dataset.board=(ME&&ME.eq&&ME.eq.board)||'classic
 const PS={dark:['🌙 มืด (เรียบ)',{th:'dark',bg:'',tm:'off',mt:'classic'}],light:['☀ สว่าง (เรียบ)',{th:'light',bg:'',tm:'off',mt:'classic'}],line:['✏ ลายเส้น Pasulol',{th:'dark',bg:'line',tm:'off',mt:'classic'}],pasulol:['👤 ผู้รู้ความจริง',{th:'dark',bg:'pasulol',tm:'off',mt:'classic'}],neon:['🌈 นีออน',{th:'dark',bg:'neon',tm:'off',mt:'market'}],stars:['✨ ดวงดาว',{th:'dark',bg:'stars',tm:'off',mt:'classic'}],soi:['🏮 ซอยตลิ่งชันยามค่ำ',{th:'dark',tm:'soi',mt:'ghost'}],sk:['📓 กระดาษสมุดสเก็ตช์',{th:'light',tm:'sk',mt:'classic'}],xmas:['🎄 คริสต์มาส',{th:'dark',tm:'xmas',mt:'xmas'}],blue:['🌊 Blue (Grand Blue)',{th:'dark',bg:'',tm:'off',mt:'blue'}]};
 const curPst=()=>['soi','sk','xmas'].includes(cfg.tm)?cfg.tm:(['line','pasulol','neon','stars'].includes(cfg.bg)?cfg.bg:(cfg.th=='light'?'light':'dark'));
 const pset=v=>{const p=PS[v];if(!p)return;const q={...p[1]};if(cfg.mfl===0)delete q.mt;Object.assign(cfg,q);if(p[1].tm!='off')Object.assign(cfg,{tpn:1,tft:1,tfx:1,tin:1});ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
-const MN={classic:'ดั้งเดิม (เรียบ)',market:'ตลาดไทยขำๆ',ghost:'ผีหลอกชิลล์',xmas:'คริสต์มาส',blue:'Blue (เปียโน Grand Blue)'};
+const MN={classic:'ดั้งเดิม (เรียบ)',market:'ตลาดไทยขำๆ',ghost:'ยามเย็น',xmas:'คริสต์มาส',xmas2:'คืนหิมะ (คริสต์มาส lo-fi)',blue:'Blue (เปียโน Grand Blue)'};
 const mset=v=>{if(v=='auto'){cfg.mfl=1;const p=PS[curPst()];if(p&&p[1].mt)cfg.mt=p[1].mt}else{cfg.mfl=0;cfg.mt=v}ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 const cs2=(k,v)=>{cfg[k]=isNaN(v)?v:+v;ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 function st(){md.className='';$('md').dataset.pg='settings';const tg=(k,t)=>`<div class="row2"><span>${t}</span><button class="sw${cfg[k]?' on':''}" onclick="cs2('${k}',${cfg[k]?0:1})"><i></i></button></div>`,sg=(k,t,vv)=>`<div class="row3"><span>${t}</span><div class="seg">${Object.entries(vv).map(([a,b])=>`<button class="${cfg[k]==a?'on':''}" onclick="cs2('${k}','${a}')">${b}</button>`).join('')}</div></div>`;
