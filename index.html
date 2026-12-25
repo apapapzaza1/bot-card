@@ -1138,6 +1138,7 @@ button{transition:scale .12s,filter .15s}button:active:not(:disabled),.c[data-u]
 #lfw{position:fixed;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3b0a1acc,#000d);pointer-events:none;animation:fi .25s}
 #lfw{pointer-events:auto!important;cursor:pointer;z-index:60;touch-action:manipulation}#lfw .lfs{pointer-events:auto;margin-top:4px;padding:10px 30px;font-size:1.1em;font-weight:800;border-radius:14px;border:2px solid #ffd24a;background:linear-gradient(160deg,#6a3fb5,#2d1b69);color:#fff}#lfw .skh{color:#fff9;font-size:.8em}#aan .ar,#aan .abn,#phb .pb,.fxdice,.fxsay{pointer-events:auto;cursor:pointer}
 #lfw[hidden],#phb[hidden],#aan[hidden]{display:none}
+body.atkin :is(#zm,#evb,#rx,#akp,#lfw){visibility:hidden!important}
 #lfw .lfb{align-self:stretch;text-align:center;background:linear-gradient(90deg,transparent,#be123c,#e11d48 50%,#be123c,transparent);color:#fff;font-weight:900;font-size:1.25em;padding:8px 0;text-shadow:0 2px 8px #000;animation:bnIn .7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes bnIn{from{transform:translateX(-110vw)}60%{transform:translateX(3vw)}to{transform:none}}
 @keyframes cardIn{from{transform:scale(.2) rotate(-14deg) translateY(60px);opacity:0}60%{transform:scale(1.08) rotate(2deg)}to{transform:none;opacity:1}}
@@ -2384,7 +2385,7 @@ function lifeUI(){let e=$('lfw');if(!e){e=document.createElement('div');e.id='lf
 const w=S&&S.evw&&S.evw.life&&!S.over?S.evw:null;
 if(!w){lifeUI.d=0;if(!e.hidden&&!e.classList.contains('lfo')){e.classList.add('lfo');clearTimeout(lifeUI.o);lifeUI.o=setTimeout(()=>{e.hidden=true;e.innerHTML='';e.dataset.n='';e.classList.remove('lfo')},230)}return}
 if(e.classList.contains('lfo')){clearTimeout(lifeUI.o);e.classList.remove('lfo');e.dataset.n=''}
-if(e.dataset.n==String(w.n)&&!e.hidden)return;clearTimeout(lifeUI.w);if((shown('aan')||shown('bt2')||btWait())&&(lifeUI.d=lifeUI.d||Date.now(),Date.now()-lifeUI.d<1500)){lifeUI.w=setTimeout(lifeUI,200);return}lifeUI.d=0;e.dataset.n=String(w.n);
+if(e.dataset.n==String(w.n)&&!e.hidden)return;clearTimeout(lifeUI.w);if((atkBusy()||shown('aan')||shown('bt2')||btWait())&&(lifeUI.d=lifeUI.d||Date.now(),Date.now()-lifeUI.d<6000)){lifeUI.w=setTimeout(lifeUI,200);return}lifeUI.d=0;e.dataset.n=String(w.n);
 const l=w.life,c=C[l.id]||{n:l.nm,e:l.e},mine=l.who==S.i,a=art(l.id);
 const ef=esc(l.e||c.e||'').split(/\n+/).filter(x=>x.trim()).map((x,pi)=>'<p style="--i:'+Math.min(pi,8)+'">'+kwFx(x)+'</p>').join('')||'<p>ไม่มีความสามารถ</p>';
 const ms=2600+Math.min(2600,String(l.e||'').length*16);
@@ -2392,7 +2393,7 @@ e.innerHTML=`<div class="lfb">❤ LIFE ของ${mine?'คุณ':esc(S.spec?(S
 e.hidden=false;sfx('hit');clearTimeout(lifeUI.t);const n=w.n;
 lifeUI.t=setTimeout(()=>{if(S&&S.evw&&S.evw.n==n&&!S.evw.me){S.evw.me=true;send({t:'evok'})}},ms)}
 let phTn=null,phPh=null,phMn=null,phSeenPre=0,phQ=[],phRun=0;
-function phNext(){if(phQ.length&&(shown('aan')||shown('bt2'))){const b=$('phb');b&&(b.hidden=true);return void setTimeout(phNext,200)}const q=phQ.shift();let e=$('phb');if(!q){phRun=0;if(e)e.hidden=true;return}phRun=1;if(!e){e=document.createElement('div');e.id='phb';document.body.append(e)}e.hidden=false;const bk=q[2]||'turn';e.innerHTML='<div class="pb '+bk+'" style="--pc:'+q[1]+';--d:'+(q[3]||1)+'"><span class="pbi">'+q[0]+'</span></div>';phNext.t=setTimeout(phNext,bk=='ph'?1250:2000)}
+function phNext(){if(phQ.length&&(atkBusy()||shown('aan')||shown('bt2'))){const b=$('phb');b&&(b.hidden=true);return void setTimeout(phNext,200)}const q=phQ.shift();let e=$('phb');if(!q){phRun=0;if(e)e.hidden=true;return}phRun=1;if(!e){e=document.createElement('div');e.id='phb';document.body.append(e)}e.hidden=false;const bk=q[2]||'turn';e.innerHTML='<div class="pb '+bk+'" style="--pc:'+q[1]+';--d:'+(q[3]||1)+'"><span class="pbi">'+q[0]+'</span></div>';phNext.t=setTimeout(phNext,bk=='ph'?1250:2000)}
 function phPush(h,c,k,d){phQ.length=0;phQ.push([h,c,k,d]);if(!phRun){phRun=1;setTimeout(phNext)}}
 function phBn(){if(!S||S.over)return;const pre=['dice','pick','mull'].includes(S.phase);
 if(pre){phSeenPre=1;phTn=null;phPh=null;phMn=null;return}
@@ -2402,17 +2403,20 @@ const PHN={main:'MAIN PHASE',battle:'BATTLE PHASE',end:'END PHASE'};
 if(phTn!==S.tn||phMn!==mine){phTn=S.tn;phMn=mine;phPh=S.phase;phSeenPre=0;fxEdge(mine&&!S.spec?'#22c55e':'#ef4444');
 phPush('<small>TURN '+(S.tn+1)+(PHN[S.phase]?' · '+PHN[S.phase]:'')+'</small>'+(mine&&!S.spec?'🟢 เทิร์นของเรา':'🔴 เทิร์นของ '+esc(nm)),mine?'#16a34a':'#dc2626','turn',mine&&!S.spec?1:-1);return}
 if(phPh!==S.phase){phPh=S.phase;if(S.phase=='battle')phPush('<small>PHASE</small>⚔ BATTLE PHASE','#ea580c','ph');else if(S.phase=='end')phPush('<small>PHASE</small>🌙 END PHASE','#7c3aed','ph')}}
-document.addEventListener('click',e=>{const t=e.target;if(t.closest('#aan')){const a=$('aan');a&&(a.hidden=true);clearTimeout(atkAn.t)}else if(t.closest('#phb')){phQ.length=0;const p=$('phb');p&&(p.hidden=true);phRun=0}else{const f=t.closest('.fxdice,.fxsay');f&&f.closest('.fxl')&&f.closest('.fxl').remove()}},true);
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#aan')){const a=$('aan');a&&(a.hidden=true);clearTimeout(atkAn.t);atkHold(0);arHold=0}else if(t.closest('#phb')){phQ.length=0;const p=$('phb');p&&(p.hidden=true);phRun=0}else{const f=t.closest('.fxdice,.fxsay');f&&f.closest('.fxl')&&f.closest('.fxl').remove()}},true);
 let atkK='';
+/* ลำดับตอนโจมตี: ลูกศร → อนิเมชั่นตีด้านบน → การ์ด/หน้าต่างกลางจอ (ระหว่าง 2 ช่วงแรก พักของกลางจอไว้ก่อน) */
+let atkEnd=0,atkEndT;const atkN=new Set(),atkBusy=()=>Date.now()<atkEnd;
+function atkHold(ms){atkEnd=Date.now()+ms;document.body.classList.toggle('atkin',ms>0);clearTimeout(atkEndT);if(ms)atkEndT=setTimeout(()=>atkHold(0),ms)}
 function atkAn(){const p=S&&S.pend;if(!p||p.k!='atk'||S.over){if(!p)atkK='';return}
-const k=p.u+'|'+p.tg+'|'+S.tn;if(k==atkK)return;clearTimeout(atkAn.w);if(shown('bt2')){atkAn.w=setTimeout(atkAn,100);return}atkK=k;phQ.length=0;phRun=0;$('phb')&&($('phb').hidden=true);clearTimeout(phNext.t);
+(S.fx||[]).forEach(f=>{if(f.k=='atkp'&&f.a==p.u)atkN.add(f.n)});const k=p.u+'|'+p.tg+'|'+S.tn;if(k==atkK)return;clearTimeout(atkAn.w);if(shown('bt2')){atkAn.w=setTimeout(atkAn,100);return}atkK=k;phQ.length=0;phRun=0;$('phb')&&($('phb').hidden=true);clearTimeout(phNext.t);
 const a=find(p.u);if(!a)return;const t=p.tg=='life'?null:find(p.tg);
 const ci=(f,cl)=>{const x=f.x,c=info(x),ar=art(x.kd||x.id,x.ar),pw=(c.p||0)+(x.pw||0),ef=String(c.e||'').replace(/\s+/g,' ').slice(0,70);return`<div class="aac ${cl}"><div class="aai${ar?'':' nt'}" style="${ar}">${ar?'':esc(c.n||'')}</div><s>${pw}</s><em><b>${esc(c.n||'')}</b>${ef?'<br>'+esc(ef):''}</em></div>`};
 const ai=info(a.x),tg=t?ci(t,'r'):'<div class="aac r"><div class="aai" style="background:linear-gradient(#7f1d1d,#be123c);color:#fff;text-align:center">❤<br>LIFE</div><em><b>LIFE '+(t||p.ai==S.i?'':'')+'</b></em></div>';
 let e=$('aan');if(!e){e=document.createElement('div');e.id='aan';e.hidden=true;document.body.append(e)}
-e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';clearTimeout(atkAn.t);const go=()=>{e.hidden=false;sfx('hit');fxLunge();atkAn.t=setTimeout(()=>{e.hidden=true},1300)};
+e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';clearTimeout(atkAn.t);const go=()=>{atkHold(1300);e.hidden=false;sfx('hit');fxLunge();atkAn.t=setTimeout(()=>{e.hidden=true},1300)};
 if(!fxOk())return go();e.hidden=true;const df=document.querySelector(cel(p.u)?.dataset.o=='1'?'.sd.me .lc':'.sd.op .lc');
-arShow([[mid2(cel(p.u)),mid2(p.tg=='life'?df:cel(p.tg)),'#f87171',1]],950);arHold=Date.now()+950;atkAn.w=setTimeout(go,900)}
+arShow([[mid2(cel(p.u)),mid2(p.tg=='life'?df:cel(p.tg)),'#f87171',1]],900);atkHold(2200);arHold=Date.now()+2200;atkAn.w=setTimeout(go,900)}
 function drt(){const d=S.dr;if(!d||d.n==lastDr)return;lastDr=d.n;if(d.c>0){drawFx(d.who==S.i,d.c);toast((d.who==S.i?'คุณ':'ศัตรู')+'จั่ว '+d.c+' ใบ');sfx('draw')}}
 /* ===== หน้าต่าง Reaction เดียว: การ์ดเคาน์เตอร์ทั้งหมด (Magic React/การ์ดในมือ/ความสามารถ Avatar บนสนาม) + โล่มนุษย์ ===== */
 let rxMd=null,rxK='';
@@ -2442,7 +2446,7 @@ const rxT=()=>{const e=$('rxt');if(e&&S&&S.pend&&S.pend.until)e.textContent=' '+
 function rxAsk(){const e=$('rx'),a=S.ask,R=S.me.hand.filter(x=>a.opts.includes(x.u));if(!R.length){e.hidden=true;rxSel=null;return}if(!R.some(x=>x.u==rxSel))rxSel=R.length==1?R[0].u:null;e.innerHTML=`<h4>⚡ ช่วงตอบโต้ (Reaction)</h4><div style="text-align:center;font-size:.85em">${esc(a.rx.why||'')}</div><div class="rr">${R.map(x=>`<div class="${x.u==rxSel?'rxs':''}">${cd(x,'hand',0)}</div>`).join('')}</div>${a.rx.hint?`<div style="text-align:center;font-size:.75em;opacity:.8;margin-bottom:6px">${esc(a.rx.hint)}</div>`:''}<div class="rb2"><button class="yes" onclick="rxAskGo()">ใช้${rxSel?' '+esc(info(find(rxSel).x).n):''}</button><button onclick="send({t:'pick',cancel:1})">ไม่ใช้ (Pass)</button></div>`;e.hidden=false}
 const rxAskGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');send({t:'pick',us:[rxSel]})};
 const rxGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');const f=find(rxSel);if(!f)return;const id=f.x.id;if(id=='BT05-023'){sel=rxSel;const c=info(f.x);if(c.c&&gemSum(f)<c.c&&!xpCanPre(f))return toast(gemMsg(f));rxSel=null;if(c.c){mode='pay';pay=[];xp=[];render()}else send({t:'summon',u:sel,pay:[]});return}send({t:RXA.has(id)?'atkresp':isDocC(f.x)?'doc':'cast',u:rxSel})};
-function btl(){const b=S.bt;if(lastBt==-1){lastBt=b?b.n:0;return}if(!b||b.n==lastBt)return;clearTimeout(btl.w);if(shown('aan')){btl.w=setTimeout(()=>S&&btl(),100);return}
+function btl(){const b=S.bt;if(lastBt==-1){lastBt=b?b.n:0;return}if(!b||b.n==lastBt)return;clearTimeout(btl.w);if(atkBusy()||shown('aan')){btl.w=setTimeout(()=>S&&btl(),100);return}
 const u=b.tg=='life'&&b.cid&&(art(b.cid,b.car).match(/url\((.*?)\)/)||[])[1];if(u&&btl.u!=u){const go=()=>{if(btl.u==u)return;btl.u=u;S&&btl()},im=new Image();im.onload=im.onerror=go;im.src=u;btl.w=setTimeout(go,1200);return}lastBt=b.n;
 const cv=(id,n,p,cl,rr)=>{const a=id?art(id,rr):'';return`<div class="bk2 ${cl}"><div class="bcd${a?'':' nt'}" style="${a}">${a?'':esc(n)}</div><s class="bp">${p}</s></div>`};
 const ld=b.res=='lose'||b.res=='both',rd=b.res=='win'||b.res=='both',L=cv(b.aid,b.an,b.pa,'la'+(ld?' dead':''),b.aar);let R,t;
@@ -3009,7 +3013,7 @@ setInterval(arTick,120);
 function fxPump(){if(!fxQ.length){fxOn=0;return}fxOn=1;if(Date.now()<arHold||btWait()||['rx','akp','bt2','zm','pkr','lfw','aan'].some(shown))return void setTimeout(fxPump,100);if(fxQ[0].k=='mill'&&HFP>0&&Date.now()<HFT)return void setTimeout(fxPump,100);const f=fxQ.shift();try{fx1(f)}catch(e){}setTimeout(fxPump,FXBIG.includes(f.k)&&fxQ.length<5?600:80)}
 function playFx(){const L=S.fx||[];if(lastFx==-1){lastFx=L.length?L[L.length-1].n:0;return}const nw=L.filter(f=>f.n>lastFx);nw.forEach(f=>{lastFx=Math.max(lastFx,f.n)});const net={},seen=new Set();nw.forEach(f=>{if(f.k=='buff')net[f.u]=(net[f.u]||0)+f.v});
  nw.forEach(f=>{if(f.k=='buff'){if(seen.has(f.u))return;seen.add(f.u);if(net[f.u])fxQ.push({...f,v:net[f.u]})}else fxQ.push(f)});HF.splice(0).forEach(f=>{const m=fxQ.findIndex(g=>g.k=='mill'&&(g.i==S.i?0:1)==f.o);m<0?fxQ.push(f):fxQ.splice(m,0,f)});if(!fxOn)fxPump()}
-function fx1(f){if(f.k=='atkp'){if(!atkK.startsWith(f.a+'|')){arShow([[mid2(cel(f.a)),mid2(f.tg=='life'?document.querySelector(f.i==S.i?'.sd.op .lc':'.sd.me .lc'):cel(f.tg)),'#f87171',1]],950);arHold=Date.now()+950}return}
+function fx1(f){if(f.k=='atkp'){if(!atkN.has(f.n)){arShow([[mid2(cel(f.a)),mid2(f.tg=='life'?document.querySelector(f.i==S.i?'.sd.op .lc':'.sd.me .lc'):cel(f.tg)),'#f87171',1]],950);arHold=Date.now()+950}return}
 if(f.k=='tgt'){arHold=Date.now()+900;(f.us||[]).forEach(u=>{const q=pos(u);q&&fxOk()&&nAn(nEl('nring',q.x,q.y,'#7dd3fc'),[{scale:1.8,opacity:0},{scale:.9,opacity:1,offset:.5},{scale:1.1,opacity:0}],{duration:1200})});return}
 if(f.k=='mgt'){const c={x:innerWidth/2,y:innerHeight*.45},ar=art(f.id,f.ar),nm=(C[f.id]||{}).n||'Magic',L=f.us.map(pos).filter(Boolean);
  fxEl('<div class="fxbn sc">⚡ '+esc(nm)+'</div>',c.x,innerHeight*.26,2200);const g=fxEl(`<div class="c ${ar?'im':''} fxsc" style="--w:120px;--dx:0px;${ar}">${ar?'':esc(nm)}</div>`,c.x,c.y,2200);g.querySelector('.c').style.animationDuration='2.2s';
