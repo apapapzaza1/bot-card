@@ -2289,7 +2289,7 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
 const flipOK = (r, i) => { const g = r.g, p = r.p[i]; if (!g || g.over || r.p.length <= 2 || !p || p.mem || p.out || p.noflip || g.turn === i) return false; const t = r.p[g.turn]; if (!t || t.out) return false; if (g.phase === 'mull' || g.phase === 'pick' || g.phase === 'dice') return false; if (g.ask && (g.ask.who === i || g.ask.ai === i)) return false; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) return false; return true; };
 const sviewFlip = (r, i) => { const v = sview(r, {}); v.flip = 1; v.fln = r.p[i].name; v.fli = i; return v; };
 const RPR = new Map();   // รีเพลย์ของเกมที่เพิ่งเล่น (อยู่ในหน่วยความจำ 3 ชม.) — ผู้เล่นกด "บันทึกรีเพลย์" จากประวัติ เพื่อเก็บถาวร (สูงสุด 10 อัน/คน)
-const bc = r => { dpSetup(r);  try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
+const bc = r => { dpSetup(r); srSend(r);  try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.lab ? labBc(r) : r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
   if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && mpOn(r) && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour || r.rank ? 1 : 0, rank: r.rank ? 1 : 0, dp: r.dp ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, rk: rkOf(x.name) })) }));
@@ -3028,7 +3028,7 @@ async function rematch(r, i) {
     if (bossOn(r)) { r.p.pop(); r.boss.on = 0; }
     for (const x of r.p) { x.deck = null; x.life = []; x.hand = []; x.hell = []; x.av = []; x.mg = []; x.co = []; x.dk = []; x.lf = []; x.noCost = []; x.hg = 0; x.hgo = 0; x.ktMute = 0; x.rm = 0; x.go = 0; if (x.bot) { const y = deckInsts(botDeck()); x.deck = y.deck; x.life = y.life; } }
     r.rmT = 0; r.exp = 0; r.g = null; if (r.bot) { r.bot.tn = -1; r.bot.fail = 0; }
-    (r.spec || []).forEach(w => w.readyState === 1 && w.send(JSON.stringify({ t: 'specend' })));
+    if (!(wkSeries(r) && !wkSeries(r).done)) (r.spec || []).forEach(w => w.readyState === 1 && w.send(JSON.stringify({ t: 'specend' })));   // ซีรีส์ยังไม่จบ: ผู้ชมอยู่ต่อ
   } else { const o = r.p[opp(r, i)].ws; o && o.readyState === 1 && o.send(JSON.stringify({ t: 'rmq' })); }
   bc(r);
 }
@@ -3224,14 +3224,34 @@ function wkFfaGroups(names) {   // แบ่งห้อง 3-4 คน (5 คน
 }
 async function wkFfaDone(T, m, order) { m.w = order[0]; m.order = order; m.fin = Date.now(); await wkAdvance(T); }
 async function wkSetWin(T, m, wn) { m.w = wn; m.fin = Date.now(); if (T.fmt === 'ko') { const l = wn === m.a ? m.b : m.a; if (l) T.out[l] = T.rd; } await wkAdvance(T); }
+// สกอร์ซีรีส์ Bo3 ของห้องทัวร์ (ผู้เล่น + ผู้ชม)
+function wkSeries(r) {
+  const t = r.tour, T = t && !t.ffa && WK && (WK.list || []).find(x => x.id === t.id), m = T && T.host && T.rounds[t.rd] && T.rounds[t.rd][t.mi];
+  if (!m || !m.a || !m.b) return null;
+  const nm = id => { const q = (T.teams || []).find(x => x.id === id); return q ? q.a + ' & ' + q.b : id; }, a = (m.sw && m.sw[m.a]) | 0, b = (m.sw && m.sw[m.b]) | 0;
+  return { code: r.code, a: nm(m.a), b: nm(m.b), sa: a, sb: b, done: !!m.w, g: a + b + (m.w || (r.g && r.g.over) ? 0 : 1) };
+}
+function srSend(r, only) {
+  if (!r.tour) return; const msg = JSON.stringify({ t: 'sr', v: wkSeries(r) });
+  const to = only ? [only] : [...r.p.map(p => p.ws), ...(r.spec || [])];
+  to.forEach(w => w && w.readyState === 1 && w.send(msg));
+}
+function wkNextGame(r) {   // จบเกมในซีรีส์ → พาทั้งคู่กลับหน้าห้องเดิมเพื่อเล่นเกมต่อไป
+  const g = r.g;
+  setTimeout(async () => { try {
+    if (rooms[r.code] !== r || r.g !== g || !g || !g.over) return;
+    r.p.forEach(x => { x.rm = 1; }); await rematch(r, 0);
+    if (r.tour.rnd) { for (let i = 0; i < r.p.length; i++) if (r.p[i].ws) await rndAssign(r, i, r.p[i].ws); bc(r); }
+  } catch (e) { console.log('wk next game', e); } }, 6000);
+}
 async function wkResult(r, win) {   // เรียกจาก settle() เมื่อแมตช์ทัวร์จบ
   await wkLoad(); const t = r.tour;
   return wkLock(async () => {
     const T = (WK.list || []).find(x => x.id === t.id); if (!T || T.state !== 'run' || t.rd !== T.rd) return;
     if (t.ffa) { const fm = T.rounds[t.rd][t.mi]; if (!fm || fm.w) return; const order = placeOf(r).map(k => r.p[k] && r.p[k].name).filter(Boolean); if (!order.length) return; return wkFfaDone(T, fm, order); }
     const m = T.rounds[t.rd][t.mi], wn = r.p[win] && (r.duo ? r.p[win].tid : r.p[win].name); if (!m || m.bye || m.w || !wn || ![m.a, m.b].includes(wn)) return;
-    if (T.host) { m.sw = m.sw || {}; m.sw[wn] = (m.sw[wn] || 0) + 1; if (m.sw[wn] < 2) { m.room = null; m.t0 = Date.now(); wkMkRoom(T, t.rd, t.mi); await wkSave(); wkPush(T, '🏆 ' + wkScore(T, m) + ' — ผู้แข่งกดออกจากห้องเดิม แล้วเข้าห้องเกมต่อไป'); return; } }
-    await wkSetWin(T, m, wn);
+    if (T.host) { m.sw = m.sw || {}; m.sw[wn] = (m.sw[wn] || 0) + 1; if (m.sw[wn] < 2) { m.t0 = Date.now(); if (rooms[r.code] === r) wkNextGame(r); else { m.room = null; wkMkRoom(T, t.rd, t.mi); } await wkSave(); srSend(r); wkPush(T, '🏆 ' + wkScore(T, m) + ' — อยู่ในห้องเดิม รอเริ่มเกมต่อไป'); return; } }
+    await wkSetWin(T, m, wn); srSend(r);
   });
 }
 function wkScore(T, m) {
@@ -3244,7 +3264,7 @@ function wkWatch(T, ws, i) {
   if (!q || !q.g || q.g.over) E('คู่นี้ยังไม่เริ่มหรือจบแล้ว');
   if (!T.players.includes(u) || q.p.some(p => pHas(p, u))) return;
   q.spec = q.spec || []; if (!q.spec.includes(ws)) q.spec.push(ws);
-  ws.sp = q; ws.spK = 0; ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) }));
+  ws.sp = q; ws.spK = 0; ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) })); srSend(q, ws);
 }
 async function wkTick() {   // ทุก 10 วิ: ดูแลวันใหม่ + ตัดสินแมตช์ที่ไม่มีใครเริ่มแข่งภายใน WK_NOSHOW
   await wkLock(async () => {
@@ -3633,7 +3653,7 @@ wss.on('connection', ws => {
         const q = Object.values(rooms).find(x => x.g && !x.g.over && x.p.some(p => pHas(p, t)));
         if (!q) E('เพื่อนไม่ได้แข่งอยู่'); if (q.p.some(p => pHas(p, ws.user))) E('คุณอยู่ในห้องนี้แล้ว');
         q.spec = q.spec || []; if (q.spec.length >= 10 && !q.spec.includes(ws)) E('ผู้ชมเต็ม');
-        if (!q.spec.includes(ws)) q.spec.push(ws); ws.sp = q; ws.spK = q.p.findIndex(p => pHas(p, t)); ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) })); return;
+        if (!q.spec.includes(ws)) q.spec.push(ws); ws.sp = q; ws.spK = q.p.findIndex(p => pHas(p, t)); ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) })); srSend(q, ws); return;
       }
       if (m.t === 'spv') {   // ผู้ชม / ผู้ที่ตกรอบ เลือกกระดานล่าง (a) / บน (b) ที่จะดู
         let h = null, q = null;
