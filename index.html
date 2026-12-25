@@ -2410,7 +2410,9 @@ const a=find(p.u);if(!a)return;const t=p.tg=='life'?null:find(p.tg);
 const ci=(f,cl)=>{const x=f.x,c=info(x),ar=art(x.kd||x.id,x.ar),pw=(c.p||0)+(x.pw||0),ef=String(c.e||'').replace(/\s+/g,' ').slice(0,70);return`<div class="aac ${cl}"><div class="aai${ar?'':' nt'}" style="${ar}">${ar?'':esc(c.n||'')}</div><s>${pw}</s><em><b>${esc(c.n||'')}</b>${ef?'<br>'+esc(ef):''}</em></div>`};
 const ai=info(a.x),tg=t?ci(t,'r'):'<div class="aac r"><div class="aai" style="background:linear-gradient(#7f1d1d,#be123c);color:#fff;text-align:center">❤<br>LIFE</div><em><b>LIFE '+(t||p.ai==S.i?'':'')+'</b></em></div>';
 let e=$('aan');if(!e){e=document.createElement('div');e.id='aan';e.hidden=true;document.body.append(e)}
-e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';e.hidden=false;sfx('hit');fxLunge();clearTimeout(atkAn.t);atkAn.t=setTimeout(()=>{e.hidden=true},1300)}
+e.innerHTML='<div class="ar">'+ci(a,'l')+'<div class="sw">⚔</div>'+tg+'</div><div class="abn">'+esc(ai.n||'')+' โจมตี '+(t?esc(info(t.x).n||''):'LIFE')+'</div>';clearTimeout(atkAn.t);const go=()=>{e.hidden=false;sfx('hit');fxLunge();atkAn.t=setTimeout(()=>{e.hidden=true},1300)};
+if(!fxOk())return go();e.hidden=true;const df=document.querySelector(cel(p.u)?.dataset.o=='1'?'.sd.me .lc':'.sd.op .lc');
+arShow([[mid2(cel(p.u)),mid2(p.tg=='life'?df:cel(p.tg)),'#f87171',1]],950);arHold=Date.now()+950;atkAn.w=setTimeout(go,900)}
 function drt(){const d=S.dr;if(!d||d.n==lastDr)return;lastDr=d.n;if(d.c>0){drawFx(d.who==S.i,d.c);toast((d.who==S.i?'คุณ':'ศัตรู')+'จั่ว '+d.c+' ใบ');sfx('draw')}}
 /* ===== หน้าต่าง Reaction เดียว: การ์ดเคาน์เตอร์ทั้งหมด (Magic React/การ์ดในมือ/ความสามารถ Avatar บนสนาม) + โล่มนุษย์ ===== */
 let rxMd=null,rxK='';
@@ -2998,7 +3000,7 @@ function arSvg(list){const d=nEl('',0,0);d.innerHTML='<svg width="100%" height="
   return`<g fill="none" stroke="${col}" style="filter:drop-shadow(0 0 5px ${col})" opacity="${hot===0?.55:1}"><path d="M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}" stroke-width="${hot?7:4}" stroke-linecap="round" stroke-dasharray="12 8"><animate attributeName="stroke-dashoffset" from="20" to="0" dur=".5s" repeatCount="indefinite"/></path><polygon points="${b.x},${b.y} ${P(.45)} ${P(-.45)}" fill="${col}"/></g>`}).join('')+'</svg>';
   d.style.cssText+=';inset:0';return d}
 function arShow(list,ms){list=list.filter(z=>z[0]&&z[1]);if(!list.length||!fxOk())return;const d=arSvg(list);d.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.75},{opacity:0}],{duration:ms,fill:'both'});setTimeout(()=>d.remove(),ms)}
-let arEl=null,arKey='',arPt={x:-1,y:-1};
+let arHold=0,arEl=null,arKey='',arPt={x:-1,y:-1};
 addEventListener('pointermove',e=>{arPt={x:e.clientX,y:e.clientY}});
 function arTick(){let L=[];try{
   if(S&&!$('game').hidden&&!S.over){
@@ -3010,13 +3012,13 @@ function arTick(){let L=[];try{
   L=L.filter(z=>z[0]&&z[1]);const key=L.map(z=>[z[0].x|0,z[0].y|0,z[1].x|0,z[1].y|0,z[3]].join()).join('|');
   if(key===arKey)return;arKey=key;arEl&&arEl.remove();arEl=L.length?arSvg(L):null}
 setInterval(arTick,120);
-function fxPump(){if(!fxQ.length){fxOn=0;return}fxOn=1;if(btWait()||['rx','akp','bt2','zm','pkr','lfw','aan'].some(shown))return void setTimeout(fxPump,100);if(fxQ[0].k=='mill'&&HFP>0&&Date.now()<HFT)return void setTimeout(fxPump,100);const f=fxQ.shift();try{fx1(f)}catch(e){}setTimeout(fxPump,FXBIG.includes(f.k)&&fxQ.length<5?600:80)}
+function fxPump(){if(!fxQ.length){fxOn=0;return}fxOn=1;if(Date.now()<arHold||btWait()||['rx','akp','bt2','zm','pkr','lfw','aan'].some(shown))return void setTimeout(fxPump,100);if(fxQ[0].k=='mill'&&HFP>0&&Date.now()<HFT)return void setTimeout(fxPump,100);const f=fxQ.shift();try{fx1(f)}catch(e){}setTimeout(fxPump,FXBIG.includes(f.k)&&fxQ.length<5?600:80)}
 function playFx(){const L=S.fx||[];if(lastFx==-1){lastFx=L.length?L[L.length-1].n:0;return}const nw=L.filter(f=>f.n>lastFx);nw.forEach(f=>{lastFx=Math.max(lastFx,f.n)});const net={},seen=new Set();nw.forEach(f=>{if(f.k=='buff')net[f.u]=(net[f.u]||0)+f.v});
  nw.forEach(f=>{if(f.k=='buff'){if(seen.has(f.u))return;seen.add(f.u);if(net[f.u])fxQ.push({...f,v:net[f.u]})}else fxQ.push(f)});HF.splice(0).forEach(f=>{const m=fxQ.findIndex(g=>g.k=='mill'&&(g.i==S.i?0:1)==f.o);m<0?fxQ.push(f):fxQ.splice(m,0,f)});if(!fxOn)fxPump()}
-function fx1(f){if(f.k=='atkp'){const l=document.querySelector(f.i==S.i?'.sd.op .lc':'.sd.me .lc');arShow([[mid2(cel(f.a)),mid2(f.tg=='life'?l:cel(f.tg)),'#f87171',1]],900);return}
-if(f.k=='tgt'){castT=0;const a={x:innerWidth/2,y:innerHeight*.45};arShow((f.us||[]).map(u=>{const q=pos(u);return[a,q,'#38bdf8',1]}),1400);f.us.forEach(u=>{const q=pos(u);q&&fxOk()&&nAn(nEl('nring',q.x,q.y,'#7dd3fc'),[{scale:1.8,opacity:0},{scale:.9,opacity:1,offset:.5},{scale:1.1,opacity:0}],{duration:1200})});return}
-if(f.k=='castsnd'){if(f.m==1&&f.id)nCast(f.id);return}
-if(f.u&&Date.now()<castT&&['buff','die','bounce'].includes(f.k)){const q=pos(f.u);q&&nLine(q)}
+function fx1(f){if(f.k=='atkp'){if(!atkK.startsWith(f.a+'|')){arShow([[mid2(cel(f.a)),mid2(f.tg=='life'?document.querySelector(f.i==S.i?'.sd.op .lc':'.sd.me .lc'):cel(f.tg)),'#f87171',1]],950);arHold=Date.now()+950}return}
+if(f.k=='tgt'){castT=0;arHold=Date.now()+1100;const a={x:innerWidth/2,y:innerHeight*.45};arShow((f.us||[]).map(u=>{const q=pos(u);return[a,q,'#38bdf8',1]}),1400);f.us.forEach(u=>{const q=pos(u);q&&fxOk()&&nAn(nEl('nring',q.x,q.y,'#7dd3fc'),[{scale:1.8,opacity:0},{scale:.9,opacity:1,offset:.5},{scale:1.1,opacity:0}],{duration:1200})});return}
+if(f.k=='castsnd'){if(f.m==1&&f.id){nCast(f.id);arHold=Date.now()+900}return}
+if(f.u&&Date.now()<castT&&['buff','die','bounce'].includes(f.k)){const q=pos(f.u);if(q&&fxOk()){castT=0;nLine(q);arHold=Date.now()+700;setTimeout(()=>fx1(f),650);return}}
 if(f.k=='buff'){const p=pos(f.u);if(!p)return;const e=cel(f.u);e&&e.classList.add(f.v>0?'fxu':'fxd');nBuff(p,f.v);sfx(f.v>0?'play':'hit')}
 else if(f.k=='die'){const p=pos(f.u);if(!p)return;fxShake(6);fxEl('<div class="fxboom"></div>',p.x,p.y,800);if(!FLY.has(String(f.u)))nShatter(p,p.w,f.id?art(f.id,f.ar):'',null,900);sfx('hit')}
 else if(f.k=='bounce'){const p=pos(f.u);p&&fxEl('<div class="fxb nt">↩ กลับมือ</div>',p.x,p.y)}
