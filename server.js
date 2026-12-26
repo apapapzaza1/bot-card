@@ -1629,8 +1629,8 @@ function reactOK0(r, i, c, def) { const p = r.g.pend; if (!p || p.who !== i) ret
 // โหมดบอส: สวมใส่อาวุธให้เพื่อนร่วมทีมได้ — การ์ดที่จำกัดเป้าหมายไว้ที่ Avatar ฝั่งเรา (อัศวินโต๊ะกลม / People / ฯลฯ) ใช้เงื่อนไขเดียวกันกับ Avatar ของเพื่อน
 const mateTg = (r, i, def, S) => (!bossOn(r) || i === r.p.length - 1 || def.own) ? S : S.map(s => s.key === 'tg' && (s.n || 1) === 1 && typeof s.opts === 'function' ? { ...s, opts: (...a) => { const R = a[0], base = s.opts(...a), extra = []; R.p.forEach((q, j) => { if (j === i || j === R.p.length - 1 || q.out) return; try { s.opts(R, j, a[2]).forEach(u => extra.push(u)); } catch (e) { } }); return [...new Set([...base, ...extra.filter(u => { const f = find(R, u); return f && f.z === 'av' && !protectedFrom(R, i, f.c, 1); })])]; } } : s);
 const oppTg = (i, S, tgf) => S.map(s => s.key === 'tg' && (s.n || 1) === 1 ? { ...s, opts: (...a) => { const r = a[0]; return [...new Set([...s.opts(...a), ...r.p[opp(r, i)].av.filter(x => !protectedFrom(r, i, x, 1) && (!tgf || tgf(x))).map(x => x.u)])]; } } : s);   // สวมใส่ให้ Avatar ฝ่ายตรงข้ามได้ทุกใบ (ตัวเราใช้เงื่อนไขเดิม)
-function startCast(r, i, f, c, def, pre) {
-  const g = r.g, ctx = { ev: g.pend && g.pend.ev, pend: g.pend, pick: {}, card: f.c };
+function startCast(r, i, f, c, def, pre, onUse) {
+  const g = r.g, ctx = { ev: g.pend && g.pend.ev, pend: g.pend, pick: {}, card: f.c, onUse };
   if (def.cond && !def.cond(r, i)) E('เงื่อนไขการใช้ไม่ครบ');
   const steps = bt8CampF(r, i, f.c, bt7WearF(c, mateTg(r, i, def, ((S0) => def.mod ? bt6WearSteps(r, i, def.own ? S0 : oppTg(i, S0, def.tgf)) : S0)(def.steps || (def.mod ? [{ key: 'tg', text: 'เลือก Avatar ที่จะสวมใส่ ' + c.n, opts: (r, i) => allAv(r).filter(a => !protectedFrom(r, i, a.x, 1) && (!def.tgf || def.tgf(a.x))).map(a => a.x.u) }] : [])))));
   for (const s of steps) if (s.opts(r, i, ctx).length < (s.min == null ? (s.n || 1) : s.min)) E('เงื่อนไขการใช้ไม่ครบ');
@@ -1647,7 +1647,7 @@ function castFinal(r, i, card, c, def, ctx, steps) {
   const g = r.g, me = r.p[i];
   const z = find(r, card.u); if (!z || z.i !== i || !['hand', 'hell'].includes(z.z)) E('การ์ดไม่อยู่แล้ว');
   steps.forEach(s => s.pay && (ctx.pick[s.key] || []).forEach(u => sendHell(r, u)));
-  g.used[i][c.st] = 1; take(r, card.u); let t = null;
+  g.used[i][c.st] = 1; if (ctx.onUse) ctx.onUse(); take(r, card.u); let t = null;
   if (def.mod) { t = find(r, ctx.pick.tg[0]); if (!t || t.z !== 'av') E('เป้าหมายหาย'); card.at = t.c.u; me.mg.push(card); }
   else if (c.st === 'Land') putLandX(r, i, card);
   else me.hell.push(card);
@@ -2680,10 +2680,10 @@ function act(r, i, m) {
       if (c.st === 'Land' && landIs(r, 'BT08-064') && g.land.o !== i && r.p[g.land.o].av.some(a => a.id === 'BT08-027' && !noFx(r, a))) E('กัฟแดน: ฝ่ายตรงข้ามใช้ Land Magic ไม่ได้');
       if (c.st === 'Land' && bt11NoLand(r, i)) E('มิสทรอม่า: ใช้ Land Magic ไม่ได้ จนจบเทิร์นถัดไปของฝ่ายตรงข้าม');
       if (g.used[i][c.st] && !extra && !x30 && !(c.st === 'Normal' && nk(c.n) === 'เครื่องบิน Super Air' && cc3SA(r, i)) && !(c.st === 'Magic' && false) && !(r.p[i].co.some(k => k.id === 'BT06-069') && (c.id === 'SD04-016' || c.id === 'PRMO-021'))) E(c.st + ' ใช้ได้ 1 ครั้ง/เทิร์น');
-      if (extra) m2.second = 1; if (x30) g.x30.done = 1;
+      const useExtra = () => { if (extra) m2.second = 1; if (x30) g.x30.done = 1; };   // หักสิทธิ์ใช้เพิ่มตอนร่ายสำเร็จเท่านั้น (ยกเลิก/เงื่อนไขไม่ครบ = ไม่เสีย)
       if (!extra && !x30 && c.st === 'Normal' && g.used[i].Normal && nk(c.n) === 'เครื่องบิน Super Air' && cc3SA(r, i)) { g.sa20 = g.n; vfx(f.c.u, 'aura', '✈ ใช้เพิ่ม 1 ใบ (โทนี่)', '#22c55e'); }   // CC03-020
       if (!MG[c.id]) log(r, '⚠ ' + c.n + ': ระบบยังไม่รองรับเอฟเฟกต์ — ทำเองตามข้อความการ์ด');
-      startCast(r, i, f, c, def, m.tg != null ? Number(m.tg) : null); break;
+      startCast(r, i, f, c, def, m.tg != null ? Number(m.tg) : null, useExtra); break;
     }
     case 'pick': {
       const a = g.ask; HAND_SRC = (a && a.src) || null; if (!a) E('ไม่มีให้เลือก');
@@ -7198,7 +7198,7 @@ Object.assign(MG, {
   'BT09-069': {}, 'BT09-070': { cond: () => true },
 });
 const _ls94 = startCast;
-startCast = function (r, i, f, c, def, pre) { if (c.st === 'Land' && landIs(r, 'BT09-070') && c.id !== 'BT09-070') E('สวนกล้วยหนีภาษี: ผู้เล่นทุกคนไม่สามารถใช้ Land ได้'); return _ls94(r, i, f, c, def, pre); };
+startCast = function (r, i, f, c, def, pre, onUse) { if (c.st === 'Land' && landIs(r, 'BT09-070') && c.id !== 'BT09-070') E('สวนกล้วยหนีภาษี: ผู้เล่นทุกคนไม่สามารถใช้ Land ได้'); return _ls94(r, i, f, c, def, pre, onUse); };
 
 /* ===================================================================
    BT09 — ส่วนที่เหลือ: Gem ไร้สี (012-014), 4 GEM สีฟ้า (015), 057 เป็น React, 063 ฝั่งโจมตี,
