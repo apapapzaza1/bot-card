@@ -2236,7 +2236,7 @@ const lifeFx = (r, i, id) => {
 // ===== แบนลิสต์ + กฎการสร้างเด็ค (ตามหนังสือกฎ v3.2) =====
 const nk = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();          // normalize ชื่อ (ช่องว่างซ้ำ/ท้ายชื่อ)
 const CNAME = {}; CARDS.forEach(c => { CNAME[nk(c.n)] = c.n; });                  // ชื่อ normalize -> ชื่อจริงบนการ์ด
-const BAN_GRP = [{ n: ['จดหมายเชิญแห่งสงครามจอกศักดิ์สิทธิ์', 'ทำพันธสัญญาใหม่แห่งจอก'], max: 2 }];   // กลุ่มจำกัดรวม: การ์ดในกลุ่มนับรวมกันใส่ได้ไม่เกิน max ใบ
+const BAN_GRP = [{ n: ['จดหมายเชิญแห่งสงครามจอกศักดิ์สิทธิ์', 'ทำพันธสัญญาใหม่แห่งจอก'], max: 2 }, { n: ['งี่เง่า และ งอแง', 'งี่เง่ากับงอแง'], max: 1 }];   // กลุ่มจำกัดรวม: การ์ดในกลุ่มนับรวมกันใส่ได้ไม่เกิน max ใบ
 const normBan = o => {
   o = o || {}; const nm = s => { const k = nk(s); return CNAME[k] || k; };
   const ban = [...new Set((Array.isArray(o.ban) ? o.ban : []).map(nm).filter(Boolean))];
