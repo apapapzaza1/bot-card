@@ -2237,6 +2237,7 @@ const normBan = o => {
   o = o || {}; const nm = s => { const k = nk(s); return CNAME[k] || k; };
   const ban = [...new Set((Array.isArray(o.ban) ? o.ban : []).map(nm).filter(Boolean))];
   const lim = {}; Object.entries(o.lim || {}).forEach(([n, v]) => { v = v | 0; if (v >= 1 && v <= 3) lim[nm(n)] = v; }); ban.forEach(n => delete lim[n]);
+  if (!ban.includes(nm('แม็ก เล่นกล้าม'))) lim[nm('แม็ก เล่นกล้าม')] = 2;   // แบนลิสต์ KT07: แม็ก เล่นกล้าม ใส่ได้ 2 ใบต่อเด็ค
   const pairs = (Array.isArray(o.pairs) ? o.pairs : []).filter(p => Array.isArray(p) && p.length === 2 && nk(p[0]) && nk(p[1]) && nk(p[0]) !== nk(p[1])).map(p => [nm(p[0]), nm(p[1])]);
   const cond = (Array.isArray(o.cond) ? o.cond : []).filter(c => c && typeof c === 'object' && c.msg && (c.if || c.ifOnlyName)).map(c => ({ ...c, ...(c.if ? { if: nm(c.if) } : {}), ...(c.ifOnlyName ? { ifOnlyName: nm(c.ifOnlyName) } : {}) }));
   return { asof: String(o.asof || '').slice(0, 20), ban, lim, pairs, cond, grp: BAN_GRP, upd: +o.upd || 0 };
@@ -7941,7 +7942,7 @@ function fromDeck07(r, i, pred, title, plus) {
 function death07(r, i, c) {
   const n = nm07(c), foe = byFoe07(r, i);
   if (c.id === 'KT07-003') r.g.q.push(() => { const o = r.p[opp(r, i)], got = o.deck.splice(-5, 5); o.hell.push(...got); if (got.length) { fx14(null, 'burst', '🌋 ธรณีสูบ ' + got.length, '#dc2626'); log(r, '🌋 แม็ก สายบิด: ธรณีสูบ ' + got.length + ' ใบ'); } });
-  if (c.id === 'KT07-005') r.g.q.push(() => fromDeck07(r, i, x => nm07(x).includes('ตะขาบ') && B[x.id].s === 'แมลง', 'นิยา: เลือก "ตะขาบ" จาก Deck อัญเชิญ (POWER +1)', 1));
+  if (c.id === 'KT07-005') r.g.q.push(() => fromDeck07(r, i, x => nm07(x).includes('ตะขาบ') && B[x.id].s === 'แมลง' && B[x.id].o !== 'Only #1', 'นิยา: เลือก "ตะขาบ" จาก Deck อัญเชิญ (POWER +1)', 1));
   if (c.id === 'KT07-009') r.g.q.push(() => { log(r, '🐤 ลูกไก่ สาม ตัว ลงนรก: LIFE -3'); for (let k = 0; k < 3 && !r.g.over; k++) if (hit(r, r.p[i], r.p[opp(r, i)]) === 'KO') break; });
   if (foe && n.startsWith('นิยา')) fromHand07(r, i, 'KT07-006');
   if (foe && n === 'นิยา ตะขาบ') fromHand07(r, i, 'KT07-008');
@@ -7970,13 +7971,13 @@ Object.assign(MG, {
     run: (r, i, cx) => { if (cx.pend) cx.pend.cancel = 1; const o = r.p[opp(r, i)], down = o.life.filter(l => !l.up); if (down.length) { const l = down[Math.floor(Math.random() * down.length)]; o.life.splice(o.life.indexOf(l), 1); o.life.unshift(l); lifeUp(r, opp(r, i)); } fx14(null, 'burst', '⚽ สับหลอก!', '#22c55e'); log(r, '⚽ สับหลอก: ยกเลิกการต่อสู้ และหงาย LIFE ศัตรู'); } },
   'KT07-013': { mod: 1, tgf: x => nm07(x).includes('แม็ก'), run: (r, i, cx) => { const t = find(r, cx.card.at); if (t) { t.c.had13 = cx.card.u; fx14(t.c.u, 'aura', '+3', '#f97316'); } } },
   'KT07-014': { run: () => fx14(null, 'ring', '🏋 ถิ่น พี่กี๋', '#22c55e') },
-  'KT07-015': { cond: (r, i) => tribute07(r, i).length >= 1,
-    run: (r, i) => { const T = tribute07(r, i), canA = T.length >= 2 && niya07(r, i).length > 0, canB = foeAv14(r, i).length > 0;
+  'KT07-015': { cond: (r, i) => { const n = tribute07(r, i).length; return (n >= 2 && niya07(r, i).length > 0) || (n >= 1 && foeAv14(r, i).length > 0); },
+    run: (r, i) => { const okA = () => tribute07(r, i).length >= 2 && niya07(r, i).length > 0, okB = () => tribute07(r, i).length >= 1 && foeAv14(r, i).length > 0;
       const A = () => ask(r, i, { text: 'เซ่นไหว้ 2 ใบ', opts: tribute07(r, i), n: 2, min: 2, cb: us => { us.forEach(u => sendHell(r, u)); const L = niya07(r, i); if (L.length) ask(r, i, { text: 'อัญเชิญ "นิยา" จากนรก', opts: L, cb: k => summonAny(r, i, k[0], 'hell') }); } });
       const Bx = () => ask(r, i, { text: 'เซ่นไหว้ 1 ใบ', opts: tribute07(r, i), cb: us => { sendHell(r, us[0]); const L = foeAv14(r, i); if (L.length) ask(r, i, { text: 'ทำลาย Avatar ฝ่ายตรงข้าม 1 ใบ', opts: L, cb: k => destroyAny(r, k[0]) }); } });
-      fx14(null, 'ring', '🐛 เพื่อตะขาบ', '#b45309');
-      if (canA && canB) return ask(r, i, { yn: true, text: 'เลือก: ตกลง = เซ่น 2 อัญเชิญ "นิยา" · ไม่ = เซ่น 1 ทำลาย Avatar ศัตรู', cb: y => y ? A() : Bx() });
-      if (canA) return A(); if (canB) return Bx(); log(r, 'เพื่อตะขาบ: เงื่อนไขไม่ครบ'); } },
+      const choose = () => ask(r, i, { text: 'เพื่อตะขาบ: เลือกปฏิบัติ 1 อย่าง', choices: ['1) เซ่น 2 ใบ → อัญเชิญ "นิยา" จากนรก' + (okA() ? '' : ' (เงื่อนไขไม่ครบ)'), '2) เซ่น 1 ใบ → ทำลาย Avatar ฝ่ายตรงข้าม' + (okB() ? '' : ' (เงื่อนไขไม่ครบ)')],
+        cb: ch => { if (ch === 0 && okA()) return A(); if (ch === 1 && okB()) return Bx(); if (okA() || okB()) choose(); } });
+      fx14(null, 'ring', '🐛 เพื่อตะขาบ', '#b45309'); choose(); } },
 });
 // โจมตี: เอลซ่า +3 เมื่อตีตัวที่นอน · ลูกไก่ กลับมาตื่น 3 ครั้ง
 { const _ra07 = resolveAtk; resolveAtk = function (r, p) {
