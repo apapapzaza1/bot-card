@@ -1291,7 +1291,15 @@ const inst = id => CANON[id] ? { u: UID++, id: CANON[id], kd: id, pw: 0, tired: 
 const ZN = ['hand','hell','av','mg','co','dk'];
 const E = s => { throw s; };
 let CR = null, FXN = 0;
-const fx = o => { if (!CR || !CR.g) return; const g = CR.g; (g.fxl = g.fxl || []).push({ n: ++FXN, ...o }); if (g.fxl.length > 20) g.fxl.shift(); };
+function artOf14(o) {   // หาใบจริงในเกมเพื่อเอาระดับ/รูปของใบที่ใช้มาแสดง
+  if (!CR || !CR.g || !CR.p || !o.id || o.ar) return;
+  const g = CR.g, zones = p => [p.av, p.co, p.mg, p.hand, p.hell, p.dk], all = CR.p.flatMap(p => zones(p).flatMap(z => z || []));
+  if (g.land) all.push(g.land.c);
+  const same = c => c && (c.id === o.id || c.kd === o.id), h = typeof HAND_SRC !== 'undefined' ? HAND_SRC : null;
+  const c = (o.u != null && all.find(x => x.u === o.u && same(x))) || (same(h) ? h : null) || (CR.p[g.turn] ? zones(CR.p[g.turn]).flatMap(z => z || []).find(same) : null) || all.find(same);
+  if (!c) return; if (c.ar) o.ar = c.ar; if (c.kd) o.id = c.kd;
+}
+const fx = o => { if (!CR || !CR.g) return; const g = CR.g; if (o.id) { try { artOf14(o); } catch (e) { } } (g.fxl = g.fxl || []).push({ n: ++FXN, ...o }); if (g.fxl.length > 20) g.fxl.shift(); };
 // 🍲 น้ำซุปชาบู (KD03-018 / CC01-048): Avatar ที่สวมใส่แล้วโจมตี จะไม่ตื่นจนจบ End Phase ถัดไปของเรา (ต้องรออีก 1 เทิร์น) — ล็อกทุกกรณีในช่วงนั้น (Draw Phase / สกิลตัวเอง / สกิลการ์ดอื่น / Magic / อาวุธ / ทอยเต๋า ฯลฯ)
 // a.hold = เลขเทิร์น (g.n) สุดท้ายที่ยังล็อกอยู่ ; น้ำซุป = g.n + 2 (g.n เพิ่มทุกเทิร์นของแต่ละฝ่าย → +2 = เทิร์นถัดไปของผู้ควบคุม · ล็อกรวม Draw Phase และ End Phase ของเทิร์นนั้น แล้วตื่นได้ที่ Draw Phase ถัดจากนั้น) ; ออกจากสนามแล้ว take() ลบ hold ; เปลี่ยนการควบคุมแล้วล็อกยังอยู่
 // soupSweep() รันทุกครั้งหลังจบแอ็คชัน (ผ่าน sweep ← runQ) และคืนสภาพนอนให้ถ้ามีอะไรทำให้ตื่น
@@ -2372,7 +2380,7 @@ const bc0 = r => r.lab ? labBc(r) : r.p.forEach((p, i) => {
   if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && mpOn(r) && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour || r.rank ? 1 : 0, rank: r.rank ? 1 : 0, dp: r.dp ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, rk: rkOf(x.name) })) }));
 });
 const log = (r, s) => r.g.log.push(s);
-const ev = (r, id, ar) => { r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
+const ev = (r, id, ar) => { if (!ar) { const o = { id }; try { artOf14(o); } catch (e) { } id = o.id; ar = o.ar; } r.g.ev = { n: (r.g.ev ? r.g.ev.n : 0) + 1, id, ar: ar || null }; r.g.evw = { n: r.g.ev.n, ok: r.p.map(p => !!p.bot || !!p.out), t0: Date.now() }; };   // ป๊อปอัปรอทั้งสองฝ่ายกดข้าม (บอทกดอัตโนมัติ)
 const evDone = r => { const g = r.g, w = g.evw; if (!w) return; const d = Date.now() - w.t0; if (g.pend) { if (g.pend.until) g.pend.until += d; if (g.pend.fk) g.pend.fk += d; } g.evw = null; if (g.lifeW) { const lf = g.lifeW; g.lifeW = null; if (!g.over) { try { lf(); } catch (e) { console.error('lifeW', e); } } runQ(r); } };   // เลื่อนตัวจับเวลา React ตามเวลาที่หยุดรอ
 const evAck = (r, i) => { const w = r.g && r.g.evw; if (!w) return; w.ok[i] = true; if (w.ok.every(Boolean)) evDone(r); };
 const draw = (r, p, n) => { DRAWING++; try { for (let k = 0; k < n && p.deck.length; k++) { const c0 = p.deck.pop(); p.hand.push(c0); if (c0 && c0.id === 'BT06-013' && r && r.p && r.g) bt6Drew(r, p, c0); if (c0 && r && r.p && r.g && !r.g.inDP && ['main', 'battle', 'end'].includes(r.g.phase) && typeof b12Drew === 'function') b12Drew(r, p, c0); } } finally { DRAWING--; } if (!p.deck.length && !r.g.over) { if (r.p) elim(r, r.p.indexOf(p), p.name + ' เด็คหมด แพ้!'); else { r.g.over = p.name + ' เด็คหมด แพ้!'; r.g.win = null; } } };
@@ -7863,23 +7871,25 @@ const beyondSafe14 = (r, u) => {   // เดอะ บี ยอนด์: อ�
   log(r, '✨ เดอะ บี ยอนด์ ไม่ถูกนำออกจากสนาม'); fx14(u, 'ring', '✨', '#fde68a'); return true;
 };
 function copy14(r, i, x) {   // ปรสิต จุติ: ก็อปปี้ POWER หรือ ความสามารถ
-  delete x.pc; const L = foeAv14(r, i); if (!L.length) return;
+  delete x.cpPow; const L = foeAv14(r, i); if (!L.length) return;
   ask(r, i, { text: 'ปรสิต: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ เพื่อก็อปปี้ (หรือข้าม)', opts: L, min: 0, cb: us => { const t = find(r, us[0]); if (!t) return;
     ask(r, i, { yn: true, text: 'ก็อปปี้ POWER ใช่ไหม? (ตอบไม่ = ก็อปปี้ความสามารถ จุติ/สั่งใช้)', cb: y => { if (!find(r, x.u)) return;
-      if (y) { const v = P(r, t.c); x.pw = (x.pw || 0) + (v - P(r, x)); x.pc = v; fx14(x.u, 'rise', '🧬 POWER ' + v, '#a3e635'); log(r, '🧬 ปรสิต ก็อปปี้ POWER ' + v + ' จาก ' + nmOf(t.c)); }
+      if (y) { const v = P(r, t.c); setCopyPw14(x, v); fx14(x.u, 'rise', '🧬 POWER ' + v, '#a3e635'); log(r, '🧬 ปรสิต ก็อปปี้ POWER ' + v + ' จาก ' + nmOf(t.c)); }
       else { const id = CANON[t.c.id] || t.c.id; log(r, '🧬 ปรสิต ก็อปปี้ความสามารถของ ' + nmOf(t.c)); fx14(x.u, 'aura', '🧬 ก็อปสกิล', '#a3e635'); if (become14(x, id) && SUM[id]) SUM[id](r, i, x); } } }); } });
 }
 function become14(x, id) {   // ปรสิตรับความสามารถของเป้าหมายทั้งใบ (ชื่อ/รูปยังเป็นปรสิต · POWER คงเดิม)
   const own = x.para || x.id; if (!B[id] || id === own || B[id].t !== 'Avatar') return false;
   x.pw = (x.pw || 0) + (B[x.id].p || 0) - (B[id].p || 0); x.para = own; x.kd = own; x.id = id; return true;
 }
+function setCopyPw14(x, v) { x.cpPow = v; x.pw = v - (B[x.id].p || 0); }   // POWER ตั้งต้น = ค่าที่ก็อปมา (ถาวร · บัฟอื่นบวกทับได้)
+function uncopy14(x) { if (!x.para) return; x.pw = (x.pw || 0) + (B[x.id].p || 0) - (B[x.para].p || 0); x.id = x.para; delete x.para; delete x.kd; }
 function restore14(r) {   // ออกจากสนามแล้ว กลับเป็นปรสิตใบเดิม
-  r.p.forEach(p => [p.hand, p.hell, p.deck, p.dk, p.mg].forEach(z => (z || []).forEach(c => { if (c.para) { c.id = c.para; delete c.para; delete c.kd; } })));
+  r.p.forEach(p => [p.hand, p.hell, p.deck, p.dk, p.mg].forEach(z => (z || []).forEach(c => { if (c.para) { c.id = c.para; delete c.para; delete c.kd; } if (c.cpPow != null && !r.g.q.length) delete c.cpPow; })));
 }
 function paraDie14(r, i, x) {   // คำสั่งเสีย: ส่งต่อพลังที่ก็อปปี้ให้ปรสิตตัวอื่น
-  const pc = x.pc, cid = x.para ? x.id : null; delete x.pc; if (pc == null && !cid) return;
+  const pc = x.cpPow, cid = x.para ? x.id : null; delete x.cpPow; if (pc == null && !cid) return;
   r.g.q.push(() => { const L = r.p[i].av.filter(a => isPara14(a) && a.u !== x.u).map(a => a.u); if (!L.length) return;
-    ask(r, i, { text: 'ปรสิต: ส่งต่อพลังที่ก็อปปี้ให้ปรสิตตัวไหน', opts: L, min: 0, cb: us => { const t = find(r, us[0]); if (!t) return; if (cid) become14(t.c, cid); if (pc != null) { t.c.pw = (t.c.pw || 0) + (pc - P(r, t.c)); t.c.pc = pc; } fx14(us[0], 'rise', '🧬 รับพลัง', '#a3e635'); } }); });
+    ask(r, i, { text: 'ปรสิต: ส่งต่อพลังที่ก็อปปี้ให้ปรสิตตัวไหน', opts: L, min: 0, cb: us => { const t = find(r, us[0]); if (!t) return; if (cid) { if (t.c.cpPow != null) { delete t.c.cpPow; t.c.pw = 0; } become14(t.c, cid); } else { uncopy14(t.c); setCopyPw14(t.c, pc); } fx14(us[0], 'rise', '🧬 รับพลัง', '#a3e635'); } }); });
 }
 function meteorDie14(r, i) {
   r.g.q.push(() => { const p = r.p[i]; let n = 0;
@@ -7898,9 +7908,11 @@ const MZ14 = { 'KTBT01-037': {
   hell: { zone: 'hell', label: 'นำเข้ามิติมืด', cond: () => true, run: toDk14('hell') },
   dk: { zone: 'dk', label: 'ส่งปรสิต 4 ใบลงนรก อัญเชิญใบนี้', cond: (r, i) => paraSac14(r, i).length >= 4,
     run: (r, i, x) => { ask(r, i, { text: 'เลือกปรสิต 4 ใบ ลงนรก', opts: paraSac14(r, i).map(a => a.u), n: 4, min: 4, cancel: true, cb: us => { const got = us.map(u => find(r, u)).filter(f => f && f.z === 'av' && f.i === i); if (got.length < 4) return;
-      const power = got.reduce((s, f) => s + (f.c.pc || 0), 0), cps = got.map(f => f.c.para ? f.c.id : null).filter(Boolean);
-      got.forEach(f => { const c = take(r, f.c.u).c; release(r, c.u); delete c.pc; r.p[i].hell.push(c); }); restore14(r);
-      if (!summonAny(r, i, x.u, 'dk')) return; x.pw = power; if (cps[0]) become14(x, cps[0]); fx14(x.u, 'burst', '🧬 ขั้นสุดยอด POWER ' + power, '#a3e635'); log(r, '🧬 ปรสิตขั้นสุดยอด ลงสนาม POWER ' + power); } }); } },
+      const power = got.reduce((s, f) => s + (f.c.cpPow || 0), 0), cps = got.map(f => f.c.para ? f.c.id : null).filter(Boolean);
+      got.forEach(f => { const c = take(r, f.c.u).c; release(r, c.u); delete c.cpPow; r.p[i].hell.push(c); }); restore14(r);
+      if (!summonAny(r, i, x.u, 'dk')) return; x.pw = power; x.cpPow = power; fx14(x.u, 'burst', '🧬 ขั้นสุดยอด POWER ' + power, '#a3e635'); log(r, '🧬 ปรสิตขั้นสุดยอด ลงสนาม POWER ' + power);
+      const ids = [...new Set(cps)], take1 = id => { if (become14(x, id) && SUM[id]) SUM[id](r, i, x); };
+      if (ids.length === 1) take1(ids[0]); else if (ids.length > 1) { const pick = () => ask(r, i, { text: 'ปรสิตขั้นสุดยอด: เลือกความสามารถที่ก็อปมา 1 อย่าง', choices: ids.map(id => B[id].n), cb: ch => { if (ids[ch]) take1(ids[ch]); else pick(); } }); pick(); } } }); } },
 } };
 ABIL['KTBT01-037'] = MZ14['KTBT01-037'].hand;
 const mz14OK = (r, i, c, z) => { const d = MZ14[c.id] && MZ14[c.id][z]; return d && r.g.turn === i && r.g.phase === 'main' && !r.g.ask && !r.g.pend && d.cond(r, i, c) ? 1 : 0; };
@@ -13851,7 +13863,8 @@ async function dpLoad0(r) {   // เด็คที่ลงแรงค์ไ�
     for (const k in decks) {
       try { await pickDeck({ mine: k }, p.name, r.cfg.ban, r, acc); } catch (e) { continue; }
       const d = decks[k], all = [...d.main, ...(d.life || [])], cv = d.cv && all.includes(d.cv) ? d.cv : d.main.find(c => B[c] && B[c].o === 'Only #1') || d.main[0];
-      L.push({ k, cv });
+      const cov = rkCover({ main: d.main, life: d.life || [], cv: d.cv, art: d.art, vr: d.vr });
+      L.push({ k, cv, ar: cov && cov.id === cv ? cov.ar : (d.art && d.art[cv]) });
     }
     r.dp.L[p.name] = L;
   }
