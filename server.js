@@ -1989,7 +1989,8 @@ function applyShield(r, p, s, inWin) {   // ใช้โล่มนุษย์
 function shieldStep(r, p) {
   const lipo = (() => { const f = find(r, p.u); return !!(f && isId(f.c, 'SD07-007')); })();
   const L = shieldList(r, p);
-  if (!L.length) return open1(r, p);
+  // คนเล่นเลือกโล่/เคาน์เตอร์ในแผงตอบโต้เดียวกัน; ถามแยกเฉพาะ ลิโป้ (บังคับใช้), บอท, และคนที่ถูกห้าม React
+  if (!L.length || (!lipo && !r.p[p.who].bot && !(r.g.noReact && r.g.noReact.who === p.who))) return open1(r, p);
   const go = () => r.g.q.unshift(() => open1(r, p));
   ask(r, p.who, { text: 'โล่มนุษย์: เลือก Avatar โล่มนุษย์ (สภาพตื่น) เพื่อรับการโจมตีแทน' + (lipo ? ' — ลิโป้โจมตี ต้องใช้!' : ' — ยกเลิก = ไม่ใช้ (ยังใช้ได้อีกในช่วงตอบโต้)'), opts: L, n: 1, min: lipo ? 1 : 0, cancel: !lipo, onCancel: go,
     cb: us => {
@@ -2846,7 +2847,7 @@ function act(r, i, m) {
       if (f.z !== 'av' || !isId(f.c, 'BT05-044') || noFx(r, f.c)) E('ใช้ไม่ได้'); if (f.c.ou === g.n) E('ใช้ได้เทิร์นละครั้ง'); if (p0.tg === f.c.u) E('การโจมตีเล็งการ์ดนี้อยู่แล้ว');
       f.c.ou = g.n; p0.tg = f.c.u; p0.tk = 'av'; b12Tg(r, p0); vfx(f.c.u, 'burst', '🛡 ย้ายเป้ามาที่นี่', '#22c55e'); fx({ k: 'say', id: f.c.kd || f.c.id, t: 'ย้ายเป้าหมาย' }); log(r, '🛡 อาจารย์หลี: ย้ายเป้าหมายการโจมตีมาที่ตัวเอง'); break;
     }
-    case 'shield': { const p0 = g.pend; if (!p0 || p0.k !== 'atk' || p0.who !== i || g.ask || p0.sd) E('ใช้ โล่มนุษย์ ตอนนี้ไม่ได้'); const su = Number(m.u); if (!shieldList(r, p0).includes(su)) E('Avatar นี้ใช้ โล่มนุษย์ ไม่ได้'); const sf = find(r, su); applyShield(r, p0, sf, true); p0.until = Math.max(p0.until || 0, Date.now() + (r.cfg.react || 15) * 1000); p0.fk = 0; break; }
+    case 'shield': { const p0 = g.pend; if (!p0 || p0.k !== 'atk' || p0.who !== i || g.ask || p0.sd) E('ใช้ โล่มนุษย์ ตอนนี้ไม่ได้'); const su = Number(m.u); if (!shieldList(r, p0).includes(su)) E('Avatar นี้ใช้ โล่มนุษย์ ไม่ได้'); const sf = find(r, su); applyShield(r, p0, sf, true); p0.until = Math.max(p0.until || 0, Date.now() + (r.cfg.react || 15) * 1000); p0.fk = 0; if (isId(sf.c, 'BT01-005')) { g.pend = null; g.q.unshift(() => open1(r, p0)); } break; }   // อู๊ดลูกเสือ เป็นตัวรับ → ถามสกิลยกเลิกโจมตี
     case 'doc': { const p0 = g.pend, dc = docWin(r, i); if (!dc || !p0 || p0.who !== i || g.ask || dc.u !== Number(m.u)) E('ใช้ หมอมาแล้วววว ตอนนี้ไม่ได้');
       const h = me.hand.find(x => x.u === dc.u); if (!h || g.used[i].React) E('ใช้ หมอมาแล้วววว ตอนนี้ไม่ได้');
       const tg0 = p0.k === 'atk' && p0.tk === 'av' ? me.av.find(a => a.u === p0.tg) : null;   // ถูกโจมตีที่ Avatar ใบไหน (ถ้ามี) ไว้แสดงเอฟเฟกต์
