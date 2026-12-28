@@ -1855,7 +1855,7 @@ const AB = {
     vfx(t.c.u, 'aura', (h ? 'POWER +2 ถาวร' : 'POWER -2 ถาวร'), h ? '#22c55e' : '#ef4444'); log(r, '🪙 ถาดหลุม: ทอยเหรียญ ' + (h ? 'หัว' : 'ก้อย') + ' — ' + nmOf(t.c) + ' POWER ' + (h ? '+2' : '-2') + ' ถาวร (รวมจากถาดหลุม ' + (cx.card.cp > 0 ? '+' : '') + cx.card.cp + ')'); } },
   'SD04-020': { z: 'land', steps: [{ key: 't', text: 'เลือก Avatar {คน} ของเรา 1 ใบ เปลี่ยนเป็นสภาพนอน', opts: myAv(a => symOf(a) === 'คน') }],
     run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); t && (t.c.tired = true); const p = r.p[i], c = p.deck[p.deck.length - 1]; if (!c) return;
-      ask(r, i, { yn: true, text: 'สอดแนม: ใบบนสุดคือ ' + B[c.id].n + ' — ไว้บนสุดต่อไหม? (ไม่ = ใต้ Deck)', cb: y => { if (!y) { p.deck.pop(); p.deck.unshift(c); log(r, '⬇ นำไว้ใต้ Deck'); } } }); } },
+      peekFx(i, [c]); ask(r, i, { yn: true, text: 'สอดแนม: ใบบนสุดคือ ' + B[c.id].n + ' — ไว้บนสุดต่อไหม? (ไม่ = ใต้ Deck)', cb: y => { if (!y) { p.deck.pop(); p.deck.unshift(c); log(r, '⬇ นำไว้ใต้ Deck'); } } }); } },
   'SD05-005': { z: 'av', can: (r, i, c) => !c.tired, steps: [{ key: 't', text: 'เลือก บึงทมิฬ People ใบอื่น', opts: myAv((a, cx) => isPeopleF(a) && a.u !== cx.card.u) }],
     run: (r, i, cx) => { cx.card.tired = true; const t = find(r, cx.pick.t[0]); if (t) { t.c.ward = r.g.n + 2; log(r, '🛡 ' + nmOf(t.c) + ' ไม่ถูกทำลาย 1 ครั้ง'); } } },
   'SD05-014': { z: 'land', steps: [{ key: 't', text: 'เลือก Avatar ของเรา 1 ใบ เปลี่ยนเป็นสภาพนอน', opts: myAv(a => !a.tired) }],
@@ -1885,7 +1885,7 @@ const SUM = {
     const fin = u => { if (u != null) wearOn(r, i, x, fromZone(r, i, 'deck', u)); else log(r, 'ค้น Tank Ranger ไม่พบ'); shuf(p.deck); };
     if (!L.length) return fin(null); ask(r, i, { text: 'จุติ: เลือก Avatar "Tank Ranger" จาก Deck 1 ใบ สวมให้ MEGA ROR.DOR', opts: L, cb: us => fin(us[0]) }); },
   'SD05-003': (r, i) => { const p = r.p[i], n = tiredCnt(r); if (!n) return log(r, 'ไม่มี Avatar สภาพนอน'); const seen = p.deck.slice(0, n);
-    log(r, '🔎 แสดงการ์ดล่างสุด ' + seen.length + ' ใบ: ' + seen.map(c => B[c.id].n).join(', '));
+    peekFx(i, seen); log(r, '🔎 แสดงการ์ดล่างสุด ' + seen.length + ' ใบ: ' + seen.map(c => B[c.id].n).join(', '));
     const fin = u => { if (u != null) p.hand.push(fromZone(r, i, 'deck', u)); shuf(p.deck); }, ok = seen.filter(c => isAv(c) && (symOf(c) === 'ปลา' || also9(c, 'ปลา'))).map(c => c.u);
     if (!ok.length) return fin(null); ask(r, i, { text: 'จุติ: เลือก Avatar {ปลา} 1 ใบ ขึ้นมือ', opts: ok, cb: us => fin(us[0]) }); },
   'SD05-006': (r, i) => { const p = r.p[i], awake = landIs(r, 'SD05-014'); let k = 0;
@@ -2023,7 +2023,7 @@ Object.assign(MG, {
       if (!L.length) { log(r, p.name + ': ไม่มี Avatar ให้อัญเชิญ'); return shuf(p.deck); } ask(r, w, { text: t, opts: L, cb: us => { putAv(r, w, fromZone(r, w, 'deck', us[0])); shuf(p.deck); } }); };
     sm(i, c => isTank(c), 'เลือก Avatar "รถถัง" (Cost ≤5) จาก Deck อัญเชิญ'); r.g.q.push(() => sm(opp(r, i), () => true, 'เลือก Avatar (Cost ≤5) จาก Deck ของเรา อัญเชิญ')); } },
   'SD04-015': { run: (r, i) => lifeDown(r, i) },
-  'SD04-016': { run: (r, i) => { const p = r.p[i], c = p.deck.pop(); if (!c) return; log(r, '🔎 สอดแนม 1 ใบ');
+  'SD04-016': { run: (r, i) => { const p = r.p[i], c = p.deck.pop(); if (!c) return; peekFx(i, [c]); log(r, '🔎 สอดแนม 1 ใบ');
     if (isAv(c) && symOf(c) === 'คน' && B[c.id].c <= 3) putAv(r, i, c); else { p.deck.unshift(c); log(r, '⬇ ใส่ไว้ใต้ Deck'); } } },
   'SD04-017': { react: 'atk', steps: [{ key: 'k', pay: 1, text: 'เลือก Avatar "รถถัง" ของเรา 1 ใบ ทำลายเป็น Cost', opts: myAvEq(isTank) }], run: (r, i) => { r.p[opp(r, i)].av.slice().forEach(a => destroyAv(r, a.u)); log(r, '💥 ทำลาย Avatar ทุกใบของศัตรู'); } },
   'SD04-018': { react: 'atkTank', run: (r, i, cx) => { const p = r.p[i], tg = cx.pend.tg, at = cx.pend.u;
@@ -2150,7 +2150,7 @@ Object.assign(SUM, {
   'BT02-015': (r, i, x) => { const me = r.p[i], op = r.p[opp(r, i)]; if (!me.hand.length || !op.av.length) return; ask(r, i, { text: 'เอเลี่ยน จุติ: ทิ้งการ์ดบนมือ 1 ใบ แล้วเลือก Avatar ศัตรู โยนเหรียญ (ยกเลิก = ไม่ใช้)', opts: me.hand.map(x => x.u), cancel: true, cb: us => { sendHell(r, us[0]); r.g.q.push(() => ask(r, i, { text: 'เลือก Avatar ศัตรู 1 ใบ', opts: op.av.map(a => a.u), cb: u2 => { const h = Math.random() < .5; fx({ k: 'coin', h }); log(r, '🪙 โยนเหรียญ: ' + (h ? 'หัว — ทำลาย Avatar ศัตรู' : 'ก้อย — ทำลาย Avatar ใบนี้')); r.g.q.push(() => destroyAv(r, h ? u2[0] : x.u)); } })); } }); },
   'BT02-019': (r, i) => ask(r, i, { yn: true, text: 'โอดิน จุติ: ธรณีสูบ 9 ใบ เพื่อนำ Avatar {เทพ} จาก Deck ขึ้นมือ?', cb: y => { if (!y) return; mill(r, i, 9); r.g.q.push(() => tutor(r, i, c => isAv(c) && symOf(c) === 'เทพ', 'Avatar {เทพ}')); } }),
   'BT02-021': (r, i) => { const op = r.p[opp(r, i)]; if (!op.av.length) return; ask(r, i, { yn: true, text: 'กัปตันไกร จุติ: ทิ้งการ์ดทั้งหมดบนมือ เพื่อนำ Avatar ศัตรู 1 ใบกลับขึ้นมือ?', cb: y => { if (!y) return; r.p[i].hand.slice().forEach(c => sendHell(r, c.u)); r.g.q.push(() => ask(r, i, { text: 'เลือก Avatar ศัตรูที่จะกลับขึ้นมือ', opts: op.av.map(a => a.u), cb: us => bounce(r, us[0]) })); } }); },
-  'BT02-022': (r, i) => { const p = r.p[i], n = Math.min(3, p.deck.length); if (n < 2) return; const seen = p.deck.slice(-n).reverse(), order = []; log(r, '🔎 ' + p.name + ': สอดแนม ' + n + ' ใบ');
+  'BT02-022': (r, i) => { const p = r.p[i], n = Math.min(3, p.deck.length); if (n < 2) return; const seen = p.deck.slice(-n).reverse(), order = []; peekFx(i, seen); log(r, '🔎 ' + p.name + ': สอดแนม ' + n + ' ใบ');
     const fin = () => { seen.forEach(c => p.deck.splice(p.deck.indexOf(c), 1)); order.slice().reverse().forEach(c => p.deck.push(c)); log(r, '🔎 เรียงลำดับการ์ดบน Deck แล้ว'); };
     const step = () => { const rem = seen.filter(c => !order.includes(c)); if (rem.length === 1) { order.push(rem[0]); return fin(); } ask(r, i, { text: 'สอดแนม: เลือกการ์ดที่จะวางเป็นลำดับที่ ' + (order.length + 1) + ' จากบนสุด', opts: rem.map(c => c.u), cb: us => { order.push(seen.find(c => c.u === us[0])); step(); } }); }; step(); },
   'BT02-025': (r, i) => tutor(r, i, c => isAv(c) && B[c.id].n.includes('เสามงคล'), 'เสามงคล'),
@@ -5384,7 +5384,7 @@ Object.assign(SUM, {
   'PRE0-003': (r, i, x) => {   // ดูการ์ดบนมือศัตรูทั้งหมด
     const o = r.p[opp(r, i)]; if (!o.hand.length) return log(r, 'จุติ ผู้เล่นเหลี่ยม: ฝ่ายตรงข้ามไม่มีการ์ดบนมือ');
     fx({ k: 'scout', i, ids: o.hand.map(c => c.kd || c.id), ars: o.hand.map(c => c.ar) }); log(r, '👁 ' + r.p[i].name + ': ดูการ์ดบนมือ ' + o.name + ' ทั้งหมด (' + o.hand.length + ' ใบ)');
-    ask(r, i, { text: 'จุติ: การ์ดบนมือฝ่ายตรงข้ามทั้งหมด (กดตกลงเพื่อปิด)', opts: o.hand.map(c => c.u), n: o.hand.length, min: 0, cb: () => { } });
+
   },
   'PRE0-004': (r, i, x) => {   // ถามจำนวน Avatar / Magic ใน Deck ที่เหลือของศัตรู และ {only}
     const o = r.p[opp(r, i)], av = o.deck.filter(c => !c.tk && B[c.id].t === 'Avatar').length, mg = o.deck.filter(c => !c.tk && B[c.id].t === 'Magic').length;
@@ -6473,7 +6473,7 @@ function bt8End(r, i) {   // End Phase ของผู้เล่น i
 }
 function bt8Weapon(r, c) {   // อีวิลไมเกรน: เมื่อมีการใช้ Modification "อาวุธหุ่นนักรบผู้กล้า"
   allAv(r).forEach(({ i, x }) => { if (!isId(x, 'BT08-001') || x.us8 === r.g.n || noFx(r, x)) return; const op = r.p[opp(r, i)]; if (!op.deck.length) return;
-    ask(r, i, { yn: true, text: 'อีวิลไมเกรน: สอดแนม Deck ฝ่ายตรงข้าม 1 ใบ (Magic → ลงนรก / อื่นๆ → ใต้ Deck) ไหม?', cb: y => { if (!y || !op.deck.length) return; x.us8 = r.g.n; const t = op.deck.pop();
+    ask(r, i, { yn: true, text: 'อีวิลไมเกรน: สอดแนม Deck ฝ่ายตรงข้าม 1 ใบ (Magic → ลงนรก / อื่นๆ → ใต้ Deck) ไหม?', cb: y => { if (!y || !op.deck.length) return; x.us8 = r.g.n; const t = op.deck.pop(); peekFx(i, [t]);
       if (isMag8(t)) { op.hell.push(t); log(r, '👁 อีวิลไมเกรน: สอดแนม ' + B[t.id].n + ' (Magic) ส่งลงนรก'); vfx(x.u, 'aura', '👁 Magic → นรก', '#ef4444'); } else { op.deck.unshift(t); log(r, '👁 อีวิลไมเกรน: สอดแนม ' + B[t.id].n + ' นำไว้ใต้ Deck'); vfx(x.u, 'aura', '👁 ไว้ใต้ Deck', '#ef4444'); } } }); });
 }
 
@@ -7730,7 +7730,7 @@ const foeAv14 = (r, i) => allAvT(r, i).filter(u => find(r, u).i !== i);
 function peek14(r, i, title, pred, then) {   // สอดแนมการ์ดบนสุดของเด็คคู่แข่ง 2 ใบ (ลำดับเด็คคงเดิม · เห็นเฉพาะผู้ใช้)
   const seen = r.p[opp(r, i)].deck.slice(-2).reverse(); if (!seen.length) return;
   log(r, '🔮 ' + r.p[i].name + ': สอดแนมเด็คฝ่ายตรงข้าม ' + seen.length + ' ใบ');
-  ask(r, i, { yn: true, text: title + ' เห็น: ' + seen.map(c => B[c.id].n + ' (' + B[c.id].t + ')').join(' · ') + ' — กดตกลงเพื่อทำต่อ', cb: () => { if (seen.some(pred)) then(); } });
+  peekFx(i, seen); if (seen.some(pred)) then();
 }
 function momoSum14(r, i) {
   peek14(r, i, 'แม่หมอ (จุติ)', c => isAv(c), () => { const L = allAvT(r, i); if (L.length) ask(r, i, { text: 'แม่หมอ: เลือก Avatar 1 ใบ POWER ตั้งต้น +3', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; t.c.pw = (t.c.pw || 0) + 3; fx14(us[0], 'rise', '🔮 +3', '#a855f7'); } }); });
@@ -7783,7 +7783,7 @@ function dinoDie14(r, i) {
 }
 Object.assign(SUM, {
   'KTBT01-019': (r, i) => { const top = r.p[i].deck.slice(-3).reverse(); if (!top.length) return; const n = top.filter(c => B[c.id].n.includes('อัศวินโต๊ะกลม')).length;
-    ask(r, i, { yn: true, text: 'สอดแนมเห็น: ' + top.map(c => B[c.id].n).join(' · ') + ' — พบอัศวินโต๊ะกลม ' + n + ' ใบ', cb: () => { shuf(r.p[i].deck); const L = allAvT(r, i); if (n && L.length) ask(r, i, { text: 'เลือก Avatar 1 ใบ POWER +' + n + ' จนจบเทิร์น', opts: L, cb: us => { const t = find(r, us[0]); if (t) { addTp(t.c, n); fx14(us[0], 'rise', '⚔ +' + n, '#ef4444'); } } }); } }); },
+    peekFx(i, top); log(r, '🔎 พบอัศวินโต๊ะกลม ' + n + ' ใบ'); shuf(r.p[i].deck); const L = allAvT(r, i); if (n && L.length) ask(r, i, { text: 'เลือก Avatar 1 ใบ POWER +' + n + ' จนจบเทิร์น', opts: L, cb: us => { const t = find(r, us[0]); if (t) { addTp(t.c, n); fx14(us[0], 'rise', '⚔ +' + n, '#ef4444'); } } }); },
   'KTBT01-021': (r, i) => { r.p.forEach(p => p.av.forEach(a => { if (isSym14(a, 'กะปอม')) { a.pw = (a.pw || 0) + 1; fx14(a.u, 'rise', '+1', '#16a34a'); } })); },
   'KTBT01-023': (r, i) => { const L = r.p[i].hand.filter(c => isAv(c) && isSym14(c, 'มังกร')).map(c => c.u); if (L.length) ask(r, i, { text: 'คนเลี้ยงมังกร: เลือก Avatar มังกรบนมือ Cost -5', opts: L, cb: us => { const c = r.p[i].hand.find(h => h.u === us[0]); if (c) { c.cut5 = 1; fx14(null, 'rise', '🐉 Cost -5', '#ef4444'); } } }); },
 });
@@ -8093,7 +8093,7 @@ function blind14(r, i, a, m) {   // ซามูไรตาบอด: สุ่
 Object.assign(SUM, {
   'KTBT01-041': (r, i, x) => { if (!x || !x.byDaughter) return; delete x.byDaughter; const L = foeAv14(r, i); if (L.length) ask(r, i, { text: 'พ่อตาปืนโต: เลือก Avatar ศัตรู -2 POWER', opts: L, cb: us => { const t = find(r, us[0]); if (t) { addTp(t.c, -2); fx14(us[0], 'bolt', '🔫 -2', '#ef4444'); } } }); },
   'KTBT01-050': (r, i) => { const o = r.p[opp(r, i)], seen = o.deck.slice(-5).reverse(); if (!seen.length) return; log(r, '👽 กี๋ เอเลี่ยน: สอดแนมเด็คฝ่ายตรงข้าม ' + seen.length + ' ใบ'); const L = seen.filter(c => B[c.id].t === 'Magic').map(c => c.u);
-    ask(r, i, { yn: true, text: 'สอดแนมเห็น: ' + seen.map(c => B[c.id].n + ' (' + B[c.id].t + ')').join(' · '), cb: () => { if (L.length) ask(r, i, { text: 'เลือก Magic 1 ใบ เข้ามือเรา (หรือข้าม)', opts: L, min: 0, cb: us => { const k = o.deck.findIndex(c => c.u === us[0]); if (k < 0) return; const c = o.deck.splice(k, 1)[0]; c.oo = opp(r, i); r.p[i].hand.push(c); fx14(null, 'rise', '👽 ดูดมา', '#4ade80'); } }); } }); },
+    peekFx(i, seen); if (L.length) ask(r, i, { text: 'เลือก Magic 1 ใบ เข้ามือเรา (หรือข้าม)', opts: L, min: 0, cb: us => { const k = o.deck.findIndex(c => c.u === us[0]); if (k < 0) return; const c = o.deck.splice(k, 1)[0]; c.oo = opp(r, i); r.p[i].hand.push(c); fx14(null, 'rise', '👽 ดูดมา', '#4ade80'); } }); },
 });
 Object.assign(AB, {
   'KTBT01-044': { z: 'av', steps: [], run: (r, i, cx) => { const x = cx.card, o = opp(r, i); if (r.p[o].av.length >= 6 || !find(r, x.u)) return log(r, 'สนามฝ่ายตรงข้ามเต็ม 6'); const own = x.oo != null ? x.oo : i; const c = take(r, x.u).c; release(r, c.u); if (own !== o) c.oo = own; else delete c.oo; r.p[o].av.push(c); fx14(c.u, 'ring', '🏴‍☠️ ข้ามเรือ', '#f97316'); log(r, '🏴‍☠️ โจรสลัดติดระเบิด ย้ายไปสนามฝ่ายตรงข้าม'); } },
@@ -8359,7 +8359,7 @@ ABIL['BT10-006'].any = 1;   // 006: Main Phase ผู้เล่นใดก็
 // Magic / Modification / Land
 Object.assign(MG, {
   // BT10-057 — ต้องเป็นใบแรกสุดของ Main Phase: จั่ว 3; จนจบเทิร์นถัดไปของเรา นำการ์ดจาก Deck ขึ้นมือด้วยสกิลไม่ได้ และ Draw Phase ถัดไปไม่จั่ว
-  'BT10-057': { steps: [{ key: 'f', text: 'ต้องใช้เป็นใบแรกสุดของ Main Phase เท่านั้น', opts: (r, i, cx) => (r.g.act10 === r.g.n ? [] : [cx.card.u]) }], run: (r, i) => { draw(r, r.p[i], 3); r.g.nt10 = { i, until: r.g.n + 2 }; log(r, '🌙 ' + r.p[i].name + ': จั่ว 3 — จนจบเทิร์นถัดไปของเรา นำการ์ดจาก Deck ขึ้นมือด้วยสกิลไม่ได้ และ Draw Phase ถัดไปไม่จั่ว'); } },
+  'BT10-057': { cond: r => r.g.act10 !== r.g.n, run: (r, i) => { draw(r, r.p[i], 3); r.g.nt10 = { i, until: r.g.n + 2 }; log(r, '🌙 ' + r.p[i].name + ': จั่ว 3 — จนจบเทิร์นถัดไปของเรา นำการ์ดจาก Deck ขึ้นมือด้วยสกิลไม่ได้ และ Draw Phase ถัดไปไม่จั่ว'); } },
   // BT10-064 วิชานินจา ผนึกเงา (React) — เมื่อบน Avatar Zone เรามีแต่ "นินจา": Avatar ฝ่ายตรงข้าม 1 ใบ เปลี่ยนสภาพไม่ได้ จนจบเทิร์น
   'BT10-064': { react: 1, steps: [{ key: 'q', text: 'ต้องมีเพียง Avatar "นินจา" บน Avatar Zone เรา (เลือก 1 ใบเป็นเงื่อนไข)', opts: (r, i) => r.p[i].av.length && r.p[i].av.every(a => isAv(a) && nmOf(a).includes('นินจา')) ? [r.p[i].av[0].u] : [] }, { key: 't', text: 'เลือก Avatar ฝ่ายตรงข้าม 1 ใบ เปลี่ยนสภาพไม่ได้จนจบเทิร์น', opts: (r, i) => foeAvT(r, i) }], run: (r, i, cx) => { const t = find(r, cx.pick.t[0]); if (!t) return; bt10Lock(t.c, r.g.n); vfx(t.c.u, 'burst', '🔒 เปลี่ยนสภาพไม่ได้', '#64748b'); log(r, '🔒 ผนึกเงา: ' + nmOf(t.c) + ' เปลี่ยนสภาพไม่ได้จนจบเทิร์น'); } },
   // BT10-066 คาถา โปเตกโต้ (React) — เมื่อ "จอมเวทย์" เราต่อสู้: POWER +2 ต่อ "คาถา" ในนรกเรา จนจบการต่อสู้
@@ -11128,6 +11128,7 @@ Object.assign(AB, {
 });
 ABIL['CC03-050'] = { zone: 'land', once: 1, label: 'ผู้เล่นทุกคนสอดแนม 1 ใบ → นำขึ้นมือ หรือส่งลงนรก', hint: 'Deck ของทั้งสองฝ่ายต้องมีการ์ด', cond: (r, i) => r.p.every(q => q.deck.length > 0),
   run: (r, i, x) => { r.p.forEach((q, k) => { const t = q.deck[q.deck.length - 1]; t && fx({ k: 'scout', i: k, ids: [t.kd || t.id], ars: [t.ar] }); });
+    r.p.forEach((q, k) => q.deck.length && peekFx(k, [q.deck[q.deck.length - 1]]));
     log(r, '🔎 งานแฟนมีต: ' + r.p.map(q => q.name + ' เจอ ' + (q.deck.length ? B[q.deck[q.deck.length - 1].id].n : '-')).join(' · '));
     ask(r, i, { text: 'งานแฟนมีต: ผู้เล่นทุกคนนำการ์ดที่สอดแนมขึ้นมือ หรือส่งลงนรก?', choices: ['ทุกคนนำขึ้นมือ', 'ทุกคนส่งลงนรก'], cb: k => { r.p.forEach(q => { const c = q.deck.pop(); if (!c) return; (k === 0 ? q.hand : q.hell).push(c); }); vfx(x.u, 'ring', k === 0 ? '🤝 ขึ้นมือทุกคน' : '🗑 ลงนรกทุกคน', '#fde047'); } }); } };
 ABIL['CC03-060'] = { zone: 'co', once: 1, label: 'ทำลาย Construct นี้: คว่ำ LIFE Card ใบล่างสุดของเรา 1 ใบ', hint: 'ใช้ได้เมื่อเทิร์นที่แล้ว LIFE Card เราถูกหงายจากความสามารถการ์ด และ LIFE ใบล่างสุดหงายอยู่',
@@ -14141,3 +14142,8 @@ function psEach(r, cards, run, onAv) {
   const e8 = bt8End; bt8End = function (r, i) { psEach(r, r.p[i].av.slice(), () => e8(r, i), true); };
   const ms = bt10MainStart; bt10MainStart = function (r) { psEach(r, r.p[r.g.turn].av.slice(), () => ms(r), true); }; }
 if (process.env.BOT_TEST) Object.assign(module.exports, { give14, fxAtk, endTurn456 });
+
+/* สอดแนม: เปิดการ์ดให้ผู้เล่น i ดูด้วยหน้าต่างเดียวกับ scout() */
+function peekFx(i, cs) { cs.length && fx({ k: 'scout', i, ids: cs.map(c => c.kd || c.id), ars: cs.map(c => c.ar) }); }
+/* สกิลที่เคยให้ "กดเลือกตัวเองเพื่อยืนยัน" (step key 'ok') → ย้ายเป็นเงื่อนไข can: ไม่ครบ = กดสกิลไม่ได้ */
+Object.values(AB).forEach(d => { const s = d.steps && d.steps[0]; if (!s || s.key !== 'ok') return; const can = d.can; d.steps = d.steps.slice(1); d.can = (r, i, c) => (!can || can(r, i, c)) && s.opts(r, i, { card: c, pick: {} }).length > 0; });
