@@ -1036,6 +1036,11 @@ function pickRU(a, ru, rar) {
   return a[a.length - 1];
 }
 function pack(set, gar, K) {
+  if (set === 'KTBT01') {   // ใบ SEC เรทคงที่ 0.001% ต่อซอง · ไม่ใช้เรทมาตรฐาน / การันตี
+    const C14 = CARDS.filter(c => c.id.startsWith('KTBT01-') && c.v.includes('C')).map(c => ({ id: c.id, r: 'C' })), out = [0, 1, 2, 3, 4].map(() => pick(C14));
+    KT_SEC14.forEach((id, k) => { if (B[id] && Math.random() < KT_SEC_P14) out[4 - k] = { id, r: 'SEC' }; });
+    return out;
+  }
   K = K || {}; const R = K.R || (K.R = (() => { const o = []; CARDS.forEach(c => c.id.startsWith(set + '-') && c.v.forEach(r => o.push({ id: c.id, r }))); return o; })());
   const av = K.av || (K.av = new Set(R.map(x => x.r))), by = r => (K.by = K.by || {})[r] || (K.by[r] = R.filter(x => x.r === r));
   if (isCC(set)) { const W = gar ? CCG : CCW, e = Object.entries(capPC(Object.fromEntries(Object.entries(W).filter(([t]) => av.has(t))), t => by(t).length)), tot = e.reduce((a, [, w]) => a + w, 0); let x = Math.random() * tot, t5 = 'SR'; for (const [t, w] of e) if ((x -= w) < 0) { t5 = t; break; } const g = r => { const a = by(r); return a.length ? pickRU(a, K.ru, r) : pick(R); }; return [g('SR'), g('SR'), g('SR'), g('SR'), g(t5)]; }
@@ -1407,7 +1412,7 @@ function P(r, x) {
   const f = find(r, x.u); let v = (x.tk ? x.tk.p : (B[x.id].p || 0)) + (x.pw || 0) + (x.tp || 0) + (x.bp || 0);
   if (f && f.z === 'av') {
     const p = r.p[f.i], s = symOf(x), L = r.g.land && r.g.land.c.id;
-    v += catPw14(r, f.i) + burgerPw14(r, x) + dinoPw14(r, x) + extraPw14(r, x, f.i) + extraPw07(r, x) + extraPw08(r, x, f.i);
+    v += catPw14(r, f.i) + burgerPw14(r, x) + dinoPw14(r, x) + extraPw14(r, x, f.i) + extraPw07(r, x) + extraPw08(r, x, f.i) + extraPw09(r, x, f.i);
     if (s === 'เทพ') { v += p.av.filter(a => isId(a, 'SD01-004')).length; if (L === 'SD01-020') v += 1; }
     if (s === 'นรก' && L === 'SD03-019') v += 1;
     if (L === 'BT06-062' && nmOf(x).includes('นาค') && s === 'สัตว์มหัศจรรย์') v += 1;   // BT06-062 ถ้ำนาคา
@@ -1901,6 +1906,7 @@ function deathFx0(r, f, nf) {
   if (!nf && isId(f.c, 'KTBT01-014')) santaDie14(r, f.i);
   if (!nf && !f.c.tk) death07(r, f.i, f.c);
   if (isId(f.c, 'KT07-T01') && r.g.inB) regrow07(r, f.i);
+  if (!nf && isId(f.c, 'KTBT01-052')) kingDie09(r, f.i);
   if (!nf && isId(f.c, 'KTBT01-042')) daughterDie14(r, f.i);
   if (!nf && isId(f.c, 'KTBT01-044')) pirateDie14(r, f.i, f.c);
   if (!nf && isId(f.c, 'KTBT01-046')) gutDie14(r, f.i);
@@ -2376,7 +2382,7 @@ const sview = (r, h = {}) => {   // มุมมองผู้ชม / ผู�
 const flipOK = (r, i) => { const g = r.g, p = r.p[i]; if (!g || g.over || r.p.length <= 2 || !p || p.mem || p.out || p.noflip || g.turn === i) return false; const t = r.p[g.turn]; if (!t || t.out) return false; if (g.phase === 'mull' || g.phase === 'pick' || g.phase === 'dice') return false; if (g.ask && (g.ask.who === i || g.ask.ai === i)) return false; if (g.pend && (g.pend.who === i || g.pend.ai === i || g.pend.ow === i)) return false; return true; };
 const sviewFlip = (r, i) => { const v = sview(r, {}); v.flip = 1; v.fln = r.p[i].name; v.fli = i; return v; };
 const RPR = new Map();   // รีเพลย์ของเกมที่เพิ่งเล่น (อยู่ในหน่วยความจำ 3 ชม.) — ผู้เล่นกด "บันทึกรีเพลย์" จากประวัติ เพื่อเก็บถาวร (สูงสุด 10 อัน/คน)
-const bc = r => { dpSetup(r); srSend(r); try { restore14(r); stamp14(r); stamp07(r); } catch (e) { console.log('stamp14', e.message); }  try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
+const bc = r => { dpSetup(r); srSend(r); try { restore14(r); stamp14(r); stamp07(r); stamp09(r); } catch (e) { console.log('stamp14', e.message); }  try { rpRec(r); } catch (e) { console.log('rp rec err', e && e.message || e); } (r.spec || []).forEach(w => { if (r.g && w.readyState === 1) w.send(JSON.stringify({ t: 's', s: sview(r, w) })); }); bc0(r); };
 const bc0 = r => r.lab ? labBc(r) : r.p.forEach((p, i) => {
   if (p.mem) { const c0 = p.cur; try { p.mem.forEach((M, k) => { if (!M.ws || M.ws.readyState !== 1) return; p.cur = k; M.ws.send(JSON.stringify(duoPayload(r, i))); }); } finally { p.cur = c0; } return; }
   if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify(r.g ? { t: 's', s: (p.out && mpOn(r) && !r.g.over) ? sview(r, p) : flipOK(r, i) ? sviewFlip(r, i) : view(r, i) } : { t: 'lobby', code: r.code, bot: r.bot ? r.bot.lv : 0, owner: r.p[0] && r.p[0].name, exp: r.exp ? Math.max(0, r.exp - Date.now()) : 0, clock: r.cfg.clock, react: r.cfg.react, ban: r.cfg.ban, kt: r.cfg.kt === false ? 0 : 1, tour: r.tour || r.rank ? 1 : 0, rank: r.rank ? 1 : 0, dp: r.dp ? 1 : 0, rnd: r.tour && r.tour.rnd ? 1 : 0, bs: bossInfo(r), max: r.boss ? r.boss.max : r.tour && r.tour.allow ? r.tour.allow.length : 2, players: r.p.map(x => ({ name: x.name, ready: !!x.deck, go: !!x.go, pic: x.pic || null, lv: x.lv || 0, rk: rkOf(x.name) })) }));
@@ -4104,7 +4110,7 @@ wss.on('connection', ws => {
       if (m.t === 'open') {
         const d = await dbGet(ws.user), n = m.n === 10 ? 10 : 1, cc = isCC(String(m.set)), cost = (n === 10 ? 900 : 100) * (cc || String(m.set).startsWith('KTBT') ? 2 : 1);
         if (!SETS.includes(m.set)) E('ไม่มีชุดนี้'); if (SOON.includes(m.set)) E('กล่อง ' + m.set + ' ยังไม่เปิดให้สุ่ม — ยังไม่หักเจม'); if (!CARDS.some(c => c.id.startsWith(m.set + '-') && (c.v || []).length)) E('ชุด ' + m.set + ' ยังไม่มีการ์ดในระบบ (cards.json / รูปการ์ดยังไม่ถูกอัปโหลดครบ) — ยังไม่หักเจม'); if (d.gems < cost) E('Gem ไม่พอ'); d.gems -= cost;
-        const ps = [], PKC = { ru: (d.ru || {})[m.set] || null }; const pk = cc ? 'pityCC' : 'pity', lim = cc ? CC_PITY : 30; for (let k = 0; k < n; k++) { d[pk] = (d[pk] || 0) + 1; const p = pack(m.set, d[pk] >= lim, PKC); if (p.some(x => ['UR','SEC','PR','CBR','USEC'].includes(x.r))) d[pk] = 0; p.forEach(x => add(d, x)); ps.push(p); }
+        const ps = [], PKC = { ru: (d.ru || {})[m.set] || null }; const pk = m.set === 'KTBT01' ? 'pityKT' : cc ? 'pityCC' : 'pity', lim = cc ? CC_PITY : 30; for (let k = 0; k < n; k++) { d[pk] = (d[pk] || 0) + 1; const p = pack(m.set, d[pk] >= lim, PKC); if (p.some(x => ['UR','SEC','PR','CBR','USEC'].includes(x.r))) d[pk] = 0; p.forEach(x => add(d, x)); ps.push(p); }
         await qCh(); qAdd(d, 'op', n);
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d) })); return;
       }
@@ -7294,7 +7300,7 @@ BT4A['BT09-028'] = (r, i, a, tg, tk) => {   // แบงค์ ตัวแด�
 
 
 // BT09: "ถือว่าเป็น {symbol X} ด้วย" (015 ต่างชาติ / 022 ปลา / 030 สัตว์มหัศจรรย์)
-function also9(x, sym) { return !!x && !x.tk && ((sym === 'ทหาร' && ['KTBT01-048', 'KTBT01-049', 'KTBT01-050', 'KTBT01-051'].some(k => isId(x, k))) || (sym === 'คน' && ['KT07-002', 'KT07-003', 'KT07-004'].some(k => isId(x, k))) || (isId(x, 'BT11-009') && sym === 'หุ่นยนต์') || (isId(x, 'CC01-020') && !!CR && CR.p.some(q => q.av.includes(x)) && !noFx(CR, x)) || (isId(x, 'BT09-015') && sym === 'ต่างชาติ') || (isId(x, 'CC02-004') && sym === 'หุ่นยนต์') || (isId(x, 'BT09-022') && sym === 'ปลา') || (isId(x, 'BT09-030') && sym === 'สัตว์มหัศจรรย์') || (isId(x, 'CC03-021') && sym === 'มังกร')); }
+function also9(x, sym) { return !!x && !x.tk && ((sym === 'ทหาร' && ['KTBT01-052', 'KTBT01-048', 'KTBT01-049', 'KTBT01-050', 'KTBT01-051'].some(k => isId(x, k))) || (sym === 'คน' && ['KT07-002', 'KT07-003', 'KT07-004'].some(k => isId(x, k))) || (isId(x, 'BT11-009') && sym === 'หุ่นยนต์') || (isId(x, 'CC01-020') && !!CR && CR.p.some(q => q.av.includes(x)) && !noFx(CR, x)) || (isId(x, 'BT09-015') && sym === 'ต่างชาติ') || (isId(x, 'CC02-004') && sym === 'หุ่นยนต์') || (isId(x, 'BT09-022') && sym === 'ปลา') || (isId(x, 'BT09-030') && sym === 'สัตว์มหัศจรรย์') || (isId(x, 'CC03-021') && sym === 'มังกร')); }
 
 /* =====================================================================
    ===== BT10 รอบที่ 1 (เริ่มบล็อก) — สกิลที่ใช้กลไกเดิม + อนิเมชันเดิม =====
@@ -8028,7 +8034,7 @@ Object.assign(MG, {
   return res;
 }; }
 // ----- KT07-019 และ KTBT01-041 ถึง 051 -----
-const SOLDIER14 = ['KTBT01-048', 'KTBT01-049', 'KTBT01-050', 'KTBT01-051'];
+const SOLDIER14 = ['KTBT01-052', 'KTBT01-048', 'KTBT01-049', 'KTBT01-050', 'KTBT01-051'];
 const isSoldier14 = c => !!c && !c.tk && !!B[c.id] && (B[c.id].s === 'ทหาร' || SOLDIER14.includes(c.id));
 function magicNow14(r) { const s = typeof HAND_SRC !== 'undefined' ? HAND_SRC : null; return !!r.g.curMg || !!(s && B[s.id] && B[s.id].t === 'Magic'); }
 function extraPw08(r, x, k) {
@@ -8093,6 +8099,23 @@ Object.assign(AB, {
   'KTBT01-044': { z: 'av', steps: [], run: (r, i, cx) => { const x = cx.card, o = opp(r, i); if (r.p[o].av.length >= 6 || !find(r, x.u)) return log(r, 'สนามฝ่ายตรงข้ามเต็ม 6'); const own = x.oo != null ? x.oo : i; const c = take(r, x.u).c; release(r, c.u); if (own !== o) c.oo = own; else delete c.oo; r.p[o].av.push(c); fx14(c.u, 'ring', '🏴‍☠️ ข้ามเรือ', '#f97316'); log(r, '🏴‍☠️ โจรสลัดติดระเบิด ย้ายไปสนามฝ่ายตรงข้าม'); } },
 });
 MG['KT07-019'] = { react: 'atk', cond: () => false, run: () => {} };   // ใช้ผ่านหน้าต่างถามตอน "ชิ้นส่วนที่ขาดหาย" ถูกทำลาย
+
+// ----- KTBT01-052 / 053 (SEC) -----
+const KT_SEC14 = ['KTBT01-052', 'KTBT01-053'], KT_SEC_P14 = 0.00001;   // โอกาสต่อซอง ต่อใบ = 0.001%
+function extraPw09(r, x, k) {
+  if (!x || x.tk || noFx(r, x)) return 0; let v = 0;
+  if (isId(x, 'KTBT01-052')) v += 2 * r.p.reduce((s, p) => s + p.av.filter(a => a !== x && !a.tk && B[a.id].n.includes('กี๋')).length, 0) + r.p.reduce((s, p) => s + p.hell.filter(c => !c.tk && B[c.id].n.includes('กี๋')).length, 0);
+  if (isId(x, 'KTBT01-053')) { const a = r.p[k].av.find(y => y !== x && !y.tk && B[y.id].n === 'อาเธอร์ ราชาแห่งอัศวินโต๊ะกลม'); if (a) v += P(r, a) - (B[x.id].p || 0); }
+  return v;
+}
+function stamp09(r) {   // กัน Magic ของกี๋ราชา · ริชาร์ดสวม Mod = ตีทุกตัว
+  if (!r.g || r.g.over) return;
+  r.p.forEach(p => p.av.forEach(a => {
+    if (isId(a, 'KTBT01-052')) { if (!noFx(r, a) && p.av.length > 1) { if (!(a.mgProt > r.g.n)) a.mgProt = r.g.n; a.noMg = r.g.n; a.kp52 = 1; } else if (a.kp52) { delete a.mgProt; delete a.noMg; delete a.kp52; } }
+    if (isId(a, 'KTBT01-053')) { if (!noFx(r, a) && r.p.some(q => q.mg.some(m => m.at === a.u && !m.tk && B[m.id] && B[m.id].st === 'Modification'))) { a.allFight = r.g.n; a.rc53 = 1; } else if (a.rc53) { delete a.allFight; delete a.rc53; } }
+  }));
+}
+function kingDie09(r, i) { r.g.q.push(() => { r.p[i].av.forEach(a => { addPw(a, 1); fx14(a.u, 'rise', '👑 +1', '#facc15'); }); log(r, '👑 กี๋ ราชาแห่งมวลมนุษย์: Avatar ฝ่ายเรา POWER ตั้งต้น +1'); }); }
 
 // ความสามารถที่กำลังทำงานเป็นของฝ่ายอื่นหรือไม่ (เจ้าของ = i)
 function foeSrc10(r, i) {
