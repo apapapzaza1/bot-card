@@ -4846,23 +4846,27 @@ body:not(.uiold) #lobby #hm:is(.u1,.u3,.u4){flex:none;align-content:start}
  body:not(.uiold) #lobby #hm.u3 #bt{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;padding:8px 22px}
  body:not(.uiold) #lobby #hm.u3 #bt .lgb{grid-column:auto;order:0;flex:1 1 0;min-width:0;min-height:120px;flex-direction:column;gap:10px;padding:6px 2px;font-size:clamp(12px,1.15vw,18px);border:0;border-top:4px solid var(--ua)}
  body:not(.uiold) #lobby #hm.u3 #bt [data-k=play]{order:-1;flex-grow:1.5;font-size:clamp(20px,2vw,30px)}
- /* ไพ่บนมือ: พัดโค้ง ชี้แล้วเด้งขึ้น */
- body:not(.uiold) #lobby #hm.u4{--w:calc(var(--sz,1)*min(14vh,17vw));gap:0px}
- body:not(.uiold) #lobby #hm.u4 #bt{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:0;max-width:none;padding:20px 0 20px}
- body:not(.uiold) #lobby #hm.u4 #bt .lgb{flex:none;grid-column:auto;order:var(--o);width:clamp(96px,9.4vw,136px);height:clamp(130px,20vh,200px);margin:0 -7px;font-size:1em;rotate:none;translate:none!important;scale:1!important;transform-origin:50% 100%;transform:translateY(calc(var(--i)*var(--i)*2.5px)) rotate(calc(var(--i)*5deg));transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .15s!important;z-index:1}
+ /* ไพ่บนมือ: พัดรอบจุดหมุนเดียว ระยะเท่ากันทุกใบ */
+ body:not(.uiold) #lobby #hm.u4{--w:calc(var(--sz,1)*min(20vh,17vw));--cw:clamp(108px,9.6vw,140px);--ch:clamp(136px,19vh,210px);--step:6.2deg;--R:calc(var(--cw)*8.6);position:relative;gap:4px}
+ body:not(.uiold) #lobby #hm.u4 #urib{position:absolute;right:0;top:35%}
+ body:not(.uiold) #lobby #hm.u4 .shedit{display:none}
+ body:not(.uiold) #lobby #hm.u4 #bt{display:block;position:relative;max-width:none;height:calc(var(--ch) + var(--cw)*.6 + 18px);padding:0}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb{position:absolute;left:calc(50% - var(--cw)/2);top:18px;width:var(--cw);height:var(--ch);margin:0;gap:12px;justify-content:flex-start;padding:22px 4px 0;font-size:1em;rotate:none;translate:none!important;scale:1!important;transform-origin:50% var(--R);transform:rotate(calc(var(--i)*var(--step)));transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .15s!important;z-index:var(--o)}
  body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]{font-size:1.5em}
- body:not(.uiold) #lobby #hm.u4 #bt .lgb:is(:hover,:focus-visible,.fh,.fh2){transform:translateY(-34px) scale(1.14)!important;z-index:10}
- /* พื้นที่รับเมาส์ด้านล่าง กันการ์ดเด้งแล้วกระพริบ */
- body:not(.uiold) #lobby #hm.u4 #bt .lgb:not([data-k=play])::after{content:'';position:absolute;left:0;right:0;top:100%;height:40px}
- #hm.u4 [data-k=quest]{--o:1;--i:-4}#hm.u4 [data-k=deck]{--o:2;--i:-3}#hm.u4 [data-k=shop]{--o:3;--i:-2}#hm.u4 [data-k=room]{--o:4;--i:-1}#hm.u4 [data-k=play]{--o:5;--i:0}#hm.u4 [data-k=pass]{--o:6;--i:1}#hm.u4 [data-k=lb]{--o:7;--i:2}#hm.u4 [data-k=set]{--o:8;--i:3}#hm.u4 [data-k=tut]{--o:9;--i:4}
+ body:not(.uiold) #lobby #hm.u4 #bt [data-k=lb]{font-size:.82em}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb:is(:hover,:focus-visible,.fh,.fh2){transform:rotate(calc(var(--i)*var(--step))) translateY(-24px) scale(1.1)!important;z-index:20}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb:not([data-k=play])::after{content:'';position:absolute;left:0;right:0;top:100%;height:28px}
+ body #lobby #hm.u4 #bt [data-k=quest]{--o:1;--i:-4}body #lobby #hm.u4 #bt [data-k=deck]{--o:2;--i:-3}body #lobby #hm.u4 #bt [data-k=shop]{--o:3;--i:-2}body #lobby #hm.u4 #bt [data-k=room]{--o:4;--i:-1}body #lobby #hm.u4 #bt [data-k=play]{--o:5;--i:0}body #lobby #hm.u4 #bt [data-k=pass]{--o:6;--i:1}body #lobby #hm.u4 #bt [data-k=lb]{--o:7;--i:2}body #lobby #hm.u4 #bt [data-k=set]{--o:8;--i:3}body #lobby #hm.u4 #bt [data-k=tut]{--o:9;--i:4}
 }
 @media(min-width:1100px){
- /* วงเวท: วงใหญ่ขึ้น ของมาใหม่ย้ายไปข้างซ้าย */
- body:not(.uiold) #lobby:has(#hm.u2){position:relative;max-width:1400px}
- body:not(.uiold) #lobby:has(#hm.u2) #newbar{position:absolute;left:12px;top:104px;margin:0;width:min(300px,calc((100% - min(100vh - 165px,100vw - 560px,880px))/2 - 8px))}
- body:not(.uiold) #lobby #hm.u2{--D:min(100vh - 165px,100vw - 560px,880px);--w:calc(var(--sz,1)*var(--D)*.24);margin:0 auto}
+ /* วงเวท: ของมาใหม่อยู่กลางบน วงอยู่ใต้ลงมา */
+ body:not(.uiold) #lobby #hm.u2{--D:min(100vh - 245px,100vw - 80px,880px);--w:calc(var(--sz,1)*var(--D)*.24);margin:14px auto 0}
  body:not(.uiold) #lobby #hm.u2 .shedit{font-size:13px;padding:6px 14px}
 }
+</style>
+<style>
+body:not(.uiold) #lobby .lgb .qdot{left:-5px;right:auto;top:-5px}
+@media(hover:hover){body:not(.uiold) #lobby #hm:not(.u4) #bt .lgb:hover,body:not(.uiold) #lobby #umodes button:hover,body:not(.uiold) #lobby #upbar button:hover,body:not(.uiold) #lobby #ust .shedit:hover{scale:1.08!important;z-index:6}}
 </style>
 <script id="ui2js">
 (()=>{
