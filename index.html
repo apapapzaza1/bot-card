@@ -4798,6 +4798,10 @@ body #lobby #hm.u4 #bt [data-k=play]{order:-2}body #lobby #hm.u4 #bt [data-k=roo
 #hm.u4 [data-k=quest],#hm.u4 [data-k=pass]{--t:-1}#hm.u4 [data-k=shop],#hm.u4 [data-k=set]{--t:1}
 body #lobby #hm.u4 #bt [data-k=tut]{grid-column:3/span 2}
 </style>
+<style>
+body #lobby #bt .lgb:is(.fh,.fh2),body #lobby #umodes button:is(.fh,.fh2),body #lobby #upbar button:is(.fh,.fh2){transition:scale .09s ease-out,filter .05s,box-shadow .09s!important;scale:1.12!important;z-index:5;filter:brightness(1.25);box-shadow:0 8px 22px #0007,0 0 0 2px var(--ua)}
+body.uiold #lobby button:is(.fh,.fh2){scale:1!important;box-shadow:none}
+</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
@@ -4864,10 +4868,15 @@ document.addEventListener('input',e=>{if(e.target.id=='usz'){sz=+e.target.value;
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[onclick^="pset("]');if(!t)return;cfg.uiBlue=t.getAttribute('onclick').includes("'blue'")?1:0;setTimeout(apply,0)},true);
 
 let fh=null;const mark=b=>{if(b===fh)return;fh&&fh.classList.remove('fh');fh=b;if(b){b.classList.add('fh');try{!classic&&navigator.vibrate&&navigator.vibrate(8)}catch(e){}}};
-let tp=null,raf=0;document.addEventListener('touchmove',e=>{tp=e.touches[0];if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!tp)return;
- const x=document.elementFromPoint(tp.clientX,tp.clientY),n=x&&x.closest('button');if(x&&x.closest('#hm.u6 #bt'))return mark(null);
- if(fh&&n!==fh){const r=fh.getBoundingClientRect(),g=14;if(!n&&tp.clientX>r.left-g&&tp.clientX<r.right+g&&tp.clientY>r.top-g&&tp.clientY<r.bottom+g)return}mark(n)})},{passive:true});
-['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{tp=null;mark(null)},{passive:true}));
+let lx=null,ly=0;const trail=new Map();
+const hit=(px,py)=>{const x=document.elementFromPoint(px,py);return x&&!x.closest('#hm.u6 #bt')?x.closest('button'):null};
+const flash=b=>{clearTimeout(trail.get(b));b.classList.add('fh2');trail.set(b,setTimeout(()=>b.classList.remove('fh2'),180))};
+document.addEventListener('touchstart',e=>{const t=e.touches[0];lx=t.clientX;ly=t.clientY},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0],x=t.clientX,y=t.clientY;
+ /* ปัดเร็ว: ไล่เช็คจุดระหว่างทาง ปุ่มที่ถูกข้ามจะได้เด้งครบ */
+ if(lx!==null&&!classic){const n=Math.min(24,Math.floor(Math.hypot(x-lx,y-ly)/18));for(let k=1;k<n;k++){const b=hit(lx+(x-lx)*k/n,ly+(y-ly)*k/n);if(b&&b!==fh)flash(b)}}
+ lx=x;ly=y;mark(hit(x,y))},{passive:true});
+['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{lx=null;mark(null)},{passive:true}));
 /* อนิเมชั่นตอนเข้าล็อบบี้ / เปิดหน้า */
 let et;const enter=()=>{lob.classList.add('uenter');clearTimeout(et);et=setTimeout(()=>lob.classList.remove('uenter'),900)};
 new MutationObserver(()=>{if(!lob.hidden&&!classic){fill();apply();enter()}}).observe(lob,{attributes:true,attributeFilter:['hidden']});
