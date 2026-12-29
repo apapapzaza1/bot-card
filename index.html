@@ -4789,6 +4789,15 @@ body #lobby .ufs i{transition:transform .6s cubic-bezier(.3,1.5,.5,1) .08s}
 #shpick button em{margin-left:auto;font-style:normal;font-weight:700;color:#facc15}
 </style>
 <style>body.uiold :is(#upbar,#ust,#umodes,#urib){display:none!important}</style>
+<style>
+/* ไพ่บนมือ: ดวลอยู่บนซ้าย สร้างห้องอยู่ขวา */
+body #lobby #hm.u4 #bt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%;max-width:420px;justify-self:center;padding:8px 6px 16px}
+body #lobby #hm.u4 #bt .lgb{grid-column:span 2;width:100%;height:104px;min-height:0;margin:0;gap:6px;transform:rotate(calc(var(--t,0)*4deg))}
+body #lobby #hm.u4 #bt [data-k=play],body #lobby #hm.u4 #bt [data-k=room]{grid-column:span 3;height:88px;transform:none;font-size:1.15em}
+body #lobby #hm.u4 #bt [data-k=play]{order:-2}body #lobby #hm.u4 #bt [data-k=room]{order:-1}
+#hm.u4 [data-k=quest],#hm.u4 [data-k=pass]{--t:-1}#hm.u4 [data-k=shop],#hm.u4 [data-k=set]{--t:1}
+body #lobby #hm.u4 #bt [data-k=tut]{grid-column:3/span 2}
+</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
@@ -4821,13 +4830,14 @@ function list(){const D=(typeof ME!='undefined'&&ME&&ME.decks)||{},last=ls('uiDe
  return{n,art:[ids[1]||ids[0],ids[0],ids[2]||ids[0]].map(i=>{if(!i)return'';const k=Object.keys(d.vr||{}).find(x=>x.startsWith(i+'|'));return art(i,(d.art||{})[i]||(k&&k.split('|')[1]))})}})}
 const turn=i=>{if(i!==cur)stage.querySelectorAll('.ufs').forEach(e=>e.classList.toggle('out',+e.dataset.i==cur));cur=i;put('uiIdx',i);stage.querySelectorAll('.ufs,.udots button').forEach(e=>e.classList.toggle('on',+e.dataset.i==cur))};
 const decksOf=()=>(typeof ME!='undefined'&&ME&&ME.decks)||{};
-const chosen=()=>{try{return JSON.parse(ls('uiShow3','[]')).filter(n=>decksOf()[n]).slice(0,3)}catch(e){return[]}};
+const local=()=>{try{return JSON.parse(ls('uiShow3','[]'))}catch(e){return[]}};
+const chosen=()=>((typeof ME!='undefined'&&ME&&ME.uiShow)||local()).filter(n=>decksOf()[n]).slice(0,3);
 cur=+ls('uiIdx',0)||0;
 function picker(){let sel=chosen();const w=document.createElement('div');w.id='shpick';const names=Object.keys(decksOf());
  const thumb=n=>{const d=decksOf()[n],i=d.cv||(d.main||[])[0]||(d.life||[])[0];return i?art(i,(d.art||{})[i]).replace(/"/g,'&quot;'):''};
  const draw=()=>w.innerHTML=`<div class="shbox"><b>เลือกเด็คที่จะโชว์ (${sel.length}/3)</b><div class="shg2">${names.map((n,i)=>`<button data-i="${i}" class="${sel.includes(n)?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}<em>${sel.indexOf(n)+1||''}</em></button>`).join('')||'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>'}</div><button data-i="ok">บันทึก</button><button data-i="x">ยกเลิก</button></div>`;
  w.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;
-  if(i=='ok'){put('uiShow3',JSON.stringify(sel));cur=0;sig='';fill();return w.remove()}
+  if(i=='ok'){put('uiShow3',JSON.stringify(sel));ME.uiShow=sel;send({t:'uishow',l:sel});cur=0;sig='';fill();return w.remove()}
   if(i=='x')return w.remove();
   const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');draw()};
  draw();document.body.append(w)}
@@ -4845,7 +4855,7 @@ stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||swi
  const busy=bd&&bd.n!==d.n&&Object.keys({...bd.m,...bd.l}).length;
  if(!busy||confirm('ในหน้าจัดเด็คมีการ์ดค้างอยู่ เปิดเด็ค "'+d.n+'" ทับเลยไหม?')){ldd(d.n);bd.n=d.n;bdr()}});
 
-const om=me;me=function(m){om(m);const t=[...$('top').childNodes].find(n=>n.nodeType==3&&m.name&&n.textContent.includes(m.name));if(t){const s=document.createElement('span');s.className='tnm';t.replaceWith(s);s.append(t)}fill();apply()};
+const om=me;me=function(m){om(m);if(m.uiShow===null&&local().length){m.uiShow=local();send({t:'uishow',l:m.uiShow})}const t=[...$('top').childNodes].find(n=>n.nodeType==3&&m.name&&n.textContent.includes(m.name));if(t){const s=document.createElement('span');s.className='tnm';t.replaceWith(s);s.append(t)}fill();apply()};
 const os=st;st=function(){os();const host=$('md').querySelector('.in');if(!host)return;
  if(classic)return host.querySelector('.ph2').insertAdjacentHTML('afterend',`<div class="cardx"><h3>🧩 หน้าล็อบบี้</h3><button class="pill" data-ulay="${+ls('uiPrev',0)||0}">กลับไปใช้ UI ใหม่</button></div>`);
  host.querySelector('.ph2').insertAdjacentHTML('afterend',`<div class="cardx"><h3>🧩 หน้าล็อบบี้</h3><div class="row3"><span>รูปแบบ</span><div class="seg">${['เมนูขวา','เสาการ์ด','วงเวท','แถบเฉียง','ไพ่บนมือ','สลับข้าง','แถบล่างเลื่อนได้','ดั้งเดิม'].map((n,i)=>`<button class="${lay==i?'on':''}" data-ulay="${i}">${n}</button>`).join('')}</div></div><div class="row2"><span>ขนาดการ์ดโชว์</span><input type="range" id="usz" min="0.8" max="1.3" step="0.05" value="${sz}" aria-label="ขนาดการ์ดโชว์"></div></div>`)};

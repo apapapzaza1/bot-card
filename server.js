@@ -604,7 +604,7 @@ function pfGain(d, win, bot, opName, rid) {
   p.hist = [{ t: Date.now(), w: win ? 1 : 0, op: String(opName || '').slice(0, 24), bot: bot ? 1 : 0, ...(rid ? { rid } : {}) }, ...(p.hist || [])].slice(0, 20);
   return { xp, l0, l1, rw };
 }
-const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, xl: (d.xm && d.xm.L) | 0, xg: (d.xm && d.xm.gr) | 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), dpn: dpN(d), ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), gx2: (() => { try { return GX2; } catch (e) { return 0; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rnd: 0 }; } })() });
+const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, xl: (d.xm && d.xm.L) | 0, xg: (d.xm && d.xm.gr) | 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), dpn: dpN(d), uiShow: d.uiShow || null, ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), gx2: (() => { try { return GX2; } catch (e) { return 0; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rnd: 0 }; } })() });
 const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'utf8'));
 // KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
@@ -937,6 +937,9 @@ async function lbBuild(me) {
 }
 async function qHandle(ws, m) {   // ข้อความ WebSocket ของระบบเควส (คืน true ถ้าจัดการแล้ว)
   if (m.t === 'lbget') { ws.send(JSON.stringify(await lbBuild(ws.user))); return true; }
+  if (m.t === 'uishow') {   // เด็คที่โชว์หน้าล็อบบี้ (เก็บกับบัญชี อัปเดตเกมแล้วไม่หาย)
+    const d = await dbGet(ws.user); d.uiShow = (Array.isArray(m.l) ? m.l : []).slice(0, 3).map(x => String(x).slice(0, 20));
+    await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d) })); return true; }
   if (m.t === 'dpassget' || m.t === 'dpassclaim') {
     const d = await dbGet(ws.user); let got = null; const lv0 = Math.floor(dpassInit(d).xp / DPASS_LVXP);
     if (m.t === 'dpassclaim') { got = dpassClaim(d, m.k | 0); if (!got) E('ยังรับไม่ได้'); }
