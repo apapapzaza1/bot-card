@@ -4858,9 +4858,15 @@ function picker(){let sel=chosen();const w=document.createElement('div');w.id='s
   if(i=='x')return w.remove();
   const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');draw()};
  draw();document.body.append(w)}
-function fill(){let L=list();
- const h=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs" data-i="${i}" aria-label="เปิดเด็ค ${esc(d.n)}">${d.art.map(a=>`<i style="${a.replace(/"/g,'&quot;')};background-size:cover;background-position:center"></i>`).join('')}<b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}`;
- if(h!==sig){sig=h;stage.innerHTML=h+'<button class="shedit">เปลี่ยนเด็คโชว์</button>';requestAnimationFrame(()=>requestAnimationFrame(()=>turn(cur%L.length)))}}
+let artT=0;
+function fill(){const L=list(),key=JSON.stringify(L.map(d=>d.n));
+ if(key!==sig){sig=key;const on=cur%L.length;
+  stage.innerHTML=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs${i==on?' on':''}" data-i="${i}" aria-label="เปิดเด็ค ${esc(d.n)}"><i></i><i></i><i></i><b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button class="${i==on?'on':''}" data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}<button class="shedit">เปลี่ยนเด็คโชว์</button>`;cur=on}
+ /* ใส่รูปทับของเดิม ไม่สร้างกล่องใหม่ การ์ดจึงไม่กะพริบหาย */
+ let wait=false;stage.querySelectorAll('.ufs').forEach((b,k)=>b.querySelectorAll('i').forEach((e,n)=>{const a=L[k]&&L[k].art[n];if(!a){wait=true;return}
+  if(e._a!==a){e._a=a;e.style.cssText=a+';background-size:cover;background-position:center'}}));
+ /* รูป/ข้อมูลการ์ดยังโหลดไม่เสร็จหลังรีเฟรช: ลองใหม่เร็ว ๆ */
+ clearTimeout(artT);if(wait&&Object.keys(decksOf()).length&&!classic)artT=setTimeout(fill,500)}
 function apply(){if(classic)return;hm.className='u'+lay;hm.style.setProperty('--sz',sz);document.body.dataset.ui=cfg.uiBlue?'blue':curPst()}
 let sx=null,swiped=false;
 stage.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
