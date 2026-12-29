@@ -4847,26 +4847,43 @@ body:not(.uiold) #lobby #hm:is(.u1,.u3,.u4){flex:none;align-content:start}
  body:not(.uiold) #lobby #hm.u3 #bt .lgb{grid-column:auto;order:0;flex:1 1 0;min-width:0;min-height:120px;flex-direction:column;gap:10px;padding:6px 2px;font-size:clamp(12px,1.15vw,18px);border:0;border-top:4px solid var(--ua)}
  body:not(.uiold) #lobby #hm.u3 #bt [data-k=play]{order:-1;flex-grow:1.5;font-size:clamp(20px,2vw,30px)}
  /* ไพ่บนมือ: พัดรอบจุดหมุนเดียว ระยะเท่ากันทุกใบ */
- body:not(.uiold) #lobby #hm.u4{--w:calc(var(--sz,1)*min(20vh,17vw));--cw:clamp(108px,9.6vw,140px);--ch:clamp(136px,19vh,210px);--step:6.2deg;--R:calc(var(--cw)*8.6);position:relative;gap:4px}
+ body:not(.uiold) #lobby #hm.u4{--w:calc(var(--sz,1)*min(19vh,17vw));--cw:clamp(108px,9.6vw,140px);--ch:clamp(128px,17vh,210px);--step:6.2deg;--R:calc(var(--cw)*8.6);position:relative;gap:4px}
  body:not(.uiold) #lobby #hm.u4 #urib{position:absolute;right:0;top:35%}
  body:not(.uiold) #lobby #hm.u4 .shedit{display:none}
  body:not(.uiold) #lobby #hm.u4 #bt{display:block;position:relative;max-width:none;height:calc(var(--ch) + var(--cw)*.6 + 18px);padding:0}
- body:not(.uiold) #lobby #hm.u4 #bt .lgb{position:absolute;left:calc(50% - var(--cw)/2);top:18px;width:var(--cw);height:var(--ch);margin:0;gap:12px;justify-content:flex-start;padding:22px 4px 0;font-size:1em;rotate:none;translate:none!important;scale:1!important;transform-origin:50% var(--R);transform:rotate(calc(var(--i)*var(--step)));transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .15s!important;z-index:var(--o)}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb{position:absolute;left:calc(50% - var(--cw)/2);top:18px;width:var(--cw);height:var(--ch);margin:0;gap:12px;justify-content:flex-start;padding:22px 4px 0;font-size:1em;rotate:none;translate:none!important;scale:1!important;transform-origin:50% 50%;transform:translateY(var(--R)) rotate(calc(var(--i)*var(--step))) translateY(calc(-1*var(--R))) translateY(0) scale(1);transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .15s!important;z-index:var(--o)}
  body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]{font-size:1.5em}
  body:not(.uiold) #lobby #hm.u4 #bt [data-k=lb]{font-size:.82em}
- body:not(.uiold) #lobby #hm.u4 #bt .lgb:is(:hover,:focus-visible,.fh,.fh2){transform:rotate(calc(var(--i)*var(--step))) translateY(-24px) scale(1.1)!important;z-index:20}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb:is(:hover,:focus-visible,.fh,.fh2){transform:translateY(var(--R)) rotate(calc(var(--i)*var(--step))) translateY(calc(-1*var(--R))) translateY(-16px) scale(1.08)!important;z-index:20}
+ body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]:is(:hover,:focus-visible,.fh,.fh2){transform:translateY(-6px) scale(1.1)!important}
  body:not(.uiold) #lobby #hm.u4 #bt .lgb:not([data-k=play])::after{content:'';position:absolute;left:0;right:0;top:100%;height:28px}
  body #lobby #hm.u4 #bt [data-k=quest]{--o:1;--i:-4}body #lobby #hm.u4 #bt [data-k=deck]{--o:2;--i:-3}body #lobby #hm.u4 #bt [data-k=shop]{--o:3;--i:-2}body #lobby #hm.u4 #bt [data-k=room]{--o:4;--i:-1}body #lobby #hm.u4 #bt [data-k=play]{--o:5;--i:0}body #lobby #hm.u4 #bt [data-k=pass]{--o:6;--i:1}body #lobby #hm.u4 #bt [data-k=lb]{--o:7;--i:2}body #lobby #hm.u4 #bt [data-k=set]{--o:8;--i:3}body #lobby #hm.u4 #bt [data-k=tut]{--o:9;--i:4}
 }
 @media(min-width:1100px){
  /* วงเวท: ของมาใหม่อยู่กลางบน วงอยู่ใต้ลงมา */
- body:not(.uiold) #lobby #hm.u2{--D:min(100vh - 245px,100vw - 80px,880px);--w:calc(var(--sz,1)*var(--D)*.24);margin:14px auto 0}
+ body:not(.uiold) #lobby #hm.u2{--D:min(100vh - 285px,100vw - 80px,880px);--w:calc(var(--sz,1)*var(--D)*.24);margin:14px auto 0}
  body:not(.uiold) #lobby #hm.u2 .shedit{font-size:13px;padding:6px 14px}
 }
 </style>
 <style>
 body:not(.uiold) #lobby .lgb .qdot{left:-5px;right:auto;top:-5px}
 @media(hover:hover){body:not(.uiold) #lobby #hm:not(.u4) #bt .lgb:hover,body:not(.uiold) #lobby #umodes button:hover,body:not(.uiold) #lobby #upbar button:hover,body:not(.uiold) #lobby #ust .shedit:hover{scale:1.08!important;z-index:6}}
+</style>
+<style>
+body:not(.uiold) #lobby #hm #bt{isolation:isolate}
+body:not(.uiold) #lobby #hm:not(.u2) #bt{position:relative;z-index:1}
+/* ของมาใหม่: ใหญ่ขึ้น มีหัวข้อ และจุดบอกจำนวน */
+body:not(.uiold) #lobby #newbar{max-width:600px}
+body:not(.uiold) #newbar h3{display:block;font-size:15px;margin:0 0 3px;color:var(--uink)}
+body:not(.uiold) #newbar h3::before{content:'✨ '}
+body:not(.uiold) #newbar .nbs{padding:8px 14px}
+body:not(.uiold) #newbar .nbx{width:48px;height:66px}
+body:not(.uiold) #newbar .nbs b{font-size:18px}
+body:not(.uiold) #newbar .nbd{gap:4px;margin-top:2px}
+body:not(.uiold) #newbar .nbd[hidden]{display:none}
+body:not(.uiold) #newbar .nbd button{width:26px;height:18px}
+body:not(.uiold) #newbar .nbd button::before{width:10px;height:10px}
+body:not(.uiold) #newbar .nbd button.on::before{width:24px}
 </style>
 <script id="ui2js">
 (()=>{
@@ -4896,7 +4913,8 @@ function setClassic(on){if(on===classic)return;classic=on;['ui2css','ui3css'].fo
 const stage=document.createElement('div');stage.id='ust';hm.insertBefore(stage,bt);
 hm.insertAdjacentHTML('beforeend',`<div id="umodes"><button onclick="rkOpen()">${svg('play')}แรงค์</button><button onclick="botPg()">${svg('bot')}บอท</button><button onclick="evPg()">${svg('pass')}Event</button></div><button id="urib" onclick="evPg()">Event ประจำสัปดาห์</button>`);
 
-function list(){const D=(typeof ME!='undefined'&&ME&&ME.decks)||{},last=ls('uiDeck','');return (chosen().length?chosen():Object.keys(D).sort((a,b)=>(b==last)-(a==last)).slice(0,3)).map(n=>{const d=D[n],ids=[...new Set([d.cv,...(d.main||[]),...(d.life||[])].filter(i=>i&&C[i]))].slice(0,3);
+const cover=d=>{const all=[...(d.main||[]),...(d.life||[])];return d.cv&&all.includes(d.cv)?d.cv:(d.main||[]).find(i=>C[i]&&C[i].o=='Only #1')||all[0]};
+function list(){const D=(typeof ME!='undefined'&&ME&&ME.decks)||{},last=ls('uiDeck','');return (chosen().length?chosen():Object.keys(D).sort((a,b)=>(b==last)-(a==last)).slice(0,3)).map(n=>{const d=D[n],ids=[...new Set([cover(d),...(d.main||[]),...(d.life||[])].filter(i=>i&&C[i]))].slice(0,3);
  return{n,art:[ids[1]||ids[0],ids[0],ids[2]||ids[0]].map(i=>{if(!i)return'';const k=Object.keys(d.vr||{}).find(x=>x.startsWith(i+'|'));return art(i,(d.art||{})[i]||(k&&k.split('|')[1]))})}})}
 const turn=i=>{if(i!==cur)stage.querySelectorAll('.ufs').forEach(e=>e.classList.toggle('out',+e.dataset.i==cur));cur=i;put('uiIdx',i);stage.querySelectorAll('.ufs,.udots button').forEach(e=>e.classList.toggle('on',+e.dataset.i==cur))};
 const decksOf=()=>(typeof ME!='undefined'&&ME&&ME.decks)||{};
@@ -4904,7 +4922,7 @@ const local=()=>{try{return JSON.parse(ls('uiShow3','[]'))}catch(e){return[]}};
 const chosen=()=>((typeof ME!='undefined'&&ME&&ME.uiShow)||local()).filter(n=>decksOf()[n]).slice(0,3);
 cur=+ls('uiIdx',0)||0;
 function picker(){let sel=chosen();const w=document.createElement('div');w.id='shpick';const names=Object.keys(decksOf());
- const thumb=n=>{const d=decksOf()[n],i=d.cv||(d.main||[])[0]||(d.life||[])[0];return i?art(i,(d.art||{})[i]).replace(/"/g,'&quot;'):''};
+ const thumb=n=>{const d=decksOf()[n],i=cover(d),k=Object.keys(d.vr||{}).find(x=>x.startsWith(i+'|'));return i?art(i,(d.art||{})[i]||(k&&k.split('|')[1])).replace(/"/g,'&quot;'):''};
  const draw=()=>w.innerHTML=`<div class="shbox"><b>เลือกเด็คที่จะโชว์ (<span class="shn">${sel.length}</span>/3)</b><div class="shg2">${names.map((n,i)=>`<button data-i="${i}" class="${sel.includes(n)?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}<em>${sel.indexOf(n)+1||''}</em></button>`).join('')||'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>'}</div><button data-i="ok">บันทึก</button><button data-i="x">ยกเลิก</button></div>`;
  w.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;
   if(i=='ok'){put('uiShow3',JSON.stringify(sel));ME.uiShow=sel;send({t:'uishow',l:sel});cur=0;const at=[document.scrollingElement,lob].map(s=>[s,s.scrollTop]);sig='';fill();w.remove();at.forEach(([s,y])=>s.scrollTop=y);return}
