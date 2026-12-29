@@ -4589,7 +4589,11 @@ const NEWITEMS=[
 (()=>{const bar=document.createElement('div');bar.id='newbar';
 bar.innerHTML='<h3>ของมาใหม่</h3><div class="nbt">'+NEWITEMS.map((x,i)=>`<button class="nbs" data-i="${i}"><span class="nbx"></span><span><b>${x.k}</b><small>${x.name}</small><small>${x.type}</small></span><span class="nbn">ใหม่</span></button>`).join('')+'</div>';
 $('lobby').insertBefore(bar,$('hm'));
-const t=bar.querySelector('.nbt');let hold=0,painted=false;
+const t=bar.querySelector('.nbt');
+const dots=document.createElement('div');dots.className='nbd';dots.innerHTML=NEWITEMS.map((x,i)=>`<button data-i="${i}" aria-label="ไปหน้า ${i+1}"></button>`).join('');dots.hidden=NEWITEMS.length<2;bar.append(dots);
+const dot=()=>{const n=Math.round(t.scrollLeft/(t.clientWidth||1));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==n))};
+t.addEventListener('scroll',dot,{passive:true});dot();
+dots.onclick=e=>{const b=e.target.closest('button');if(b&&!$('tutBox2')){hold=Date.now()+8000;t.scrollTo({left:b.dataset.i*t.clientWidth,behavior:'smooth'})}};let hold=0,painted=false;
 const paint=()=>{if(painted||!Object.keys(C).length||!Object.keys(ST).length)return;painted=true;
  bar.querySelectorAll('.nbx').forEach((e,i)=>{const k=NEWITEMS[i].k;e.innerHTML=bimg(k,ST[k]?sbox(k):box(k))})};
 t.addEventListener('pointerdown',()=>hold=Date.now()+8000);t.addEventListener('touchmove',()=>hold=Date.now()+8000,{passive:true});
@@ -4802,6 +4806,15 @@ body #lobby #hm.u4 #bt [data-k=tut]{grid-column:3/span 2}
 body #lobby #bt .lgb:is(.fh,.fh2),body #lobby #umodes button:is(.fh,.fh2),body #lobby #upbar button:is(.fh,.fh2){transition:scale .09s ease-out,filter .05s,box-shadow .09s!important;scale:1.12!important;z-index:5;filter:brightness(1.25);box-shadow:0 8px 22px #0007,0 0 0 2px var(--ua)}
 body.uiold #lobby button:is(.fh,.fh2){scale:1!important;box-shadow:none}
 </style>
+<style>
+/* ปัดผ่านปุ่ม: ไม่ให้หน้าเลื่อนแย่งนิ้ว และยุบกลับทันที */
+body:not(.uiold) #lobby #hm:not(.u6) :is(#bt,#umodes) button{touch-action:none}
+body #lobby .lgb,body #lobby #umodes button,body #lobby #upbar button{transition:scale .1s ease-out!important;backdrop-filter:none}
+#newbar .nbd{display:flex;justify-content:center;gap:2px}#newbar .nbd[hidden]{display:none}
+#newbar .nbd button{width:24px;height:20px;margin:0;padding:0;border:0;background:none;min-height:0}
+#newbar .nbd button::before{content:'';display:block;width:8px;height:8px;margin:auto;border-radius:9px;background:#8889;transition:width .2s,background .2s}
+#newbar .nbd button.on::before{width:18px;background:#ffd24a}
+</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
@@ -4870,8 +4883,8 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 let fh=null;const mark=b=>{if(b===fh)return;fh&&fh.classList.remove('fh');fh=b;if(b){b.classList.add('fh');try{!classic&&navigator.vibrate&&navigator.vibrate(8)}catch(e){}}};
 let lx=null,ly=0;const trail=new Map();
 const hit=(px,py)=>{const x=document.elementFromPoint(px,py);return x&&!x.closest('#hm.u6 #bt')?x.closest('button'):null};
-const flash=b=>{clearTimeout(trail.get(b));b.classList.add('fh2');trail.set(b,setTimeout(()=>b.classList.remove('fh2'),180))};
-document.addEventListener('touchstart',e=>{const t=e.touches[0];lx=t.clientX;ly=t.clientY},{passive:true});
+const flash=b=>{clearTimeout(trail.get(b));b.classList.add('fh2');trail.set(b,setTimeout(()=>b.classList.remove('fh2'),70))};
+document.addEventListener('touchstart',e=>{const t=e.touches[0];lx=t.clientX;ly=t.clientY;if(!classic)mark(hit(lx,ly))},{passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches[0],x=t.clientX,y=t.clientY;
  /* ปัดเร็ว: ไล่เช็คจุดระหว่างทาง ปุ่มที่ถูกข้ามจะได้เด้งครบ */
  if(lx!==null&&!classic){const n=Math.min(24,Math.floor(Math.hypot(x-lx,y-ly)/18));for(let k=1;k<n;k++){const b=hit(lx+(x-lx)*k/n,ly+(y-ly)*k/n);if(b&&b!==fh)flash(b)}}
