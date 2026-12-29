@@ -4564,3 +4564,93 @@ WebSocket.prototype.send=function(d){if(!W.has(this)){W.add(this);this.addEventL
 setInterval(draw,700)})();
 </script>
 <script>function goEvent(){sessionStorage.setItem('goEvent','1');location.reload()}   // โหลดใหม่แล้วเปิดหน้าอีเวนต์ให้เลย</script>
+<style>
+#uisw{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+#uisw button{min-height:36px;padding:0 12px}#uisw .on{background:#f0c35a;color:#1d1400}
+#sc3{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.scd{width:clamp(96px,26vw,170px);aspect-ratio:5/7;border:3px solid #f3e3b5;border-radius:14px;background:#24366e;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;box-shadow:0 14px 28px #0007;overflow:hidden}
+.scd span{background:#101220cc;border-radius:8px;font-weight:700;padding:3px}
+#scedit{flex-basis:100%;background:none;border:0;color:inherit;text-decoration:underline;min-height:36px}
+#lobby.ui #tt h1,#lobby.ui #tt>small:not(#ver){display:none}
+#lobby.ui #tt{flex:0;min-width:0;order:9}
+#lobby.ui{max-width:1200px}
+#lobby.ui #hm{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+#lobby.ui #sc3{order:1}
+#lobby.ui #bt{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#lobby.ui #bt>button:first-child{grid-column:1/-1;background:linear-gradient(120deg,#ffe29a,#d99c2e);color:#1d1400}
+#lobby.ui #bt .rkb *{color:#1d1400}
+#lobby.u2 #sc3,#lobby.u5 #sc3{flex-wrap:wrap}
+#lobby.u2 #bt{position:sticky;bottom:0;z-index:3;grid-template-columns:repeat(4,1fr);background:#0b1028f2;color:#fff;padding:6px;border-radius:16px}
+#lobby.u2 #bt>button:first-child{display:none}
+#lobby.u2 #bt .lgb{flex-direction:column;gap:2px;padding:6px 2px;text-align:center}
+#lobby.u2 #bt small,#lobby.u2 #bt i,#lobby.u3 #bt small,#lobby.u3 #bt i,#lobby.u4 #bt small,#lobby.u4 #bt i,#lobby.u4 #bt .ic{display:none}
+#lobby.u2 .scd{width:clamp(96px,27vw,200px)}
+#lobby.u4 #bt{grid-template-columns:1fr}
+#lobby.u4 #bt .lgb{background:none;border:0;box-shadow:none;text-align:left;font-size:1.35rem;min-height:40px;padding:2px 8px;text-shadow:0 2px 6px #000}
+#lobby.u4 #bt>button:first-child{background:none!important;font-size:2.6rem;color:#f0c35a}#lobby.u4 #bt>button:first-child *{color:#f0c35a}
+#lobby.u4 .scd{width:clamp(150px,45vw,260px);transform:rotate(4deg)}
+.scb{width:100%;min-height:200px;border:1px solid #f0c35a;border-radius:16px;background:linear-gradient(140deg,#5a1d55,#141033);color:#fff;text-align:left;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;font-size:1.6rem;font-weight:700}
+@media(min-width:760px){
+#lobby.u1 #hm{display:grid;grid-template-columns:1fr 320px;min-height:520px}
+#lobby.u1 #bt{grid-column:2;grid-row:1;grid-template-columns:1fr;align-content:center}
+#lobby.u1 #sc3{grid-column:1;grid-row:1;align-self:end;justify-content:flex-start}#lobby.u1 .scd{width:120px}
+#lobby.u2 #bt{grid-template-columns:repeat(7,1fr)}
+#lobby.u3 #hm{display:grid;grid-template-columns:150px 1fr 240px;grid-auto-rows:min-content;align-content:center;min-height:520px}
+#lobby.u3 #bt{display:contents}#lobby.u3 #bt>button{grid-column:1}
+#lobby.u3 #bt>button:first-child{grid-column:3;grid-row:6/8;min-height:120px;font-size:1.6rem}
+#lobby.u3 #sc3{grid-column:2;grid-row:1/9;flex-wrap:wrap}
+#lobby.u4 #hm{display:grid;grid-template-columns:1fr 1fr;min-height:520px;align-items:center}
+#lobby.u4 #bt{grid-column:1;grid-row:1}#lobby.u4 #sc3{grid-column:2;grid-row:1}
+#lobby.u5 #hm{display:grid;grid-template-columns:1.1fr 1fr;align-items:end;min-height:520px}
+#lobby.u5 #bt{grid-template-columns:repeat(4,1fr)}
+#lobby.u5 #bt>button:first-child{grid-column:auto}
+#lobby.u5 #bt .lgb{flex-direction:column;justify-content:center;text-align:center;min-height:110px;padding:6px}#lobby.u5 #bt small,#lobby.u5 #bt i{display:none}
+#md[data-pg=room] .fplay{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+}
+#md[data-pg=room] .fbig{min-height:150px;border-radius:18px;font-size:1.25rem}
+#md[data-pg=room] .fbig:first-child{background:linear-gradient(120deg,#ffe29a,#d99c2e);color:#1d1400}
+#room{max-width:820px;margin-inline:auto}
+#scp{position:fixed;inset:0;z-index:99;background:#070b18f5;color:#fff;overflow:auto;padding:16px}
+#scp .g{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}#scp .scd{width:104px}
+</style>
+<script>
+(()=>{
+const lob=$('lobby'),hm=$('hm');
+const sw=document.createElement('div');sw.id='uisw';hm.before(sw);
+const box=document.createElement('div');box.id='sc3';hm.append(box);
+const fb=$('bt').children[1];fb.querySelector('b').textContent='สร้างห้อง';
+const ui=()=>{const v=localStorage.getItem('lbui');return v===null?1:+v};
+const key=()=>'sc3:'+((ME||{}).name||'');
+const picks=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return[]}};
+const nm=id=>(C[id]&&(C[id].n||C[id].name))||id;
+const card=(id,label,act)=>`<button class="scd" style="${id?art(id):''}" onclick="${act}"><span>${esc(label||(id?nm(id):'+ เลือกการ์ด'))}</span></button>`;
+function draw(){
+ const n=ui(),p=picks();
+ lob.className=lob.className.replace(/ ?\bu(i|\d)\b/g,'')+(n?' ui u'+n:'');
+ sw.innerHTML=['เดิม','เมนูขวา','เสาการ์ด','โชว์เด็ค','ตัวอักษรใหญ่','แบนเนอร์'].map((t,i)=>`<button class="${i==n?'on':''}" onclick="uiSet(${i})">${t}</button>`).join('');
+ const slots=[0,1,3,1,0][n-1]||0;
+ let h='';
+ if(n==2)h=[['แรงค์','rkOpen()'],['บอท','botPg()'],['Event','evPg()']].map(([t,f],i)=>card(p[i],t,`md.hidden=false;${f}`)).join('');
+ else if(n==5)h=`<button class="scb" onclick="md.hidden=false;evPg()">Event<small>กดดูโหมดของวันนี้</small></button>`;
+ else for(let i=0;i<slots;i++)h+=card(p[i],'',`scPick(${i})`);
+ if(n>1&&n<5)h+='<button id="scedit" onclick="scPick(0)">เลือกการ์ดโชว์</button>';
+ box.innerHTML=h;box.hidden=!n;
+}
+window.uiSet=i=>{localStorage.setItem('lbui',i);draw()};
+window.scPick=slot=>{
+ const d=document.createElement('div');d.id='scp';
+ const count=[0,1,3,3,1][ui()]||1;
+ d.innerHTML=`<button data-x>ปิด</button> ช่อง ${Array.from({length:count},(_,i)=>`<button data-s="${i}">${i+1}</button>`).join('')} <input class="pill" placeholder="ค้นหาชื่อหรือรหัสการ์ด"><div class="g"></div>`;
+ const g=d.querySelector('.g'),q=d.querySelector('input');
+ const mark=()=>d.querySelectorAll('[data-s]').forEach(b=>b.style.outline=+b.dataset.s==slot?'3px solid #f0c35a':'');
+ const list=()=>{const t=q.value.toLowerCase();g.innerHTML=Object.keys(C).filter(id=>(id+nm(id)).toLowerCase().includes(t)).slice(0,60).map(id=>`<button class="scd" data-id="${esc(id)}" style="${art(id)}"><span>${esc(nm(id))}</span></button>`).join('')};
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if('x'in b.dataset)return d.remove();
+  if(b.dataset.s){slot=+b.dataset.s;return mark()}
+  const p=picks();p[slot]=b.dataset.id;localStorage.setItem(key(),JSON.stringify(p));draw();d.remove()};
+ q.oninput=list;document.body.append(d);mark();list();
+};
+const old=pfChip;pfChip=function(){old();draw();setTimeout(draw,1500)};
+draw();
+})();
+</script>
