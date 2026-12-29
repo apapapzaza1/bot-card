@@ -13924,7 +13924,7 @@ async function dpLoad0(r) {   // เด็คที่ลงแรงค์ไ�
 }
 function dpState(dp, me, op) {   // me กำลังทำขั้นไหนกับเด็คของ op
   const his = dp.L[op] || [];
-  if (his.length >= 2 && !dp.ban[me]) return { step: 'ban', list: his, need: Math.min(3, his.length - 1) };   // แบนสูงสุด 3 แต่ต้องเหลือให้เล่นอย่างน้อย 1
+  if (!dp.t8 && his.length >= 2 && !dp.ban[me]) return { step: 'ban', list: his, need: Math.min(3, his.length - 1) };   // แบนสูงสุด 3 แต่ต้องเหลือให้เล่นอย่างน้อย 1
   const rest = his.filter(x => !(dp.ban[me] || []).includes(x.k));
   if (dp.t8 && rest.length && !dp.pick[me]) return { step: 'pick', list: rest, need: Math.min(3, rest.length) };
   return null;
