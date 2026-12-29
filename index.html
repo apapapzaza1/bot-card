@@ -4565,13 +4565,13 @@ setInterval(draw,700)})();
 </script>
 <script>function goEvent(){sessionStorage.setItem('goEvent','1');location.reload()}   // โหลดใหม่แล้วเปิดหน้าอีเวนต์ให้เลย</script>
 <style>
-body.nu:not(.ing){--sf:#0c1430cc;--so:#24366e;--ink:#f2f5ff;--mu:#b4bfdc;--ln:#6f86c455;--ac:#f0c35a;--hd:#000b;--r1:#162a66ee;--r2:#0d1533aa;--bd:#7fb4ff66;--page:#0a0f26}
-body.nu.p-light:not(.ing),body.nu.p-sk:not(.ing),body.nu.p-line:not(.ing){--sf:#fffffff0;--so:#eeedfd;--ink:#1b1f30;--mu:#4d5570;--ln:#1b1f3033;--ac:#4b43d6;--hd:#fffc;--r1:#fff;--r2:#eef0fa;--bd:#1b1f3055;--page:#f5f6fb}
-body.nu.p-neon:not(.ing){--so:#4a1466;--ac:#22e8ff;--r1:#3a0f5cee;--r2:#160a30cc;--bd:#ff3fd0aa;--page:#0a0520}
-body.nu.p-soi:not(.ing){--so:#5a3420;--ac:#ffb347;--r1:#4a2a22ee;--r2:#241624cc;--bd:#ffb34788;--page:#1a1020}
-body.nu.p-xmas:not(.ing){--so:#14502f;--ac:#f4d35e;--r1:#12492fee;--r2:#0b2a22cc;--bd:#e5484daa;--page:#081c18}
-body.nu.p-blue:not(.ing){--so:#0e5f8a;--ac:#8ff0ff;--r1:#0b5074ee;--r2:#063457cc;--bd:#8ff0ff77;--page:#052a45}
-body.nu:not(.ing){--fg:var(--ink);--pn:var(--sf);--pan:var(--sf);--cy:var(--ac);--bg:var(--page)!important}
+body.nu:not(.ing){--sf:#0c1430cc;--so:#24366e;--ink:#f2f5ff;--mu:#b4bfdc;--ln:#6f86c455;--ac:#f0c35a;--hd:#000b;--r1:#162a66ee;--r2:#0d1533aa;--bd:#7fb4ff66;--page:#0a0f26d9}
+body.nu.p-light:not(.ing),body.nu.p-sk:not(.ing),body.nu.p-line:not(.ing){--sf:#fffffff0;--so:#eeedfd;--ink:#1b1f30;--mu:#4d5570;--ln:#1b1f3033;--ac:#4b43d6;--hd:#fffc;--r1:#fff;--r2:#eef0fa;--bd:#1b1f3055;--page:#f5f6fbe6}
+body.nu.p-neon:not(.ing){--so:#4a1466;--ac:#22e8ff;--r1:#3a0f5cee;--r2:#160a30cc;--bd:#ff3fd0aa;--page:#0a0520d9}
+body.nu.p-soi:not(.ing){--so:#5a3420;--ac:#ffb347;--r1:#4a2a22ee;--r2:#241624cc;--bd:#ffb34788;--page:#1a1020d9}
+body.nu.p-xmas:not(.ing){--so:#14502f;--ac:#f4d35e;--r1:#12492fee;--r2:#0b2a22cc;--bd:#e5484daa;--page:#081c18d9}
+body.nu.p-blue:not(.ing){--so:#0e5f8a;--ac:#8ff0ff;--r1:#0b5074ee;--r2:#063457cc;--bd:#8ff0ff77;--page:#052a45d9}
+body.nu:not(.ing):not(:has(#md:not([hidden]) .dkh)){--fg:var(--ink);--pn:var(--sf);--pan:var(--sf);--cy:var(--ac);--bg:var(--page)!important}
 body.nu #lobby{max-width:1280px;padding:0 24px}body.nu #lobby>:is(#top,#hm,#pfc){display:none!important}
 #nl{display:none}body.nu #nl{display:block;color:var(--ink)}
 #nl *{box-sizing:border-box}#nl button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:4px;margin:0;box-shadow:none;min-height:44px;transition:transform .15s,background .15s}
@@ -4619,16 +4619,15 @@ body.nu #lobby{padding:0 12px}#nl header{display:none}#nl .hm{height:auto;min-he
 #nl .type nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}#nl .type nav button,#nl .type nav button:first-child{font-size:18px;text-align:center;background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:56px;color:var(--ink)}#nl .type nav button:first-child{grid-column:1/-1;font-size:30px;min-height:72px;background:linear-gradient(135deg,#ffe29a,#c98a18);color:#1d1400}
 #nl .evt{grid-template-columns:1fr;grid-template-rows:1fr auto}#nl .ban{height:auto;min-height:130px;font-size:24px;padding:14px}#nl .sq button{aspect-ratio:auto;height:92px;font-size:13px}}
 /* inner pages */
-body.nu:not(.ing) :is(#md,#room){color:var(--ink)}
-body.nu:not(.ing) #md:not([hidden]),body.nu:not(.ing) #md :is(.in.wide,.in.pfp,.dkh,.mb){background:var(--page)!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room){color:var(--ink)}
 body.nu:not(.ing) #md .in{max-width:1040px;margin-inline:auto}
-body.nu:not(.ing) :is(#md,#room) :is(.ph2,.bh1,.rmh){background:linear-gradient(var(--hd),#0000)!important;border:0!important;box-shadow:none!important;padding:14px 4px!important;display:flex;align-items:center;gap:10px}
-body.nu:not(.ing) :is(#md,#room) :is(.cardx,.qrow,.sh,.dpc,.dpq,.dph){background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-top:2px solid var(--bd)!important;border-radius:6px!important;padding:16px;box-shadow:0 10px 28px -12px #0008!important;backdrop-filter:blur(8px)}
-body.nu:not(.ing) :is(#md,#room) :is(h2,h3,h4,p,small,label,b){color:inherit;text-shadow:none!important}
-body.nu:not(.ing) :is(#md,#room) button:not([style]):not(:has(img)){background-color:var(--sf)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-radius:4px!important;box-shadow:none!important;min-height:44px}
-body.nu:not(.ing) :is(#md,#room) button:is(.on,.pri):not([style]):not(:has(img)){background:linear-gradient(#ffe29a,#d99b2b)!important;color:#1d1400!important}
-body.nu:not(.ing) :is(#md,#room) button:is(.on,.pri) *{color:#1d1400!important}
-body.nu:not(.ing) :is(#md,#room) :is(input,select,textarea){background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-radius:4px!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(.ph2,.bh1,.rmh){background:linear-gradient(var(--hd),#0000)!important;border:0!important;box-shadow:none!important;padding:14px 4px!important;display:flex;align-items:center;gap:10px}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(.cardx,.qrow,.sh,.dpc,.dpq,.dph){background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-top:2px solid var(--bd)!important;border-radius:6px!important;padding:16px;box-shadow:0 10px 28px -12px #0008!important;backdrop-filter:blur(8px)}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(h2,h3,h4,p,small,label,b){color:inherit;text-shadow:none!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) button:not([style]):not(:has(img)){background-color:var(--sf)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-radius:4px!important;box-shadow:none!important;min-height:44px}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) button:is(.on,.pri):not([style]):not(:has(img)){background:linear-gradient(#ffe29a,#d99b2b)!important;color:#1d1400!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) button:is(.on,.pri) *{color:#1d1400!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(input,select,textarea){background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-radius:4px!important}
 /* play: mode cards */
 body.nu:not(.ing) #md[data-pg=play] #bt{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 body.nu:not(.ing) #md[data-pg=play] #bt .lgb{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px!important;text-align:left;height:auto}
@@ -4652,6 +4651,46 @@ body.ul3:not(.ing) #md .cardx{border:0!important;border-right:5px solid var(--ac
 body.ul4:not(.ing) #md .in{border:2px solid var(--ac);background:var(--page)!important;padding:0 24px 24px;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px);min-height:80vh}}
 @media(max-width:700px){body.nu:not(.ing) #md[data-pg=play] #bt,body.nu:not(.ing) #md[data-pg=room] .fplay{grid-template-columns:1fr}body.nu:not(.ing) #md[data-pg=play] #bt .ic{height:96px}body.nu:not(.ing) #md .shg{grid-template-columns:repeat(2,1fr);gap:10px}}
 #scp{position:fixed;inset:0;z-index:999;background:#070b18f7;color:#fff;overflow:auto;padding:16px}#scp .g{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}#scp .g .tc{width:100px}
+
+/* v4 */
+body.nu:not(.ing):has(#md:not([hidden])) #lobby{visibility:hidden}
+body.nu:not(.ing) #md:not([hidden]):not(:has(.dkh)),body.nu:not(.ing) #md:not(:has(.dkh)) :is(.in,.in.wide){background:transparent!important;border:0!important;clip-path:none!important;box-shadow:none!important}
+#nl .hm{height:auto;max-height:none;min-height:calc(100dvh - 130px);padding-bottom:40px}#nl .hm>:last-child{min-height:520px}
+#nl .show .big{justify-self:stretch;width:100%}
+#nl .tv .pil>button{border-radius:16px}#nl .tv .tc{flex-direction:column;align-items:center;justify-content:flex-end;border-radius:12px}#nl .tv .tc svg{width:46%;height:46%;stroke-width:1.1;margin:auto}
+#nl .bar7{gap:6px;padding:10px;border:1px solid var(--bd);border-radius:22px;background:var(--r2);backdrop-filter:blur(12px);width:max-content;max-width:100%;align-self:center}
+#nl .bar7 button{flex-direction:column;gap:4px;min-width:92px;border-radius:14px;padding:10px 6px;font-size:13px;font-weight:600}#nl .bar7 button:hover{background:linear-gradient(#ffe29a,#d99b2b);color:#1d1400;box-shadow:none}
+#nl .bar7 svg{width:26px;height:26px;color:var(--ac)}#nl .bar7 button:hover svg{color:#1d1400}
+#nl .type{flex-direction:column;justify-content:flex-start;align-items:center;gap:18px}#nl .type .star{width:210px;margin:0;transform:rotate(3deg)}
+#nl .type nav{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 28px}#nl .type nav button,#nl .type nav button:first-child{font-size:30px}#nl .type nav button:first-child{font-size:60px;flex-basis:100%;text-align:center}#nl .type nav button:hover{padding:0;border:0;color:var(--ac)}
+#nl .evt{grid-template-columns:1fr 360px;padding-top:46vh}#nl .ban{height:180px;font-size:30px;border-radius:18px}
+#nl .sq button{aspect-ratio:auto;height:88px;border-radius:16px;backdrop-filter:blur(6px);background:var(--r2)}#nl .sq .gold{background:linear-gradient(135deg,#ffe29a,#c98a18)}#nl .sq svg{width:28px;height:28px}
+/* inner: rounded, one accent */
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(.cardx,.qrow,.sh,.dpc,.dpq,.dph){border-radius:18px!important;border:1px solid var(--ln)!important;box-shadow:none!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(.bh,.bh1,.ph2,.tabs){position:static!important;background:none!important;box-shadow:none!important;border:0!important;margin-inline:0!important}
+body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) button:not([style]):not(:has(img)){border-radius:14px!important}
+body.nu:not(.ing) #md:not(:has(.dkh)) :is(.tabs,.ftabs){display:flex;gap:4px;padding:5px!important;background:var(--sf)!important;border:1px solid var(--ln)!important;border-radius:18px!important;width:max-content;max-width:100%;margin:0 auto 16px!important;overflow-x:auto}
+body.nu:not(.ing) #md:not(:has(.dkh)) :is(.tabs,.ftabs) button{border:0!important;background:none!important;white-space:nowrap;flex:none}
+body.nu:not(.ing) #md:not(:has(.dkh)) :is(.tabs,.ftabs) button.on{background:linear-gradient(#ffe29a,#d99b2b)!important;color:#1d1400!important}
+/* quest = แถวแบบต้นฉบับ */
+body.nu:not(.ing) #md .shb .qrow{position:relative;padding:16px 18px 16px 82px;gap:8px}
+body.nu:not(.ing) #md .shb .qrow::before{content:"📜";position:absolute;left:16px;top:50%;translate:0 -50%;width:50px;height:50px;border-radius:14px;background:var(--so);display:flex;align-items:center;justify-content:center;font-size:22px}
+body.nu:not(.ing) #md .qrow.ok{border-color:var(--ac)!important}
+body.nu:not(.ing) #md .qbar{height:8px;border-radius:9px;background:var(--ln);overflow:hidden}body.nu:not(.ing) #md .qbar i{display:block;height:100%;background:var(--ac)!important}
+/* สร้างห้อง: แผงเดียว รายการเรียงแถว */
+body.nu:not(.ing) #md[data-pg=room] .in{max-width:640px!important;margin-inline:auto!important}
+body.nu:not(.ing) #md[data-pg=room] .ftabs{width:100%}body.nu:not(.ing) #md[data-pg=room] .ftabs button{flex:1}
+body.nu:not(.ing) #md[data-pg=room] .fplay{grid-template-columns:1fr;gap:0;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:8px}
+body.nu:not(.ing) #md[data-pg=room] .fplay .fbig{min-height:76px;font-size:19px;text-align:left;align-items:flex-start;padding:12px 18px!important;border:0!important;background:none!important;color:var(--ink)!important}
+body.nu:not(.ing) #md[data-pg=room] .fplay .fbig:hover{background:var(--so)!important}
+body.nu:not(.ing) #md[data-pg=room] .fplay .fbig *{color:inherit!important}
+body.nu:not(.ing) #md[data-pg=room] .fplay .fbig.pri{background:linear-gradient(#ffe29a,#d99b2b)!important;color:#1d1400!important}
+body.nu:not(.ing) #md[data-pg=room] .fplay+.cardx{background:none!important;border:0!important;text-align:center;color:var(--mu)!important}
+@media(max-width:700px){
+#nl .hm{min-height:calc(100dvh - 20px)}#nl .md{grid-template-rows:1fr auto;padding-top:0}#nl .mr{padding-top:28vh}#nl .mr button{min-height:44px;opacity:.96}
+#nl .bar7{display:grid;width:100%;gap:4px;padding:8px}#nl .bar7 button{min-width:0;font-size:12px}
+#nl .type nav{display:grid;margin:0;width:100%}#nl .type nav button:first-child{font-size:28px}#nl .type .star{width:170px}
+#nl .evt{grid-template-columns:1fr;grid-template-rows:auto auto;padding-top:40vh}#nl .sq button{height:76px}}
 </style>
 <script>
 (()=>{
@@ -4684,9 +4723,9 @@ function draw(){
  const slotsRow=`<div class="cds"><button onclick="nuGo('dpassOpen')"><strong>Duel Pass</strong><small>ดูรางวัลของเดือนนี้</small></button><button onclick="nuGo('shop')"><strong>กล่องการ์ด</strong><small>เปิดดูในร้านค้า</small></button></div>`;
  const views=[
   ()=>`<div class="md"><div class="left">${who}${slotsRow}</div><nav class="mr">${btn(play,'gold')}${nav().map(x=>btn(x,'',1)).join('')}</nav></div>`,
-  ()=>`<div class="tv"><div class="pil">${[['แรงค์','rkOpen'],['บอท','botPg'],['Event','evPg']].map(([t,fn],i)=>`<button style="--h:${[265,190,5][i]}" onclick="nuGo('${fn}')">${face(i,t)}<strong>${t}</strong></button>`).join('')}</div><button class="chg" onclick="scPick(0)">เปลี่ยนการ์ดโชว์</button><nav class="bar7">${nav().map(x=>btn(x)).join('')}</nav></div>`,
+  ()=>`<div class="tv"><div class="pil">${[['แรงค์','rkOpen'],['บอท','botPg'],['Event','evPg']].map(([t,fn],i)=>`<button style="--h:${[265,190,5][i]}" onclick="nuGo('${fn}')"><span class="tc" style="--h:${[265,190,5][i]}">${ic(i?'p':'go')}<span>${t}</span></span><strong>${t}</strong></button>`).join('')}</div><nav class="bar7">${nav().map(x=>btn(x)).join('')}</nav></div>`,
   ()=>`<div class="show"><nav class="rail">${nav().map(x=>btn(x)).join('')}</nav><div class="fan">${slot(0)}${slot(1)}${slot(2)}</div><button class="gold big" onclick="nuGo('playPg')">ดวล<small>แรงค์ บอท Event</small></button></div>`,
-  ()=>`<div class="type"><nav>${[play,...nav()].map(([k,t,s,fn])=>`<button onclick="nuGo('${fn}')">${t}</button>`).join('')}</nav><div class="star">${slot(0)}<small>การ์ดเด่น</small></div></div>`,
+  ()=>`<div class="type"><div class="star">${slot(0)}</div><nav>${[play,...nav()].map(([k,t,s,fn])=>`<button onclick="nuGo('${fn}')">${t}</button>`).join('')}</nav></div>`,
   ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')">Event<small>ดูโหมดของวันนี้</small></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
  nl.innerHTML=`<header><h1>ล็อบบี้</h1>${gem}${n>1?'':''}${tools}</header><div class="hm">${pbar}${n>1?`<div style="flex:none">${who}</div>`:''}${views[n-1]()}</div>`;
 }
