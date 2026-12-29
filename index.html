@@ -4571,7 +4571,7 @@ body.nu.p-neon:not(.ing){--so:#4a1466;--ac:#22e8ff;--r1:#3a0f5cee;--r2:#160a30cc
 body.nu.p-soi:not(.ing){--so:#5a3420;--ac:#ffb347;--r1:#4a2a22ee;--r2:#241624cc;--bd:#ffb34788;--page:#1a1020d9}
 body.nu.p-xmas:not(.ing){--so:#14502f;--ac:#f4d35e;--r1:#12492fee;--r2:#0b2a22cc;--bd:#e5484daa;--page:#081c18d9}
 body.nu.p-blue:not(.ing){--so:#0e5f8a;--ac:#8ff0ff;--r1:#0b5074ee;--r2:#063457cc;--bd:#8ff0ff77;--page:#052a45d9}
-body.nu:not(.ing):not(:has(#md:not([hidden]) .dkh)){--fg:var(--ink);--pn:var(--sf);--pan:var(--sf);--cy:var(--ac);--bg:var(--page)!important}
+body.nu:not(.ing){--fg:var(--ink);--pn:var(--sf);--pan:var(--sf);--cy:var(--ac);--bg:var(--page)!important}
 body.nu #lobby{max-width:1280px;padding:0 24px}body.nu #lobby>:is(#top,#hm,#pfc){display:none!important}
 #nl{display:none}body.nu #nl{display:block;color:var(--ink)}
 #nl *{box-sizing:border-box}#nl button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:4px;margin:0;box-shadow:none;min-height:44px;transition:transform .15s,background .15s}
@@ -4725,6 +4725,48 @@ body.nu:not(.ing) #md:not(:has(.dkh)) .dpq{display:flex;gap:12px;align-items:cen
 @media(max-width:700px){#nl .ib{width:32px;height:32px}#nl .ban{height:170px}#nl .ban b{font-size:30px}#nl .ban .ntro{font-size:56px;right:16px;top:14px}#nl .mr .gold .ib{width:44px;height:44px}
 #nl .type nav button,#nl .type nav button:first-child{min-width:0}#nl .rail .ib{width:28px;height:28px}#nl .sq button{height:84px}}
 @media(prefers-reduced-motion:reduce){#nl *,#md *{transition:none!important}}
+/* จัดเด็คตาม UI ใหม่ */
+body.nu:not(.ing) #md.dkb{--bg:rgb(from var(--page) r g b)!important;--pn:var(--bg);--fg:var(--ink);background:var(--bg)!important;color:var(--ink)}
+body.nu:not(.ing) #md.dkb :is(.in,.dkh,.mb){background:var(--bg)!important;color:var(--ink)}
+body.nu:not(.ing) #md.dkb .dkm{background:linear-gradient(var(--sf),var(--sf)),var(--bg)!important;border-color:var(--bd)}
+body.nu:not(.ing) #md.dkb :is(.dkh,.dkm,.mb) :is(button,input,select):not(.dng):not(:has(img)){background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--bd)!important;border-radius:12px}
+body.nu:not(.ing) #md.dkb :is(.dkh,.dkm,.mb) button:is(.on,.pri):not(.dng){background:linear-gradient(100deg,#ffe29a,#d99b2b)!important;color:#1d1400!important;border-color:#0000!important}
+/* เมนูขวาแถบแหลมตามต้นฉบับ */
+body.nu #nl .mr button{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px);border-radius:0;padding:12px 22px;gap:14px;font-size:20px}
+body.nu #nl .mr .ib{background:none;width:30px;height:30px}
+body.nu #nl .mr .gold{font-size:36px;min-height:112px;border:0}
+body.nu #nl .mr .gold .ib{width:44px;height:44px}
+body.nu #nl .mr .gold svg{width:40px;height:40px}
+body.nu #nl .mr em{top:4px;right:4px}
+body.nu #nl .mr button:focus-visible{outline-offset:-5px}
+@media(max-width:700px){body.nu #nl .mr{align-self:end;justify-self:end;width:82%;gap:7px}body.nu #nl .mr button{font-size:17px;padding:8px 16px}body.nu #nl .mr .gold{font-size:28px;min-height:76px}body.nu #nl .mr small{display:none}}
+#scp .tc span{overflow-wrap:anywhere}
+/* มือถือ: ทุกหน้า ยกเว้นสนามเล่นและการจัดวางจัดเด็ค */
+body.nu #nl .mr button{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px)!important;border-radius:0!important;box-shadow:none!important}
+@media(max-width:700px){
+body.nu #nl .hm{min-height:0}
+body.nu #nl .md{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100dvh - 170px);gap:8px}
+body.nu #nl .mr{padding-top:0;align-self:flex-end;width:86%;gap:5px}
+body.nu #nl .mr button{min-height:44px;padding:4px 16px}
+body.nu #nl .mr .gold{min-height:68px}
+body.nu:not(.ing) #md#md#md#md:not(:has(.dkh)){background:rgb(from var(--page) r g b / .93)!important;padding:10px 10px 48px!important}
+body.nu:not(.ing) #md#md#md#md:not(:has(.dkh)) .in{padding-inline:2px!important}
+body.nu:not(.ing) #md#md#md#md:not(:has(.dkh)) .tabs{display:flex!important;flex-wrap:wrap!important;gap:4px!important;overflow:visible!important}
+body.nu:not(.ing) #md#md#md#md:not(:has(.dkh)) .tabs button{flex:1 1 30%!important;min-height:44px!important;margin:0!important}
+body.nu:not(.ing) #md#md#md#md .shg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+body.nu:not(.ing) #md#md#md#md .sh{padding:8px 6px!important;gap:4px!important}
+body.nu:not(.ing) #md#md#md#md .sh button:not(.mgf){margin:0!important;min-height:40px!important;font-size:13px!important;padding:4px!important}
+}
+/* จอคอม: ทุกรูปแบบพอดีจอ */
+body.nu #nl .who .pav{width:52px;height:52px;line-height:48px}
+@media(min-width:701px){
+body.nu #nl .hm{height:auto;max-height:none;min-height:calc(100dvh - 100px);padding-bottom:28px}
+body.nu #nl .show{grid-template-columns:200px 1fr 260px}
+body.nu #nl .rail{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+body.nu #nl .show .big{height:130px;font-size:48px}
+body.nu #nl .evt{padding-top:0;align-content:end}
+body.nu #nl .sq button{height:72px}
+}
 </style>
 <script>
 (()=>{
@@ -4739,7 +4781,10 @@ const ic=k=>`<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;
 const M=[['q','เควส','รายวัน','qOpen'],['d','จัดเด็ค','เด็คของคุณ','decks'],['r','สร้างห้อง','ชวนเพื่อน','roomPg'],['s','ร้านค้า','กล่องการ์ด','shop'],['p','Duel Pass','50 เลเวล','dpassOpen'],['l','อันดับ','Top 10','lbPg'],['c','ตั้งค่า','','st']];
 window.nuGo=f=>{window[f]();if(f!='dpassOpen')$('md').hidden=false};
 const H=[265,35,335];
-const face=(i,l)=>{const id=picks()[i],a=id?art(id):'';return`<span class="tc" style="--h:${H[i]};${a}"><span>${l||(id?esc(nm(id)):'+ เลือกการ์ด')}</span></span>`};
+const dks=()=>Object.keys((ME||{}).decks||{});
+const shown=i=>{const all=dks(),p=picks();if(all.includes(p[i]))return p[i];return all.filter(n=>!p.includes(n))[i]||''};
+const dkPic=n=>{if(!n)return'';const d=ME.decks[n],id=((d&&d.main)||[]).find(x=>C[x]);return dkArt(n)||(id?art(id):'')||''};
+const face=i=>{const n=shown(i);return`<span class="tc" style="--h:${H[i]};${dkPic(n)}"><span>${n?esc(n):'+ สร้างเด็ค'}</span></span>`};
 const slot=i=>`<button class="slot" onclick="scPick(${i})">${face(i)}</button>`;
 window.nuPf=()=>{PFV.pk=0;pfPage();$('md').hidden=false};
 const nav=k=>M.filter(x=>!k||k.includes(x[0]));
@@ -4751,7 +4796,7 @@ function draw(){
  const n=ui(),B=document.body,p=cfg.mt=='blue'?'blue':curPst();
  B.className=B.className.replace(/ ?\b(nu|ul\d|p-\w+)\b/g,'');if(n)B.classList.add('nu','ul'+n,'p-'+p);
  if(!n||!ME)return;
- const f=ME.pf||{lv:1,cur:0,need:1},rank=ME.rk?rkBadge(ME.rk,ME.rpt):'',st2=picSt(ME.pic),av=`<i class="av" style="${st2}">${st2?'':'👤'}</i>`,pend=f.pend&&f.pend.length?' 🎁':'';
+ const f=ME.pf||{lv:1,cur:0,need:1},rank=ME.rk?rkBadge(ME.rk,ME.rpt):'',av=pav(ME.pic,0,'lg'),pend=f.pend&&f.pend.length?' 🎁':'';
  const gem=`<span class="gem">${(ME.gems||0).toLocaleString()} เพชร</span>`;
  const tools=`<button onclick="dlOpen()" aria-label="ล็อกอินรายวัน">📅</button><button onclick="bagPg()" aria-label="กระเป๋า">🎒</button><button onclick="mailOpen()" aria-label="จดหมาย">✉️${ME.ml>0?' '+ME.ml:''}</button>${ME.admin?'<button onclick="admP()" aria-label="แอดมิน">🛠</button>':''}`;
  const who=`<button class="who" onclick="nuPf()">${av}<span><strong>${esc(ME.name)}${pend}</strong><small>${rank} เลเวล ${f.lv}</small></span></button>`;
@@ -4766,17 +4811,16 @@ function draw(){
   ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')"><span class="ndeco">${ic('go')}</span><span class="ntro">🏆</span><span class="ntag">กิจกรรมประจำวัน</span><b>Event</b><small>เปลี่ยนโหมดในอีก ${left()}</small><span class="ncta">เข้าร่วม ›</span></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
  nl.innerHTML=`<header><h1>ล็อบบี้</h1>${gem}${n>1?'':''}${tools}</header><div class="hm">${pbar}${n>1?`<div style="flex:none">${who}</div>`:''}${views[n-1]()}</div>`;
 }
-window.uiSet=i=>{localStorage.setItem('lbui',i);draw();st()};
+window.uiSet=i=>{localStorage.setItem('lbui',i);const y=$('md').scrollTop;draw();st();$('md').scrollTop=y};
 const oSt=st;st=function(){oSt();draw();const p=$('md').querySelector('.pg');if(!p)return;const d=document.createElement('div');d.className='cardx';d.innerHTML=`<h3>🖥 รูปแบบล็อบบี้</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${NM.map((t,i)=>`<button class="${i==ui()?'on':''}" onclick="uiSet(${i})">${t}</button>`).join('')}</div><p><button onclick="cfg.tok='';ap();location.reload()">ออกจากระบบ</button></p>`;p.querySelector('.ph2').after(d)};
 window.scPick=slot=>{
- const d=document.createElement('div');d.id='scp';
- const count=ui()==4?1:3;
- d.innerHTML=`<button data-x>ปิด</button> ช่อง ${Array.from({length:count},(_,i)=>`<button data-s="${i}">${i+1}</button>`).join('')} <input placeholder="ค้นหาชื่อหรือรหัสการ์ด"><div class="g"></div>`;
- const g=d.querySelector('.g'),q=d.querySelector('input');
- const mark=()=>d.querySelectorAll('[data-s]').forEach(b=>b.style.outline=+b.dataset.s==slot?'3px solid #f0c35a':'');
- const list=()=>{const t=q.value.toLowerCase();g.innerHTML=Object.keys(C).filter(id=>(id+nm(id)).toLowerCase().includes(t)).slice(0,60).map(id=>`<button class="tc" data-id="${esc(id)}" style="${art(id)}"><span>${esc(nm(id))}</span></button>`).join('')};
- d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return d.remove();if(b.dataset.s){slot=+b.dataset.s;return mark()}const p=picks();p[slot]=b.dataset.id;localStorage.setItem(key(),JSON.stringify(p));draw();d.remove()};
- q.oninput=list;document.body.append(d);mark();list();
+  if(!dks().length)return nuGo('decks');
+  const d=document.createElement('div');d.id='scp';
+  d.innerHTML=`<button data-x>ปิด</button> เลือกเด็คที่จะโชว์ <div class="g">${dks().map(n=>`<button class="tc" data-n="${esc(n)}" style="${dkPic(n)}"><span>${esc(n)}</span></button>`).join('')}</div>`;
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return d.remove();
+    const p=[0,1,2].map(shown),j=p.indexOf(b.dataset.n);if(j>=0)p[j]=p[slot];p[slot]=b.dataset.n;
+    localStorage.setItem(key(),JSON.stringify(p));draw();d.remove()};
+  document.body.append(d);
 };
 const old=pfChip;pfChip=function(){old();draw();setTimeout(draw,1500)};
 draw();
