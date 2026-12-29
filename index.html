@@ -1917,7 +1917,7 @@ var WKNF={};
 const wkFmtBtns=(W,mode,cur,act)=>(((W&&W.fmts)||{})[mode]||[]).map(f=>`<button class="${cur==f.k?'on':''}" ${f.on?`onclick="${act.replace('%k',f.k)}"`:'disabled title="เร็วๆ นี้"'}>${esc(f.n)}${f.on?'':' 🚧 เร็วๆ นี้'}</button>`).join('');
 function wkNewCard(td,W){const nm=td=='duo'?'คู่หูดูโอ้':td=='ffa'?'อัดมั่ว':'ขาใหญ่',L=((W.fmts||{})[td])||[],f0=(L.find(x=>x.k==WKNF[td]&&x.on)||L.find(x=>x.on)||{}).k||'',fo=L.find(x=>x.k==f0);return`<div class="cardx"><h3>➕ เปิดรับสมัคร${nm}</h3><div class="row3"><span>เลือกรูปแบบการแข่งก่อนสร้าง</span><div class="seg">${wkFmtBtns(W,td,f0,"WKNF['"+td+"']='%k';wkRender()")}</div></div><button class="pri" onclick="send({t:'wknew',fmt:'${f0}'})">➕ เปิดรับสมัคร ${nm}${fo?' · '+esc(fo.n):''}</button></div>`}
 const wkBotRow=T=>{const bn=(T.bots||[]).length;return`<div class="row3"><span>🤖 บอทท้าทาย${bn?` (มี ${bn} ตัว)`:''} — เพิ่มได้เรื่อยๆ ก่อนกดเริ่ม · ไม่เสียค่าสมัคร · ไม่รับรางวัล</span>${T.botok?`<div class="seg">${[1,2,4,8].map(n=>`<button onclick="send({t:'wkaddbot',n:${n}})">➕ ${n}</button>`).join('')}<button ${bn?'':'disabled'} onclick="send({t:'wkrmbot',n:1})">➖ 1</button><button ${bn?'':'disabled'} onclick="send({t:'wkrmbot',all:1})">🗑 เอาออกหมด</button></div>`:`<div class="seg"><button disabled>🚧 ${T.one?'จบตาเดียวใช้บอทไม่ได้':'โหมดนี้เพิ่มบอทยังไม่ได้ — เร็วๆ นี้'}</button></div>`}</div>`};
-function evPg(){Object.keys(WKIN).forEach(k=>delete WKIN[k]);WKPEND=0;md.className='';$('md').dataset.pg='event';$('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="playPg()">←</button><h2>🎪 Event ประจำสัปดาห์</h2></div><div id="wkb"><div class="cardx" style="text-align:center">⏳ กำลังโหลด…</div></div></div>`;$('md').hidden=false;send({t:'wkget'});clearInterval(WKT);WKT=setInterval(()=>{if($('md').dataset.pg=='event'&&!$('md').hidden)send({t:'wkget'});else clearInterval(WKT)},4000);if(WKS)wkRender()}
+function evPg(){Object.keys(WKIN).forEach(k=>delete WKIN[k]);WKPEND=0;md.className='';$('md').dataset.pg='event';$('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="playPg()">←</button><h2>Event</h2></div><div id="wkb"><div class="cardx" style="text-align:center">⏳ กำลังโหลด…</div></div></div>`;$('md').hidden=false;send({t:'wkget'});clearInterval(WKT);WKT=setInterval(()=>{if($('md').dataset.pg=='event'&&!$('md').hidden)send({t:'wkget'});else clearInterval(WKT)},4000);if(WKS)wkRender()}
 const wkSt={reg:'เปิดรับสมัคร',run:'กำลังแข่ง',done:'จบแล้ว',cancel:'ยกเลิก'},wkRn=(T,ri)=>T.fmt=='ffa'?'แข่งหลายคนในห้องเดียว':T.fmt=='ko'&&T.rounds[ri].length==1&&!T.rounds[ri][0].bye?'รอบชิงชนะเลิศ':'รอบที่ '+(ri+1);
 function wkSub(){const m=WKS,sm=$('evsm');if(!m||!sm)return;const k=m.sched[m.dow],o=k?m.modes.find(x=>x.k==k):null,T=m.tour;sm.textContent=o?`วันนี้: ${o.ic} ${o.n}${o.on?(T&&T.state=='reg'?' · เปิดรับสมัคร':T&&T.state=='run'?' · กำลังแข่ง':''):' (เร็วๆ นี้)'}`:'กิจกรรมประจำสัปดาห์'}
 function wkRender0(){const m=WKS,box=$('wkb');if(!box||$('md').dataset.pg!='event')return;if(WKRND==2)return bsRender(box);if(WKRND)return wkRndRender(box);if(!m)return;
@@ -4340,16 +4340,18 @@ wkSub=()=>{const e=$('evsm');if(e)e.textContent='สร้างห้อง / �
 wkTabs=()=>'<button onclick="wkTab(0)">← หน้า Event</button>';
 wkRender=function(){const box=$('wkb');if(!box||$('md').dataset.pg!='event'||!WKS||box.contains(document.activeElement)&&document.activeElement.tagName=='INPUT')return;
 if(WKRND==2)return bsRender(box);
-const v=WKS,T=v.tour,x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=k=>({rnd:'🎲 สุ่มเด็ค'})[k]||(o=>o?o.ic+' '+o.n:k)(v.modes.find(o=>o.k==k)),btn=(t,f,d)=>`<button style="display:block;width:100%;margin:4px 0" ${d?'disabled':''} onclick="${f}">${t}</button>`;
+const v=WKS,T=v.tour,x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=k=>WKI[k]||{n:x(k),tag:''},num=n=>(+n||0).toLocaleString('en-US'),
+P={big:'M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v4M8 20h8',ffa:'M4 4l11 11M20 4L9 15M13 19l6-6M5 13l6 6M16 16l4 4M8 16l-4 4',duo:'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s4 1 4 2c0-1 1-2 4-2s6 2 6 5',rnd:'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'},
+btn=(t,f,c)=>`<button class="evb ${c||''}" onclick="${f}">${t}</button>`;
 let h='';
-if(!T){h='<div class="cardx"><h3>➕ สร้างห้อง</h3>'+['big','ffa','duo','rnd'].map(k=>btn(M(k),`send({t:'wkmk',mode:'${k}'})`)).join('')+btn('👹 บอส KT','wkTab(2)')+'</div><div class="cardx"><h3>🚪 ห้องที่เปิดอยู่</h3>'+(v.list.map(r=>btn(`${M(r.mode)} · ห้องของ ${x(r.host||'-')} · ${r.n} คน`,`send({t:'wkpick',id:'${r.id}'})`)).join('')||'ยังไม่มีห้อง')+'</div>'}
+if(!T){h=`<div class="evboss"><h3>บอส KT</h3><p>รวมทีม 1–4 คน เล่นได้ไม่จำกัดรอบ<br>ชนะรับการ์ด SEC ขึ้นไปฟรี 1 ใบ</p>${btn('ท้าสู้บอส','wkTab(2)','pri1')}</div><h4>สร้างห้องแข่ง</h4><div class="evg">${['big','ffa','duo','rnd'].map(k=>`<button class="evt1" onclick="send({t:'wkmk',mode:'${k}'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg><span><b>${I(k).n}</b><small>${I(k).tag}</small></span></button>`).join('')}</div><h4>ห้องที่เปิดอยู่</h4>${v.list.map(r=>`<div class="evr"><span><b>ห้องของ ${x(r.host||'-')}</b><small>${I(r.mode).n} · ${r.n} คน</small></span>${btn('เข้าห้อง',`send({t:'wkpick',id:'${r.id}'})`,'pri1')}</div>`).join('')||'<div class="evr"><small>ยังไม่มีห้อง กดสร้างห้องด้านบนได้เลย</small></div>'}`}
 else{h=btn('← รายการห้อง',"send({t:'wkpick',id:''})");
 if(T.state!='reg')h+=wkTour(T,0);else{const host=T.host==ME.name,inn=T.players.includes(ME.name),c=T.cost;
-h+=`<div class="cardx"><h3>${M(T.mode)} · ห้องของ ${x(T.host)}</h3>รางวัล (เจม) ${[0,1,2].map(i=>`<div>ท็อป ${i+1} <input id="wkp${i}" type="number" min="0" value="${T.prizes[i]}" ${host?'':'disabled'}></div>`).join('')}${host?btn('💾 บันทึกรางวัล',"send({t:'wkcfg',prizes:[0,1,2].map(i=>+$('wkp'+i).value)})"):''}<p>จ่ายตอนเริ่ม คนละ 💎 ${c.each} (ค่าห้อง 2500 + รางวัลรวม ${c.pool} หารกัน)</p></div>`;
+h+=`<h4>${I(T.mode).n} · ห้องของ ${x(T.host)}</h4><div class="evpd">${[1,0,2].map(i=>`<label class="p${i}">อันดับ ${i+1}<span><input id="wkp${i}" type="number" min="0" value="${T.prizes[i]}" ${host?'':'disabled'}>เจม</span></label>`).join('')}</div>${host?btn('บันทึกรางวัล',"send({t:'wkcfg',prizes:[0,1,2].map(i=>+$('wkp'+i).value)})"):''}`;
 if(T.mode=='duo')h+=wkDuoReg(T);
-h+=`<div style="display:flex;flex-wrap:wrap;gap:8px"><div class="cardx" style="flex:1 1 260px"><h3>👥 ผู้เล่น ${T.players.length}</h3>${T.players.map(n=>`<div style="display:flex;justify-content:space-between;margin:4px 0"><span>${n==T.host?'👑 ':''}${x(n)}</span>${host&&n!=ME.name?`<button onclick="send({t:'wkkick',who:'${x(n)}'})">เตะ</button>`:''}</div>`).join('')}</div><div class="cardx" style="flex:1 1 260px;max-height:240px;overflow:auto"><h3>📜 เข้า-ออก</h3>${T.log.slice().reverse().map(l=>`<div>${x(l)}</div>`).join('')}</div></div>`;
-if(host)h+=btn('▶ เริ่มแข่ง',"send({t:'wkstart'})")+btn('ปิดห้อง',"send({t:'wkcancel'})");else if(inn)h+=btn('ออกจากห้อง',"send({t:'wkunreg'})");else if(T.mode!='duo')h+=btn('เข้าร่วม',"send({t:'wkreg'})")}}
-box.innerHTML=h};
+h+=`<h4>ผู้เล่น ${T.players.length} คน</h4>${T.players.map(n=>`<div class="evr"><i>${x([...n][0]||'?')}</i><span><b>${x(n)}</b>${n==T.host?'<small>หัวห้อง</small>':''}</span>${host&&n!=ME.name?btn('เตะ',`send({t:'wkkick',who:'${x(n)}'})`):''}</div>`).join('')}<div class="evlog">${T.log.slice().reverse().map(l=>`<div>${x(l)}</div>`).join('')}</div><div class="evcost">จ่ายตอนเริ่ม คนละ <b>${num(c.each)} เจม</b><small>ค่าห้อง 2,500 + รางวัลรวม ${num(c.pool)} หารกัน</small></div>`;
+if(host)h+=btn('เริ่มแข่ง',"send({t:'wkstart'})",'pri1 big1')+btn('ปิดห้อง',"send({t:'wkcancel'})");else if(inn)h+=btn('ออกจากห้อง',"send({t:'wkunreg'})");else if(T.mode!='duo')h+=btn('เข้าร่วม',"send({t:'wkreg'})",'pri1 big1')}}
+box.innerHTML=`<div class="ev" data-ui="${cfg.uiBlue?'blue':curPst()}">${h}</div>`};
 </script>
 <script>
 (()=>{const b=document.createElement('div');b.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 48px);z-index:9999;background:#000d;color:#fff;padding:6px;border-radius:10px;font-size:12px;max-width:80vw;max-height:40vh;overflow:auto;display:none';document.body.appendChild(b);
@@ -4975,3 +4977,24 @@ setInterval(()=>{if(classic||lob.hidden||document.hidden||!$('md').hidden)return
 apply();fill();if(ls('uiLay','')=='7')setClassic(true);
 })();
 </script>
+
+<style id="evcss">
+.ev{display:flex;flex-direction:column;gap:10px;--cut:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.ev h3,.ev h4,.ev p{margin:0}.ev h4{margin-top:6px;font-size:1.05em}.ev small{display:block;opacity:.75;font-size:.8em;font-weight:400}
+#md .ev button{font-family:inherit;min-height:44px;color:var(--fg)!important;background:var(--pn)!important;border:1px solid var(--uln)!important;border-radius:4px!important;padding:8px 18px;margin:0}
+#md .ev button.pri1{background:var(--ua)!important;color:var(--uon)!important;border:2px solid var(--uon)!important;font-weight:800}
+#md .ev button.big1{min-height:56px;font-size:1.2em;clip-path:var(--cut)}
+.evboss{padding:18px;color:#fff;clip-path:var(--cut);background:linear-gradient(115deg,color-mix(in srgb,var(--ua2) 35%,#000),color-mix(in srgb,var(--ua2) 75%,#000))}
+.evboss h3{font-size:2.1em}.evboss p{margin:2px 0 12px;font-size:.9em}
+.evg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#md .ev button.evt1{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;gap:12px;min-height:124px;padding:12px;border-bottom:4px solid var(--ua)!important;clip-path:var(--cut)}
+.evt1 svg{width:34px;height:34px;fill:none;stroke:var(--ua);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.evt1 b{font-size:1.2em}
+.evr{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px;background:var(--pn);color:var(--fg);border-left:5px solid var(--ua)}.evr>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.evr i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--ua);color:var(--uon)}
+.evpd{display:flex;align-items:flex-end;gap:6px}.evpd label{flex:1;min-width:0;text-align:center;font-size:.85em}
+.evpd label span{display:flex;flex-direction:column;justify-content:center;height:70px;margin-top:4px;padding:0 10px;background:var(--pn);border-top:5px solid var(--ua)}
+.evpd .p0 span{height:96px;background:var(--ua);color:var(--uon)}.evpd .p2 span{height:58px}
+.evpd input{width:100%;min-width:0;box-sizing:border-box;text-align:center;font:800 1.2em inherit;font-family:inherit;border:0;background:none;color:inherit;opacity:1;-webkit-text-fill-color:currentColor}
+.evpd input:not(:disabled){text-decoration:underline dotted}
+.evlog{max-height:90px;overflow:auto;font-size:.8em;opacity:.75}.evcost{text-align:center}
+</style>
