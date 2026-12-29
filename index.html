@@ -2190,7 +2190,7 @@ else body=`<div class="shg">${skinTab(SHT=='bsk'?'board':'card')}</div>`;
 $('md').innerHTML=`<div class="in wide"><div class="bh"><div class="bh1"><button class="xb" onclick="md.dataset.pg='';md.hidden=true">←</button><b style="flex:1">🛒 ร้านค้า</b><span class="gm">💎 <b id="sgm">${ME.gems}</b></span></div><div class="gar">🎯 BT การันตี UR+ ในอีก <b>${Math.max(1,30-ME.pity)}</b> ซอง · CC ในอีก <b>${Math.max(1,15-(ME.pityCC||0))}</b> ซอง</div><div class="tabs">${tabs.map(([k,n])=>`<button class="${SHT==k?'on':''}" onclick="shop('${k}')">${n}</button>`).join('')}</div></div><div class="shb">${body}</div></div>`;$('md').hidden=false;$('md').scrollTop=y;if(SHT=='find')findRun();const on=document.querySelector('.tabs .on'),tp=on&&on.parentElement;if(tp){const r=on.getBoundingClientRect(),q=tp.getBoundingClientRect();tp.scrollLeft+=(r.left-q.left)-(tp.clientWidth-r.width)/2}}   // เลื่อนเฉพาะแท็บแนวนอน (เดิม scrollIntoView ดึงหน้าขึ้นบนสุดทุกครั้งที่กดสุ่ม)
 /* ===== ระบบเควส (UI) ===== */
 let QS=null,QTB='d',QFIRST=0;
-const qdot=()=>{const n=(ME&&ME.qn)||0,e=$('qdot');if(e){e.hidden=!n;e.textContent=n>9?'9+':n}};
+const qdot=()=>{[['qdot','qn'],['dpdot','dpn']].forEach(([id,k])=>{const n=(ME&&ME[k])||0,e=$(id);if(e){e.hidden=!n;e.textContent=n>9?'9+':n}})};
 const qHM=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+' วัน '+(h%24)+' ชม.':h+' ชม. '+m+' นาที'};
 function evRateOpen(set,hl){EVD.hl=hl;if(set=='ANY'){if(EVD.any&&Object.keys(EVD.sets).length)return evAnyPop()}else if(EVD.sets[set])return evRatesPop(set,hl);send({t:'evrate',open:set})}
 function evAnyPop(){const a=EVD.any||{};$('rt').innerHTML=`<div class="bxx"><div class="rtbar"><button onclick="$('rt').hidden=true">✕ ปิด</button></div> <b>🎲 สุ่มทุกกล่อง</b><br><small>โอกาสได้แต่ละกล่องต่อ 1 ซอง · กดปุ่มเพื่อดูเรทการ์ดในกล่อง</small>`+Object.entries(a).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<div class="ri"><span><b>${k}</b></span><b>${v}%</b><button onclick="evRatesPop('${k}')">🔍 เรทการ์ด</button></div>`).join('')+`</div>`;$('rt').hidden=false}
@@ -2262,7 +2262,7 @@ if(x.st!==undefined)return`<div class="qra">${eb(`qEd('edit','${k}','${id}')`,'�
 if(x.raw)return`<div class="qra">${eb(`qEd('edit','${k}','${id}')`,'✏️ แก้ไข')}${eb(`qEd('copy','${k}','${id}')`,'📋 คัดลอก')}${eb(`if(confirm('ลบเควสนี้?'))send({t:'qxdel',k:'${k}',id:'${id}'})`,'🗑 ลบ','dg')}</div>`;
 if(k=='c')return`<div class="qra">${eb(`if(confirm('ลบชาเลนจ์นี้?'))send({t:'qchdel',id:'${id}'})`,'🗑 ลบ','dg')}</div>`;return''};
 function dpassOpen(){md.dataset.pg='dpass';md.className='dkb';md.hidden=false;md.innerHTML='<p>กำลังโหลด…</p>';send({t:'dpassget'})}
-function dpassUI(P){if(md.hidden||md.dataset.pg!='dpass')return;const lv=Math.floor(P.xp/P.lvxp),ex=P.xp%P.lvxp,old=$('dpt'),sx=old?old.scrollLeft:null,
+function dpassUI(P){if(ME&&P&&P.q){ME.dpn=P.q.filter(q=>q.p>=q.goal).length;qdot()}if(md.hidden||md.dataset.pg!='dpass')return;const lv=Math.floor(P.xp/P.lvxp),ex=P.xp%P.lvxp,old=$('dpt'),sx=old?old.scrollLeft:null,
 k=n=>n>=1000?n/1000+'K':n,it=(ic,n)=>`<div class="dpi"><span>${ic}</span><b>${n}</b></div>`,
 tile=(n,h,cls)=>`<div class="dpc ${cls}"><small>${n}</small>${h}<em>${cls.includes('got')?'✔ รับแล้ว':cls.includes('next')?'ถัดไป':'🔒'}</em></div>`;
 const tr=P.rw.map((r,i)=>{const n=i+1;return tile('Lv.'+n,(r.gems?it('💎',k(r.gems)):'')+(r.cards?it('🃏','×'+r.cards):'')+it('✨',r.dust),(n<=lv?'got':n==lv+1?'next':'')+(n%10==0?' big':n%5==0?' mid':''))}).join('')
@@ -4568,6 +4568,36 @@ setInterval(draw,700)})();
 <script>function goEvent(){sessionStorage.setItem('goEvent','1');location.reload()}   // โหลดใหม่แล้วเปิดหน้าอีเวนต์ให้เลย</script>
 
 <!-- ===== UI ใหม่ล็อบบี้ 6 แบบ + อนิเมชั่น (ลบบล็อกนี้ออก = กลับหน้าเดิม) ===== -->
+<style>
+.lgb{position:relative}body #lobby .lgb .qdot,#lobby .lgb .qdot{top:-5px;right:-5px;z-index:6;pointer-events:none}
+body #lobby #bt [data-k=room]{order:1}
+body #lobby #hm.u4 #bt [data-k=room]{order:3;--i:.5}body #lobby #hm.u4 #bt [data-k=shop]{--i:1.5}body #lobby #hm.u4 #bt [data-k=pass]{--i:2.5}
+#newbar{flex:none;width:100%;max-width:520px;align-self:center;margin:4px auto}
+#newbar h3{margin:0 0 4px;font-size:14px;text-align:left}
+#newbar .nbt{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px}
+#newbar .nbs{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;display:flex;align-items:center;gap:12px;margin:0;padding:8px 14px;border:1px solid #ffd24a88;border-radius:14px;background:#111a3acc;color:#fff;text-align:left}
+#newbar .nbx{width:52px;height:72px;flex:none;overflow:hidden;display:block}#newbar .nbx>*{width:100%!important;height:100%!important;object-fit:contain;margin:0}
+#newbar .nbs b{display:block;font-size:16px}#newbar .nbs small{display:block;opacity:.85}
+#newbar .nbn{margin-left:auto;background:#ef4444;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+</style>
+<script>
+/* ===== แถบของมาใหม่ — อัปเดตมีกล่อง/เด็คใหม่ ให้เพิ่มที่รายการนี้ (บนสุด = ใหม่สุด) ===== */
+const NEWITEMS=[
+ {k:'KTBT01',name:'ไอดอลเรียกพี่',type:'กล่องเสริม',tab:'kt'},
+ {k:'KT07',name:'นิยา Colony',type:'เด็คสำเร็จรูป',tab:'kt'},
+];
+(()=>{const bar=document.createElement('div');bar.id='newbar';
+bar.innerHTML='<h3>ของมาใหม่</h3><div class="nbt">'+NEWITEMS.map((x,i)=>`<button class="nbs" data-i="${i}"><span class="nbx"></span><span><b>${x.k}</b><small>${x.name}</small><small>${x.type}</small></span><span class="nbn">ใหม่</span></button>`).join('')+'</div>';
+$('lobby').insertBefore(bar,$('hm'));
+const t=bar.querySelector('.nbt');let hold=0,painted=false;
+const paint=()=>{if(painted||!Object.keys(C).length||!Object.keys(ST).length)return;painted=true;
+ bar.querySelectorAll('.nbx').forEach((e,i)=>{const k=NEWITEMS[i].k;e.innerHTML=bimg(k,ST[k]?sbox(k):box(k))})};
+t.addEventListener('pointerdown',()=>hold=Date.now()+8000);t.addEventListener('touchmove',()=>hold=Date.now()+8000,{passive:true});
+t.addEventListener('click',e=>{const b=e.target.closest('.nbs');if(b&&!$('tutBox2'))shop(NEWITEMS[b.dataset.i].tab)});
+setInterval(()=>{if($('lobby').hidden||document.hidden||!$('md').hidden)return;paint();if(Date.now()<hold||!t.clientWidth)return;
+ const n=(Math.round(t.scrollLeft/t.clientWidth)+1)%NEWITEMS.length;t.scrollTo({left:n*t.clientWidth,behavior:'smooth'})},3500);
+setTimeout(paint,800);})();
+</script>
 <style id="ui2css">
 body{--ua:#f0c35a;--ua2:#d99b2b;--uon:#1d1400;--up:#101a40dd;--up2:#0b1230cc;--uln:#7fb4ff66;--uink:#f2f5ff}
 body[data-ui=light]{--ua:#4b43d6;--ua2:#332ca8;--uon:#fff;--up:#ffffffee;--up2:#f1f2fbdd;--uln:#4b43d655;--uink:#1b1f30}
@@ -4762,7 +4792,8 @@ body #lobby .ufs i{transition:transform .6s cubic-bezier(.3,1.5,.5,1) .08s}
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
-let classic=false;const orig=[...bt.children].map(e=>[e,e.className,e.innerHTML]);let dress,tutBtn;
+let classic=false;bt.querySelector('[onclick^="dpassOpen"]').insertAdjacentHTML('beforeend','<em id="dpdot" class="qdot" hidden></em>');
+const orig=[...bt.children].map(e=>[e,e.className,e.innerHTML]);let dress,tutBtn;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ls=(k,d)=>{try{return localStorage[k]??d}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 if(!ls('uiDock2','')){put('uiDock2','1');if(ls('uiLay','')!='7')put('uiLay',0)}
@@ -4782,7 +4813,7 @@ function setClassic(on){if(on===classic)return;classic=on;['ui2css','ui3css'].fo
   orig.forEach(([e,c,x])=>{e.className=c;e.innerHTML=x;delete e.dataset.k});
   if(tutBtn){tutBtn.className='';delete tutBtn.dataset.k;tutBtn.textContent='📘 สอนเล่น';lob.append(tutBtn)}}
  else{bar.append($('pfc'),$('top'));bar.after($('tt'));dress();dressTut()}
- chkVer()}
+ chkVer();qdot()}
 const stage=document.createElement('div');stage.id='ust';hm.insertBefore(stage,bt);
 hm.insertAdjacentHTML('beforeend',`<div id="umodes"><button onclick="rkOpen()">${svg('play')}แรงค์</button><button onclick="botPg()">${svg('bot')}บอท</button><button onclick="evPg()">${svg('pass')}Event</button></div><button id="urib" onclick="evPg()">Event ประจำสัปดาห์</button>`);
 
