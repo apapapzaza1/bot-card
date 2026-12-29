@@ -4816,6 +4816,54 @@ body #lobby .lgb,body #lobby #umodes button,body #lobby #upbar button{transition
 #newbar .nbd button.on::before{width:18px;background:#ffd24a}
 </style>
 <style>body #lobby #hm:is(.u0,.u5) #bt [data-k=play]::after{content:'';margin:0}</style>
+<style id="ui4css">
+/* แก้ช่องว่างใต้โปรไฟล์ */
+body:not(.uiold) #lobby #tt{flex:none}
+body:not(.uiold) #lobby #hm:is(.u1,.u3,.u4){flex:none;align-content:start}
+@media(min-width:900px){
+ body:not(.uiold) #lobby #upbar{padding:10px 14px}
+ body:not(.uiold) #lobby #upbar .pfb{zoom:1.1}
+ body:not(.uiold) #lobby #upbar #top{font-size:17px;gap:8px}
+ body:not(.uiold) #lobby #upbar #top button{min-width:46px;min-height:46px}
+ /* ของมาใหม่แบบเตี้ย ให้ปุ่มพอดีจอโน้ตบุ๊ก */
+ body:not(.uiold) #lobby{gap:6px;padding-bottom:20px}
+ body:not(.uiold) #lobby #newbar{margin:0 auto}
+ body:not(.uiold) #newbar h3{display:none}
+ body:not(.uiold) #newbar .nbs{padding:4px 12px}
+ body:not(.uiold) #newbar .nbx{width:38px;height:52px}
+ body:not(.uiold) #newbar .nbd button{height:12px}
+ /* เมนูข้าง */
+ body:not(.uiold) #lobby #hm:is(.u0,.u5){--w:calc(var(--sz,1)*min(34vh,22vw));grid-template-columns:minmax(0,1fr) min(42vw,480px)}
+ body:not(.uiold) #lobby #hm.u5{grid-template-columns:min(42vw,480px) minmax(0,1fr)}
+ body:not(.uiold) #lobby #hm:is(.u0,.u5) #bt{max-width:none;gap:6px}
+ body:not(.uiold) #lobby #hm:is(.u0,.u5) #bt .lgb{min-height:max(40px,5vh);font-size:1.05em;padding:4px 16px}
+ body:not(.uiold) #lobby #hm:is(.u0,.u5) #bt [data-k=play]{min-height:max(56px,8vh);font-size:1.6em}
+ /* เสาการ์ด */
+ body:not(.uiold) #lobby #hm.u1{--w:calc(var(--sz,1)*min(19vh,18vw));gap:6px}
+ body:not(.uiold) #lobby #hm.u1 #umodes button{min-height:96px;gap:4px}
+ /* แถบเฉียง: ทุกปุ่มแถวเดียว */
+ body:not(.uiold) #lobby #hm.u3{--w:calc(var(--sz,1)*min(25vh,18vw));gap:6px}
+ body:not(.uiold) #lobby #hm.u3 #bt{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;padding:8px 22px}
+ body:not(.uiold) #lobby #hm.u3 #bt .lgb{grid-column:auto;order:0;flex:1 1 0;min-width:0;min-height:120px;flex-direction:column;gap:10px;padding:6px 2px;font-size:clamp(12px,1.15vw,18px);border:0;border-top:4px solid var(--ua)}
+ body:not(.uiold) #lobby #hm.u3 #bt [data-k=play]{order:-1;flex-grow:1.5;font-size:clamp(20px,2vw,30px)}
+ /* ไพ่บนมือ: พัดโค้ง ชี้แล้วเด้งขึ้น */
+ body:not(.uiold) #lobby #hm.u4{--w:calc(var(--sz,1)*min(14vh,17vw));gap:0px}
+ body:not(.uiold) #lobby #hm.u4 #bt{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:0;max-width:none;padding:20px 0 20px}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb{flex:none;grid-column:auto;order:var(--o);width:clamp(96px,9.4vw,136px);height:clamp(130px,20vh,200px);margin:0 -7px;font-size:1em;rotate:none;translate:none!important;scale:1!important;transform-origin:50% 100%;transform:translateY(calc(var(--i)*var(--i)*2.5px)) rotate(calc(var(--i)*5deg));transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .15s!important;z-index:1}
+ body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]{font-size:1.5em}
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb:is(:hover,:focus-visible,.fh,.fh2){transform:translateY(-34px) scale(1.14)!important;z-index:10}
+ /* พื้นที่รับเมาส์ด้านล่าง กันการ์ดเด้งแล้วกระพริบ */
+ body:not(.uiold) #lobby #hm.u4 #bt .lgb:not([data-k=play])::after{content:'';position:absolute;left:0;right:0;top:100%;height:40px}
+ #hm.u4 [data-k=quest]{--o:1;--i:-4}#hm.u4 [data-k=deck]{--o:2;--i:-3}#hm.u4 [data-k=shop]{--o:3;--i:-2}#hm.u4 [data-k=room]{--o:4;--i:-1}#hm.u4 [data-k=play]{--o:5;--i:0}#hm.u4 [data-k=pass]{--o:6;--i:1}#hm.u4 [data-k=lb]{--o:7;--i:2}#hm.u4 [data-k=set]{--o:8;--i:3}#hm.u4 [data-k=tut]{--o:9;--i:4}
+}
+@media(min-width:1100px){
+ /* วงเวท: วงใหญ่ขึ้น ของมาใหม่ย้ายไปข้างซ้าย */
+ body:not(.uiold) #lobby:has(#hm.u2){position:relative;max-width:1400px}
+ body:not(.uiold) #lobby:has(#hm.u2) #newbar{position:absolute;left:12px;top:104px;margin:0;width:min(300px,calc((100% - min(100vh - 165px,100vw - 560px,880px))/2 - 8px))}
+ body:not(.uiold) #lobby #hm.u2{--D:min(100vh - 165px,100vw - 560px,880px);--w:calc(var(--sz,1)*var(--D)*.24);margin:0 auto}
+ body:not(.uiold) #lobby #hm.u2 .shedit{font-size:13px;padding:6px 14px}
+}
+</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
@@ -4863,7 +4911,7 @@ function picker(){let sel=chosen();const w=document.createElement('div');w.id='s
 let artT=0;cur=cur>=0?cur:0;
 function fill(){let L=list();if(!L.length)L=[{n:'สร้างเด็คแรก',art:['','','']}];if(!(cur>=0))cur=0;const key=JSON.stringify(L.map(d=>d.n));
  if(key!==sig){sig=key;const on=cur%L.length;
-  stage.innerHTML=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs${i==on?' on':''}" data-i="${i}" aria-label="เปิดเด็ค ${esc(d.n)}"><i></i><i></i><i></i><b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button class="${i==on?'on':''}" data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}<button class="shedit">เปลี่ยนเด็คโชว์</button>`;cur=on}
+  stage.innerHTML=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs${i==on?' on':''}" data-i="${i}" aria-label="เปลี่ยนเด็คโชว์ ${esc(d.n)}"><i></i><i></i><i></i><b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button class="${i==on?'on':''}" data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}<button class="shedit">เปลี่ยนเด็คโชว์</button>`;cur=on}
  /* ใส่รูปทับของเดิม ไม่สร้างกล่องใหม่ การ์ดจึงไม่กะพริบหาย */
  let wait=false;stage.querySelectorAll('.ufs').forEach((b,k)=>b.querySelectorAll('i').forEach((e,n)=>{const a=L[k]&&L[k].art[n];if(!a){wait=true;return}
   if(e._a!==a){e._a=a;e.style.cssText=a+';background-size:cover;background-position:center'}}));
@@ -4876,9 +4924,7 @@ stage.addEventListener('pointerup',e=>{const n=stage.querySelectorAll('.ufs').le
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||swiped)return;hold=Date.now()+9000;
  if(b.classList.contains('shedit'))return picker();
  if(!b.classList.contains('ufs'))return turn(+b.dataset.i);
- const d=list()[+b.dataset.i];decks();if(!d)return;put('uiDeck',d.n);
- const busy=bd&&bd.n!==d.n&&Object.keys({...bd.m,...bd.l}).length;
- if(!busy||confirm('ในหน้าจัดเด็คมีการ์ดค้างอยู่ เปิดเด็ค "'+d.n+'" ทับเลยไหม?')){ldd(d.n);bd.n=d.n;bdr()}});
+ if(!Object.keys(decksOf()).length)return decks();picker()});
 
 const om=me;me=function(m){om(m);/* เก็บสองที่ (บัญชี + เครื่อง) ฝั่งไหนหายก็กู้จากอีกฝั่ง */
 if(m.uiShow&&m.uiShow.length)put('uiShow3',JSON.stringify(m.uiShow));else if('uiShow' in m&&local().length){m.uiShow=local();send({t:'uishow',l:m.uiShow})}const t=[...$('top').childNodes].find(n=>n.nodeType==3&&m.name&&n.textContent.includes(m.name));if(t){const s=document.createElement('span');s.className='tnm';t.replaceWith(s);s.append(t)}fill();apply()};
