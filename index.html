@@ -4815,6 +4815,7 @@ body #lobby .lgb,body #lobby #umodes button,body #lobby #upbar button{transition
 #newbar .nbd button::before{content:'';display:block;width:8px;height:8px;margin:auto;border-radius:9px;background:#8889;transition:width .2s,background .2s}
 #newbar .nbd button.on::before{width:18px;background:#ffd24a}
 </style>
+<style>body #lobby #hm:is(.u0,.u5) #bt [data-k=play]::after{content:'';margin:0}</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
@@ -4859,8 +4860,8 @@ function picker(){let sel=chosen();const w=document.createElement('div');w.id='s
   const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');mark2()};
  const mark2=()=>{w.querySelector('.shn').textContent=sel.length;w.querySelectorAll('.shg2 button').forEach(x=>{const k=sel.indexOf(names[+x.dataset.i]);x.classList.toggle('on',k>=0);x.querySelector('em').textContent=k>=0?k+1:''})};
  draw();document.body.append(w)}
-let artT=0;
-function fill(){const L=list(),key=JSON.stringify(L.map(d=>d.n));
+let artT=0;cur=cur>=0?cur:0;
+function fill(){let L=list();if(!L.length)L=[{n:'สร้างเด็คแรก',art:['','','']}];if(!(cur>=0))cur=0;const key=JSON.stringify(L.map(d=>d.n));
  if(key!==sig){sig=key;const on=cur%L.length;
   stage.innerHTML=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs${i==on?' on':''}" data-i="${i}" aria-label="เปิดเด็ค ${esc(d.n)}"><i></i><i></i><i></i><b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button class="${i==on?'on':''}" data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}<button class="shedit">เปลี่ยนเด็คโชว์</button>`;cur=on}
  /* ใส่รูปทับของเดิม ไม่สร้างกล่องใหม่ การ์ดจึงไม่กะพริบหาย */
