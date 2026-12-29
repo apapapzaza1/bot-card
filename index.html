@@ -1363,7 +1363,7 @@ MU.play=k=>{if(!k&&!MU.cur)return;try{AC=AC||new AudioContext();const a=AC;if(a.
  clearInterval(MU.tm);const old=MU.tg;if(old){old.gain.cancelScheduledValues(a.currentTime);old.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{old.disconnect()}catch(e){}},2200)}
  MU.cur=k;MU.tg=null;if(!k)return;
  const g=a.createGain();g.gain.setValueAtTime(0,a.currentTime);g.gain.setTargetAtTime(.9*lv,a.currentTime,.25);g.connect(a.destination);MU.tg=g;MU.i=0;MU.nt=a.currentTime+.05;MU.tick();MU.tm=setInterval(MU.tick,40)}catch(e){}};
-const musPick=()=>MU.dem||(!cfg.mus?'':(cfg.k6m!==0&&typeof S=='object'&&S&&[S.land,S.land2].some(l=>l&&l.c.id=='KT06-017'))?'blue':(MU.boss&&cfg.mboss)?'boss':(cfg.mfl!==0&&TR.ost)?'ost':TR[cfg.mt]?cfg.mt:'classic');
+const musPick=()=>MU.dem||(!cfg.mus?'':(cfg.k6m!==0&&typeof S=='object'&&S&&[S.land,S.land2].some(l=>l&&l.c.id=='KT06-017'))?'blue':(MU.boss&&cfg.mboss)?'boss':(cfg.mfl!==0&&cfg.mos!==0&&TR.ost)?'ost':TR[cfg.mt]?cfg.mt:'classic');
 const music=()=>{MU.on=1;MU.play(musPick())};
 const musDemo=k=>{MU.dem=k;music();clearTimeout(MU.dtm);MU.dtm=setTimeout(()=>{MU.dem='';music()},14000)};
 /* ตัวตรวจเหตุการณ์: เรียกทุกครั้งที่วาดกระดาน สาหัส = LIFE ที่ยังคว่ำของใครก็ได้ เหลือ 2 ใบหรือน้อยกว่า (ค้างไว้อย่างน้อย 8 วิ กันเพลงสลับถี่) */
@@ -2130,13 +2130,13 @@ const PS={dark:['🌙 มืด (เรียบ)',{th:'dark',bg:'',tm:'off',mt:
 const curPst=()=>['soi','sk','xmas'].includes(cfg.tm)?cfg.tm:(['line','pasulol','neon','stars'].includes(cfg.bg)?cfg.bg:(cfg.th=='light'?'light':'dark'));
 const pset=v=>{const p=PS[v];if(!p)return;const q={...p[1]};if(cfg.mfl===0)delete q.mt;Object.assign(cfg,q);if(p[1].tm!='off')Object.assign(cfg,{tpn:1,tft:1,tfx:1,tin:1});ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 const MN={classic:'ดั้งเดิม (เรียบ)',market:'ตลาดไทยขำๆ',ghost:'ยามเย็น',xmas:'คริสต์มาส',xmas2:'คืนหิมะ (คริสต์มาส lo-fi)',blue:'Blue (เปียโน Grand Blue)'};
-const mset=v=>{if(v=='auto'){cfg.mfl=1;const p=PS[curPst()];if(p&&p[1].mt)cfg.mt=p[1].mt}else{cfg.mfl=0;cfg.mt=v}ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
+const mset=v=>{if(v=='auto'){cfg.mfl=1;cfg.mos=0;const p=PS[curPst()];if(p&&p[1].mt)cfg.mt=p[1].mt}else{cfg.mfl=0;cfg.mt=v}ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 const cs2=(k,v)=>{cfg[k]=isNaN(v)?v:+v;ap();music();const y=$('md').scrollTop;st();$('md').scrollTop=y};
 function st(){md.className='';$('md').dataset.pg='settings';const tg=(k,t)=>`<div class="row2"><span>${t}</span><button class="sw${cfg[k]?' on':''}" onclick="cs2('${k}',${cfg[k]?0:1})"><i></i></button></div>`,sg=(k,t,vv)=>`<div class="row3"><span>${t}</span><div class="seg">${Object.entries(vv).map(([a,b])=>`<button class="${cfg[k]==a?'on':''}" onclick="cs2('${k}','${a}')">${b}</button>`).join('')}</div></div>`;
 $('md').innerHTML=`<div class="in pg"><div class="ph2"><button class="xb" onclick="md.dataset.pg='';md.hidden=true">←</button><h2>ตั้งค่า</h2></div>
 <div class="cardx"><h3>🎨 ธีม</h3><div class="row3"><span>เลือกธีม</span><div class="seg">${Object.entries(PS).map(([k,v])=>`<button class="${curPst()==k?'on':''}" onclick="pset('${k}')">${v[0]}</button>`).join('')}</div></div>${['soi','sk','xmas'].includes(cfg.tm)?tg('tb','พื้นหลังของธีม')+tg('tbt','ปุ่มตามธีม'):''}${tg('k6b','กระดานทะเลเมื่อลงใต้ทะเลอิซุ (KT06)')}</div>
 <div class="cardx"><h3>🃏 การ์ด</h3>${tg('img','แสดงรูปการ์ด')}${sg('cs','กรอบการ์ด (เมื่อไม่มีรูป)',{crayon:'สีเทียน',plain:'เรียบ'})}${sg('fs','ขนาดตัวอักษร',{14:'เล็ก',16:'กลาง',19:'ใหญ่'})}${sg('dt','🎲 สไตล์ลูกเต๋า',{toon:'ขาวเรียบ',crys:'กระจกนีออน'})}</div>
-<div class="cardx"><h3>🔊 เสียง</h3>${typeof OSTCR=='string'?OSTCR:''}${tg('snd','เสียงเอฟเฟกต์')}${tg('mus','เพลงพื้นหลัง')}${cfg.mus?'<div class="row3"><span>เลือกเพลง (แยกจากธีม)</span><div class="seg"><button class="'+(cfg.mfl===0?'':'on')+'" onclick="mset(\'auto\')">ตามธีม</button>'+Object.entries(MN).map(([k,v])=>'<button class="'+(cfg.mfl===0&&cfg.mt==k?'on':'')+'" onclick="mset(\''+k+'\')">'+v+'</button>').join('')+'</div></div>'+tg('k6m','เล่นเพลง Blue เมื่อลงใต้ทะเลอิซุ (KT06)')+tg('mboss','เพลงบอสไฟต์ อัตโนมัติตอนสาหัส (LIFE ใครก็ได้เหลือ ≤ 2)')+sg('mv','ระดับเสียงเพลง',{low:'เบา',mid:'กลาง',high:'ดัง'})+'<div class="row2"><span>ลองฟังเพลงบอสไฟต์ (14 วิ)</span><button onclick="musDemo(\'boss\')">▶ ลองฟัง</button></div>':''}</div>
+<div class="cardx"><h3>🔊 เสียง</h3>${tg('snd','เสียงเอฟเฟกต์')}${tg('mus','เพลงพื้นหลัง')}${cfg.mus?'<div class="row3"><span>เลือกเพลง (แยกจากธีม)</span><div class="seg">'+(MN.ost?'<button class="'+((cfg.mfl===0?cfg.mt=='ost':cfg.mos!==0)?'on':'')+'" onclick="mset(\'ost\')">'+MN.ost+'</button>':'')+'<button class="'+(cfg.mfl!==0&&(cfg.mos===0||!MN.ost)?'on':'')+'" onclick="mset(\'auto\')">ตามธีม</button>'+Object.entries(MN).filter(([k])=>k!='ost').map(([k,v])=>'<button class="'+(cfg.mfl===0&&cfg.mt==k?'on':'')+'" onclick="mset(\''+k+'\')">'+v+'</button>').join('')+'</div></div>'+tg('k6m','เล่นเพลง Blue เมื่อลงใต้ทะเลอิซุ (KT06)')+tg('mboss','เพลงบอสไฟต์ อัตโนมัติตอนสาหัส (LIFE ใครก็ได้เหลือ ≤ 2)')+sg('mv','ระดับเสียงเพลง',{low:'เบา',mid:'กลาง',high:'ดัง'})+'<div class="row2"><span>ลองฟังเพลงบอสไฟต์ (14 วิ)</span><button onclick="musDemo(\'boss\')">▶ ลองฟัง</button></div>':''}<div style="font-size:13px;margin-top:10px;overflow-wrap:anywhere">Cre : Theme Battle of talingchan (OST)<br><a href="https://youtu.be/b709SHpSzT0?si=zNbN_fR8aTHk8_fC" target="_blank" rel="noopener">https://youtu.be/b709SHpSzT0?si=zNbN_fR8aTHk8_fC</a></div></div>
 <div class="cardx"><h3>📱 ระบบ</h3>${tg('wl','กันจอดับขณะเล่น')}</div></div>`;$('md').hidden=false}
 const SKB={classic:['คลาสสิก (เทา)',0],slate:['สเลทเข้ม',3000],wood:['ไม้',3000],neon:['นีออน',4000],bot1:['BoT #1 การ์ตูนสีสด',25000],dark:['สมุดมิติมืด',37500],chalk:['กระดานดำ',37500],adv:['ผจญภัยสีเขียว',37500],constr:['เขตก่อสร้าง',50000],shrinesky:['ศาลพระภูมิลอยฟ้า',50000],ratinv:['รัททาทุยบุก',50000],hellneon:['นรกนีออน',62500],space:['ห้วงอวกาศ',62500],warb:['ศึกตลิ่งชัน (กระดาน)',62500],hellgate:['ขุนศึกประตูนรก',75000],montb:['มณโท (กระดาน)',75000],bankb:['สภาแบงค์',75000],idolb:['ไอดอลสเตจ (กระดาน)',75000],oceanb:['ใต้ทะเลอิซุ (กระดาน)',75000],zonemat:['สนามทางการ BoT (โซนดำ)',37500],catsb:['แก๊งสัตว์เมฆม่วง',50000],psyb:['Psycho Engine (กระดาน)',62500],devilb:['ราชาปีศาจนรกแดง',75000],narayanab:['พระนารายณ์ทองคำ',75000],apeb:['สองวานรหนีระเบิด (กระดาน)',75000],roundtable:['อัศวินโต๊ะกลม (กระดาน)',75000]},SKC={black:['ดำ Pasulol',0],crimson:['แดงเลือด',3000],gold:['ทอง',4000],ocean:['น้ำเงินลึก',3000],blue:['BoT สีน้ำเงิน',25000],purple:['BoT สีม่วง',25000],green:['BoT สีเขียว',25000],red:['BoT สีแดง',25000],sun:['BoT ส้มอาทิตย์',25000],violet:['BoT ม่วงเหลือง',37500],line:['ลายเส้นคลาสสิก',37500],shrine:['ศาลพระภูมิตลิ่งชัน',37500],soi:['ซอยตลิ่งชัน',37500],ghost:['ผีสุสานเรืองแสง',50000],galaxy:['จักรวาลหลุมดำ',50000],holo:['โฮโลแกรมสีรุ้ง',50000],rat:['รัททาทุย',50000],flame:['เปลวไฟสายฟ้า',62500],dino:['ยุคไดโนเสาร์',62500],war:['ศึกตลิ่งชัน',62500],montho:['มณโท',75000],sweeney:['สวีนนีย์',75000],idol:['ไอดอลสเตจ',75000],bank:['แบงค์ผู้พิชิต',75000],ape:['สองวานรหนีระเบิด',75000]};
 const buySkin=(k,id)=>{const[n,p]=(k=='board'?SKB:SKC)[id];if(confirm('ซื้อสกิน '+n+' ราคา '+p+'💎 ?'))send({t:'buyskin',k,id})};
@@ -5085,38 +5085,15 @@ apply();fill();if(ls('uiLay','')=='7')setClassic(true);
 .ev>h4{align-self:flex-start;background:var(--pn);color:var(--fg);border:2px solid var(--uln);border-radius:8px;padding:2px 12px}
 </style>
 
-<!-- ===== เพลงล็อบบี้จาก YouTube (ลบบล็อกนี้ออก = ไม่มีเพลง) ===== -->
-<style>
-#ytbtn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;padding:8px 14px;border-radius:99px}
-#ytbox{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:30;width:min(320px,calc(100vw - 20px));padding:8px;border-radius:12px;background:#101a2eee;color:#fff;font-size:13px}
-#ytbox[hidden]{display:none}#ytbox iframe{display:block;width:100%;height:200px;border:0;border-radius:8px}#ytbox a{color:#8ff0ff}
-</style>
-<script>
-{const L=document.getElementById('lobby'),ID='b709SHpSzT0';
-L.insertAdjacentHTML('beforeend','<button id="ytbtn" type="button">🎵 เพลง</button><div id="ytbox" hidden><div id="ytp"></div><div>เครดิตเพลง: เจ้าของผลงานตามชื่อคลิปและช่องในเครื่องเล่น · <a href="https://youtu.be/'+ID+'" target="_blank" rel="noopener">ดูต้นฉบับบน YouTube</a></div></div>');
-const box=document.getElementById('ytbox'),p=document.getElementById('ytp'),btn=document.getElementById('ytbtn');
-const stop=()=>{p.textContent='';box.hidden=true;btn.textContent='🎵 เพลง'};
-btn.onclick=()=>{if(!box.hidden)return stop();
-  p.innerHTML='<iframe src="https://www.youtube.com/embed/'+ID+'?autoplay=1&loop=1&playlist='+ID+'&playsinline=1" title="เพลงล็อบบี้" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-  box.hidden=false;btn.textContent='✕ ปิดเพลง'};
-// ออกจากล็อบบี้ = หยุดเพลง (YouTube ไม่ให้เล่นแบบซ่อนเครื่องเล่น)
-new MutationObserver(()=>{if(L.hidden)stop()}).observe(L,{attributes:true,attributeFilter:['hidden']})}
-</script>
 <!-- ===== เพลงธีมหลัก (ไฟล์เสียง ไม่มีโฆษณา) : เปลี่ยนไฟล์ได้ที่ OST.src ===== -->
 <script>
 const OST={src:'https://theme.mmkkee8989.workers.dev'};
-var OSTCR='';
 {const A=new Audio(),L=document.getElementById('lobby'),vol={low:.2,mid:.4,high:.65};
 A.loop=true;A.preload='auto';
 TR.ost={dt:1,f:()=>{}};MN.ost='OST หลัก';
 const play0=MU.play;
 MU.play=k=>{play0(k);if(k==='ost'){A.volume=vol[cfg.mv]||vol.mid;A.play().catch(()=>{})}else A.pause()};
-A.addEventListener('error',()=>{delete TR.ost;delete MN.ost;OSTCR='';if(MU.cur==='ost')music()});
-A.addEventListener('playing',()=>{if(OSTCR)return;
-  const u='https://youtu.be/b709SHpSzT0?si=zNbN_fR8aTHk8_fC';
-  OSTCR='<div style="font-size:13px;margin-bottom:8px;overflow-wrap:anywhere">Cre : Theme Battle of talingchan (OST)<br><a href="'+u+'" target="_blank" rel="noopener">'+u+'</a></div>';
-  L.insertAdjacentHTML('beforeend','<div style="position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100vw - 20px);padding:6px 12px;border-radius:12px;background:#101a2ecc;color:#fff">'+OSTCR.replace('margin-bottom:8px','margin:0').replace('<a ','<a style="color:#8ff0ff" ')+'</div>');
-  for(const id of ['ytbtn','ytbox']){const e=document.getElementById(id);if(e)e.remove()}});
+A.addEventListener('error',()=>{delete TR.ost;delete MN.ost;if(MU.cur==='ost')music()});
 // เบราว์เซอร์ให้เสียงเริ่มได้หลังผู้เล่นแตะจอเท่านั้น
 addEventListener('click',()=>{if(!MU.on||(!MU.cur&&!L.hidden))music();else if(MU.cur==='ost'&&A.paused)A.play().catch(()=>{})},true);
 A.src=OST.src}
