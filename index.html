@@ -4727,46 +4727,80 @@ body #lobby #hm.u2 .shedit{font-size:11px;padding:4px 10px}
 #shpick button{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:8px 12px;flex:none;border-radius:12px;border:2px solid #fff2;background:#fff1;color:#fff;text-align:left}
 #shpick button.on{border-color:#facc15}
 #shpick button s{width:40px;height:56px;border-radius:6px;background:#fff2 center/cover;flex:none;text-decoration:none}
+/* เมนูข้าง */
+body #lobby #hm:is(.u0,.u5){--w:calc(var(--sz,1)*min(26vw,24vh));grid-template-columns:minmax(0,1fr) min(38vw,300px);grid-template-areas:"show menu";gap:8px;align-items:center}
+body #lobby #hm.u5{grid-template-columns:min(38vw,300px) minmax(0,1fr);grid-template-areas:"menu show"}
+body #lobby #hm:is(.u0,.u5) #bt{display:flex;flex-direction:column;gap:7px;width:100%}
+body #lobby #hm:is(.u0,.u5) #bt .lgb{flex-direction:row;justify-content:flex-start;gap:8px;width:100%;min-height:48px;padding:6px 10px;border-radius:14px;font-size:.85em;background:var(--up)}
+body #lobby #hm:is(.u0,.u5) .lgb .ic{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--ua) 18%,transparent);color:var(--ua)}
+body #lobby #hm:is(.u0,.u5) #bt [data-k=play]{min-height:66px;font-size:1.3em;background:linear-gradient(120deg,var(--ua),var(--ua2))!important;color:var(--uon)}
+body #lobby #hm:is(.u0,.u5) [data-k=play] .ic{color:inherit;background:#fff3}
+/* กดปุ่ม: ยุบนิดเดียว ไม่ลอย */
+body #lobby .lgb,body #lobby #umodes button{transition:scale .12s ease-out,filter .12s ease-out!important}
+body #lobby #bt .lgb:is(:hover,.fh),body #lobby #umodes button:is(:hover,.fh),body #lobby #hm.u4 .lgb:hover{translate:none!important;scale:1!important;box-shadow:none;filter:brightness(1.15)}
+body #lobby #bt .lgb:active,body #lobby #umodes button:active{scale:.97!important;filter:brightness(1.25)}
+/* แถบโปรไฟล์กะทัดรัด */
+body #lobby #upbar{padding:6px 8px;gap:4px 8px}
+body #lobby #upbar .pfb{zoom:.68}
+body #lobby #upbar #top{flex:1 1 170px;gap:4px;font-size:12px;justify-content:flex-end}
+body #lobby #upbar #top .tnm{display:none}
+body #lobby #upbar #top button{min-width:32px;min-height:32px;padding:0 6px}
+body #lobby #upbar #top button:is([onclick^="cfg.tok"],[onclick="admP()"]){font-size:0}
+body #lobby #upbar #top button[onclick^="cfg.tok"]::after{content:'⏻';font-size:16px}
+body #lobby #upbar #top button[onclick="admP()"]::after{content:'🛠';font-size:16px}
+/* สลับเด็คโชว์ */
+body #lobby .ufs{transform:translateX(70px) scale(.85);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility .55s}
+body #lobby .ufs.out{transform:translateX(-70px) scale(.85)}
+body #lobby .ufs.on{transform:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s}
+body #lobby .ufs i{transition:transform .6s cubic-bezier(.3,1.5,.5,1) .08s}
+#shpick button em{margin-left:auto;font-style:normal;font-weight:700;color:#facc15}
 </style>
+<style>body.uiold :is(#upbar,#ust,#umodes,#urib){display:none!important}</style>
 <script id="ui2js">
 (()=>{
 const lob=$('lobby'),hm=$('hm'),bt=lob.querySelector('#bt');
-let classic=false;try{if(!localStorage.uiDock2){localStorage.uiDock2='1';if(localStorage.uiLay!='7')localStorage.uiLay='0'}classic=localStorage.uiLay=='7'}catch(e){}
-if(classic){document.getElementById('ui2css').remove();document.getElementById('ui3css').remove();
- const os0=st;st=function(){os0();const p=$('md').querySelector('.ph2');p&&p.insertAdjacentHTML('afterend','<div class="cardx"><h3>🧩 หน้าล็อบบี้</h3><button class="pill" onclick="localStorage.uiLay=0;location.reload()">กลับไปใช้ UI ใหม่</button></div>')};return}
+let classic=false;const orig=[...bt.children].map(e=>[e,e.className,e.innerHTML]);let dress,tutBtn;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ls=(k,d)=>{try{return localStorage[k]??d}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=v}catch(e){}};
-if(!ls('uiDock1','')){put('uiDock1','1');put('uiLay',6)}
-let lay=+ls('uiLay',6)||0,sz=+ls('uiSize',1)||1,cur=0,sig='',hold=0;
+if(!ls('uiDock2','')){put('uiDock2','1');if(ls('uiLay','')!='7')put('uiLay',0)}
+let lay=+ls('uiLay',0)||0,sz=+ls('uiSize',1)||1,cur=0,sig='',hold=0;
 const P={play:'M14 3h7v7L9 22l-7-7zM3 3l9 9M3 3h5M3 3v5',room:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M19 8v6M16 11h6',deck:'M8 3h12v15H8zM4 7v14h11',shop:'M4 8h16l-1 13H5zM8 8a4 4 0 018 0',quest:'M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2',pass:'M12 3l2.7 5.6 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8z',lb:'M7 4h10v5a5 5 0 01-10 0zM12 14v5M8 20h8',set:'M4 7h16M4 17h16M9 4v6M15 14v6',bot:'M5 9h14v11H5zM12 5v4M9 14h.01M15 14h.01'};
 const svg=k=>`<svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
 const bar=document.createElement('div');bar.id='upbar';lob.prepend(bar);bar.append($('pfc'),$('top'));
-[['play','playPg(','ดวล'],['room','roomPg(','สร้างห้อง'],['deck','decks(','จัดเด็ค'],['shop','shop(','ร้านค้า'],['quest','qOpen(','เควส'],['pass','dpassOpen(','Duel Pass'],['lb','lbPg(','ลีดเดอร์บอร์ด'],['set','st(','ตั้งค่า']].forEach(([k,f,n])=>{
+(dress=()=>[['play','playPg(','ดวล'],['room','roomPg(','สร้างห้อง'],['deck','decks(','จัดเด็ค'],['shop','shop(','ร้านค้า'],['quest','qOpen(','เควส'],['pass','dpassOpen(','Duel Pass'],['lb','lbPg(','ลีดเดอร์บอร์ด'],['set','st(','ตั้งค่า']].forEach(([k,f,n])=>{
  const b=[...bt.children].find(e=>(e.getAttribute('onclick')||'').startsWith(f));if(!b)return;b.dataset.k=k;b.querySelector('.ic').innerHTML=svg(k);
  const t=b.querySelector('.tx b');t.textContent=n;
- b.classList.add('lgb')});
+ b.classList.add('lgb')}))();
 bar.after($('tt'));
-new MutationObserver(()=>{const b=[...lob.children].find(e=>e.tagName=='BUTTON'&&e.textContent.includes('สอนเล่น'));if(!b)return;b.className='lgb';b.removeAttribute('style');b.dataset.k='tut';b.innerHTML='<span class="ic">'+svg('quest')+'</span><span class="tx"><b>สอนเล่น</b></span>';bt.append(b)}).observe(lob,{childList:true});
+const dressTut=()=>{if(!tutBtn||classic)return;tutBtn.className='lgb';tutBtn.dataset.k='tut';tutBtn.innerHTML='<span class="ic">'+svg('quest')+'</span><span class="tx"><b>สอนเล่น</b></span>';bt.append(tutBtn)};
+new MutationObserver(()=>{const b=[...lob.children].find(e=>e.tagName=='BUTTON'&&e.textContent.includes('สอนเล่น'));if(!b||classic)return;tutBtn=b;dressTut()}).observe(lob,{childList:true});
+function setClassic(on){if(on===classic)return;classic=on;['ui2css','ui3css'].forEach(i=>$(i).disabled=on);document.body.classList.toggle('uiold',on);
+ if(on){delete document.body.dataset.ui;lob.prepend($('top'),$('pfc'));hm.prepend($('tt'));hm.className='';hm.style.removeProperty('--sz');
+  orig.forEach(([e,c,x])=>{e.className=c;e.innerHTML=x;delete e.dataset.k});
+  if(tutBtn){tutBtn.className='';delete tutBtn.dataset.k;tutBtn.textContent='📘 สอนเล่น';lob.append(tutBtn)}}
+ else{bar.append($('pfc'),$('top'));bar.after($('tt'));dress();dressTut()}
+ chkVer()}
 const stage=document.createElement('div');stage.id='ust';hm.insertBefore(stage,bt);
 hm.insertAdjacentHTML('beforeend',`<div id="umodes"><button onclick="rkOpen()">${svg('play')}แรงค์</button><button onclick="botPg()">${svg('bot')}บอท</button><button onclick="evPg()">${svg('pass')}Event</button></div><button id="urib" onclick="evPg()">Event ประจำสัปดาห์</button>`);
 
-function list(){const D=(typeof ME!='undefined'&&ME&&ME.decks)||{},last=ls('uiDeck','');return (pinned()?[pinned()]:Object.keys(D).sort((a,b)=>(b==last)-(a==last)).slice(0,8)).map(n=>{const d=D[n],ids=[...new Set([d.cv,...(d.main||[]),...(d.life||[])].filter(i=>i&&C[i]))].slice(0,3);
+function list(){const D=(typeof ME!='undefined'&&ME&&ME.decks)||{},last=ls('uiDeck','');return (chosen().length?chosen():Object.keys(D).sort((a,b)=>(b==last)-(a==last)).slice(0,3)).map(n=>{const d=D[n],ids=[...new Set([d.cv,...(d.main||[]),...(d.life||[])].filter(i=>i&&C[i]))].slice(0,3);
  return{n,art:[ids[1]||ids[0],ids[0],ids[2]||ids[0]].map(i=>{if(!i)return'';const k=Object.keys(d.vr||{}).find(x=>x.startsWith(i+'|'));return art(i,(d.art||{})[i]||(k&&k.split('|')[1]))})}})}
-const turn=i=>{cur=i;put('uiIdx',i);stage.querySelectorAll('.ufs,.udots button').forEach(e=>e.classList.toggle('on',+e.dataset.i==cur))};
+const turn=i=>{if(i!==cur)stage.querySelectorAll('.ufs').forEach(e=>e.classList.toggle('out',+e.dataset.i==cur));cur=i;put('uiIdx',i);stage.querySelectorAll('.ufs,.udots button').forEach(e=>e.classList.toggle('on',+e.dataset.i==cur))};
 const decksOf=()=>(typeof ME!='undefined'&&ME&&ME.decks)||{};
-const pinned=()=>{const n=ls('uiShowDeck','');return decksOf()[n]?n:''};
-const auto=()=>!pinned();cur=+ls('uiIdx',0)||0;
-function picker(){const w=document.createElement('div');w.id='shpick';
- const names=Object.keys(decksOf()),on=pinned();
+const chosen=()=>{try{return JSON.parse(ls('uiShow3','[]')).filter(n=>decksOf()[n]).slice(0,3)}catch(e){return[]}};
+cur=+ls('uiIdx',0)||0;
+function picker(){let sel=chosen();const w=document.createElement('div');w.id='shpick';const names=Object.keys(decksOf());
  const thumb=n=>{const d=decksOf()[n],i=d.cv||(d.main||[])[0]||(d.life||[])[0];return i?art(i,(d.art||{})[i]).replace(/"/g,'&quot;'):''};
- w.innerHTML='<div class="shbox"><b>เลือกเด็คที่จะโชว์</b><div class="shg2"><button data-i="-1" class="'+(on?'':'on')+'"><s></s>สลับทุกเด็คอัตโนมัติ</button>'+names.map((n,i)=>`<button data-i="${i}" class="${n==on?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}</button>`).join('')+'</div>'+(names.length?'':'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>')+'<button data-i="x">ปิด</button></div>';
- w.onclick=e=>{const b=e.target.closest('button');if(e.target!==w&&!b)return;
-  if(b&&b.dataset.i!='x'){put('uiShowDeck',names[+b.dataset.i]||'');cur=0;sig='';fill()}w.remove()};
- document.body.append(w)}
+ const draw=()=>w.innerHTML=`<div class="shbox"><b>เลือกเด็คที่จะโชว์ (${sel.length}/3)</b><div class="shg2">${names.map((n,i)=>`<button data-i="${i}" class="${sel.includes(n)?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}<em>${sel.indexOf(n)+1||''}</em></button>`).join('')||'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>'}</div><button data-i="ok">บันทึก</button><button data-i="x">ยกเลิก</button></div>`;
+ w.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;
+  if(i=='ok'){put('uiShow3',JSON.stringify(sel));cur=0;sig='';fill();return w.remove()}
+  if(i=='x')return w.remove();
+  const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');draw()};
+ draw();document.body.append(w)}
 function fill(){let L=list();
  const h=`<div class="ufloor">${L.map((d,i)=>`<button class="ufs" data-i="${i}" aria-label="เปิดเด็ค ${esc(d.n)}">${d.art.map(a=>`<i style="${a.replace(/"/g,'&quot;')};background-size:cover;background-position:center"></i>`).join('')}<b>${esc(d.n)}</b></button>`).join('')}</div>${L.length>1?`<div class="udots">${L.map((d,i)=>`<button data-i="${i}" aria-label="ดูเด็ค ${esc(d.n)}"></button>`).join('')}</div>`:''}`;
  if(h!==sig){sig=h;stage.innerHTML=h+'<button class="shedit">เปลี่ยนเด็คโชว์</button>';requestAnimationFrame(()=>requestAnimationFrame(()=>turn(cur%L.length)))}}
-function apply(){hm.className='u'+lay;hm.style.setProperty('--sz',sz);document.body.dataset.ui=cfg.uiBlue?'blue':curPst()}
+function apply(){if(classic)return;hm.className='u'+lay;hm.style.setProperty('--sz',sz);document.body.dataset.ui=cfg.uiBlue?'blue':curPst()}
 let sx=null,swiped=false;
 stage.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
 stage.addEventListener('pointerup',e=>{const n=stage.querySelectorAll('.ufs').length,dx=sx==null?0:e.clientX-sx;sx=null;if(Math.abs(dx)>40&&n>1){swiped=true;hold=Date.now()+9000;turn((cur+(dx<0?1:n-1))%n)}});
@@ -4777,21 +4811,14 @@ stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||swi
  const busy=bd&&bd.n!==d.n&&Object.keys({...bd.m,...bd.l}).length;
  if(!busy||confirm('ในหน้าจัดเด็คมีการ์ดค้างอยู่ เปิดเด็ค "'+d.n+'" ทับเลยไหม?')){ldd(d.n);bd.n=d.n;bdr()}});
 
-const om=me;me=function(m){om(m);fill();apply()};
+const om=me;me=function(m){om(m);const t=[...$('top').childNodes].find(n=>n.nodeType==3&&m.name&&n.textContent.includes(m.name));if(t){const s=document.createElement('span');s.className='tnm';t.replaceWith(s);s.append(t)}fill();apply()};
 const os=st;st=function(){os();const host=$('md').querySelector('.in');if(!host)return;
+ if(classic)return host.querySelector('.ph2').insertAdjacentHTML('afterend',`<div class="cardx"><h3>🧩 หน้าล็อบบี้</h3><button class="pill" data-ulay="${+ls('uiPrev',0)||0}">กลับไปใช้ UI ใหม่</button></div>`);
  host.querySelector('.ph2').insertAdjacentHTML('afterend',`<div class="cardx"><h3>🧩 หน้าล็อบบี้</h3><div class="row3"><span>รูปแบบ</span><div class="seg">${['เมนูขวา','เสาการ์ด','วงเวท','แถบเฉียง','ไพ่บนมือ','สลับข้าง','แถบล่างเลื่อนได้','ดั้งเดิม'].map((n,i)=>`<button class="${lay==i?'on':''}" data-ulay="${i}">${n}</button>`).join('')}</div></div><div class="row2"><span>ขนาดการ์ดโชว์</span><input type="range" id="usz" min="0.8" max="1.3" step="0.05" value="${sz}" aria-label="ขนาดการ์ดโชว์"></div></div>`)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ulay]');if(!b)return;lay=+b.dataset.ulay;put('uiLay',lay);if(lay==7)return location.reload();apply();const y=$('md').scrollTop;st();$('md').scrollTop=y});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ulay]');if(!b)return;const v=+b.dataset.ulay;if(v==7&&!classic)put('uiPrev',lay);lay=v;put('uiLay',lay);setClassic(v==7);apply();const y=$('md').scrollTop;st();$('md').scrollTop=y});
 document.addEventListener('input',e=>{if(e.target.id=='usz'){sz=+e.target.value;put('uiSize',sz);apply()}});
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[onclick^="pset("]');if(!t)return;cfg.uiBlue=t.getAttribute('onclick').includes("'blue'")?1:0;setTimeout(apply,0)},true);
 
-/* กดเมนูล็อบบี้: การ์ดยกขึ้นก่อนเข้าหน้า */
-let go=null,busy=false;
-window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lobby #bt .lgb,#umodes button,#urib');if(!b||b===go||!b.animate||still()||$('tutBox2'))return;
- e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;b.classList.add('ulift');
- const a=b.animate([{},{translate:'0 -40px',scale:'1.12',offset:.55},{translate:'0 -80px',scale:'1.2',opacity:0}],{duration:360,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
- a.onfinish=()=>{busy=false;b.classList.remove('ulift');go=b;try{b.click()}finally{go=null;setTimeout(()=>a.cancel(),60)}}},true);
-/* วงกระเพื่อมตอนกด + ลากนิ้วผ่าน */
-document.addEventListener('pointerdown',e=>{if(still()||!e.target.closest('button'))return;const r=document.createElement('span');r.className='urip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);r.animate([{opacity:.9},{scale:'5',opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>r.remove()},{passive:true});
 let fh=null;const mark=b=>{if(b===fh)return;fh&&fh.classList.remove('fh');fh=b;b&&b.classList.add('fh')};
 let tp=null,raf=0;document.addEventListener('touchmove',e=>{tp=e.touches[0];if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!tp)return;
  const x=document.elementFromPoint(tp.clientX,tp.clientY),n=x&&x.closest('button');if(x&&x.closest('#hm.u6 #bt'))return mark(null);
@@ -4799,9 +4826,9 @@ let tp=null,raf=0;document.addEventListener('touchmove',e=>{tp=e.touches[0];if(r
 ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{tp=null;mark(null)},{passive:true}));
 /* อนิเมชั่นตอนเข้าล็อบบี้ / เปิดหน้า */
 let et;const enter=()=>{lob.classList.add('uenter');clearTimeout(et);et=setTimeout(()=>lob.classList.remove('uenter'),900)};
-new MutationObserver(()=>{if(!lob.hidden){fill();apply();enter()}}).observe(lob,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(!lob.hidden&&!classic){fill();apply();enter()}}).observe(lob,{attributes:true,attributeFilter:['hidden']});
 let pg='';new MutationObserver(()=>{const m=$('md'),k=m.hidden?'':'o'+m.dataset.pg+m.className;if(k===pg)return;pg=k;const c=m.firstElementChild;if(k&&c&&!still())c.animate([{opacity:0,translate:'0 26px',scale:'.98'},{opacity:1,translate:'0 0',scale:'1'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}).observe($('md'),{attributes:true,attributeFilter:['hidden','data-pg','class']});
-setInterval(()=>{if(lob.hidden||document.hidden||!$('md').hidden)return;fill();apply();const n=stage.querySelectorAll('.ufs').length;if(n>1&&auto()&&!still()&&Date.now()>hold)turn((cur+1)%n)},3200);
-apply();fill();
+setInterval(()=>{if(classic||lob.hidden||document.hidden||!$('md').hidden)return;fill();apply();const n=stage.querySelectorAll('.ufs').length;if(n>1&&!still()&&Date.now()>hold)turn((cur+1)%n)},3200);
+apply();fill();if(ls('uiLay','')=='7')setClassic(true);
 })();
 </script>
