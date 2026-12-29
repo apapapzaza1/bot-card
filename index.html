@@ -4776,9 +4776,6 @@ body.nu.ul1 #nl .mr{order:1;margin-top:auto}
 body.nu.ul1 #nl .cds{order:2;width:100%;margin-top:8px}
 body.nu.ul1 #nl .cds button{flex:1;width:auto}
 /* เสาการ์ด: หกเหลี่ยม */
-body.nu.ul2 #nl .bar7{grid-template-columns:repeat(4,1fr)!important;background:none!important;border:0!important;backdrop-filter:none!important;row-gap:10px;padding:0!important}
-body.nu.ul2 #nl .bar7 button{display:flex;flex-direction:column;align-items:center;background:none!important;border:0!important;padding:0!important;font-size:12px;font-weight:700}
-body.nu.ul2 #nl .bar7 .ib{width:58px!important;height:64px!important;border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#3b5bdb,#141c4a)!important;color:#ffe29a}
 /* โชว์เด็ค: ปุ่มทรงการ์ด */
 body.nu.ul3 #nl .rail button{aspect-ratio:5/6;justify-content:center;border:2px solid #f3e3b5!important;border-radius:6px!important;background:linear-gradient(165deg,#3a2a86,#151030)!important;color:#fff!important;padding:2px!important}
 body.nu.ul3 #nl .rail .ib{background:none;color:#ffe29a}
@@ -4789,8 +4786,6 @@ body.nu.ul3 #nl .rail .ib{background:none;color:#ffe29a}
 body.nu:not(.ing) #md#md#md#md[data-pg=room] .fplay{gap:10px!important}
 body.nu:not(.ing) #md#md#md#md[data-pg=room] .fplay .fbig:not(.pri){border:2px solid var(--ac)!important;border-radius:14px!important;background:var(--so)!important}
 @media(max-width:700px){
-body.nu.ul2 #nl .bar7 .ib svg{stroke:#ffe29a!important}
-body.nu.ul2 #nl .bar7 button>span{background:var(--sf);border-radius:8px;padding:0 6px;margin-top:2px}
 body.nu.ul3 #nl .show{display:flex!important;flex-direction:column;justify-content:flex-end;gap:12px}
 body.nu.ul3 #nl .fan{order:1;margin-block:auto}
 body.nu.ul3 #nl .rail{order:2;display:grid!important;grid-template-columns:repeat(4,1fr);width:100%;gap:6px}
@@ -4824,11 +4819,20 @@ body.nu:not(.ing) #md#md#md#md .dpt{flex:none!important;height:auto!important;mi
 body.nu:not(.ing) #md#md#md#md .dpc{flex:0 0 104px!important;height:156px!important;min-height:0!important;padding:8px 4px!important}
 /* เควส: หน้าตาตามรูปแบบล็อบบี้ */
 body.nu.ul1:not(.ing) #md#md#md#md[data-pg=quest] .qrow{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px)!important;border-radius:0!important;border-right:6px solid var(--ac)!important}
-body.nu.ul2:not(.ing) #md#md#md#md[data-pg=quest] .qrow{clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)!important;border-radius:0!important;text-align:center;align-items:center;padding-inline:26px!important}
 body.nu.ul3:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border:3px solid #d9b45a!important;border-radius:8px!important;background:linear-gradient(165deg,#3a2a86,#151030)!important;color:#fff!important}
 body.nu.ul3:not(.ing) #md#md#md#md[data-pg=quest] .qrow *:not(button){color:#fff!important}
 body.nu.ul4:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border-radius:36px!important;border:2px solid #d99b2b!important;padding-inline:24px!important}
 body.nu.ul5:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important;background:none!important;margin:0!important}
+/* เสาการ์ด (มือถือ): เสาสูง + แถบเมนูล่างแถบเดียว */
+@media(max-width:700px){
+body.nu.ul2 #nl .tv{justify-content:flex-end;gap:14px}
+body.nu.ul2 #nl .pil{flex:1;align-items:center;gap:10px}
+body.nu.ul2 #nl .pil>button{flex:1;width:auto;min-width:0}
+body.nu.ul2 #nl .pil .tc{aspect-ratio:1/2}
+body.nu.ul2 #nl .bar7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0;padding:6px 2px!important;background:var(--sf)!important;border:1px solid var(--ln)!important;border-radius:18px!important}
+body.nu.ul2 #nl .bar7 button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:52px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:10px;font-weight:500;white-space:nowrap}
+body.nu.ul2 #nl .bar7 .ib{width:24px!important;height:24px!important;background:none!important;color:var(--ink)!important}
+}
 </style>
 <script>
 (()=>{
