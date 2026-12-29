@@ -4852,11 +4852,12 @@ const chosen=()=>((typeof ME!='undefined'&&ME&&ME.uiShow)||local()).filter(n=>de
 cur=+ls('uiIdx',0)||0;
 function picker(){let sel=chosen();const w=document.createElement('div');w.id='shpick';const names=Object.keys(decksOf());
  const thumb=n=>{const d=decksOf()[n],i=d.cv||(d.main||[])[0]||(d.life||[])[0];return i?art(i,(d.art||{})[i]).replace(/"/g,'&quot;'):''};
- const draw=()=>w.innerHTML=`<div class="shbox"><b>เลือกเด็คที่จะโชว์ (${sel.length}/3)</b><div class="shg2">${names.map((n,i)=>`<button data-i="${i}" class="${sel.includes(n)?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}<em>${sel.indexOf(n)+1||''}</em></button>`).join('')||'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>'}</div><button data-i="ok">บันทึก</button><button data-i="x">ยกเลิก</button></div>`;
+ const draw=()=>w.innerHTML=`<div class="shbox"><b>เลือกเด็คที่จะโชว์ (<span class="shn">${sel.length}</span>/3)</b><div class="shg2">${names.map((n,i)=>`<button data-i="${i}" class="${sel.includes(n)?'on':''}"><s style="${thumb(n)}"></s>${esc(n)}<em>${sel.indexOf(n)+1||''}</em></button>`).join('')||'<small>ยังไม่มีเด็ค ไปสร้างที่หน้าจัดเด็คก่อน</small>'}</div><button data-i="ok">บันทึก</button><button data-i="x">ยกเลิก</button></div>`;
  w.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;
-  if(i=='ok'){put('uiShow3',JSON.stringify(sel));ME.uiShow=sel;send({t:'uishow',l:sel});cur=0;sig='';fill();return w.remove()}
+  if(i=='ok'){put('uiShow3',JSON.stringify(sel));ME.uiShow=sel;send({t:'uishow',l:sel});cur=0;const at=[document.scrollingElement,lob].map(s=>[s,s.scrollTop]);sig='';fill();w.remove();at.forEach(([s,y])=>s.scrollTop=y);return}
   if(i=='x')return w.remove();
-  const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');draw()};
+  const n=names[+i];if(sel.includes(n))sel=sel.filter(x=>x!=n);else if(sel.length<3)sel.push(n);else return toast('เลือกได้สูงสุด 3 เด็ค');mark2()};
+ const mark2=()=>{w.querySelector('.shn').textContent=sel.length;w.querySelectorAll('.shg2 button').forEach(x=>{const k=sel.indexOf(names[+x.dataset.i]);x.classList.toggle('on',k>=0);x.querySelector('em').textContent=k>=0?k+1:''})};
  draw();document.body.append(w)}
 let artT=0;
 function fill(){const L=list(),key=JSON.stringify(L.map(d=>d.n));
