@@ -2262,8 +2262,8 @@ const qAdm=(x,k,adm)=>{if(!adm)return'';const id=x.id,eb=(t,l,c)=>`<button${c?' 
 if(x.st!==undefined)return`<div class="qra">${eb(`qEd('edit','${k}','${id}')`,'✏️ แก้ไข')}${eb(`qEd('copy','${k}','${id}')`,'📋 คัดลอก')}${eb(`send({t:'qevtog',id:'${id}'})`,x.off?'👁 แสดง':'🚫 ซ่อน')}${eb(`if(confirm('ลบรายการนี้?'))send({t:'qevdel',id:'${id}'})`,'🗑 ลบ','dg')}</div>`;
 if(x.raw)return`<div class="qra">${eb(`qEd('edit','${k}','${id}')`,'✏️ แก้ไข')}${eb(`qEd('copy','${k}','${id}')`,'📋 คัดลอก')}${eb(`if(confirm('ลบเควสนี้?'))send({t:'qxdel',k:'${k}',id:'${id}'})`,'🗑 ลบ','dg')}</div>`;
 if(k=='c')return`<div class="qra">${eb(`if(confirm('ลบชาเลนจ์นี้?'))send({t:'qchdel',id:'${id}'})`,'🗑 ลบ','dg')}</div>`;return''};
-function dpassOpen(){md.dataset.pg='dpass';md.className='dkb';md.hidden=false;md.innerHTML='<p>กำลังโหลด…</p>';send({t:'dpassget'})}
-function dpassUI(P){if(md.hidden||md.dataset.pg!='dpass')return;const lv=Math.floor(P.xp/P.lvxp),ex=P.xp%P.lvxp,old=$('dpt'),sx=old?old.scrollLeft:null,
+function dpassOpen(){md.dataset.pg='dpass';md.className='dkb';md.hidden=false;md.innerHTML='<p>กำลังโหลด…</p>';if(window.DPC)dpassUI(DPC);send({t:'dpassget'});setTimeout(()=>{if(!md.hidden&&md.dataset.pg=='dpass'&&!$('dpt'))send({t:'dpassget'})},2500)}
+function dpassUI(P){window.DPC=P;if(md.hidden||md.dataset.pg!='dpass')return;const lv=Math.floor(P.xp/P.lvxp),ex=P.xp%P.lvxp,old=$('dpt'),sx=old?old.scrollLeft:null,
 k=n=>n>=1000?n/1000+'K':n,it=(ic,n)=>`<div class="dpi"><span>${ic}</span><b>${n}</b></div>`,
 tile=(n,h,cls)=>`<div class="dpc ${cls}"><small>${n}</small>${h}<em>${cls.includes('got')?'✔ รับแล้ว':cls.includes('next')?'ถัดไป':'🔒'}</em></div>`;
 const tr=P.rw.map((r,i)=>{const n=i+1;return tile('Lv.'+n,(r.gems?it('💎',k(r.gems)):'')+(r.cards?it('🃏','×'+r.cards):'')+it('✨',r.dust),(n<=lv?'got':n==lv+1?'next':'')+(n%10==0?' big':n%5==0?' mid':''))}).join('')
@@ -4783,19 +4783,7 @@ body.nu.ul2 #nl .bar7 .ib{width:58px!important;height:64px!important;border-radi
 body.nu.ul3 #nl .rail button{aspect-ratio:5/6;justify-content:center;border:2px solid #f3e3b5!important;border-radius:6px!important;background:linear-gradient(165deg,#3a2a86,#151030)!important;color:#fff!important;padding:2px!important}
 body.nu.ul3 #nl .rail .ib{background:none;color:#ffe29a}
 /* ตัวอักษรใหญ่: โปสเตอร์ตัวหนังสือเอียง */
-body.nu.ul4 #nl .type{align-items:stretch;gap:8px}
-body.nu.ul4 #nl .type .star{width:130px;margin:0 8px 0 auto;transform:rotate(8deg)}
-body.nu.ul4 #nl .type nav{display:flex!important;flex-direction:column;align-items:flex-start;gap:0;margin-top:auto}
-body.nu.ul4 #nl .type nav button{flex:none;width:auto!important;min-width:0;min-height:44px!important;grid-column:auto;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none;padding:0 0 0 12px!important;font:italic 900 32px/1.35 Kanit,Anuphan,sans-serif!important;color:var(--ink)!important;border-left:6px solid var(--ac)!important;transform:skewX(-6deg)}
-body.nu.ul4 #nl .type nav button:nth-child(even){margin-left:26px}
-body.nu.ul4 #nl .type nav button:first-child{font-size:64px!important;line-height:1.25!important;color:#b8780a!important;border-left-width:12px!important;margin-bottom:4px}
 /* แบนเนอร์: แผ่นสีสด */
-body.nu.ul5 #nl .sq{grid-template-columns:1fr 1fr;gap:8px}
-body.nu.ul5 #nl .sq button{height:66px!important;aspect-ratio:auto;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 12px!important;border:0!important;color:#fff!important;font-size:15px;background:linear-gradient(120deg,hsl(var(--t) 62% 44%),hsl(var(--t) 65% 27%))!important}
-body.nu.ul5 #nl .sq .ib{background:#ffffff2e;color:#fff}
-body.nu.ul5 #nl .sq button.gold{grid-column:1/-1;height:82px!important;justify-content:center;font-size:28px;background:linear-gradient(105deg,#ffe29a,#d99b2b)!important;color:#1d1400!important}
-body.nu.ul5 #nl .sq .gold .ib{color:#1d1400}
-body.nu.ul5 #nl .sq button:nth-child(2){--t:215}body.nu.ul5 #nl .sq button:nth-child(3){--t:265}body.nu.ul5 #nl .sq button:nth-child(4){--t:165}body.nu.ul5 #nl .sq button:nth-child(5){--t:345}body.nu.ul5 #nl .sq button:nth-child(6){--t:25}body.nu.ul5 #nl .sq button:nth-child(7){--t:295}body.nu.ul5 #nl .sq button:nth-child(8){--t:200}
 }
 /* หน้าเพื่อน: กรอบแยกแต่ละตัวเลือก */
 body.nu:not(.ing) #md#md#md#md[data-pg=room] .fplay{gap:10px!important}
@@ -4808,15 +4796,44 @@ body.nu.ul3 #nl .fan{order:1;margin-block:auto}
 body.nu.ul3 #nl .rail{order:2;display:grid!important;grid-template-columns:repeat(4,1fr);width:100%;gap:6px}
 body.nu.ul3 #nl .rail button{aspect-ratio:auto;height:72px}
 body.nu.ul3 #nl .show .big{order:3}
-body.nu.ul4 #nl .type nav{background:linear-gradient(90deg,var(--sf) 55%,#0000);padding:8px 0 8px 10px;width:100%}
-body.nu.ul5 #nl .evt{padding-top:0!important;align-content:end}
-body.nu.ul5 #nl .ban{height:150px!important}
 }
+/* เวทีดวล */
+body.nu #nl .arena{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px}
+body.nu #nl .arena .star{width:170px;margin:auto 0 0;padding-bottom:14px;background:radial-gradient(60% 12% at 50% 97%,var(--ac),#0000)}
+body.nu #nl .arena .star .slot{width:100%}
+body.nu #nl .arena>button{width:112px;height:112px;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:linear-gradient(160deg,#ffe29a,#d99b2b);color:#1d1400;border:5px solid var(--sf);box-shadow:0 0 0 2px #d99b2b}
+body.nu #nl .arena>button .ib{background:none;color:#1d1400}
+body.nu #nl .arena nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px;gap:6px;padding:10px;background:var(--sf);border:1px solid var(--ln);border-radius:28px}
+body.nu #nl .arena nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0!important;background:none!important;font-size:12px;padding:4px!important}
+/* แบนเนอร์: เรียบ สีเดียว เน้นปุ่มเดียว */
+body.nu.ul5 #nl .ban{background:linear-gradient(160deg,#1c2233,#0e111a)!important;border:1px solid #ffffff1f!important;box-shadow:none}
+body.nu.ul5 #nl .ban .ndeco{display:none}
+body.nu.ul5 #nl .ban .ntag{background:none;color:#f0c35a;padding:0}
+body.nu.ul5 #nl .ban .ncta{color:#0e111a}
+body.nu.ul5 #nl .sq{grid-template-columns:repeat(3,1fr);gap:8px}
+body.nu.ul5 #nl .sq button{aspect-ratio:auto;height:72px;background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;box-shadow:none;font-size:13px}
+body.nu.ul5 #nl .sq .ib{background:none;color:var(--ink)}
+body.nu.ul5 #nl .sq button.gold{grid-column:1/-1;flex-direction:row;height:60px;font-size:20px;background:#f0c35a!important;color:#1d1400!important;border:0!important}
+body.nu.ul5 #nl .sq .gold .ib{color:#1d1400}
+body.nu.ul5 #nl .sq button:last-child{grid-column:1/-1;flex-direction:row;height:48px}
+@media(max-width:700px){body.nu.ul5 #nl .evt{padding-top:0!important;align-content:end}body.nu.ul5 #nl .ban{height:140px!important}}
+body.nu #md[data-pg=quest] .qrow .qbar{align-self:stretch;width:auto}
+body.nu.ul3 #md[data-pg=quest] .qrow .qbar{background:#ffffff40!important}
+/* Duel Pass: การ์ดรางวัลไม่ยืด */
+body.nu:not(.ing) #md#md#md#md .dpt{flex:none!important;height:auto!important;min-height:0!important;align-items:flex-start!important}
+body.nu:not(.ing) #md#md#md#md .dpc{flex:0 0 104px!important;height:156px!important;min-height:0!important;padding:8px 4px!important}
+/* เควส: หน้าตาตามรูปแบบล็อบบี้ */
+body.nu.ul1:not(.ing) #md#md#md#md[data-pg=quest] .qrow{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px)!important;border-radius:0!important;border-right:6px solid var(--ac)!important}
+body.nu.ul2:not(.ing) #md#md#md#md[data-pg=quest] .qrow{clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)!important;border-radius:0!important;text-align:center;align-items:center;padding-inline:26px!important}
+body.nu.ul3:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border:3px solid #d9b45a!important;border-radius:8px!important;background:linear-gradient(165deg,#3a2a86,#151030)!important;color:#fff!important}
+body.nu.ul3:not(.ing) #md#md#md#md[data-pg=quest] .qrow *:not(button){color:#fff!important}
+body.nu.ul4:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border-radius:36px!important;border:2px solid #d99b2b!important;padding-inline:24px!important}
+body.nu.ul5:not(.ing) #md#md#md#md[data-pg=quest] .qrow{border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important;background:none!important;margin:0!important}
 </style>
 <script>
 (()=>{
 const lob=$('lobby'),nl=document.createElement('div');nl.id='nl';lob.append(nl);
-const NM=['เดิม','เมนูขวา','เสาการ์ด','โชว์เด็ค','ตัวอักษรใหญ่','แบนเนอร์'];
+const NM=['เดิม','เมนูขวา','เสาการ์ด','โชว์เด็ค','เวทีดวล','แบนเนอร์'];
 const ui=()=>{const v=localStorage.getItem('lbui');return v===null?1:+v};
 const key=()=>'sc3:'+((ME||{}).name||'');
 const picks=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return[]}};
@@ -4852,8 +4869,8 @@ function draw(){
   ()=>`<div class="md"><div class="left">${who}${slotsRow}</div><nav class="mr">${btn(play,'gold')}${nav().map(x=>btn(x,'',1)).join('')}</nav></div>`,
   ()=>`<div class="tv"><div class="pil">${[['แรงค์','rkOpen'],['บอท','botPg'],['Event','evPg']].map(([t,fn],i)=>`<button style="--h:${[265,190,5][i]}" onclick="nuGo('${fn}')"><span class="tc" style="--h:${[265,190,5][i]}">${ic(i?'p':'go')}<span>${t}</span></span><strong>${t}</strong></button>`).join('')}</div><nav class="bar7">${nav().map(x=>btn(x)).join('')}</nav></div>`,
   ()=>`<div class="show"><nav class="rail">${nav().map(x=>btn(x)).join('')}</nav><div class="fan">${slot(0)}${slot(1)}${slot(2)}</div><button class="gold big" onclick="nuGo('playPg')">ดวล<small>แรงค์ บอท Event</small></button></div>`,
-  ()=>`<div class="type"><div class="star">${slot(0)}</div><nav>${[play,...nav()].map(([k,t,s,fn])=>`<button onclick="nuGo('${fn}')">${t}</button>`).join('')}</nav></div>`,
-  ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')"><span class="ndeco">${ic('go')}</span><span class="ntro">🏆</span><span class="ntag">กิจกรรมประจำวัน</span><b>Event</b><small>เปลี่ยนโหมดในอีก ${left()}</small><span class="ncta">เข้าร่วม ›</span></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
+  ()=>`<div class="arena"><div class="star">${slot(0)}</div>${btn(play,'go')}<nav>${nav().map(x=>btn(x)).join('')}</nav></div>`,
+   ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')"><span class="ndeco">${ic('go')}</span><span class="ntro">🏆</span><span class="ntag">กิจกรรมประจำวัน</span><b>Event</b><small>เปลี่ยนโหมดในอีก ${left()}</small><span class="ncta">เข้าร่วม ›</span></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
  nl.innerHTML=`<header><h1>ล็อบบี้</h1>${gem}${n>1?'':''}${tools}</header><div class="hm">${pbar}${n>1?`<div style="flex:none">${who}</div>`:''}${views[n-1]()}</div>`;
 }
 window.uiSet=i=>{localStorage.setItem('lbui',i);const y=$('md').scrollTop;draw();st();$('md').scrollTop=y};
