@@ -4691,6 +4691,40 @@ body.nu:not(.ing) #md[data-pg=room] .fplay+.cardx{background:none!important;bord
 #nl .bar7{display:grid;width:100%;gap:4px;padding:8px}#nl .bar7 button{min-width:0;font-size:12px}
 #nl .type nav{display:grid;margin:0;width:100%}#nl .type nav button:first-child{font-size:28px}#nl .type .star{width:170px}
 #nl .evt{grid-template-columns:1fr;grid-template-rows:auto auto;padding-top:40vh}#nl .sq button{height:76px}}
+
+body.nu:not(.ing) footer{background:var(--page);padding-block:3px;z-index:4}
+/* v5: มนชุดเดียว */
+body.nu{--rad:16px}
+body.nu #nl button,body.nu #nl .pbar,body.nu #nl .bar7,body.nu #nl .tc,body.nu #scp :is(button,input,.tc),body.nu:not(.ing) :is(#md:not(:has(.dkh)),#room) :is(button,input,select,textarea,.cardx,.qrow,.sh,.dpc,.dpq,.dph,.ftabs,.tabs,.fplay,.ic,.gm){border-radius:var(--rad)!important;clip-path:none!important}
+body.nu #nl .av{border-radius:50%}
+#nl .pil>button,#nl .pil>button:hover{transform:none}#nl .pil>button:hover{transform:translateY(-10px)}
+#nl button:active{transform:scale(.97)}#nl button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#nl button:hover{border-color:var(--ac)}
+#nl .ib{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--so);color:var(--ac);flex:none;font-style:normal}
+#nl .gold .ib{background:#1d140018;color:#1d1400}
+#nl button{position:relative}#nl em{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font:700 12px/20px sans-serif;text-align:center;padding:0 5px;z-index:2}
+#nl .mr{gap:8px}#nl .mr button{padding:7px 14px;font-size:18px;border:1px solid var(--bd);box-shadow:0 8px 20px -12px #000}#nl .mr .gold{min-height:96px}#nl .mr .gold .ib{width:60px;height:60px}
+#nl .rail button,#nl .sq button,#nl .bar7 button{gap:5px}
+#nl .mr button,#nl .rail button,#nl .sq button:not(.gold),#nl .bar7,#nl .cds button,#nl .who,#nl .gem,#nl header button{border:1px solid var(--bd);backdrop-filter:blur(10px)}
+#nl .who{border-radius:var(--rad);border-left:4px solid var(--ac)}
+#nl .type nav button,#nl .type nav button:first-child{background:var(--sf);border:1px solid var(--bd);padding:4px 20px;line-height:1.6}#nl .type nav button:first-child{flex-basis:auto;min-width:min(360px,100%);background:linear-gradient(105deg,#ffe29a,#d99b2b);color:#1d1400;border:0;text-shadow:none;font-size:40px}
+#nl .type nav{gap:8px;max-width:760px}#nl .type nav button{font-size:20px}
+#nl .show .big{box-shadow:0 0 44px #f0c35a66;border-radius:var(--rad)}
+#nl .ban{position:relative;overflow:hidden;height:230px;align-items:flex-start;gap:4px;border:1px solid var(--ac);background:radial-gradient(circle at 80% 30%,#f0c35a55,#0000 45%),linear-gradient(120deg,#7a1f3d,#3a2a86)}
+#nl .ban b{font-size:40px;line-height:1.1}#nl .ban .ntag{font-size:13px;background:#f0c35a;color:#1d1400;border-radius:99px;padding:2px 12px}
+#nl .ban .ntro{position:absolute;right:28px;top:22px;font-size:84px;filter:drop-shadow(0 8px 14px #0008)}
+#nl .ban .ndeco{position:absolute;right:-20px;bottom:-30px;opacity:.14}#nl .ban .ndeco svg{width:190px;height:190px}
+#nl .ban .ncta{position:absolute;right:18px;bottom:16px;font-size:15px;background:#fff;color:#2b2675;border-radius:12px;padding:8px 16px}
+#nl .slot:hover .tc,#nl .pil>button:hover .tc{box-shadow:0 0 24px #f0c35aaa}
+body.nu:not(.ing) #md:not(:has(.dkh)) :is(.sh,.dpc,.qrow,.cardx){transition:transform .15s,border-color .15s}
+body.nu:not(.ing) #md:not(:has(.dkh)) :is(.sh,.dpc):hover{transform:translateY(-3px);border-color:var(--ac)!important}
+body.nu:not(.ing) #md:not(:has(.dkh)) .dpc.next{border:2px solid var(--ac)!important}
+body.nu:not(.ing) #md:not(:has(.dkh)) .dpbar{height:10px;background:var(--ln);border-radius:9px;overflow:hidden}body.nu:not(.ing) #md:not(:has(.dkh)) .dpbar i{display:block;height:100%;background:var(--ac)!important}
+body.nu:not(.ing) #md:not(:has(.dkh)) .dph{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+body.nu:not(.ing) #md:not(:has(.dkh)) .dpq{display:flex;gap:12px;align-items:center;margin-top:10px}
+@media(max-width:700px){#nl .ib{width:32px;height:32px}#nl .ban{height:170px}#nl .ban b{font-size:30px}#nl .ban .ntro{font-size:56px;right:16px;top:14px}#nl .mr .gold .ib{width:44px;height:44px}
+#nl .type nav button,#nl .type nav button:first-child{min-width:0}#nl .rail .ib{width:28px;height:28px}#nl .sq button{height:84px}}
+@media(prefers-reduced-motion:reduce){#nl *,#md *{transition:none!important}}
 </style>
 <script>
 (()=>{
@@ -4709,7 +4743,10 @@ const face=(i,l)=>{const id=picks()[i],a=id?art(id):'';return`<span class="tc" s
 const slot=i=>`<button class="slot" onclick="scPick(${i})">${face(i)}</button>`;
 window.nuPf=()=>{PFV.pk=0;pfPage();$('md').hidden=false};
 const nav=k=>M.filter(x=>!k||k.includes(x[0]));
-const btn=([k,t,s,f],c='',sm)=>`<button class="${c}" onclick="nuGo('${f}')">${ic(k)}<span>${t}</span>${sm?`<small>${s}</small>`:''}</button>`;
+const note=f=>f=='qOpen'&&$('qdot')&&!$('qdot').hidden?'!':f=='roomPg'?((ME.rq||[]).length||''):'';
+const sub=(f,s)=>f=='decks'?Object.keys(ME.decks||{}).length+' เด็ค':f=='roomPg'&&(ME.rq||[]).length?'คำขอเพื่อน '+ME.rq.length:s;
+const btn=([k,t,s,f],c='',sm)=>`<button class="${c}" onclick="nuGo('${f}')"><i class="ib">${ic(k)}</i><span>${t}</span>${note(f)?`<em>${note(f)}</em>`:''}${sm?`<small>${sub(f,s)}</small>`:''}</button>`;
+const left=()=>{const m=1440-Math.floor((Date.now()/6e4+420)%1440);return`${Math.floor(m/60)} ชม. ${m%60} นาที`};
 function draw(){
  const n=ui(),B=document.body,p=cfg.mt=='blue'?'blue':curPst();
  B.className=B.className.replace(/ ?\b(nu|ul\d|p-\w+)\b/g,'');if(n)B.classList.add('nu','ul'+n,'p-'+p);
@@ -4720,13 +4757,13 @@ function draw(){
  const who=`<button class="who" onclick="nuPf()">${av}<span><strong>${esc(ME.name)}${pend}</strong><small>${rank} เลเวล ${f.lv}</small></span></button>`;
  const pbar=`<div class="pbar"><div class="p1" onclick="nuPf()">${av}<span><strong>${esc(ME.name)}${pend}</strong> ${rank}<small>Lv.${f.lv}, ${f.cur}/${f.need} EXP</small><span class="xp"><i style="width:${Math.min(100,f.cur/f.need*100)}%"></i></span></span></div><div class="p2">${gem}<span class="gem">ผง ${ME.dust||0}</span><i></i>${tools}</div></div>`;
  const play=['go',n==1||n==3?'ดวล':'เล่น','แรงค์ บอท Event','playPg'];
- const slotsRow=`<div class="cds"><button onclick="nuGo('dpassOpen')"><strong>Duel Pass</strong><small>ดูรางวัลของเดือนนี้</small></button><button onclick="nuGo('shop')"><strong>กล่องการ์ด</strong><small>เปิดดูในร้านค้า</small></button></div>`;
+ const slotsRow=`<div class="cds"><button onclick="nuGo('dpassOpen')"><strong>🎫 Duel Pass</strong><small>ดูรางวัลของเดือนนี้</small></button><button onclick="nuGo('shop')"><strong>🎁 กล่องการ์ด</strong><small>เปิดดูในร้านค้า</small></button></div>`;
  const views=[
   ()=>`<div class="md"><div class="left">${who}${slotsRow}</div><nav class="mr">${btn(play,'gold')}${nav().map(x=>btn(x,'',1)).join('')}</nav></div>`,
   ()=>`<div class="tv"><div class="pil">${[['แรงค์','rkOpen'],['บอท','botPg'],['Event','evPg']].map(([t,fn],i)=>`<button style="--h:${[265,190,5][i]}" onclick="nuGo('${fn}')"><span class="tc" style="--h:${[265,190,5][i]}">${ic(i?'p':'go')}<span>${t}</span></span><strong>${t}</strong></button>`).join('')}</div><nav class="bar7">${nav().map(x=>btn(x)).join('')}</nav></div>`,
   ()=>`<div class="show"><nav class="rail">${nav().map(x=>btn(x)).join('')}</nav><div class="fan">${slot(0)}${slot(1)}${slot(2)}</div><button class="gold big" onclick="nuGo('playPg')">ดวล<small>แรงค์ บอท Event</small></button></div>`,
   ()=>`<div class="type"><div class="star">${slot(0)}</div><nav>${[play,...nav()].map(([k,t,s,fn])=>`<button onclick="nuGo('${fn}')">${t}</button>`).join('')}</nav></div>`,
-  ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')">Event<small>ดูโหมดของวันนี้</small></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
+  ()=>`<div class="evt"><button class="ban" onclick="nuGo('evPg')"><span class="ndeco">${ic('go')}</span><span class="ntro">🏆</span><span class="ntag">กิจกรรมประจำวัน</span><b>Event</b><small>เปลี่ยนโหมดในอีก ${left()}</small><span class="ncta">เข้าร่วม ›</span></button><div class="sq">${btn(play,'gold')}${nav().map(x=>btn(x)).join('')}</div></div>`];
  nl.innerHTML=`<header><h1>ล็อบบี้</h1>${gem}${n>1?'':''}${tools}</header><div class="hm">${pbar}${n>1?`<div style="flex:none">${who}</div>`:''}${views[n-1]()}</div>`;
 }
 window.uiSet=i=>{localStorage.setItem('lbui',i);draw();st()};
