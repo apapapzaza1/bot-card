@@ -4879,6 +4879,47 @@ body:not(.uiold) #lobby .lgb .qdot{left:-5px;right:auto;top:-5px}
 @media(hover:hover){body:not(.uiold) #lobby #hm:not(.u4) #bt .lgb:hover,body:not(.uiold) #lobby #umodes button:hover,body:not(.uiold) #lobby #upbar button:hover,body:not(.uiold) #lobby #ust .shedit:hover{scale:1.08!important;z-index:6}}
 </style>
 <style>
+/* มือไพ่โค้ง (แทนแถบล่างของ "ไพ่บนมือ") ลบบล็อกนี้ออก = กลับแบบเดิม */
+body:not(.uiold) #lobby #hm.u4 #bt{--cw:clamp(108px,9.6vw,140px);--ch:clamp(128px,17vh,210px);--step:calc(var(--cw)*.85);--k:2.5px;--deg:3deg;display:block!important;position:relative;max-width:none;width:100%;height:calc(var(--ch) + 84px)!important;padding:0!important}
+body:not(.uiold) #lobby #hm.u4 #bt .lgb.lgb{position:absolute!important;left:calc(50% - var(--cw)/2 + var(--d)*var(--step));top:calc(30px + var(--row,0)*(var(--ch) + 8px));width:var(--cw)!important;height:var(--ch)!important;min-height:0!important;margin:0!important;rotate:none!important;translate:none!important;scale:1!important;touch-action:none;z-index:var(--o);transform:translateY(calc(var(--d)*var(--d)*var(--k))) rotate(calc(var(--d)*var(--deg)))!important;transition:transform .18s,filter .18s,box-shadow .18s!important}
+body:not(.uiold) #lobby #hm.u4 #bt .lgb.lgb:is(.fh,.fh2,:focus-visible){transform:translateY(calc(var(--d)*var(--d)*var(--k) - 26px)) scale(1.25)!important;z-index:20}
+@media(hover:hover){body:not(.uiold) #lobby #hm.u4 #bt .lgb.lgb:hover{transform:translateY(calc(var(--d)*var(--d)*var(--k) - 26px)) scale(1.25)!important;z-index:20}}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=quest]{--d:-4;--o:1}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=deck]{--d:-3;--o:2}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=shop]{--d:-2;--o:3}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=room]{--d:-1;--o:4}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]{--d:0;--o:5}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=pass]{--d:1;--o:6}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=lb]{--d:2;--o:7}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=set]{--d:3;--o:8}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=tut]{--d:4;--o:9}
+@media(max-width:899px){
+body:not(.uiold) #lobby #hm.u4 #bt{--cw:min(20vw,96px);--ch:calc(var(--cw)*1.4);--step:min(var(--cw)*.82,(100vw - 40px - var(--cw))/4);--k:5px;--deg:4deg;height:calc(var(--ch)*2 + 76px)!important}
+body:not(.uiold) #lobby #hm.u4 #bt .lgb.lgb{font-size:min(2.8vw,14px)!important;padding:8px 2px!important;gap:6px!important}
+body:not(.uiold) #lobby #hm.u4 #bt .lgb .ic,body:not(.uiold) #lobby #hm.u4 #bt .lgb svg.ui{width:30px!important;height:30px!important}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=quest]{--d:-2;--row:0;--o:1}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=deck]{--d:-1;--row:0;--o:2}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=play]{--d:0;--row:0;--o:3}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=shop]{--d:1;--row:0;--o:4}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=room]{--d:2;--row:0;--o:5}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=pass]{--d:-1.5;--row:1;--o:6}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=lb]{--d:-0.5;--row:1;--o:7}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=set]{--d:0.5;--row:1;--o:8}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=tut]{--d:1.5;--row:1;--o:9}
+body:not(.uiold) #lobby #hm.u4 #bt [data-k=pass] .tx{max-width:3.2em;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){body:not(.uiold) #lobby #hm.u4 #bt .lgb.lgb{transition:none!important}}
+</style>
+<script>
+// ลากนิ้วบนมือไพ่แล้วปล่อยที่ใบไหน = กดใบนั้น (แตะเฉยๆ ใช้ click ปกติ)
+{let s=null;const card=t=>{const e=document.elementFromPoint(t.clientX,t.clientY);return e&&e.closest('body:not(.uiold) #hm.u4 #bt .lgb')};
+addEventListener('touchstart',e=>{const t=e.touches[0];s=e.touches.length==1&&card(t)?{x:t.clientX,y:t.clientY,m:0}:null},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(s&&Math.hypot(t.clientX-s.x,t.clientY-s.y)>16)s.m=1},{passive:true});
+addEventListener('touchend',e=>{if(s&&s.m){const b=card(e.changedTouches[0]);if(b){e.preventDefault();b.click()}}s=null},{passive:false});
+addEventListener('touchcancel',()=>s=null)}
+</script>
+
+<style>
 body:not(.uiold) #lobby #hm #bt{isolation:isolate}
 body:not(.uiold) #lobby #hm:not(.u2) #bt{position:relative;z-index:1}
 /* ของมาใหม่: ใหญ่ขึ้น มีหัวข้อ และจุดบอกจำนวน */
@@ -5032,4 +5073,14 @@ apply();fill();if(ls('uiLay','')=='7')setClassic(true);
 #room .seg button.on{background:var(--ua)!important;color:var(--uon)!important;font-weight:800;opacity:1}
 #room .cta button.big{min-height:58px;font-size:1.25em;font-weight:800;background:var(--ua)!important;color:var(--uon)!important;border:2px solid var(--uon)!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
 #room .cta button.big:disabled{opacity:.45}
+</style>
+<style id="evframe">
+.rkh,.rkst,.evr,.rkp,.evcost{background:var(--pn);color:var(--fg);border:2px solid var(--uln);border-radius:10px;box-shadow:0 3px 10px #0006}
+.rkh{padding:12px}
+.evr{border-left:6px solid var(--ua)}.evr.me{border-color:var(--ua)}
+.rkp{border-left:8px solid #ffd45c}.rkp.p1{border-left-color:#cfd6e6}.rkp.p2{border-left-color:#e3a06a}
+.rkst{padding:0;overflow:hidden}.rkst>div{padding:8px 0}.rkst>div+div{border-left:2px solid var(--uln)}
+.rkl{gap:8px}
+.ev .rkc{border:2px solid var(--uln)}.ev .rkc td{border-bottom:1px solid var(--uln);padding:6px 4px}
+.ev>h4{align-self:flex-start;background:var(--pn);color:var(--fg);border:2px solid var(--uln);border-radius:8px;padding:2px 12px}
 </style>

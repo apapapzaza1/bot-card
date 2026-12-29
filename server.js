@@ -1685,7 +1685,7 @@ function castFinal(r, i, card, c, def, ctx, steps) {
   const run = () => { HAND_SRC = ctx.card; if (c.t !== 'Magic' || def.mod || c.st === 'Modification') return def.run(r, i, ctx);   // Mod/อาวุธ ไม่มีลูกศร
     const picks = steps.filter(s => !s.pay).flatMap(s => ctx.pick[s.key] || []); if (c.st === 'React' && ctx.ev && ctx.ev.k === 'summon') picks.push(ctx.ev.u);
     mgRun(r, card, i, () => def.run(r, i, ctx), picks); };
-  if (c.st === 'React' || r049(r, i, c)) kdReactGate(r, i, c, cancelled => { if (!cancelled && !ctx.cancelled) side(); if (!cancelled && !ctx.cancelled) def.run && run(); else if (!cancelled && ctx.cancelled) log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่มีผล'); const p = g.pend; if (p && p.who === i) { g.pend = null; if (p.k === 'atk' && !p.cancel) { if (g.ask) g.pendAfter = () => resolveAtk(r, p); else resolveAtk(r, p); } } });
+  if (c.st === 'React' || r049(r, i, c)) kdReactGate(r, i, c, cancelled => { if (!cancelled && !ctx.cancelled) side(); if (!cancelled && !ctx.cancelled) def.run && run(); else if (!cancelled && ctx.cancelled) log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่มีผล'); const p = g.pend; if (p && p.who === i) { g.pend = null; if (p.k === 'atk' && !p.cancel) { if (g.ask) g.pendAfter = () => pengHold(r, i, p); else pengHold(r, i, p); } } });
   else { g.q.push(() => { if (ctx.cancelled) return log(r, '❌ ' + c.n + ' ถูกยกเลิก — ไม่เกิดทริกเกอร์ "เมื่อมีการใช้ Magic"'); const n0 = g.q.length; side(); const add = g.q.splice(n0); g.q.unshift(...add); });
     if (def.run) g.q.push(() => ctx.cancelled ? log(r, '❌ ' + c.n + ' ถูกยกเลิก') : run()); open(r, { who: opp(r, i), k: 'ev', ev: { k: 'cast', id: card.kd || c.id, i, cx: ctx } }); }
 }
@@ -2883,6 +2883,7 @@ function act(r, i, m) {
 }
 let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
 const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u).concat(r.p[w].av.filter(a => richWinOK(r, w, a)).map(a => a.u)); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
+  if (p.peng) return d.hand.filter(c => isId(c, 'BT11-024') && bt11PengOK(r, w)).map(c => c.u);
   d.hand.forEach(c => { if (isId(c, 'BT05-023') && canPlaceAv(r, w, c) && gem >= 3) L.push(c.u); });   // ฮอล: อัญเชิญตอบโต้
   d.av.forEach(a => { if (isId(a, 'BT05-044') && !noFx(r, a) && a.ou !== r.g.n && p.tg !== a.u) L.push(a.u); });
   d.mg.forEach(m => { if (kxHeadOK(r, w, m)) L.push(m.u); });   // KT02-008 หูฟังเกมมิ่งคู่ใจ
@@ -2900,6 +2901,12 @@ let reactList = (r, w, noSh) => (r.g.pend && r.g.pend.a2 && r.g.pend.who === w) 
 const hasReact = (r, w) => duoAny(r.p[w], () => reactList(r, w).length > 0);
 const open = (r, p) => { if (r.g.over) return; p.until = Date.now() + (r.cfg.react || 15) * 1000; r.g.pend = p; };
 const setBt = (r, o) => { r.g.bt = { n: ++BTN, ...o }; };
+// หลังใช้ React ตอนถูกตี: ถ้ายังใช้ เพนกวิ้น ฮัท ได้ (ไม่นับเป็นเคาน์เตอร์) ให้เปิดช่องตอบโต้ต่อ ก่อนคิดผลการโจมตี
+function pengHold(r, i, p) {
+  r.g.pend = p;
+  if (!p.a2 && !r.p[i].bot && find(r, p.u) && bt11PengOK(r, i)) { p.peng = 1; p.sd = 1; return open(r, p); }
+  r.g.pend = null; resolveAtk(r, p);
+}
 function resolveAtk(r, p) {
   b12Sync(r, p.u, p.tk === 'av' ? p.tg : null);
   const me = r.p[p.ai], op = r.p[opp(r, p.ai)], f = find(r, p.u);
@@ -5586,7 +5593,8 @@ function hookHand(p) {
   const arr = p.hand; if (arr.__hk) return; Object.defineProperty(arr, '__hk', { value: 1 }); const push = Array.prototype.push;
   Object.defineProperty(arr, 'push', { configurable: true, writable: true, value: function (...cs) {
     const n = push.apply(this, cs);
-    if (!DRAWING && CR && CR.g && CR.g.phase !== 'dice') { const i = CR.p.findIndex(q => q.mem ? q.mem.some(x => x.hand === this) : q.hand === this); if (i >= 0) cs.forEach(c => { const fd = c._fd === SEQ; delete c._fd; HAND_HOOKS.forEach(h => { try { h(CR, i, c, { src: HAND_SRC, fromDeck: fd }); } catch (e) { console.error('hand hook', e); } }); }); }
+    const byFx = DRAWING && HAND_SRC && CR && CR.g && !CR.g.inDP;   // จั่วด้วยความสามารถ (ไม่ใช่จั่วตอนเริ่มเทิร์น)
+    if ((!DRAWING || byFx) && CR && CR.g && CR.g.phase !== 'dice') { const i = CR.p.findIndex(q => q.mem ? q.mem.some(x => x.hand === this) : q.hand === this); if (i >= 0) cs.forEach(c => { const fd = c._fd === SEQ; delete c._fd; if (byFx) return kinMue(CR, i, c); HAND_HOOKS.forEach(h => { try { h(CR, i, c, { src: HAND_SRC, fromDeck: fd }); } catch (e) { console.error('hand hook', e); } }); }); }
     return n; } });
 }
 function hookDeck(p) {
@@ -5601,12 +5609,27 @@ HAND_HOOKS.push((r, i, c, info) => {   // BT05-026 เฮล่า: ถูกน
   if (pg && r.g.land && asgardLand(r) && p.av.some(a => !a.tk && isAv(a) && symOf(a) === 'เทพ' && colOf(a) === 'ม่วง'))
     r.g.q.unshift(() => { if (!p.hand.includes(c)) return; ask(r, i, { yn: true, text: 'เฮล่า ถูกนำขึ้นมือ (แอสการ์ดฯ อยู่บนสนาม): อัญเชิญทันทีโดยไม่ต้องจ่าย Cost ไหม?', cb: y => { if (y && p.hand.includes(c) && summonAny(r, i, c.u, 'hand')) { vfx(c.u, 'burst', 'เฮล่า มาแล้ว', '#7c3aed'); r.g.q.unshift(() => fxSummon(r, i, c)); } } }); });
 });
-HAND_HOOKS.push((r, i, c, info) => {   // BT05-060 เหน็บกินมือ: ฝ่ายตรงข้ามนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ → ยกเลิก
-  if (!info.fromDeck || r.g.phase === 'mull' || r.g.phase === 'dice') return; const o = opp(r, i), m = r.p[o].hand.find(x => isId(x, 'BT05-060')); if (!m || (r.g.noReact && r.g.noReact.who === o)) return;
-  r.g.q.unshift(() => { if (!r.p[i].hand.includes(c) || !r.p[o].hand.includes(m)) return;
-    ask(r, o, { yn: true, text: 'เหน็บกินมือ: ' + r.p[i].name + ' นำ ' + B[c.id].n + ' จาก Deck ขึ้นมือด้วยความสามารถ — ใช้ยกเลิกไหม?', cb: y => { if (!y) return; const k = r.p[o].hand.indexOf(m), h = r.p[i].hand.indexOf(c); if (k < 0) return;
-      r.p[o].hand.splice(k, 1); r.p[o].hell.push(m); if (h >= 0) { r.p[i].hand.splice(h, 1); r.p[i].deck.push(c); } vfx(m.u, 'burst', 'เหน็บกินมือ!', '#ef4444'); fx({ k: 'say', id: 'BT05-060', t: 'ยกเลิก' }); log(r, '🚫 เหน็บกินมือ: ยกเลิกการนำ ' + B[c.id].n + ' ขึ้นมือ (คืนบนสุด Deck)'); } }); });
-});
+// BT05-060 เหน็บกินมือ: ฝ่ายตรงข้ามนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ Avatar/Magic (ค้นหา สอดแนม หรือจั่ว) → ยกเลิก
+function kinMue(r, i, c) {
+  const g = r.g; if (g.phase === 'mull' || g.phase === 'dice') return;
+  const t = HAND_SRC && B[HAND_SRC.id] && B[HAND_SRC.id].t; if (t && t !== 'Avatar' && t !== 'Magic') return;
+  const o = opp(r, i), m = r.p[o].hand.find(x => isId(x, 'BT05-060'));
+  if (!m || (g.noReact && g.noReact.who === o) || g.used[o].React || cc2ODLock(r, o)) return;
+  if (g.kin && g.kin.i === i && g.kin.seq === SEQ) return void g.kin.cards.push(c);   // ผลเดียวกันได้หลายใบ = ถามครั้งเดียว
+  const b = g.kin = { i, seq: SEQ, cards: [c] };
+  g.q.unshift(() => {
+    if (g.kin === b) g.kin = null;
+    const L = () => b.cards.filter(x => r.p[i].hand.includes(x));
+    if (!L().length || !r.p[o].hand.includes(m) || g.used[o].React) return;
+    ask(r, o, { yn: true, text: 'เหน็บกินมือ: ' + r.p[i].name + ' นำการ์ด ' + L().length + ' ใบ จาก Deck ขึ้นมือด้วยความสามารถ — ใช้ยกเลิกไหม?', cb: y => {
+      const k = r.p[o].hand.indexOf(m); if (!y || k < 0) return;
+      r.p[o].hand.splice(k, 1); r.p[o].hell.push(m); g.used[o].React = 1;
+      const back = L(); back.slice().reverse().forEach(x => { r.p[i].hand.splice(r.p[i].hand.indexOf(x), 1); r.p[i].deck.push(x); });
+      vfx(m.u, 'burst', 'เหน็บกินมือ!', '#ef4444'); fx({ k: 'say', id: 'BT05-060', t: 'ยกเลิก' }); log(r, '🚫 เหน็บกินมือ: ยกเลิกการนำ ' + back.length + ' ใบขึ้นมือ (คืนบนสุด Deck)');
+    } });
+  });
+}
+HAND_HOOKS.push((r, i, c, info) => { if (info.fromDeck) kinMue(r, i, c); });
 const giantG0 = (c, d, me) => (c.t === 'Construct' && isId(d, 'BT06-021')) ? 5 : (CR && CR.g.land && isId(CR.g.land.c, 'BT05-069') && c.t === 'Avatar' && c.s === 'ยักษ์' && d.t === 'Avatar' && d.s === 'ยักษ์' && d.p > 0) ? d.p : 0;   // BT05-069
 B['BT05-054A'] = { ...B['BT05-054'], id: 'BT05-054A', t: 'Avatar', st: null, s: 'หุ่นยนต์', c: 5, g: 0, p: 5, e: '' };
 function noteSum(r, i, c) { ccNote(r, i, c); bt8Enter(r, i, c); const g = r.g; bt10Note(r, i, c); if (!g.sm5 || g.sm5.n !== g.n) g.sm5 = { n: g.n, o: [false, false] }; if (!B[c.id].n.includes('Super Air')) g.sm5.o[i] = true; }
