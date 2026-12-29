@@ -283,7 +283,7 @@ details summary{cursor:pointer;margin:8px 0}.ck{display:block;margin:4px 0}.ck i
 .dpt{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;scroll-snap-type:x proximity;min-height:225px;flex:none}
 .dpc{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:6px 4px;border-radius:12px;background:#ffffff12;border:2px solid #ffffff2e;scroll-snap-align:center}
 .dpc.mid{border-color:#38bdf8;background:#38bdf81f}.dpc.big{border-color:#fbbf24;background:linear-gradient(#fbbf2440,#a855f726)}
-.dpc.got{opacity:.5}.dpc.next{box-shadow:0 0 14px #fbbf24;border-color:#fde68a}.dpc em{font-size:11px;font-style:normal}
+.dpt{min-height:0!important;align-items:flex-start}.dpc{box-sizing:border-box;height:auto;min-height:136px;max-height:170px;align-self:flex-start}.dpc.got{opacity:.5}.dpc.next{box-shadow:0 0 14px #fbbf24;border-color:#fde68a}.dpc em{font-size:11px;font-style:normal}
 .dpi{display:flex;flex-direction:column;align-items:center;line-height:1.15}.dpi span{font-size:24px}.dpi b{font-size:12px}
 .dpq{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border-radius:12px;background:#ffffff14;border-left:5px solid #4ade80;text-align:left}.dpq.q1{border-color:#38bdf8}.dpq.q2{border-color:#f472b6}
 .fxgd{animation:gd .85s ease-in forwards}@keyframes gd{0%{transform:scale(1)}30%{transform:scale(1.12) rotate(-5deg);filter:brightness(2)}100%{transform:scale(.2) rotate(35deg);opacity:0;filter:brightness(3) blur(4px)}}
@@ -4735,10 +4735,13 @@ body #lobby #hm:is(.u0,.u5) #bt .lgb{flex-direction:row;justify-content:flex-sta
 body #lobby #hm:is(.u0,.u5) .lgb .ic{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--ua) 18%,transparent);color:var(--ua)}
 body #lobby #hm:is(.u0,.u5) #bt [data-k=play]{min-height:66px;font-size:1.3em;background:linear-gradient(120deg,var(--ua),var(--ua2))!important;color:var(--uon)}
 body #lobby #hm:is(.u0,.u5) [data-k=play] .ic{color:inherit;background:#fff3}
-/* กดปุ่ม: ยุบนิดเดียว ไม่ลอย */
-body #lobby .lgb,body #lobby #umodes button{transition:scale .12s ease-out,filter .12s ease-out!important}
-body #lobby #bt .lgb:is(:hover,.fh),body #lobby #umodes button:is(:hover,.fh),body #lobby #hm.u4 .lgb:hover{translate:none!important;scale:1!important;box-shadow:none;filter:brightness(1.15)}
-body #lobby #bt .lgb:active,body #lobby #umodes button:active{scale:.97!important;filter:brightness(1.25)}
+/* นิ้วเลื่อนผ่าน: ปุ่มเด้งใหญ่ขึ้น */
+body #lobby .lgb,body #lobby #umodes button,body #lobby #upbar button{transition:scale .32s cubic-bezier(.34,2.2,.5,1),filter .15s,box-shadow .2s!important}
+body #lobby #bt .lgb:hover,body #lobby #umodes button:hover,body #lobby #hm.u4 .lgb:hover{translate:none!important;scale:1!important;filter:brightness(1.12)}
+body #lobby #bt .lgb.fh,body #lobby #umodes button.fh,body #lobby #upbar button.fh,body #lobby #hm.u4 .lgb.fh{translate:none!important;scale:1.12!important;z-index:5;filter:brightness(1.25);box-shadow:0 8px 22px #0007,0 0 0 2px var(--ua)}
+body #lobby #bt .lgb:active,body #lobby #umodes button:active{scale:.95!important}
+body #lobby #bt .lgb.fh .ic{animation:uwig .45s ease-out}
+@keyframes uwig{35%{rotate:-14deg;scale:1.25}70%{rotate:8deg}}
 /* แถบโปรไฟล์กะทัดรัด */
 body #lobby #upbar{padding:6px 8px;gap:4px 8px}
 body #lobby #upbar .pfb{zoom:.68}
@@ -4746,7 +4749,7 @@ body #lobby #upbar #top{flex:1 1 170px;gap:4px;font-size:12px;justify-content:fl
 body #lobby #upbar #top .tnm{display:none}
 body #lobby #upbar #top button{min-width:32px;min-height:32px;padding:0 6px}
 body #lobby #upbar #top button:is([onclick^="cfg.tok"],[onclick="admP()"]){font-size:0}
-body #lobby #upbar #top button[onclick^="cfg.tok"]::after{content:'⏻';font-size:16px}
+body #lobby #upbar #top button[onclick^="cfg.tok"]::after{content:'';display:block;width:19px;height:19px;margin:auto;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H5v16h8M10 12h11M17 8l4 4-4 4'/%3E%3C/svg%3E") center/contain no-repeat}
 body #lobby #upbar #top button[onclick="admP()"]::after{content:'🛠';font-size:16px}
 /* สลับเด็คโชว์ */
 body #lobby .ufs{transform:translateX(70px) scale(.85);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility .55s}
@@ -4819,7 +4822,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ulay]');if
 document.addEventListener('input',e=>{if(e.target.id=='usz'){sz=+e.target.value;put('uiSize',sz);apply()}});
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[onclick^="pset("]');if(!t)return;cfg.uiBlue=t.getAttribute('onclick').includes("'blue'")?1:0;setTimeout(apply,0)},true);
 
-let fh=null;const mark=b=>{if(b===fh)return;fh&&fh.classList.remove('fh');fh=b;b&&b.classList.add('fh')};
+let fh=null;const mark=b=>{if(b===fh)return;fh&&fh.classList.remove('fh');fh=b;if(b){b.classList.add('fh');try{!classic&&navigator.vibrate&&navigator.vibrate(8)}catch(e){}}};
 let tp=null,raf=0;document.addEventListener('touchmove',e=>{tp=e.touches[0];if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!tp)return;
  const x=document.elementFromPoint(tp.clientX,tp.clientY),n=x&&x.closest('button');if(x&&x.closest('#hm.u6 #bt'))return mark(null);
  if(fh&&n!==fh){const r=fh.getBoundingClientRect(),g=14;if(!n&&tp.clientX>r.left-g&&tp.clientX<r.right+g&&tp.clientY>r.top-g&&tp.clientY<r.bottom+g)return}mark(n)})},{passive:true});
