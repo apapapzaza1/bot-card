@@ -2354,7 +2354,15 @@ function scSnap(){const out=[];for(const id of ['mid','hand']){const root=docume
 function scRest(L){for(const [id,p,x,y] of L){let el=document.getElementById(id);for(const k of p){el=el&&el.children[k]}if(el){if(x)el.scrollLeft=x;if(y)el.scrollTop=y}}}
 // FLIP: การ์ดที่อยู่โซนเดิมจะเลื่อนไปตำแหน่งใหม่ ไม่กระโดด (ย้ายข้ามโซนมีอนิเมชันของตัวเองอยู่แล้ว)
 function flCards(){return [...document.querySelectorAll('#mid .c[data-u],#hand .c[data-u]')].map(e=>{const r=e.getBoundingClientRect();return{e,k:(e.closest('#hand')?'h':'m')+e.dataset.u,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}})}
-function render(){const still=matchMedia('(prefers-reduced-motion:reduce)').matches,old=still?null:new Map(flCards().filter(c=>c.w).map(c=>[c.k,c]));render0();if(!old)return;
+// Magic ที่กำลังทำงาน: ลอยจากกลางจอลงมาวางบน Magic Zone และบินลงนรกเมื่อทุกอย่างจบ
+let resSeen=new Map();
+function resAnim(go){const q=u=>document.querySelector('#mid .z-mg .c[data-u="'+u+'"]'),now=new Map();[S.me,S.op].forEach((p,w)=>((p&&p.mg)||[]).forEach(x=>{if(x.res)now.set(x.u,w)}));
+ const gone=[...resSeen].filter(([u])=>!now.has(u)).map(([u,w])=>{const e=q(u);return e&&{w,g:e.cloneNode(true),r:e.getBoundingClientRect()}}).filter(Boolean),fresh=[...now.keys()].filter(u=>!resSeen.has(u));
+ resSeen=now;go();if(!fxOk())return;
+ fresh.forEach(u=>{const e=q(u);if(!e||!e.animate)return;const r=e.getBoundingClientRect();e.animate([{translate:innerWidth/2-r.left-r.width/2+'px '+(innerHeight*.45-r.top-r.height/2)+'px',scale:2,opacity:.3},{translate:'0 0',scale:1,opacity:1}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})});
+ gone.forEach(({w,g,r})=>{const h=document.querySelector('.pl[data-h="'+w+'"]');if(!h||!r.width)return;const t=h.getBoundingClientRect();g.removeAttribute('data-u');g.style.cssText+=';position:fixed;margin:0;z-index:30;pointer-events:none;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.append(g);
+  const end=()=>g.remove();g.animate([{translate:'0 0',scale:1,opacity:1},{translate:t.left+t.width/2-r.left-r.width/2+'px '+(t.top+t.height/2-r.top-r.height/2)+'px',scale:.6,opacity:.2}],{duration:600,easing:'ease-in'}).onfinish=end;setTimeout(end,900)})}
+function render(){const still=matchMedia('(prefers-reduced-motion:reduce)').matches,old=still?null:new Map(flCards().filter(c=>c.w).map(c=>[c.k,c]));resAnim(render0);if(!old)return;
  for(const c of flCards()){const p=old.get(c.k);if(!p||!c.w||!c.e.animate)continue;const dx=p.x-c.x,dy=p.y-c.y;if(Math.abs(dx)+Math.abs(dy)>2)c.e.animate([{translate:dx+'px '+dy+'px'},{translate:'0 0'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 function fxOk(){return !matchMedia('(prefers-reduced-motion:reduce)').matches}
 function fxShake(px){if(!fxOk())return;$('mid').animate([0,-1,.8,-.6,.4,-.2,0].map(k=>({translate:k*px+'px '+k*px*.4+'px'})),{duration:380})}
