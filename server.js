@@ -6388,8 +6388,8 @@ Object.assign(SUM, {
     ask(r, i, { text: 'จุติ: เลือก Avatar ฝ่ายตรงข้าม 1 ใบ POWER -2', opts: O, cb: us => { const t = find(r, us[0]); if (t) { addPw(t.c, -2); vfx(t.c.u, 'aura', 'POWER -2', '#ef4444'); log(r, '🍳 ริกกี้ เชฟมัมมามิย่า: ' + nmOf(t.c) + ' POWER -2'); } } });
   },
   'BT08-018': (r, i, x) => {   // โจโฉ — จุติ: อัญเชิญ จุติ ขุนพลสีฟ้า {ต่างชาติ} จากมือ  (🟡 ส่วน สั่งใช้/อัตโนมัติ ยังไม่ทำ)
-    const p = r.p[i], L = p.hand.filter(c => isKP(c) && colOf(c) === 'ฟ้า' && /จุติ/.test(B[c.id].e || '') && canPlaceAv(r, i, c)).map(c => c.u);
-    ask(r, i, { text: 'จุติ: เลือก Avatar "ขุนพล" สีฟ้า {ต่างชาติ} (จุติ) จากมือ อัญเชิญลงสนาม', opts: L, cancel: true, cb: us => { const c = p.hand.find(k => k.u === us[0]); if (c && summonAny(r, i, c.u, 'hand')) { vfx(c.u, 'burst', '🏯 อัญเชิญ', '#38bdf8'); r.g.q.unshift(() => fxSummon(r, i, JK(c))); } } });
+    const p = r.p[i], L = p.hand.filter(c => isKP(c) && colOf(c) === 'ฟ้า' && canPlaceAv(r, i, c)).map(c => c.u);
+    ask(r, i, { text: 'จุติ: เลือก Avatar "ขุนพล" สีฟ้า {ต่างชาติ} จากมือ อัญเชิญ จุติ', opts: L, cancel: true, cb: us => { const c = p.hand.find(k => k.u === us[0]); if (c && summonAny(r, i, c.u, 'hand')) { vfx(c.u, 'burst', '🏯 อัญเชิญ', '#38bdf8'); r.g.q.unshift(() => fxSummon(r, i, JK(c))); } } });
   },
   'BT08-020': (r, i, x) => {   // เตียวเลี้ยว — จุติ: สอดแนม 5 เลือก ขุนพล {ต่างชาติ} สีเดียวกัน (ฟ้า/ม่วง) ขึ้นมือ
     const p = r.p[i];
@@ -6536,10 +6536,10 @@ function bt8Prot(r, who, x, mg) {   // 035 เล่าปี่: ไม่ถ�
 function bt8Wear(r, i, card, t) {   // 017 มอเดรด: เมื่อ ดาบศักดิ์สิทธิ์ ถูกสวมใส่ให้ใบนี้ (เทิร์นละครั้ง)
   if (!isId(t, 'BT08-017') || !isSword8(card) || t.us8 === r.g.n || noFx(r, t)) return;
   r.g.q.push(() => { const p = r.p[i]; if (!find(r, t.u)) return;
-    const S = p.av.filter(a => a.u !== t.u).map(a => a.u), H = () => p.hell.filter(h => isAv(h) && B[h.id].n.includes('อัศวินโต๊ะกลม') && colOf(h) === 'ฟ้า' && /จุติ/.test(B[h.id].e || '') && canPlaceAv(r, i, h)).map(h => h.u);
+    const S = p.av.filter(a => a.u !== t.u).map(a => a.u), H = () => p.hell.filter(h => isAv(h) && B[h.id].n.includes('อัศวินโต๊ะกลม') && colOf(h) === 'ฟ้า' && canPlaceAv(r, i, h)).map(h => h.u);
     if (!S.length || !H().length) return;
     ask(r, i, { text: 'มอเดรด: เซ่นไหว้ Avatar ใบอื่น 1 ใบ เพื่ออัญเชิญ จุติ "อัศวินโต๊ะกลม" สีฟ้า จากนรก (ยกเลิก = ไม่ใช้)', opts: S, cancel: true, cb: us => { t.us8 = r.g.n; sac(r, us[0]);
-      r.g.q.push(() => { const L = H(); if (!L.length) return; ask(r, i, { text: 'เลือก "อัศวินโต๊ะกลม" สีฟ้า (จุติ) จากนรก อัญเชิญลงสนาม', opts: L, cb: u2 => { if (summonAny(r, i, u2[0], 'hell')) { const c = p.av.find(a => a.u === u2[0]); vfx(u2[0], 'burst', '🗡 อัญเชิญ', '#38bdf8'); c && r.g.q.unshift(() => fxSummon(r, i, JK(c))); } } }); }); } }); });
+      r.g.q.push(() => { const L = H(); if (!L.length) return; ask(r, i, { text: 'เลือก "อัศวินโต๊ะกลม" สีฟ้า จากนรก อัญเชิญ จุติ', opts: L, cb: u2 => { if (summonAny(r, i, u2[0], 'hell')) { const c = p.av.find(a => a.u === u2[0]); vfx(u2[0], 'burst', '🗡 อัญเชิญ', '#38bdf8'); c && r.g.q.unshift(() => fxSummon(r, i, JK(c))); } } }); }); } }); });
 }
 function wearFromHell8(r, i, c, pred, ml) {   // 059/060: สั่งใช้จากนรก สวมใส่ให้ Avatar (นับเป็นการใช้ Modification Magic)
   const p = r.p[i], T = p.av.filter(a => pred(a) && canWear(a, c)).map(a => a.u); if (!T.length) return log(r, 'ไม่มี Avatar ที่สวมใส่ ' + B[c.id].n + ' ได้');
@@ -7782,12 +7782,13 @@ function momoSum14(r, i) {
 function momoDie14(r, i) {
   r.g.q.push(() => peek14(r, i, 'แม่หมอ (คำสั่งเสีย)', c => B[c.id].t === 'Magic', () => { const L = allAvT(r, i); if (L.length) ask(r, i, { text: 'แม่หมอ: เลือก Avatar 1 ใบ ลบความสามารถทั้งหมด', opts: L, cb: us => { const t = find(r, us[0]); if (!t) return; t.c.mute17 = 1; fx14(us[0], 'beam', '📵 ลบความสามารถ', '#a855f7'); log(r, '🔮 ' + nmOf(t.c) + ' สูญเสียความสามารถ'); } }); }));
 }
-function raise14(r, i, u, src) {   // อัญเชิญ จุติ จากนรกฝั่งไหนก็ได้ มาฝั่งเรา
+function raise14(r, i, u, src, ic = '🪳') {   // อัญเชิญ จุติ จากนรกฝั่งไหนก็ได้ มาฝั่งเรา
   const k = r.p.findIndex(p => p.hell.some(c => c.u === u)); if (k < 0) return;
   const c = r.p[k].hell.find(h => h.u === u); if (c.h40) return;
   if (k !== i) { r.p[k].hell.splice(r.p[k].hell.indexOf(c), 1); r.p[i].hell.push(c); if (c.oo == null) c.oo = k; }
   if (!summonAny(r, i, u, 'hell', src)) { if (k !== i) { const x = fromZone(r, i, 'hell', u); if (x) { delete x.oo; r.p[k].hell.push(x); } } return; }
-  JK(c); fx14(c.u, 'rise', '🪳', '#b45309'); r.g.q.push(() => { if (find(r, c.u)) fxSummon(r, i, c); });
+  JK(c); fx14(c.u, 'rise', ic, '#b45309'); r.g.q.push(() => { if (find(r, c.u)) fxSummon(r, i, c); });
+  return true;
 }
 Object.assign(MG, {
   'KTBT01-015': { cond: (r, i) => foeAv14(r, i).length > 0,
@@ -9329,7 +9330,6 @@ const cc2Fish = c => !!c && !c.tk && isAv(c) && (symOf(c) === 'ปลา' || als
 const cc2Swamp = r => !!(r.g.land && (isId(r.g.land.c, 'SD05-014') || isId(r.g.land.c, 'CC02-050') || B[r.g.land.c.id].n.trim() === 'บึงทมิฬ'));
 const cc2Col = (c, col) => !c.tk && !!B[c.id] && (B[c.id].col === col || B[c.id].gc === col);
 const cc2Only = c => /only/i.test((B[c.id] && B[c.id].o) || '');
-const cc2Jt = c => !c.tk && isAv(c) && /จุติ/.test(B[c.id].e || '');
 const cc2KP = c => !c.tk && isAv(c) && B[c.id].n.includes('ขุนพล') && B[c.id].col === 'ม่วง' && B[c.id].s === 'ต่างชาติ';
 const cc2Mods = (r, a) => r.p.flatMap(q => q.mg.filter(m => m.at === a.u && !m.mgAv && B[m.id] && B[m.id].t === 'Magic' && B[m.id].st === 'Modification'));
 const cc2Inari = (r, i) => [...r.p[i].av.filter(a => isId(a, 'CC02-016') && !noFx(r, a)), ...r.p[i].mg.filter(m => isId(m, 'CC02-016') && m.mgAv)];
@@ -9481,15 +9481,16 @@ Object.assign(SUM, {
   'CC02-010': (r, i, x) => cc2Bear(r, i, x, 'ฟ้า', 'หมีขาว', [
     { t: '1) สอดแนม 5: อัญเชิญ Avatar Cost ≤ 3 ลง Avatar Zone', can: (r, i) => r.p[i].deck.length > 0, run: (r, i) => scout(r, i, 5, { text: 'หมีขาว: เลือก Avatar Cost ไม่เกิน 3 อัญเชิญลง Avatar Zone (ที่เหลือกลับ Deck แล้วสับ)', pred: c => isAv(c) && B[c.id].c <= 3, rest: 'shuffle', by: x, then: got => { if (!got) return log(r, 'หมีขาว: ไม่พบ Avatar Cost ≤ 3'); if (!cc2SumDeck(r, i, got, x)) { r.p[i].deck.push(got); shuf(r.p[i].deck); } else shuf(r.p[i].deck); } }) },
     { t: '2) สอดแนม 5: นำ Avatar 1 ใบ ขึ้นมือ', can: (r, i) => r.p[i].deck.length > 0, run: (r, i) => scout(r, i, 5, { text: 'หมีขาว: เลือก Avatar 1 ใบ ขึ้นมือ (ที่เหลือกลับ Deck แล้วสับ)', pred: c => isAv(c), rest: 'shuffle', by: x, then: got => { if (got) { r.p[i].hand.push(got); vfx(got.u, 'rise', '✨ ขึ้นมือ', '#38bdf8'); log(r, '🐻 หมีขาว: นำ ' + B[got.id].n + ' ขึ้นมือ'); } } }) }]),
-  'CC02-011': (r, i, x) => {   // ตุตันคาเมน
-    const p = r.p[i], pool = () => r.p.flatMap((q, qi) => q.hell.filter(h => !h.tk && !h.h40 && cc2Jt(h) && !cc2Only(h) && !isId(h, 'CC02-011')).map(h => ({ h, qi })));
-    const pull = (c, qi) => { const k = r.p[qi].hell.indexOf(c); if (k < 0 || !canPlaceAv(r, i, c)) return false; if (qi !== i) { r.p[qi].hell.splice(k, 1); p.hell.push(c); } if (summonAny(r, i, c.u, 'hell', x)) { vfx(c.u, 'burst', '🏺 ฟาโรห์เรียก', '#a855f7'); r.g.q.unshift(() => fxSummon(r, i, JK(c))); return true; } return false; };
-    const o1 = () => { let left = 8; const step = () => { const L = pool().filter(e => B[e.h.id].c <= left).map(e => e.h.u); if (!L.length) return;
-      ask(r, i, { text: 'จุติ ตุตันคาเมน: เลือก จุติ Avatar (ไม่ใช่ Only) จากนรกใครก็ได้ (Cost รวมเหลือ ' + left + ') — ยกเลิก = หยุด', opts: L, cancel: true, cb: us => { const e = pool().find(z => z.h.u === us[0]); if (!e) return; const cost = B[e.h.id].c; if (pull(e.h, e.qi)) { left -= cost; r.g.q.push(step); } } }); }; step(); };
-    const o2 = () => { const L = r.p.flatMap(q => q.hell.filter(h => !h.tk && !h.h40 && cc2Jt(h) && !isId(h, 'CC02-011')).map(h => h.u)); ask(r, i, { text: 'จุติ ตุตันคาเมน: เลือก จุติ Avatar 1 ใบ จากนรกใครก็ได้ อัญเชิญลง Avatar Zone ฝ่ายเรา', opts: L, cb: us => { const e = r.p.map((q, qi) => ({ c: q.hell.find(h => h.u === us[0]), qi })).find(z => z.c); e && pull(e.c, e.qi); } }); };
-    const ch = [], fn = []; if (pool().length) { ch.push('1) อัญเชิญ จุติ Avatar (ไม่ใช่ Only) กี่ใบก็ได้ Cost รวมไม่เกิน 8 จากนรกใครก็ได้'); fn.push(o1); }
-    if (r.p.some(q => q.hell.some(h => !h.tk && !h.h40 && cc2Jt(h) && !isId(h, 'CC02-011')))) { ch.push('2) อัญเชิญ จุติ Avatar 1 ใบ จากนรกใครก็ได้'); fn.push(o2); }
-    if (!ch.length) return log(r, 'จุติ ตุตันคาเมน: ไม่มี จุติ Avatar ในนรก'); if (ch.length === 1) return fn[0]();
+  'CC02-011': (r, i, x) => {   // ตุตันคาเมน — "อัญเชิญ จุติ" = อัญเชิญ Avatar ใบไหนก็ได้ แล้วจุติของใบนั้นทำงาน
+    const pool = () => r.p.flatMap(q => q.hell.filter(h => !h.tk && !h.h40 && isAv(h) && !isId(h, 'CC02-011') && canPlaceAv(r, i, h)));
+    const pool1 = left => pool().filter(h => !cc2Only(h) && B[h.id].c <= left);
+    const pull = u => raise14(r, i, u, x, '🏺');
+    const o1 = () => { let left = 8; const step = () => { const L = pool1(left).map(h => h.u); if (!L.length) return;
+      ask(r, i, { text: 'จุติ ตุตันคาเมน: อัญเชิญ จุติ Avatar (ไม่ใช่ Only) จากนรกใครก็ได้ (Cost รวมเหลือ ' + left + ') — ยกเลิก = หยุด', opts: L, cancel: true, cb: us => { const h = pool1(left).find(z => z.u === us[0]); if (h && pull(h.u)) { left -= B[h.id].c; r.g.q.push(step); } } }); }; step(); };
+    const o2 = () => ask(r, i, { text: 'จุติ ตุตันคาเมน: อัญเชิญ จุติ Avatar 1 ใบ จากนรกใครก็ได้ ลง Avatar Zone ฝ่ายเรา', opts: pool().map(h => h.u), cb: us => pull(us[0]) });
+    const ch = [], fn = []; if (pool1(8).length) { ch.push('1) อัญเชิญ จุติ Avatar (ไม่ใช่ Only) กี่ใบก็ได้ Cost รวมไม่เกิน 8 จากนรกใครก็ได้'); fn.push(o1); }
+    if (pool().length) { ch.push('2) อัญเชิญ จุติ Avatar 1 ใบ จากนรกใครก็ได้'); fn.push(o2); }
+    if (!ch.length) return log(r, 'จุติ ตุตันคาเมน: ไม่มี Avatar ในนรกที่อัญเชิญได้'); if (ch.length === 1) return fn[0]();
     ask(r, i, { choices: ch, text: 'ตุตันคาเมน: เลือกปฏิบัติ', cb: k => fn[k]() });
   },
   'CC02-013': (r, i, x) => {   // ตั๋งโต๊ะ
@@ -9527,7 +9528,7 @@ Object.assign(ABIL, {
     run: (r, i, x) => { x.cx = (x.cx || 0) - 1; const c = costNow(r, x); vfx(x.u, 'ring', 'Cost -1 (เหลือ ' + c + ')', '#22c55e'); const L = r.p[opp(r, i)].av.filter(t => !protectedFrom(r, i, t, 1) && costNow(r, t) <= c).map(t => t.u);
       ask(r, i, { text: 'ราชาใบก้อน: เลือก Avatar ฝ่ายตรงข้าม Cost ไม่เกิน ' + c + ' ทำลาย', opts: L, cb: us => { vfx(us[0], 'slash', '💥 ราชาใบก้อน', '#22c55e'); destroyAv(r, us[0]); } }); } },
   'CC02-039': { zone: 'av', once: 1, label: 'ทิ้งมือ 1 ใบ: อัญเชิญ {ยักษ์} POWER 3 จาก Deck',
-    cond: (r, i) => r.p[i].hand.length > 0 && canPlaceAv(r, i, r.p[i].hand[0]) && r.p[i].deck.some(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n)),
+    cond: (r, i) => r.p[i].hand.length > 0 && r.p[i].deck.some(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n) && canPlaceAv(r, i, c)),
     run: (r, i, x) => { const p = r.p[i]; ask(r, i, { text: 'ทศกัณฐ์: ทิ้งการ์ดบนมือ 1 ใบ (ยกเลิก = ไม่ใช้)', opts: p.hand.map(h => h.u), cancel: true, onCancel: () => { delete x.ou; }, cb: us => { sendHell(r, us[0]);
       const L = p.deck.filter(c => !c.tk && isAv(c) && B[c.id].s === 'ยักษ์' && B[c.id].p === 3 && !/ทศกัณ[ฐฑ]์/.test(B[c.id].n) && canPlaceAv(r, i, c)).map(c => c.u);
       const fin = u => { if (u != null) { const c = p.deck.find(k => k.u === u); if (c && summonAny(r, i, c.u, 'deck', x)) { vfx(c.u, 'burst', '👹 ทศกัณฐ์เรียก', '#22c55e'); r.g.q.unshift(() => fxSummon(r, i, c)); } } shuf(p.deck); };
