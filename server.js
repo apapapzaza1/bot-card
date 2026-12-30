@@ -2296,6 +2296,11 @@ const ktMode = r => !r ? 'fr' : r.bot ? 'bot' : r.rank ? 'rk' : r.tour ? (r.tour
 // Gem x2: แอดมินเปิดแล้ว เล่นกับบอท/เพื่อนทุกโหมดได้เจมคูณสอง (ไม่รวมแรงค์/ทัวร์) · เก็บถาวรที่ sys:gx2
 let GX2 = 0;
 (async () => { try { const k = await dbGet('sys:gx2'); if (k && k.on) GX2 = 1; } catch (e) { } })();
+// ===== เตรียมอัปเดต (แอดมิน): เปิด = ไม่ให้เริ่มตาใหม่ ตาที่แข่งอยู่เล่นต่อได้ · ไม่เก็บถาวร รีสตาร์ตแล้วปิดเอง =====
+const UPD_MAX = 15 * 6e4; let UPD = 0, WK_FROM = 0;   // UPD = เวลาครบกำหนด (0 = ปิด)
+const mtMsg = () => JSON.stringify({ t: 'mt', left: UPD ? Math.max(0, UPD - Date.now()) : null, n: Object.values(rooms).filter(r => r.g && !r.g.over && !r.lab).length });
+const pushMt = () => { const s = mtMsg(); wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(s); }); };
+setInterval(() => { if (UPD) pushMt(); }, 5000);
 const pushGx = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'gx2', v: GX2 })); });
 const pushKt = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ktoff', v: { ...KTOFF } })); });
 const ktGuard = (d, r) => { if (!d || !ktIn([...(d.main || []), ...(d.life || [])])) return; const md = ktMode(r); if (KTOFF[md]) E('แอดมินปิดการใช้เด็ค/การ์ด KT ในโหมด' + KT_LBL[md] + 'อยู่ตอนนี้ — เลือกเด็คที่ไม่มีการ์ด KT'); if (r && r.cfg && r.cfg.kt === false) E('ห้องนี้ปิดการใช้เด็ค/การ์ด KT — เลือกเด็คที่ไม่มีการ์ด KT'); };
@@ -3389,7 +3394,8 @@ function wkWatch(T, ws, i) {
   q.spec = q.spec || []; if (!q.spec.includes(ws)) q.spec.push(ws);
   ws.sp = q; ws.spK = 0; ws.spA = ws.spB = null; ws.send(JSON.stringify({ t: 's', s: sview(q, ws) })); srSend(q, ws);
 }
-async function wkTick() {   // ทุก 10 วิ: ดูแลวันใหม่ + ตัดสินแมตช์ที่ไม่มีใครเริ่มแข่งภายใน WK_NOSHOW
+async function wkTick() {
+  if (UPD) return;   // ระหว่างเตรียมอัปเดตไม่ตัดแพ้คนที่ยังเริ่มแข่งไม่ได้   // ทุก 10 วิ: ดูแลวันใหม่ + ตัดสินแมตช์ที่ไม่มีใครเริ่มแข่งภายใน WK_NOSHOW
   await wkLock(async () => {
     await wkEnsure();
     for (const T of WK.list) {
@@ -3397,7 +3403,7 @@ async function wkTick() {   // ทุก 10 วิ: ดูแลวันให�
     const rd0 = T.rd, now = Date.now();
     if (T.mode === 'ffa') {
       for (const m of T.rounds[rd0]) {
-        if (m.w || !m.t0 || now - m.t0 < WK_NOSHOW) continue;
+        if (m.w || !m.t0 || now - Math.max(m.t0, WK_FROM) < WK_NOSHOW) continue;
         const r = rooms[m.room]; if (r && r.g) continue;
         const sc = n => { const p = r && r.p.find(x => x.name === n); return p ? 4 + (p.deck ? 2 : 0) + (p.go ? 1 : 0) : 0; };
         const order = m.ps.slice().sort((a, b) => sc(b) - sc(a));
@@ -3410,7 +3416,7 @@ async function wkTick() {   // ทุก 10 วิ: ดูแลวันให�
     for (const m of T.rounds[rd0]) {
       if (m.bye || m.w) continue;
       if (bots.includes(m.a) && bots.includes(m.b)) { m.auto = 1; await wkSetWin(T, m, Math.random() < .5 ? m.a : m.b); if (T.rd !== rd0 || T.state !== 'run') break; continue; }   // บอทสู้กันเอง: จับสลากผล
-      if (!m.t0 || now - m.t0 < WK_NOSHOW) continue;
+      if (!m.t0 || now - Math.max(m.t0, WK_FROM) < WK_NOSHOW) continue;
       const r = rooms[m.room]; if (r && r.g) continue;
       const sc = n => { const p = r && r.p.find(x => x.name === n || x.tid === n); if (!p) return 0; if (p.mem) return 4 + p.mem.reduce((a, x) => a + (x.deck ? 2 : 0) + (x.go ? 1 : 0) + (x.ws && x.ws.readyState === 1 ? 1 : 0), 0); return 4 + (p.deck ? 2 : 0) + (p.go ? 1 : 0); };
       const bw = bots.includes(m.a) ? m.a : bots.includes(m.b) ? m.b : null, wn = bw || (sc(m.b) > sc(m.a) ? m.b : m.a);   // คนไม่ลงแข่งเจอบอท = บอทชนะ
@@ -3714,6 +3720,8 @@ wss.on('connection', ws => {
         if (SUS[n]) E('บัญชีถูกระงับ: ' + SUS[n].r); alog(n, 'เข้าสู่ระบบ'); ws.user = n; seen(n); ws.fr = new Set(d.fr || []); ws.lastF = null; ws.send(JSON.stringify({ t: 'auth', tok: sign(n), me: me0 })); rjStatus(ws); return;
       }
       if (!ws.user) E('ต้องล็อกอินก่อน');
+      if (m.t === 'mtset') { if (ws.user !== ADMIN) E('เฉพาะแอดมิน'); UPD = m.on ? Date.now() + UPD_MAX : 0; if (!UPD) WK_FROM = Date.now(); pushMt(); return; }
+      if (UPD && (m.t === 'start' || m.t === 'rkq' || m.tut)) E('🛠 กำลังอัพเดต ยังเริ่มเกมใหม่ไม่ได้');
       if (m.t === 'rkcfg') return await rkSetCfg(ws, m);
       if (m.t === 'rkq' || m.t === 'rkx' || m.t === 'rkget' || m.t === 'rkn') return await rkMsg(ws, m);
       if (m.t === 'rpsave' || m.t === 'rplist' || m.t === 'rpget' || m.t === 'rpdel') return await rpMsg(ws, m);   // รีเพลย์
