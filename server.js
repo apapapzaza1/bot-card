@@ -1542,10 +1542,11 @@ function mill(r, i, n, src) {
     }); }
   if (cs.length && landIs(r, 'BT08-063')) { const lo = r.g.land.o; r.g.q.unshift(() => { const o = r.p[lo].av.filter(a => !a.tk).map(a => a.u); if (!o.length) return; ask(r, lo, { text: 'บิฟร็อสต์ สะพานสายรุ้ง: เลือก Avatar ของเรา 1 ใบ ได้รับ สามัคคี จนจบเทิร์น', opts: o, cb: us => { const t = find(r, us[0]); if (t) { t.c.sm8 = r.g.n; vfx(t.c.u, 'aura', '🌈 สามัคคี', '#a855f7'); log(r, '🌈 บิฟร็อสต์: ' + nmOf(t.c) + ' ได้รับ สามัคคี จนจบเทิร์น'); } } }); }); }   // BT08-063
   const nemo = cs.filter(c => isId(c, 'BT01-018')); if (nemo.length) { nemo.forEach(c => { const k = p.hell.indexOf(c); if (k >= 0) { p.hell.splice(k, 1); p.deck.push(c); } }); shuf(p.deck); log(r, '🔁 นีโม่ กลับเข้า Deck แล้วสับ'); }
-  if (cs.some(c => isId(c, 'BT01-015'))) r.g.q.unshift(() => { log(r, '💀 นายนิรยบาล เต๋า: ทั้งสองฝ่ายธรณีสูบ 2 ใบ'); mill(r, 0, 2); mill(r, 1, 2); });
+  cs.filter(c => isId(c, 'BT01-015')).forEach(() => r.g.q.unshift(() => { log(r, '💀 นายนิรยบาล เต๋า: ทั้งสองฝ่ายธรณีสูบ 2 ใบ'); mill(r, 0, 2); mill(r, 1, 2); }));
   if (!p.deck.length) return lose(r, i, 'เด็คหมด');
   cs.filter(c => isId(c, 'SD03-003')).forEach(c => r.g.q.unshift(() => ask(r, i, { yn: true, text: 'นายนิรยบาล แว่น ถูกธรณีสูบ — อัญเชิญลง Avatar Zone จากนรกไหม?', cb: y => y && summonFree(r, i, c) })));
   kdMill(r, i, cs, src);
+  r.g.lm = cs;   // ใบที่ถูกธรณีสูบครั้งนี้ (บางใบออกจากนรกทันที เช่น นีโม่)
 }
 function tutor(r, i, pred, label, step, next) {
   if (bt10NoAdd(r, i) || ccNoAdd(r, i)) return log(r, '🌙 ตอนนี้นำการ์ดจาก Deck ขึ้นมือด้วยความสามารถไม่ได้ (' + label + ')'), next && next();
@@ -7805,7 +7806,7 @@ function chain14(r, x) {   // [โซ่] ของเกม: สุ่มล็
   const ch = k5Chain(r, x); fx14(x.u, 'aura', '⛓ โซ่', '#94a3b8'); log(r, '⛓ ' + nmOf(x) + ' ติด [โซ่]' + (ch ? ' ล็อกสกิล ' + ch.line : ''));
 }
 function demonWin14(r, wi, u) {
-  r.g.q.push(() => { if (r.g.over || !find(r, u)) return; const mill = () => { const o = r.p[opp(r, wi)], got = o.deck.splice(-3, 3); o.hell.push(...got); fx14(null, 'burst', '🌋 ธรณีสูบ 3', '#dc2626'); log(r, '🌋 ธรณีสูบ: ' + got.map(c => B[c.id].n).join(', '));
+  r.g.q.push(() => { if (r.g.over || !find(r, u)) return; const mill = () => { r.g.lm = null; fx14(null, 'burst', '🌋 ธรณีสูบ 3', '#dc2626'); mill(r, opp(r, wi), 3); const got = r.g.lm || [];
       const L = allAvT(r, wi); if (got.some(c => B[c.id].t === 'Magic') && L.length) ask(r, wi, { text: 'กองทัพปีศาจ: พบ Magic — เลือก Avatar 1 ใบ POWER +1', opts: L, cb: us => { const t = find(r, us[0]); if (t) { t.c.pw = (t.c.pw || 0) + 1; fx14(us[0], 'rise', '+1', '#dc2626'); } } }); };
     const H = r.p.flatMap(p => p.hell.filter(c => !c.tk).map(c => c.u)); if (!H.length) return mill();
     ask(r, wi, { text: 'กองทัพปีศาจ: เลือกการ์ดในนรก 1 ใบ เนรเทศ', opts: H, cb: us => { const k = r.p.findIndex(p => p.hell.some(c => c.u === us[0])); if (k >= 0) r.p[k].dk.push(fromZone(r, k, 'hell', us[0])); mill(); } }); });
@@ -8022,7 +8023,7 @@ function fromDeck07(r, i, pred, title, plus) {
 }
 function death07(r, i, c) {
   const n = nm07(c), foe = byFoe07(r, i);
-  if (isId(c, 'KT07-003')) r.g.q.push(() => { const o = r.p[opp(r, i)], got = o.deck.splice(-5, 5); o.hell.push(...got); if (got.length) { fx14(null, 'burst', '🌋 ธรณีสูบ ' + got.length, '#dc2626'); log(r, '🌋 แม็ก สายบิด: ธรณีสูบ ' + got.length + ' ใบ'); } });
+  if (isId(c, 'KT07-003')) r.g.q.push(() => { fx14(null, 'burst', '🌋 ธรณีสูบ 5', '#dc2626'); log(r, '🌋 แม็ก สายบิด: ธรณีสูบ 5 ใบ'); mill(r, opp(r, i), 5); });
   if (isId(c, 'KT07-005')) r.g.q.push(() => fromDeck07(r, i, x => nm07(x).includes('ตะขาบ') && B[x.id].s === 'แมลง' && B[x.id].o !== 'Only #1', 'นิยา: เลือก "ตะขาบ" จาก Deck อัญเชิญ (POWER +1)', 1));
   if (isId(c, 'KT07-009')) r.g.q.push(() => { log(r, '🐤 ลูกไก่ สาม ตัว ลงนรก: LIFE -3'); for (let k = 0; k < 3 && !r.g.over; k++) if (hit(r, r.p[i], r.p[opp(r, i)]) === 'KO') break; });
   if (foe && n.startsWith('นิยา')) fromHand07(r, i, 'KT07-006');
@@ -9935,7 +9936,7 @@ const b11Names = (list, pred) => { const m = new Set(); list.forEach(c => { if (
 // "ผู้เล่นทุกคน ธรณีสูบ n ใบ" แล้วคืนจำนวน Avatar ที่ถูกธรณีสูบ (รวมทั้งสองฝ่าย)  — Avatar "ไวรัส" ที่ถูกธรณีสูบโดย "ไวรัส" จะถูกเนรเทศ
 function b11VMill(r, i, n, src, cb) {
   let av = 0; const mv = [];
-  [i, opp(r, i)].forEach(k => { const p = r.p[k], b = p.hell.length; mill(r, k, n, src); const got = p.hell.slice(b); av += got.filter(c => b11Av(c)).length; got.forEach(c => { if (isVirus(c) && src && isVirus(src)) mv.push([k, c]); }); });
+  [i, opp(r, i)].forEach(k => { r.g.lm = null; mill(r, k, n, src); const got = r.g.lm || []; av += got.filter(c => b11Av(c)).length; got.forEach(c => { if (isVirus(c) && src && isVirus(src)) mv.push([k, c]); }); });
   mv.forEach(([k, c]) => { if (b11Exile(r, k, c, 'hell')) vfx(c.u, 'aura', '🦠 เนรเทศ', '#a855f7'); });
   log(r, '🦠 Avatar ที่ถูกธรณีสูบ ' + av + ' ใบ'); cb(av);
 }
