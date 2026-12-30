@@ -7059,11 +7059,6 @@ sweep = function (r) {
     const snap = g.s9 || (g.s9 = r.p.map(p => p.av.slice())), ev = [];
     r.p.forEach((p, i) => { snap[i].forEach(c => { if (!p.av.includes(c) && !c.tk) { const f = find(r, c.u); ev.push([c, i, f ? f.z : null, f ? f.i : null]); } }); snap[i] = p.av.slice(); });
     ev.forEach(([c, i, z, di]) => leave9(r, c, i, z, di));
-    r.p.forEach((p, i) => {   // หนุมาน/นิลพัท ลงใหม่ตอนครบคู่ → นิลพัททุกใบเรียก Token อีกรอบ
-      const seen = (g.wk9 = g.wk9 || [])[i] || [], cur = p.av.filter(a => !a.tk && (isId(a, 'SD09-001') || isId(a, 'SD09-002'))).map(a => a.u); g.wk9[i] = cur;
-      if (cur.every(u => seen.includes(u))) return;
-      p.av.filter(a => isId(a, 'SD09-002') && linked9(r, a)).forEach(a => g.q.push(() => { if (!find(r, a.u)) return; vfx(a.u, 'burst', '🔗 Link หนุมาน!', '#22c55e'); sdMkTk9(r, i, 'นิลพัท'); sdMkTk9(r, i, 'นิลพัท'); }));
-    });
     r.p.forEach((p, i) => p.av.forEach(x => { const l = linked9(r, x); if (l && !x.lk9) { x.lk9 = 1; lk9(r, i, x); } else if (!l) x.lk9 = 0;
       if (isId(x, 'CC03-001') || isId(x, 'CC03-002')) { const pn = partner9(x), ps = l && pn ? p.av.filter(y => y.u !== x.u && !y.tk && hasN9(y, pn)).map(y => y.u) : []; if (ps.length) x.k4l = ps; else delete x.k4l; }   // CC03: แสดง 🔗 เมื่อลิงค์กัน
       if (x.cp9 && x.cp9 !== g.n) { delete x.nmo; delete x.sy; x.cx = (x.cx || 0) - (x.cc9 || 0); x.cc9 = 0; x.cp9 = 0; }                          // สกินวอคเกอร์: คืนค่า
@@ -9599,9 +9594,9 @@ function sd09Mod(r, x, f) {
   { const n19 = r.p.reduce((a, q) => a + q.mg.filter(m => m.at === x.u && isId(m, 'SD09-019')).length, 0); v += 2 * n19; }   // ดาบ SD09-019: POWER +2 ต่อเล่ม (สแตกได้)
   return v;
 }
-function sd09Link(r, i, x) {
-  if (isId(x, 'SD09-002')) vfx(x.u, 'aura', '🔗 Link หนุมาน', '#22c55e');
-  if (isId(x, 'SD09-001')) vfx(x.u, 'aura', '🔗 Link นิลพัท', '#22c55e');
+function sd09Link(r, i, x) {   // ทำงานเฉพาะใบที่เพิ่งเข้าสู่สถานะ Link (ใบที่ Link อยู่แล้วไม่ทริกซ้ำ)
+  if (isId(x, 'SD09-001')) vfx(x.u, 'aura', '🔗 Link หนุมาน', '#22c55e');
+  if (isId(x, 'SD09-002')) r.g.q.push(() => { if (!find(r, x.u)) return; vfx(x.u, 'burst', '🔗 Link นิลพัท!', '#22c55e'); sdMkTk9(r, i, 'นิลพัท'); sdMkTk9(r, i, 'นิลพัท'); });
 }
 // 001 หนุมาน: ไม่ออกจากสนาม (Link นิลพัท) — สอดแนม 1
 function sd09Save(r, f0, retry) {
@@ -11280,7 +11275,7 @@ function cc3Battle(r) {
 function cc3Sweep(r) {
   if (!r || !r.p || !r.g || r.g.over) return;
   r.p.forEach(q => ['hand', 'deck', 'hell', 'dk', 'mg'].forEach(z => (q[z] || []).forEach(c => { delete c.cc3d; delete c.k46; })));   // ออกจาก Avatar Zone แล้ว: ล้างธงเดิม
-  r.p.forEach(q => ['hand', 'deck', 'hell', 'dk'].forEach(z => (q[z] || []).forEach(c => { if (c.pw) c.pw = 0; if (c.tp) c.tp = 0; if (c.bp) c.bp = 0; ['hd', 'bc', 'pb', 'pu10', 'sw10', 'ota26', 'b11', 'b11n', 'rk15', 's20'].forEach(k => delete c[k]); })));   // ออกจากสนาม: POWER ที่บวก/ลดไว้หายทั้งหมด
+  r.p.forEach(q => ['hand', 'deck', 'hell', 'dk'].forEach(z => (q[z] || []).forEach(c => { if (c.pw) c.pw = 0; if (c.tp) c.tp = 0; if (c.bp) c.bp = 0; ['hd', 'bc', 'pb', 'pu10', 'sw10', 'ota26', 'b11', 'b11n', 'rk15', 's20', 'lk9'].forEach(k => delete c[k]); })));   // ออกจากสนาม: POWER ที่บวก/ลดไว้หายทั้งหมด
   r.p.forEach((q, qi) => q.av.slice().forEach(a => { if (isId(a, 'CC03-021') && !noFx(r, a) && !cc3Mango(r, qi).length && !a.cc3d) { a.cc3d = 1; r.g.q.push(() => { const f = find(r, a.u); if (f && f.z === 'av') { vfx(a.u, 'burst', '🥭 ไม่มีมะม่วงใน Magic Zone', '#22c55e'); log(r, '🥭 จักรพรรดิมังกร: ไม่มี Avatar "มะม่วง" ใน Magic Zone — ส่งลงนรก'); sendHell(r, a.u); } else delete a.cc3d; }); } }));
 }
 { const _sT = startTurn; startTurn = function (r) { const q = r.p[r.g.turn], g = r.g; try { g.wk3 = { i: g.turn, n: g.n, any: q.av.some(a => a.tired && !(a.hold && a.hold >= g.n) && !cc19Lock(r, a) && !a.nw48) }; } catch (e) { console.error('cc3 st', e); } _sT(r); }; }
