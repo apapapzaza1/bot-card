@@ -1257,7 +1257,8 @@ h+='<div class="xel e3 rd"><div class="xbo xdr rd" style="background-image:'+dr(
 for(let i=0;i<34;i++)h+='<span class="xsn" style="left:'+(i*3.1+Math.random()*2).toFixed(1)+'%;--s:'+(3+Math.random()*5).toFixed(1)+'px;--d:'+(8+Math.random()*9).toFixed(1)+'s;--l:-'+(Math.random()*14).toFixed(1)+'s;--x:'+(Math.random()*80-40).toFixed(0)+'px"></span>';
 const x=document.createElement('div');x.id='xm';x.innerHTML=h;$('bg').append(x)};xmBuild();
 let AC,SB,SE,NB;
-const ac=()=>{AC=AC||new AudioContext();if(AC.state=='suspended')AC.resume();if(!SB){const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=12;c.ratio.value=6;c.attack.value=.003;c.release.value=.15;const g=AC.createGain();g.gain.value=1.15;c.connect(g).connect(AC.destination);SB=c;
+const sndAway=()=>document.hidden||!document.hasFocus();
+const ac=()=>{AC=AC||new AudioContext();if(AC.state!='running'&&!sndAway())AC.resume();if(!SB){const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=12;c.ratio.value=6;c.attack.value=.003;c.release.value=.15;const g=AC.createGain();g.gain.value=1.15;c.connect(g).connect(AC.destination);SB=c;
 const d=AC.createDelay(.5);d.delayTime.value=.075;const fb=AC.createGain();fb.gain.value=.25;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;SE=AC.createGain();SE.gain.value=.16;SE.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(SB);
 NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return AC};
 /* note(ความถี่,ความยาว,ความดัง,รูปคลื่น,ดีเลย์วินาที,ความถี่ปลาย) — attack สั้น + decay แบบ exp ไม่มีเสียงแตก */
@@ -1294,7 +1295,7 @@ start:()=>{bell(523,.5,.05);bell(784,.5,.05,.1);bell(1047,.9,.06,.2);noise(.4,.0
 rare:()=>{[1568,2093,2637,3136].forEach((f,k)=>note(f,.3,.03,'sine',k*.06));noise(.5,.025,4000,10000,.05);bell(523,.8,.04)},
 win:()=>{[523,659,784,1047].forEach((f,k)=>{bell(f,.45,.06,k*.1);note(f/2,.4,.04,'triangle',k*.1)});bell(1047,1,.06,.5);noise(.4,.03,3000,9000,.5)},
 lose:()=>{[392,349,311,262].forEach((f,k)=>{note(f,.6,.06,'triangle',k*.22);note(f/2,.7,.04,'sine',k*.22)})}};
-const sfxT={};const sfx=k=>{if(!cfg.snd)return;const f=SFXT[k],n=performance.now();if(!f||n-(sfxT[k]||0)<45)return;sfxT[k]=n;try{f()}catch(e){}};
+const sfxT={};const sfx=k=>{if(!cfg.snd||sndAway())return;const f=SFXT[k],n=performance.now();if(!f||n-(sfxT[k]||0)<45)return;sfxT[k]=n;try{f()}catch(e){}};
 /* ===== ระบบเพลงใหม่ (สังเคราะห์ในโค้ด ไม่ใช้ไฟล์) : เพลงเปลี่ยนตามเหตุการณ์ในเกม =====
    เพลงพื้นหลัง (เลือกในตั้งค่า): classic / market / ghost   |   เหตุการณ์ "สาหัส" (LIFE ใครก็ได้ที่ยังคว่ำ <= 2) -> boss (ปิดได้ในตั้งค่า) */
 const MU={cur:'',on:0,boss:0,bt:0,tg:null,tm:0,i:0,nt:0,dem:'',dtm:0,nb:null};
@@ -1358,7 +1359,7 @@ xmas2:{dt:.357,f:(i,t)=>{const s=i&7,bar=(i>>3)&7,c=bar&3,T=t+(s&1?.045:0),
  if(s==2||s==6){mN(T,.1,.016,3500);mN(T+.03,.08,.01,7000)}
  mN(T,.05,s&1?.012:.006,8500)}}};
 MU.tick=()=>{const a=AC,T=TR[MU.cur];if(!T||!a||!MU.tg)return;if(MU.nt<a.currentTime-.3)MU.nt=a.currentTime+.05;while(MU.nt<a.currentTime+.2){T.f(MU.i++,MU.nt);MU.nt+=T.dt}};
-MU.play=k=>{if(!k&&!MU.cur)return;try{AC=AC||new AudioContext();const a=AC;if(a.state=='suspended')a.resume();const lv=({low:.5,mid:1,high:1.6})[cfg.mv]||1;
+MU.play=k=>{if(!k&&!MU.cur)return;try{AC=AC||new AudioContext();const a=AC;if(a.state!='running'&&!sndAway())a.resume();const lv=({low:.5,mid:1,high:1.6})[cfg.mv]||1;
  if(k===MU.cur){MU.tg&&MU.tg.gain.setTargetAtTime(.9*lv,a.currentTime,.1);return}
  clearInterval(MU.tm);const old=MU.tg;if(old){old.gain.cancelScheduledValues(a.currentTime);old.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{old.disconnect()}catch(e){}},2200)}
  MU.cur=k;MU.tg=null;if(!k)return;
@@ -1371,7 +1372,6 @@ function musEv(){if(!MU.on||!S||!S.me||!S.op)return;if(S.over){MU.boss=0;MU.play
  const lf=p=>p.life&&p.life.length?p.life.filter(l=>!l.up).length:9,b=(lf(S.me)<=2||lf(S.op)<=2)?1:0;
  if(b!==MU.boss){if(!b&&Date.now()-MU.bt<8000)return;MU.boss=b;MU.bt=Date.now()}
  const k=musPick();if(k!==MU.cur)MU.play(k)}
-document.addEventListener('visibilitychange',()=>{try{AC&&(document.hidden?AC.suspend():AC.resume())}catch(e){}});
 let wl;const wake=async()=>{try{if(cfg.wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}};
 const info=x=>{if(x.k5tkn){const T7=TK['KT05-T07'],O=C[x.id]||{};return{n:'ร่างคำสาป',t:'Avatar',p:T7?T7.p:2,e:(T7?T7.e:'')+(O.n?'\n— สกิลของ '+O.n+' —\n'+(O.e||''):''),s:'คำสาป',col:'ม่วง'}}if(x.tk){const T0=TK[x.id];return T0?{n:x.tk.n||T0.n,t:'Avatar',p:x.tk.p!=null?x.tk.p:T0.p,e:T0.e||'Token',s:T0.s,col:T0.col}:{n:x.tk.n,t:'Avatar',p:x.tk.p,e:'Token',c:x.tk.c,g:x.tk.g,gc:x.tk.gc,col:x.tk.col,s:x.tk.s}}if(x.id=='BT05-054A')return{...(C['BT05-054']||{}),t:'Avatar',st:null,s:'หุ่นยนต์',c:5,g:0,p:5,col:null,e:''};let b=C[x.kd||x.id]||C[x.id]||{n:'?',t:'',e:''};if(x.nmo)b={...b,n:x.nmo,s:x.sy||b.s};return x.cc!=null&&b.c!==x.cc?{...b,c:x.cc}:b};
 const stRk=k=>({SD:0,KD:1})[k.slice(0,2)]??2,stCmp=(a,b)=>stRk(a)-stRk(b)||a.localeCompare(b,'en',{numeric:true});   // เรียงเด็ค: SD ก่อน KD แล้วค่อยอื่นๆ ตามเลข
@@ -5128,7 +5128,10 @@ const OST={src:'https://theme.mmkkee8989.workers.dev'};
 A.loop=true;A.preload='auto';
 TR.ost={dt:1,f:()=>{}};MN.ost='OST หลัก';
 const play0=MU.play;
-MU.play=k=>{play0(k);if(k==='ost'){A.volume=vol[cfg.mv]||vol.mid;A.play().catch(()=>{})}else A.pause()};
+// ออกจากแท็บ/ออกจากเบราว์เซอร์ = หยุดเสียง กลับเข้ามา = เล่นต่อจากจุดเดิม
+const sync=()=>{const off=sndAway();try{AC&&(off?AC.suspend():AC.resume())}catch(e){}if(MU.cur==='ost'&&!off)A.play().catch(()=>{});else A.pause()};
+MU.play=k=>{play0(k);A.volume=vol[cfg.mv]||vol.mid;sync()};
+document.addEventListener('visibilitychange',sync);addEventListener('blur',sync);addEventListener('focus',sync);
 A.addEventListener('error',()=>{delete TR.ost;delete MN.ost;if(MU.cur==='ost')music()});
 // เบราว์เซอร์ให้เสียงเริ่มได้หลังผู้เล่นแตะจอเท่านั้น
 addEventListener('click',()=>{if(!MU.on||(!MU.cur&&!L.hidden))music();else if(MU.cur==='ost'&&A.paused)A.play().catch(()=>{})},true);
