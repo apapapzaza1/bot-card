@@ -604,7 +604,7 @@ function pfGain(d, win, bot, opName, rid) {
   p.hist = [{ t: Date.now(), w: win ? 1 : 0, op: String(opName || '').slice(0, 24), bot: bot ? 1 : 0, ...(rid ? { rid } : {}) }, ...(p.hist || [])].slice(0, 20);
   return { xp, l0, l1, rw };
 }
-const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, xl: (d.xm && d.xm.L) | 0, xg: (d.xm && d.xm.gr) | 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), dpn: dpN(d), uiShow: d.uiShow || null, ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), gx2: (() => { try { return GX2; } catch (e) { return 0; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rnd: 0 }; } })() });
+const prof = (n, d) => ({ name: n, ml: (d.mail || []).filter(x => !x.rd).length, pic: d.pic || null, rk: rkOf(n), rpt: rkPtOf(n), pf: pfView(d), gems: d.gems, dust: d.dust || 0, xl: (d.xm && d.xm.L) | 0, xg: (d.xm && d.xm.gr) | 0, cards: d.cards, admin: n === ADMIN, rkcfg: (() => { try { return RKCFG; } catch (e) { return null; } })(), decks: d.decks || {}, sides: d.sides || {}, fr: d.fr || [], rq: d.rq || [], qn: qRed(d), dpn: dpN(d), uiShow: d.uiShow || null, ru: d.ru || {}, pity: d.pity || 0, pityCC: d.pityCC || 0, bought: d.bought || [], skins: d.skins || [], eq: d.eq || {}, ban: (() => { try { return BAN; } catch (e) { return null; } })(), gx2: (() => { try { return GX2; } catch (e) { return 0; } })(), ktoff: (() => { try { return { ...KTOFF }; } catch (e) { return { bot: 0, fr: 0, ev: 0, rk: 0, rnd: 0 }; } })() });
 const ST = JSON.parse(fs.readFileSync(path.join(__dirname, 'starters.json'), 'utf8'));
 // KT01 เซียนพนัน ตลิ่งชันวัดดวง: เด็คสำเร็จรูป (การ์ดอย่างละ 4 · ลูกหนี้ 8 · LIFE อย่างละ 1) — ใส่ให้ถ้า starters.json ยังไม่มี
 if (!ST.KT01) ST.KT01 = { name: 'เซียนพนัน ตลิ่งชันวัดดวง', main: [['KT01-001', 4, 'UR'], ['KT01-002', 4, 'C'], ['KT01-003', 4, 'C'], ['KT01-004', 4, 'C'], ['KT01-005', 8, 'C'], ['KT01-006', 4, 'UR'], ['KT01-007', 4, 'C'], ['KT01-008', 4, 'C'], ['KT01-009', 4, 'C'], ['KT01-010', 4, 'C']], life: [['KT01-011', 1, 'C'], ['KT01-012', 1, 'C']] };
@@ -2278,10 +2278,10 @@ let BAN = normBan(JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')));
 (async () => { try { const s = await dbGet('sys:banlist'); if (s && Array.isArray(s.ban)) { BAN = normBan(s); console.log('banlist: โหลดจากฐานข้อมูล (แอดมินแก้ไว้)', BAN.asof); } } catch (e) { console.log('banlist load error', e); } })();
 const pushBan = () => wss.clients.forEach(w => { if (w.user && w.readyState === 1) w.send(JSON.stringify({ t: 'ban', ban: BAN })); });
 // ===== สวิตช์เปิด/ปิด KT (แอดมิน) — ปิด = ใช้เด็ค/การ์ด KT ไม่ได้ในทุกโหมด (บอท · เพื่อน · Event · สุ่มเด็ค) =====
-// สวิตช์ KT แยกตามโหมด (1 = ปิด): bot = เล่นกับบอท · fr = เล่นกับเพื่อน (ห้องส่วนตัว) · ev = Event/ทัวร์นาเมนต์/ดูโอ้ · rnd = สุ่มเด็ค
-const KT_MODES = ['bot', 'fr', 'ev', 'rnd'], KT_LBL = { bot: 'เล่นกับบอท', fr: 'เล่นกับเพื่อน', ev: 'Event', rnd: 'สุ่มเด็ค' }, KTOFF = { bot: 0, fr: 0, ev: 0, rnd: 0 };
+// สวิตช์ KT แยกตามโหมด (1 = ปิด): bot = เล่นกับบอท · fr = เล่นกับเพื่อน (ห้องส่วนตัว) · ev = Event/ทัวร์นาเมนต์/ดูโอ้ · rk = แรงค์ · rnd = สุ่มเด็ค
+const KT_MODES = ['bot', 'fr', 'ev', 'rk', 'rnd'], KT_LBL = { bot: 'เล่นกับบอท', fr: 'เล่นกับเพื่อน', ev: 'Event', rk: 'แรงค์', rnd: 'สุ่มเด็ค' }, KTOFF = { bot: 0, fr: 0, ev: 0, rk: 0, rnd: 0 };
 const ktIn = ids => (ids || []).some(i => /^KT/.test(String(i)));
-(async () => { try { const k = await dbGet('sys:ktflag'); if (k) { if (k.off && typeof k.off === 'object') KT_MODES.forEach(x => { KTOFF[x] = k.off[x] ? 1 : 0; }); else if (k.on === 0) KT_MODES.forEach(x => { KTOFF[x] = 1; }); } } catch (e) { } })();   // ค่าเก่า {on:0} = ปิดทุกโหมด
+(async () => { try { const k = await dbGet('sys:ktflag'); if (k) { if (k.off && typeof k.off === 'object') KT_MODES.forEach(x => { KTOFF[x] = (k.off[x] ?? (x === 'rk' ? k.off.ev : 0)) ? 1 : 0; }); else if (k.on === 0) KT_MODES.forEach(x => { KTOFF[x] = 1; }); } } catch (e) { } })();   // ค่าเก่า {on:0} = ปิดทุกโหมด
 // รายชื่อผู้เล่นทั้งหมด (ใช้ในเมนูแอดมิน: เลือกชื่อ / แจกทุกคน) — แคช 1 นาที
 let ADM_NAMES = { t: 0, names: [] };
 async function allUserNames(fresh) {
@@ -2292,7 +2292,7 @@ async function allUserNames(fresh) {
   names = [...new Set(names.filter(n => n && !String(n).startsWith('sys:')))];
   ADM_NAMES = { t: Date.now(), names }; return names;
 }
-const ktMode = r => !r ? 'fr' : r.bot ? 'bot' : r.tour ? (r.tour.rnd ? 'rnd' : 'ev') : r.duo ? 'ev' : 'fr';
+const ktMode = r => !r ? 'fr' : r.bot ? 'bot' : r.rank ? 'rk' : r.tour ? (r.tour.rnd ? 'rnd' : 'ev') : r.duo ? 'ev' : 'fr';
 // Gem x2: แอดมินเปิดแล้ว เล่นกับบอท/เพื่อนทุกโหมดได้เจมคูณสอง (ไม่รวมแรงค์/ทัวร์) · เก็บถาวรที่ sys:gx2
 let GX2 = 0;
 (async () => { try { const k = await dbGet('sys:gx2'); if (k && k.on) GX2 = 1; } catch (e) { } })();
