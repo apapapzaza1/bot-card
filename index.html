@@ -2402,7 +2402,7 @@ const id=++PKRUN,live=()=>id==PKRUN&&!e.hidden;
 const flat=ps.flat().map(x=>{const r=x.r=='UBR'?'CBR':x.r;return{id:x.id,r:PO[r]?r:'C',a:art(x.id,x.r)}}),n=ps.length,ten=flat.length>5;
 flat.forEach(x=>{const u=x.a&&x.a.match(/url\(([^)]+)\)/);if(u)(new Image).src=u[1]});
 const best=POK[Math.max(...flat.map(x=>poRank(x.r)))];
-e.innerHTML=`<div class="po-top"><span class="pkgem" title="เจมที่มี">💎 <b id="pkgv">${Number((ME&&ME.gems)||0).toLocaleString('en-US')}</b></span></div>${note?'<div class="pkh">'+esc(note)+'</div>':''}<div class="po-st"></div><div class="po-foot"><div class="po-hint" aria-live="polite">ปัดขวางซองเพื่อฉีก (แตะก็ได้) · สีออร่าบอกใบ้ระดับสูงสุด</div><div class="po-btns"><button class="po-all" disabled>เปิดทั้งหมด</button>${LB&&(LB.st||!note)?`<button class="yes" onclick="pkAgain()">${LB.st?'🔁 ซื้อซ้ำ ('+LB.st+' · 15,000💎)':'🎲 สุ่มต่อ ('+LB.n+' ซอง)'}</button>`:''}<button onclick="pkClose()">ปิด</button></div></div>`;
+e.innerHTML=`<div class="po-top"><span class="pkgem" title="เจมที่มี">💎 <b id="pkgv">${Number((ME&&ME.gems)||0).toLocaleString('en-US')}</b></span></div>${note?'<div class="pkh">'+esc(note)+'</div>':''}<div class="po-st"></div><div class="po-foot"><div class="po-hint" aria-live="polite">ปัดขวางซองเพื่อฉีก (แตะก็ได้) · สีออร่าบอกใบ้ระดับสูงสุด</div><div class="po-btns"><button class="po-all" disabled>เปิดทั้งหมด</button>${LB&&(LB.st||!note)?`<button class="yes" onclick="pkAgain()">${LB.st?'🔁 ซื้อซ้ำ ('+LB.st+' · 15,000💎)':'🎲 สุ่มต่อ ('+LB.n+' ซอง)'}</button>`:''}<button class="po-x" style="visibility:hidden" onclick="pkClose()">ปิด</button></div></div>`;
 e.hidden=false;e.scrollTop=0;e.onclick=null;e.classList.remove('po-dim','pkc');
 const st=e.querySelector('.po-st'),hint=e.querySelector('.po-hint'),allB=e.querySelector('.po-all');
 for(let i=0;i<28;i++){const s=poEl('po-star');s.style.left=Math.random()*100+'%';s.style.animationDuration=4+Math.random()*7+'s';s.style.animationDelay=-Math.random()*9+'s';e.append(s)}
@@ -2445,7 +2445,7 @@ cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),x=b.left+b.width/2-r.lef
 c.animate([{translate:`${x}px ${y}px`,scale:.3,rotate:'0deg',opacity:0},{opacity:1,offset:.1},{translate:`${x/2}px ${Math.min(y,0)-90}px`,scale:1.15,rotate:(i%2?200:-200)+'deg',offset:.55},{translate:'0px 0px',scale:1,rotate:(i%2?360:-360)+'deg'}],{duration:700,delay:d,easing:'ease-out',fill:'backwards'});
 if(i<10)poTone(700+i*50,d/1000,.08)});
 for(let i=0;i<5;i++)poTone(500+i*60,i*.1,.07);
-hint.textContent='แตะการ์ดเพื่อพลิกทีละใบ';allB.disabled=false}
+hint.textContent='แตะการ์ดเพื่อพลิกทีละใบ';allB.disabled=false;e.querySelector('.po-x').style.visibility=''}
 // ใบธรรมดาพลิกก่อน ใบ UR ขึ้นไปเก็บไว้เปิดทีหลังทีละใบ
 allB.onclick=()=>{allB.disabled=true;const step=ten?50:180,L=cards.map((c,i)=>[c,flat[i]]).filter(([c])=>!c.dataset.w),low=L.filter(([,x])=>poRank(x.r)<3),hi=L.filter(([,x])=>poRank(x.r)>=3).sort((a,b)=>poRank(a[1].r)-poRank(b[1].r));
 const go=([c,x],t,q)=>setTimeout(()=>{if(live()){if(ten&&!q)c.scrollIntoView({block:'center'});flip(c,x,q)}},t);
