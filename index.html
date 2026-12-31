@@ -3043,7 +3043,7 @@ else if(f.k=='life'){fxShake(14);const e=document.querySelector(f.i==S.i?'.sd.me
 else if(f.k=='mill'){const w=f.i==S.i?'0':'1',a=rc(document.querySelector('[data-dp="'+w+'"]')),b=rc(document.querySelector('.pl[data-h="'+w+'"]'));if(!a||!b)return;
 if(fxOk())nAn(nEl('nvx',b.x,b.y),[{rotate:'0deg',scale:.2,opacity:0},{scale:1.2,opacity:1,offset:.25},{opacity:1,offset:.75},{rotate:'900deg',scale:.3,opacity:0}],{duration:1500});
 const m=$('mid');m.classList.remove('shk');void m.offsetWidth;m.classList.add('shk');
-fxEl('<div class="fxbn">🕳 ธรณีสูบ! '+f.ids.length+' ใบ</div>',innerWidth/2,innerHeight*.4,1600);fxEl('<div class="fxhole"></div>',b.x,b.y,1600);
+fxEl('<div class="fxbn">'+(f.t||'🕳 ธรณีสูบ!')+' '+f.ids.length+' ใบ</div>',innerWidth/2,innerHeight*.4,1600);fxEl('<div class="fxhole"></div>',b.x,b.y,1600);
 f.ids.forEach((id,k)=>{const ar=art(id,(f.ars||[])[k]);setTimeout(()=>fxEl(`<div class="c im fxfall" style="--w:54px;--dx:${b.x-a.x}px;--dy:${b.y-a.y}px;${ar}">${ar?'':esc((C[id]||{}).n||'')}</div>`,a.x,a.y,1100),k*160);setTimeout(()=>{const x={id,ar:(f.ars||[])[k]};PTOP[w]={x,t:Date.now()+(k<f.ids.length-1?400:0)};pileFace(w,x)},k*160+950)});
 PTOP[w]&&(PTOP[w].t=Date.now()+1200);sfx('hit')}
 else if(f.k=='hg'){const mine=S&&f.i==S.i,el=document.getElementById('hgc'+(mine?0:1));if(el){el.classList.remove('hgp');void el.offsetWidth;el.classList.add('hgp')}const v=f.v|0;if(v){const r=el?el.getBoundingClientRect():null;fxEl(`<div class="fxhg ${v>0?'up':'dn'}">💎 ${v>0?'+':''}${v}${f.w?` <small>(ล้น −${f.w})</small>`:''}<i>เจมบนมือ</i></div>`,r?r.left+r.width/2:innerWidth/2,r?r.top:innerHeight*.5,1800);sfx('play')}}

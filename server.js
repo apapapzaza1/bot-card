@@ -9614,8 +9614,9 @@ function sd09Save(r, f0, retry) {
   if (!byFoe(r, f0.i) || x.s9 === r.g.n || noFx(r, x) || !linked9(r, x) || !p.deck.length) return false;
   x.s9 = r.g.n; const seen = bt4Peek(r, f0.i, 1, x), c = seen[0]; if (!c) return false;
   const ok = isAv(c) && nmOf(c).includes('วานร'); p.deck.splice(p.deck.indexOf(c), 1); p.hell.push(c);
+  fx({ k: 'mill', i: f0.i, ids: [c.kd || c.id], ars: [c.ar], us: [c.u], t: '🐵 หนุมาน: ทิ้งใบที่สอดแนม' }); log(r, '🕳 หนุมาน: ทิ้ง ' + nmOf(c) + ' ที่สอดแนม ลงนรก');
   if (ok) { vfx(x.u, 'burst', '🐵 หนุมาน ไม่ออกจากสนาม!', '#22c55e'); vfx(x.u, 'ring', '', '#fde047'); log(r, '🛡 หนุมาน: สอดแนมเจอ ' + nmOf(c) + ' (วานร) — ไม่ถูกนำออกจากสนาม'); return true; }
-  log(r, '🔎 หนุมาน: สอดแนมเจอ ' + (B[c.id] ? B[c.id].n : '') + ' (ไม่ใช่วานร) — ทิ้งลงนรก'); return false;
+  log(r, '🔎 หนุมาน: สอดแนมเจอ ' + (B[c.id] ? B[c.id].n : '') + ' (ไม่ใช่วานร) — ถูกนำออกจากสนามตามปกติ'); return false;
 }
 function sdLowest9(r, i) { const L = r.p[i].av; if (!L.length) return []; const m = Math.min(...L.map(a => costNow(r, a))); return L.filter(a => costNow(r, a) === m); }
 function sdDestroyLow9(r, i, who) {
