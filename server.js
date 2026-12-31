@@ -629,6 +629,23 @@ const isSoon = id => SOON.includes(String(id).split('-')[0]);
 const isCC = set => /^CC/.test(set), CC_PITY = 15;
 const CCW = { SR: 82.97, UR: 10, SEC: 7, PR: .03 }, CCG = { UR: 74.9, SEC: 25, PR: .1 };   // v1.9.2: เรทยากขึ้น · PR ต่อใบยากกว่า SEC ต่อใบเสมอ (ดู capPC)
 const pick = a => a[Math.floor(Math.random() * a.length)];
+/* ===== ของประจำวัน: สุ่มจากเลขวัน (เวลาไทย) ทุกคนได้ชุดเดียวกัน ไม่ต้องเก็บลงฐานข้อมูล ===== */
+const DAY_HI = ['SEC', 'PR', 'CBR', 'UBR', 'USEC'];
+function dailyGen(day = Math.floor((Date.now() + 7 * 36e5) / 864e5)) {
+  let x = day >>> 0;
+  const rand = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ (x >>> 15), x | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const take = (a, n) => { a = a.slice(); const o = []; while (a.length && o.length < n) o.push(a.splice(Math.floor(rand() * a.length), 1)[0]); return o; };
+  const all = CARDS.filter(c => (c.v || []).length), set = c => c.id.split('-')[0], normal = all.filter(c => !EVENT_BOX_SETS.includes(set(c)));
+  const row = (name, list, price) => ({ name, cards: take(list, 5).map(c => ({ id: c.id, r: c.v[0], price })) });
+  const rows = [['BT', /^BT/], ['CC', /^CC/], ['SD', /^SD/], ['KD', /^KD/], ['KT', /^KT/]].map(([n, re]) => row(n, normal.filter(c => re.test(set(c))), 10000));
+  rows.push(row('กล่องพิเศษ', all.filter(c => EVENT_BOX_SETS.includes(set(c))), 25000));
+  const boost = normal.filter(c => /^(BT|CC)/.test(set(c))), hiOf = c => c.v.find(r => DAY_HI.includes(r));
+  const rare = take(boost.filter(hiOf), 3).map(c => ({ id: c.id, r: hiOf(c) }));
+  const base = take(boost.filter(c => !DAY_HI.includes(c.v[0]) && !rare.some(h => h.id === c.id)), 30).map(c => ({ id: c.id, r: c.v[0] }));
+  return { day, rows, rare, base };
+}
+// ช่อง 1-4 = การ์ดทั่วไป · ช่อง 5 มีโอกาส 7% เป็นการ์ดหายาก
+const dailyPack = g => [0, 1, 2, 3, 4].map(i => ({ ...pick(i === 4 && Math.random() < 0.07 ? g.rare : g.base) }));
 const add = (d, x) => { const k = x.id + '|' + x.r; d.cards[k] = (d.cards[k] || 0) + 1; };
 const RT = ART_R;   // ลำดับระดับ ต่ำ→สูง (ใช้ชุดเดียวกับการสแกนชื่อไฟล์)
 // ระบบคราฟ/ย่อย: ผงวิเศษ
@@ -4132,6 +4149,16 @@ wss.on('connection', ws => {
         d.ru = d.ru || {};
         if (!id) delete d.ru[set]; else { if (!id.startsWith(set + '-') || !CARDS.some(c => c.id === id && (c.v || []).includes('SEC'))) E('RATE UP เลือกได้เฉพาะการ์ด SEC ในกล่อง ' + set); d.ru[set] = id; }
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'me', me: prof(ws.user, d), note: id ? '⭐ ตั้ง RATE UP แล้ว' : 'ยกเลิก RATE UP แล้ว' })); return;
+      }
+      if (m.t === 'daily') { ws.send(JSON.stringify({ t: 'daily', ...dailyGen() })); return; }
+      if (m.t === 'dbuy') {
+        const g = dailyGen(); if (m.day !== g.day) { ws.send(JSON.stringify({ t: 'daily', ...g })); E('ของประจำวันเปลี่ยนแล้ว — ยังไม่หักเจม'); }
+        const c = m.id ? g.rows.flatMap(r => r.cards).find(c => c.id === m.id) : null, n = m.n === 10 ? 10 : 1;
+        if (m.id && !c) E('วันนี้ไม่มีการ์ดใบนี้');
+        const cost = c ? c.price : n === 10 ? 5000 : 500, d = await dbGet(ws.user); if (d.gems < cost) E('Gem ไม่พอ'); d.gems -= cost;
+        const ps = c ? [[{ id: c.id, r: c.r }]] : Array.from({ length: n }, () => dailyPack(g)); ps.forEach(p => p.forEach(x => add(d, x)));
+        if (!c) { await qCh(); qAdd(d, 'op', n); }
+        await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps, me: prof(ws.user, d), note: (c ? '🗓 การ์ดประจำวัน' : '🗓 Box ผสมประจำวัน ' + n + ' ซอง') + ' · ' + cost.toLocaleString('en-US') + '💎' })); return;
       }
       if (m.t === 'buyev') {   // ร้านค้า: กล่องพิเศษ (กล่องอีเวนต์) ซองละ 10,000💎 — แยกจากกล่องอื่น
         const set = String(m.set || '').toUpperCase(); if (!EVENT_BOX_SETS.includes(set)) E('ไม่มีกล่องพิเศษนี้');
