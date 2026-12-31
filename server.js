@@ -1668,7 +1668,7 @@ function castFinal(r, i, card, c, def, ctx, steps) {
   const g = r.g, me = r.p[i];
   const z = find(r, card.u); if (!z || z.i !== i || !['hand', 'hell'].includes(z.z)) E('การ์ดไม่อยู่แล้ว');
   steps.forEach(s => s.pay && (ctx.pick[s.key] || []).forEach(u => sendHell(r, u)));
-  g.used[i][c.st] = 1; if (ctx.onUse) ctx.onUse(); take(r, card.u); let t = null;
+  g.used[i][r049(r, i, c) ? 'React' : c.st] = 1; if (ctx.onUse) ctx.onUse(); take(r, card.u); let t = null;
   if (def.mod) { t = find(r, ctx.pick.tg[0]); if (!t || t.z !== 'av') E('เป้าหมายหาย'); card.at = t.c.u; me.mg.push(card); }
   else if (c.st === 'Land') putLandX(r, i, card);
   else { me.hell.push(card); (g.res = g.res || []).push({ u: card.u }); }   // Magic ที่กำลังทำงาน: ยังถือว่าอยู่บนสนาม
@@ -2724,13 +2724,13 @@ function act(r, i, m) {
       if (f.c.stl) E('การ์ดที่ขโมยมา ใช้เป็น Cost อัญเชิญ Avatar ได้เท่านั้น');
       const def0 = MG[c.id] || (c.st === 'Modification' ? { mod: 1 } : {}), def = (c.st === 'Modification' && !Object.keys(def0).filter(k => k !== '__w').length) ? { mod: 1 } : def0;   // Modification ที่ลงทะเบียนเป็น {} (เช่น ตีแม่/ตีพ่อ BT01) ต้องสวมใส่ Avatar ได้
       if (!(f.z === 'hand' || (f.z === 'hell' && f.c.mh === g.n && c.st === 'Modification' && !g.used[i].Modification && mine && g.phase === 'main'))) E('ใช้จากโซนนี้ไม่ได้');
-      if (c.st === 'React' || r049(r, i, c)) { if (!reactOK(r, i, c, def)) E('ใช้ React ตอนนี้ไม่ได้'); } else if (!mine && c.s === 'ฤษี' && ['Normal', 'Modification', 'Land'].includes(c.st) && hasRishi(r, i) && g.phase === 'main' && !g.ask && !g.pend) { /* BT05-011 ฤๅษี: ใช้ได้ในเทิร์นฝ่ายตรงข้าม */ } else mainOnly();
+      if (c.st === 'React' || r049(r, i, c)) { if (!(r049(r, i, c) && mine && g.phase === 'battle' && !g.pend && !g.ask) && !reactOK(r, i, c, def)) E('ใช้ React ตอนนี้ไม่ได้'); }   // ไต้ฝุ่น ฯลฯ: ใช้ได้ใน Battle Phase เราแม้ไม่มีการโจมตีค้างอยู่ else if (!mine && c.s === 'ฤษี' && ['Normal', 'Modification', 'Land'].includes(c.st) && hasRishi(r, i) && g.phase === 'main' && !g.ask && !g.pend) { /* BT05-011 ฤๅษี: ใช้ได้ในเทิร์นฝ่ายตรงข้าม */ } else mainOnly();
       const m2 = (g.mod2 && g.mod2.who === i && g.mod2.n === g.n && c.st === 'Modification') ? g.mod2 : null;
       if (m2 && !c.n.startsWith('อาวุธหุ่นนักรบผู้กล้า')) E('ฐานซีทันยาน: เทิร์นนี้ใช้ได้เฉพาะ Modification "อาวุธหุ่นนักรบผู้กล้า"');
-      const extra = !!(m2 && g.used[i].Modification && !m2.second), x30 = !extra && c.st === 'Normal' && (isSpell(c) || (g.x30 && g.x30.any && c.id !== g.x30.not)) && g.used[i].Normal && g.x30 && g.x30.n === g.n && g.x30.who === i && !g.x30.done;
+      const extra = !!(m2 && g.used[i].Modification && !m2.second), x30 = !extra && c.st === 'Normal' && !r049(r, i, c) && (isSpell(c) || (g.x30 && g.x30.any && c.id !== g.x30.not)) && g.used[i].Normal && g.x30 && g.x30.n === g.n && g.x30.who === i && !g.x30.done;
       if (c.st === 'Land' && landIs(r, 'BT08-064') && g.land.o !== i && r.p[g.land.o].av.some(a => isId(a, 'BT08-027') && !noFx(r, a))) E('กัฟแดน: ฝ่ายตรงข้ามใช้ Land Magic ไม่ได้');
       if (c.st === 'Land' && bt11NoLand(r, i)) E('มิสทรอม่า: ใช้ Land Magic ไม่ได้ จนจบเทิร์นถัดไปของฝ่ายตรงข้าม');
-      if (g.used[i][c.st] && !extra && !x30 && !(c.st === 'Normal' && nk(c.n) === 'เครื่องบิน Super Air' && cc3SA(r, i)) && !(c.st === 'Magic' && false) && !(r.p[i].co.some(k => isId(k, 'BT06-069')) && (isId(c, 'SD04-016') || isId(c, 'PRMO-021')))) E(c.st + ' ใช้ได้ 1 ครั้ง/เทิร์น');
+      if (g.used[i][r049(r, i, c) ? 'React' : c.st] && !extra && !x30 && !(c.st === 'Normal' && nk(c.n) === 'เครื่องบิน Super Air' && cc3SA(r, i)) && !(c.st === 'Magic' && false) && !(r.p[i].co.some(k => isId(k, 'BT06-069')) && (isId(c, 'SD04-016') || isId(c, 'PRMO-021')))) E((r049(r, i, c) ? 'React' : c.st) + ' ใช้ได้ 1 ครั้ง/เทิร์น');
       const useExtra = () => { if (extra) m2.second = 1; if (x30) g.x30.done = 1; };   // หักสิทธิ์ใช้เพิ่มตอนร่ายสำเร็จเท่านั้น (ยกเลิก/เงื่อนไขไม่ครบ = ไม่เสีย)
       if (!extra && !x30 && c.st === 'Normal' && g.used[i].Normal && nk(c.n) === 'เครื่องบิน Super Air' && cc3SA(r, i)) { g.sa20 = g.n; vfx(f.c.u, 'aura', '✈ ใช้เพิ่ม 1 ใบ (โทนี่)', '#22c55e'); }   // CC03-020
       if (!MG[c.id]) log(r, '⚠ ' + c.n + ': ระบบยังไม่รองรับเอฟเฟกต์ — ทำเองตามข้อความการ์ด');
@@ -2897,7 +2897,7 @@ function act(r, i, m) {
   runQ(r);
   if (_snap) { try { undoAttach(r, i, _ask0, _snap); } catch (e) { console.log('undo err', e); } }
 }
-let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && (strict || !r049(r, w, c)))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
+let canReact = (r, w, c, strict) => { const d = B[c.id]; if (d && d.t === 'Magic' && cc2ODLock(r, w)) return false; if (!d || d.t !== 'Magic' || (d.st !== 'React' && !r049(r, w, c))) return false; const def = MG[c.id]; if (!def) return true; try { if (!reactOK(r, w, d, def)) return false; if (def.cond && !def.cond(r, w)) return false; const p = r.g.pend, cx = { ev: p && p.ev, pend: p, pick: {}, card: c }; for (const s of (def.steps || [])) if (s.opts(r, w, cx).length < (s.min == null ? (s.n || 1) : s.min)) return false; } catch (e) { return true; } return true; };
 const atkRespList = (r, w, noSh) => { const p = r.g.pend; if (!p || (p.k !== 'atk' && !(p.k === 'ev' && p.ev && (p.ev.k === 'cast' || p.ev.k === 'use'))) || p.who !== w || r.p[w].bot || (r.g.noReact && r.g.noReact.who === w)) return []; if (p.k !== 'atk') return r.p[w].av.filter(a => bt8KongOK(r, w, a) || bt10GaOK(r, w, a) || bt11NutOK(r, w, a)).map(a => a.u).concat(r.p[w].av.filter(a => richWinOK(r, w, a)).map(a => a.u)); const d = r.p[w], L = [], gem = d.hand.reduce((a, c) => a + (B[c.id].g || 0), 0);
   if (p.peng) return d.hand.filter(c => isId(c, 'BT11-024') && bt11PengOK(r, w)).map(c => c.u);
   d.hand.forEach(c => { if (isId(c, 'BT05-023') && canPlaceAv(r, w, c) && gem >= 3) L.push(c.u); });   // ฮอล: อัญเชิญตอบโต้
@@ -6940,7 +6940,7 @@ Object.assign(MG, {
     const op = r.p[opp(r, i)], L = op.mg.slice(); if (!L.length) return log(r, '🧹 ไม้กวาดปีกปักษา: ไม่มีการ์ดบน Magic Zone ฝ่ายตรงข้าม');
     vfx(cx.card.u, 'burst', '🧹 กวาด Magic Zone', '#38bdf8'); L.forEach(m => sendHell(r, m.u)); log(r, '🧹 ไม้กวาดปีกปักษา: ทำลาย ' + L.length + ' ใบ');
     const k = Math.floor(L.length / 2); if (k > 0) ask(r, i, { yn: true, text: 'ทำลายไป ' + L.length + ' ใบ — จั่วการ์ด ' + k + ' ใบไหม?', cb: y => { if (y) { draw(r, r.p[i], k); log(r, '✨ ไม้กวาดปีกปักษา: จั่ว ' + k + ' ใบ'); } } }); } },
-  'BT09-057': { cond: (r, i) => r.p[opp(r, i)].mg.length > 0 || !!r.g.land,   // ไต้ฝุ่น (ทำเฉพาะการใช้ปกติ — ส่วน "ใช้ในเทิร์นฝ่ายตรงข้าม/Battle Phase ถือเป็น React" ยังไม่ทำ เพราะเป็น Magic Normal ที่ใช้เป็น React ได้ ซึ่งเอนจินยังไม่มี)
+  'BT09-057': { cond: (r, i) => r.p[opp(r, i)].mg.length > 0 || !!r.g.land,   // ไต้ฝุ่น (เทิร์นฝ่ายตรงข้าม / Battle Phase เรา = ใช้เป็น React ดู r049)
     run: (r, i, cx) => { const op = r.p[opp(r, i)], M = op.mg.map(m => m.u);
       const m1 = () => ask(r, i, { text: 'ไต้ฝุ่น: เลือกการ์ดบน Magic Zone ฝ่ายตรงข้าม 1 ใบ ทำลาย', opts: M, cb: us => { const m = op.mg.find(x => x.u === us[0]); if (!m) return; vfx(m.u, 'burst', '🌪 ไต้ฝุ่น', '#38bdf8'); log(r, '🌪 ไต้ฝุ่น: ทำลาย ' + B[m.id].n); sendHell(r, m.u); } });
       const m2 = () => { const L = r.g.land; if (!L || landSafe10(r)) return; vfx(cx.card.u, 'burst', '🌪 ทำลาย Land', '#38bdf8'); r.p[L.o].hell.push(L.c); r.g.land = null; log(r, '🌪 ไต้ฝุ่น: ทำลาย Land Magic ' + B[L.c.id].n); };
