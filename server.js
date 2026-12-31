@@ -631,14 +631,16 @@ const CCW = { SR: 82.97, UR: 10, SEC: 7, PR: .03 }, CCG = { UR: 74.9, SEC: 25, P
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /* ===== ของประจำวัน: สุ่มจากเลขวัน (เวลาไทย) ทุกคนได้ชุดเดียวกัน ไม่ต้องเก็บลงฐานข้อมูล ===== */
 const DAY_HI = ['SEC', 'PR', 'CBR', 'UBR', 'USEC'];
+// ตัวคูณราคาการ์ดแยกตามระดับ (สูงสุด 2 เท่า)
+const DAY_MULT = { C: 1, R: 1.2, SR: 1.4, UR: 1.6, SEC: 2, PR: 2, CBR: 2, UBR: 2, USEC: 2 };
 function dailyGen(day = Math.floor((Date.now() + 7 * 36e5) / 864e5)) {
   let x = day >>> 0;
   const rand = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ (x >>> 15), x | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const take = (a, n) => { a = a.slice(); const o = []; while (a.length && o.length < n) o.push(a.splice(Math.floor(rand() * a.length), 1)[0]); return o; };
   const all = CARDS.filter(c => (c.v || []).length), set = c => c.id.split('-')[0], normal = all.filter(c => !EVENT_BOX_SETS.includes(set(c)));
-  const row = (name, list, price) => ({ name, cards: take(list, 8).map(c => ({ id: c.id, r: c.v[0], price })) });
-  const rows = [['BT', /^BT/], ['CC', /^CC/], ['SD', /^SD/], ['KD', /^KD/], ['KT', /^KT/]].map(([n, re]) => row(n, normal.filter(c => re.test(set(c))), 10000));
-  rows.push(row('กล่องพิเศษ', all.filter(c => EVENT_BOX_SETS.includes(set(c))), 25000));
+  const row = (name, list, price, byRar) => ({ name, cards: take(list, 8).map(c => ({ id: c.id, r: c.v[0], price: byRar ? Math.round(price * (DAY_MULT[c.v[0]] || 1)) : price })) });
+  const rows = [['BT', /^BT/], ['CC', /^CC/], ['SD', /^SD/], ['KD', /^KD/], ['KT', /^KT/]].map(([n, re]) => row(n, normal.filter(c => re.test(set(c))), 10000, true));
+  rows.push(row('กล่องพิเศษ', all.filter(c => EVENT_BOX_SETS.includes(set(c))), 50000));
   const boost = normal.filter(c => /^(BT|CC)/.test(set(c))), hiOf = c => c.v.find(r => DAY_HI.includes(r));
   const rare = take(boost.filter(hiOf), 3).map(c => ({ id: c.id, r: hiOf(c) }));
   const base = take(boost.filter(c => !DAY_HI.includes(c.v[0]) && !rare.some(h => h.id === c.id)), 30).map(c => ({ id: c.id, r: c.v[0] }));
