@@ -636,7 +636,7 @@ function dailyGen(day = Math.floor((Date.now() + 7 * 36e5) / 864e5)) {
   const rand = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ (x >>> 15), x | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const take = (a, n) => { a = a.slice(); const o = []; while (a.length && o.length < n) o.push(a.splice(Math.floor(rand() * a.length), 1)[0]); return o; };
   const all = CARDS.filter(c => (c.v || []).length), set = c => c.id.split('-')[0], normal = all.filter(c => !EVENT_BOX_SETS.includes(set(c)));
-  const row = (name, list, price) => ({ name, cards: take(list, 5).map(c => ({ id: c.id, r: c.v[0], price })) });
+  const row = (name, list, price) => ({ name, cards: take(list, 8).map(c => ({ id: c.id, r: c.v[0], price })) });
   const rows = [['BT', /^BT/], ['CC', /^CC/], ['SD', /^SD/], ['KD', /^KD/], ['KT', /^KT/]].map(([n, re]) => row(n, normal.filter(c => re.test(set(c))), 10000));
   rows.push(row('กล่องพิเศษ', all.filter(c => EVENT_BOX_SETS.includes(set(c))), 25000));
   const boost = normal.filter(c => /^(BT|CC)/.test(set(c))), hiOf = c => c.v.find(r => DAY_HI.includes(r));
