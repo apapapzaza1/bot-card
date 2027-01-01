@@ -13,7 +13,7 @@ FORCE_LIM && Object.entries(FORCE_LIM).forEach(([id, n]) => { if (B[id]) B[id].l
 let CEDIT = {}, CHOV = null;   // CHOV = รายการอัปเดตที่แอดมินแก้ (sys:changelog) ถ้ามีจะใช้แทนค่าในไฟล์   // แอดมินแก้ข้อมูลการ์ด (เก็บใน sys:cardedit)
 // ระดับการ์ด (C/R/SR/UR/SEC/PR/CBR/USEC) อ่านจาก "ชื่อไฟล์รูป" อัตโนมัติ: ID-ระดับ.webp หรือ .png (ไม่มีคำต่อท้าย = C) — ดู scanArt() ด้านล่าง ไม่ต้องแก้ cards.json / ลิสต์ในโค้ดอีก
 // เวอร์ชันที่แสดงหน้าล็อบบี้ — แก้เลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดต ; เวลา = BUILD_AT (env, มิลลิวินาที) หรือเวลาแก้ไฟล์ล่าสุดของ server.js/index.html
-const VERSION = process.env.APP_VERSION || 'v1.23.0';
+const VERSION = process.env.APP_VERSION || 'v1.23.2';
 
 // ===== ผู้เล่นหลายคน (รอบ A): ฟังก์ชันกลาง 'ฝ่ายตรงข้าม' ตอนนี้ 2 คนได้ค่าเท่า 1 - i ทุกประการ =====
 function nextAlive(r, i) { const n = r.p.length; for (let d = 1; d < n; d++) { const k = (i + d) % n; if (!r.p[k].out) return k; } return i; }   // ที่นั่งถัดไปที่ยังไม่ตกรอบ (วนตามเข็ม)
@@ -98,6 +98,12 @@ function seats(r) { return r.p.map((_, i) => i); }   // ทุกที่นั
 const BUILD_AT = () => +process.env.BUILD_AT || Math.max(...['server.js', 'index.html'].map(n => { try { return fs.statSync(path.join(__dirname, n)).mtimeMs; } catch (e) { return 0; } }));
 // รายการอัปเดต (กดที่แถบเวอร์ชันหน้าล็อบบี้เพื่อดู) — อัปเดตครั้งใหม่ให้เพิ่มรายการไว้ "บนสุด" แล้วแก้ VERSION ด้านบนให้ตรงกัน
 const CHANGELOG = [
+  { v: 'v1.23.2', d: '2027-01-01', items: [
+    'พื้นหลังเคลื่อนไหวใหม่ "เทพีตราชั่ง" (เลือกได้ในตั้งค่า)',
+  ] },
+  { v: 'v1.23.1', d: '2027-01-01', items: [
+    'สกินกระดานใหม่ 11 ลาย: ตราชั่งแห่งสวรรค์ (75,000) · จักรกลสงครามเดือด (75,000) · มิโกะร่ายดารา (75,000) · นักรบทะเลเลือด (50,000) · สามเทพอสูร (62,500) · รอยยิ้มพันมือ (50,000) · สารภาพรักกลางทุ่ง (50,000) · สายฟ้าปราบมาร (75,000) · ศึกยักษ์ปะทะนักพรต (75,000) · พู่กันประจัญบาน (62,500) · แขนยาวปะทะหมัดยักษ์ (62,500)',
+  ] },
   { v: 'v1.22.1', d: '2026-12-15', items: [
     'ปรับ น้ำซุปชาบู: Avatar ที่สวมใส่แล้วโจมตี จะไม่ตื่นจนจบ End Phase ถัดไปของเรา (ต้องรออีก 1 เทิร์นถึงจะตื่น) ไม่ว่าจะตื่นจาก Draw Phase สกิลตัวเอง สกิลการ์ดอื่น Magic อาวุธ หรือทอยเต๋า · หลังจากนั้นกลับมาตื่นได้ตามปกติ · ข้อความการ์ดอัปเดตตามแล้ว',
     'ปรับอนิเมชั่นการ์ดลงนรก: ระหว่างที่การ์ดกำลังบินลงกองนรก กองนรกจะโชว์ใบเดิมที่อยู่ข้างล่างและจำนวนเดิมต่อไป (เดิมกองนรกว่างเปล่าจนการ์ดบินไปถึง) แล้วค่อยอัปเดตเมื่อการ์ดตกถึงกอง',
@@ -4026,7 +4032,7 @@ wss.on('connection', ws => {
         const rows = []; for (let k = 0; k < all.length; k += 5) rows.push(all.slice(k, k + 5));
         await dbPut(ws.user, d); ws.send(JSON.stringify({ t: 'packs', ps: rows.length ? rows : [[{ id: ST[m.set].main[0][0], r: 'C' }]], me: prof(ws.user, d), note: 'ซื้อซ้ำ ' + m.set + ' · ได้การ์ดครบกล่อง ' + all.length + ' ใบ' + (got.length ? ' · อาร์ตที่สุ่มได้: ' + got.map(x => x.r).join(', ') : '') })); return; }
       if (m.t === 'buyskin' || m.t === 'eqskin') {
-        const SK = { board: { classic: 0, slate: 3000, wood: 3000, neon: 4000, bot1: 25000, dark: 37500, chalk: 37500, adv: 37500, constr: 50000, shrinesky: 50000, ratinv: 50000, hellneon: 62500, space: 62500, warb: 62500, hellgate: 75000, montb: 75000, bankb: 75000, idolb: 75000, oceanb: 75000, zonemat: 37500, catsb: 50000, psyb: 62500, devilb: 75000, narayanab: 75000, apeb: 75000, roundtable: 75000 }, card: { black: 0, crimson: 3000, gold: 4000, ocean: 3000, blue: 25000, purple: 25000, green: 25000, red: 25000, sun: 25000, violet: 37500, line: 37500, shrine: 37500, soi: 37500, ghost: 50000, galaxy: 50000, holo: 50000, rat: 50000, flame: 62500, dino: 62500, war: 62500, montho: 75000, sweeney: 75000, idol: 75000, bank: 75000, ape: 75000 } };
+        const SK = { board: { classic: 0, slate: 3000, wood: 3000, neon: 4000, bot1: 25000, dark: 37500, chalk: 37500, adv: 37500, constr: 50000, shrinesky: 50000, ratinv: 50000, hellneon: 62500, space: 62500, warb: 62500, hellgate: 75000, montb: 75000, bankb: 75000, idolb: 75000, oceanb: 75000, zonemat: 37500, catsb: 50000, psyb: 62500, devilb: 75000, narayanab: 75000, apeb: 75000, roundtable: 75000, justb: 75000, mechab: 75000, mikob: 75000, bloodsea: 50000, trinity: 62500, redhand: 50000, rosesb: 50000, thunderb: 75000, giantb: 75000, brushb: 62500, fistb: 62500 }, card: { black: 0, crimson: 3000, gold: 4000, ocean: 3000, blue: 25000, purple: 25000, green: 25000, red: 25000, sun: 25000, violet: 37500, line: 37500, shrine: 37500, soi: 37500, ghost: 50000, galaxy: 50000, holo: 50000, rat: 50000, flame: 62500, dino: 62500, war: 62500, montho: 75000, sweeney: 75000, idol: 75000, bank: 75000, ape: 75000 } };
         const pr = SK[m.k] && SK[m.k][m.id]; if (pr == null) E('ไม่มีสินค้า');
         const d = await dbGet(ws.user), key = m.k + ':' + m.id; d.skins = d.skins || []; d.eq = d.eq || {};
         if (m.t === 'buyskin') { if (pr === 0 || d.skins.includes(key)) E('มีแล้ว'); if (d.gems < pr) E('Gem ไม่พอ'); d.gems -= pr; d.skins.push(key); d.eq[m.k] = m.id; }
