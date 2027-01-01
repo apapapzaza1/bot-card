@@ -204,7 +204,7 @@ input,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
 @keyframes up{from{transform:translateY(100%)}}
 #rx h4{margin:0 0 4px;text-align:center}#rx .rr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0;--w:78px}
 #rx .rxs .c{outline:3px solid #f6a;transform:translateY(-6px)}#rx .rxd{opacity:.32;filter:grayscale(.8);pointer-events:none}#rx .rxz{display:block;text-align:center;font-size:.7em;opacity:.8}#rx .rb2 button:disabled{opacity:.45}
-#rx .rb2{display:flex;gap:10px}#rx .rb2 button{flex:1;padding:12px;font-weight:700;font-size:1.05em;margin:0}#rx .yes{background:#c2185b;color:#fff;border-color:#f6a}
+#rx .rxtb{display:flex;gap:8px;margin-top:8px}#rx .rxtb button{flex:1;margin:0;padding:8px;font-weight:700;opacity:.6}#rx .rxtb button.on{opacity:1;border-color:#f6a;box-shadow:inset 0 -3px #f6a}#rx .rxok{text-align:center;font-size:.85em;color:#4ade80;margin-top:6px}#rx .rb2{display:flex;gap:10px}#rx .rb2 button{flex:1;padding:12px;font-weight:700;font-size:1.05em;margin:0}#rx .yes{background:#c2185b;color:#fff;border-color:#f6a}
 .atkb{background:#b71c1c!important;color:#fff!important;border-color:#f66!important;font-weight:700}.atkb:disabled{opacity:.5}
 .hint{width:100%;text-align:center;font-size:.85em;color:#fc3;padding:2px}
 .zr.can{outline:3px solid #f33;animation:bl 1s infinite}
@@ -2592,7 +2592,7 @@ if(!fxOk())return go();e.hidden=true;const df=document.querySelector(cel(p.u)?.d
 arShow([[mid2(cel(p.u)),mid2(p.tg=='life'?df:cel(p.tg)),'#f87171',1]],900);atkHold(2200);arHold=Date.now()+2200;atkAn.w=setTimeout(go,900)}
 function drt(){const d=S.dr;if(!d||d.n==lastDr)return;lastDr=d.n;if(d.c>0){drawFx(d.who==S.i,d.c);toast((d.who==S.i?'คุณ':'ศัตรู')+'จั่ว '+d.c+' ใบ');sfx('draw')}}
 /* ===== หน้าต่าง Reaction เดียว: การ์ดเคาน์เตอร์ทั้งหมด (Magic React/การ์ดในมือ/ความสามารถ Avatar บนสนาม) + โล่มนุษย์ ===== */
-let rxMd=null,rxK='';
+let rxMd=null,rxK='',rxShd=null;
 const RXB=new Set(['KT06-001','KT06-002','KT06-003','KT06-009','KT03-003','BT05-044','BT06-007','BT08-018','BT08-036','BT10-001','BT11-003','KT02-004','KT05-008']),RXH=new Set(['BT05-023','BT11-024','BT11-041','BT02-006','KD04-009','KD04-010','CC02-022']),RXA=new Set([...RXB,'BT11-024','BT11-041','KT02-008','BT02-006','KD04-009','KD04-010','CC02-022']);
 const rxType=x=>{const c=info(x);return(c.t=='Magic'&&(c.st=='React'||x.id=='SD05-020'||x.id=='BT01-041'))||RXH.has(x.id)};
 const isDocC=x=>{const c=info(x);return c.t=='Magic'&&String(c.n||'').trim()=='หมอมาแล้วววว'};
@@ -2603,20 +2603,22 @@ const rxLife='<div class="rxm"><div class="rxi" style="background:linear-gradien
 function rx(){if(S.ask&&S.ask.mine&&S.ask.rx&&!S.over)return rxAsk();const e=$('rx'),p=S.pend;
 if(S.over||!p||!p.mine||S.ask||mode=='pay'){e.hidden=true;rxSel=null;return}
 const SH=(p.mine&&p.sh)?p.sh:[],IT=rxItems(p),U=IT.filter(i=>i.ok);
-if(!U.length&&!SH.length){e.hidden=true;rxSel=null;return}
+const UN=!!p.unsh;if(!U.length&&!SH.length&&!UN){e.hidden=true;rxSel=null;return}
 const k=p.k+'|'+(p.u||'')+'|'+(p.tg||'')+'|'+(p.ev?p.ev.id:'')+'|'+(p.ai==null?'':p.ai);if(k!=rxK){rxK=k;rxMd=null;rxSel=null}
 const hS=SH.length>0,hC=U.length>0;let md=rxMd;if(md=='sh'&&!hS)md=null;if(md=='ct'&&!hC)md=null;if(!md){if(hS)md='sh';else if(hC)md='ct'}
-if(!U.some(i=>i.x.u==rxSel))rxSel=(md=='ct'&&U.length==1)?U[0].x.u:null;
+const ids=md=='sh'?SH:U.map(i=>i.x.u);if(!ids.includes(rxSel))rxSel=ids.length==1?ids[0]:null;
 let why='';if(p.k=='atk'){const a=find(p.u),t=p.tg=='life'?null:find(p.tg);why=a?esc(info(a.x).n)+' (Power '+(a.x.cp!=null?a.x.cp:(info(a.x).p+(a.x.pw||0)))+') โจมตี '+(t?esc(info(t.x).n):'LIFE ของคุณ'):'ศัตรูประกาศโจมตี'}else if(p.ev&&p.ev.k=='leave'){why='Avatar ของคุณถูกทำลาย (ออกจาก Avatar Zone)'}else{const c=C[S.ev&&S.ev.id];why='ศัตรูใช้ '+(c?esc(c.n):'การ์ด')}
 let rxv='';try{if(p.k=='atk'){const a2=find(p.u),t2=p.tg=='life'?null:find(p.tg);if(a2)rxv='<div class="rxv">'+rxMini(a2.x)+'<b>⚔</b>'+(t2?rxMini(t2.x):rxLife)+'</div>'}else{const ei=(p.ev&&p.ev.id)||(S.ev&&S.ev.id);if(ei&&C[ei])rxv='<div class="rxv">'+rxMini({id:ei,ar:S.ev&&S.ev.id==ei?S.ev.ar:null})+'</div>'}}catch(e){}
-const pass=`<button onclick="send({t:'pass'})">${hC||hS?'ไม่ใช้ (Pass)':'ข้าม (Pass)'}</button>`,back=(hS&&hC)?`<button onclick="rxM('sh')">← โล่มนุษย์</button>`:'',nxt=hC?`<button onclick="rxM('ct')">ไม่ใช้โล่ → การ์ดเคาน์เตอร์</button>`:'';
-let body='';
-if(!md)body=`<div class="rb2"><button class="yes" onclick="rxM('sh')">🛡 ใช้โล่มนุษย์</button><button class="yes" onclick="rxM('ct')">⚡ ใช้การ์ดเคาน์เตอร์</button></div><div class="rb2">${pass}</div>`;
-else if(md=='sh')body=`<div class="rb2" style="flex-wrap:wrap">${SH.map(u=>{const f=find(u);return `<button class="yes" onclick="send({t:'shield',u:${u}})">🛡 โล่มนุษย์: ${f?esc(info(f.x).n):''}</button>`}).join('')}</div><div class="rb2">${nxt}${pass}</div>`;
-else body=`<div class="rr">${IT.map(i=>`<div class="${i.ok?'':'rxd'}${i.x.u==rxSel?' rxs':''}">${cd(i.x,i.z,0)}${i.z=='av'||i.z=='mg'||i.z=='co'?'<small class="rxz">🏟 บนสนาม</small>':''}</div>`).join('')}</div><div class="rb2">${back}<button class="yes" ${rxSel?'':'disabled'} onclick="rxGo()">ใช้${rxSel?' '+esc(info(find(rxSel).x).n):''}</button>${pass}</div>`;
+const pass=`<button onclick="send({t:'pass'})">${UN?'ยืนยัน สู้เลย':hC||hS?'ไม่ใช้ (Pass)':'ข้าม (Pass)'}</button>`,undo=UN?'<button onclick="send({t:\'unshield\'})">↩ ยกเลิกโล่</button>':'';
+const tab=(m,t)=>`<button class="${md==m?'on':''}" onclick="rxM('${m}')">${t}</button>`,tabs='<div class="rxtb">'+(hS?tab('sh','🛡 โล่ ('+SH.length+')'):'')+(hC?tab('ct','⚡ เคาน์เตอร์ ('+U.length+')'):'')+'</div>';
+const done=UN||(!hS&&rxShd&&rxShd.n==S.tn&&rxShd.u==p.u&&rxShd.s==p.tg)?`<div class="rxok">✓ ใช้โล่แล้ว${hC?' · ใช้เคาน์เตอร์ต่อได้':''}</div>`:'';
+const list=md=='sh'?SH.map(u=>{const f=find(u);return f?`<div class="${u==rxSel?'rxs':''}">${cd(f.x,'av',0)}</div>`:''}).join(''):IT.map(i=>`<div class="${i.ok?'':'rxd'}${i.x.u==rxSel?' rxs':''}">${cd(i.x,i.z,0)}${i.z=='av'||i.z=='mg'||i.z=='co'?'<small class="rxz">🏟 บนสนาม</small>':''}</div>`).join('');
+const sn=rxSel&&find(rxSel)?' '+esc(info(find(rxSel).x).n):'';
+const body=!md?`${done}<div class="rb2">${undo}${pass}</div>`:`${done}${tabs}<div class="rr">${list}</div><div class="rb2">${undo}<button class="yes" ${rxSel?'':'disabled'} onclick="${md=='sh'?'rxSh()':'rxGo()'}">${md=='sh'?'🛡 ใช้โล่':'ใช้'}${sn}</button>${pass}</div>`;
 e.innerHTML=`<h4>⚡ ช่วงตอบโต้ (Reaction)${p.until?' <span id="rxt"></span>':''}</h4>${rxv}<div style="text-align:center;font-size:.85em">${why}</div>${body}`;e.hidden=false;rxT()}
 const rxT=()=>{const e=$('rxt');if(e&&S&&S.pend&&S.pend.until)e.textContent=' '+Math.max(0,Math.ceil((S.pend.until-Date.now())/1e3))+'s'};
 function rxAsk(){const e=$('rx'),a=S.ask,R=S.me.hand.filter(x=>a.opts.includes(x.u));if(!R.length){e.hidden=true;rxSel=null;return}if(!R.some(x=>x.u==rxSel))rxSel=R.length==1?R[0].u:null;e.innerHTML=`<h4>⚡ ช่วงตอบโต้ (Reaction)</h4><div style="text-align:center;font-size:.85em">${esc(a.rx.why||'')}</div><div class="rr">${R.map(x=>`<div class="${x.u==rxSel?'rxs':''}">${cd(x,'hand',0)}</div>`).join('')}</div>${a.rx.hint?`<div style="text-align:center;font-size:.75em;opacity:.8;margin-bottom:6px">${esc(a.rx.hint)}</div>`:''}<div class="rb2"><button class="yes" onclick="rxAskGo()">ใช้${rxSel?' '+esc(info(find(rxSel).x).n):''}</button><button onclick="send({t:'pick',cancel:1})">ไม่ใช้ (Pass)</button></div>`;e.hidden=false}
+const rxSh=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');rxShd={n:S.tn,u:S.pend.u,s:rxSel};send({t:'shield',u:rxSel})};
 const rxAskGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');send({t:'pick',us:[rxSel]})};
 const rxGo=()=>{if(!rxSel)return alert('แตะเลือกการ์ดก่อน');const f=find(rxSel);if(!f)return;const id=f.x.id;if(id=='BT05-023'){sel=rxSel;const c=info(f.x);if(c.c&&gemSum(f)<c.c&&!xpCanPre(f))return toast(gemMsg(f));rxSel=null;if(c.c){mode='pay';pay=[];xp=[];render()}else send({t:'summon',u:sel,pay:[]});return}send({t:RXA.has(id)?'atkresp':isDocC(f.x)?'doc':'cast',u:rxSel})};
 function btl(){const b=S.bt;if(lastBt==-1){lastBt=b?b.n:0;return}if(!b||b.n==lastBt)return;clearTimeout(btl.w);if(atkBusy()||shown('aan')){btl.w=setTimeout(()=>S&&btl(),100);return}
