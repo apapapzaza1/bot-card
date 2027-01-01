@@ -1499,7 +1499,7 @@ function ask(r, who, o) {
   if (!o.yn && !o.choices && !opts.length) { o.none && o.none(); return false; }
   const n = Math.min(o.n || 1, opts.length), min = Math.min(o.min == null ? n : o.min, n);
   r.g.ask = { quiet: !!o.quiet, blind: !!o.blind, src: HAND_SRC, who, mem: r.p[who] && r.p[who].mem ? r.p[who].cur : null, text: o.text, hint: o.hint, rps: !!o.rps, rx: o.rx || null, opts, n, min, cancel: !!o.cancel, yn: !!o.yn, choices: o.choices || null, cb: o.cb, onCancel: o.onCancel,
-    cards: o.blind ? opts.map(u => ({ u, bk: 1 })) : (opts.length ? opts : (o.pool || []).map(c => c.u)).map(u => { const f = allCards(r, u); if (f) return { u, id: f.c.kd || f.c.id, ar: f.c.ar, tk: f.c.tk ? f.c.tk.n : null, i: f.i, z: f.z }; const l = r.g.land; if (l && l.c.u === u) return { u, id: l.c.kd || l.c.id, ar: l.c.ar, i: l.o, z: 'land' }; const c = (o.pool || []).find(x => x.u === u); return c ? { u, id: c.kd || c.id, ar: c.ar, tk: c.tk ? c.tk.n : null, i: who, z: 'deck' } : { u }; }) };   // o.pool = การ์ดที่ถูกดึงออกจากโซนชั่วคราว (เช่น ตอนสอดแนมเรียง Deck) ให้ client ยังเห็นภาพ
+    cards: o.blind ? opts.map(u => ({ u, bk: 1 })) : (o.show || (opts.length ? opts : (o.pool || []).map(c => c.u))).map(u => { const f = allCards(r, u); if (f) return { u, id: f.c.kd || f.c.id, ar: f.c.ar, tk: f.c.tk ? f.c.tk.n : null, i: f.i, z: f.z }; const l = r.g.land; if (l && l.c.u === u) return { u, id: l.c.kd || l.c.id, ar: l.c.ar, i: l.o, z: 'land' }; const c = (o.pool || []).find(x => x.u === u); return c ? { u, id: c.kd || c.id, ar: c.ar, tk: c.tk ? c.tk.n : null, i: who, z: 'deck' } : { u }; }).map(c => o.show && !opts.includes(c.u) ? { ...c, no: 1 } : c) };   // o.pool = การ์ดที่ถูกดึงออกจากโซนชั่วคราว (เช่น ตอนสอดแนมเรียง Deck) ให้ client ยังเห็นภาพ
   return true;
 }
 // ===== ไพรมอล รัททาทุย (SD08-001) สกิล 2: อัตโนมัติ เทิร์นละครั้ง เมื่อจะออกจากสนาม เนรเทศ {รัททาทุย} ในนรก 5 ใบ → ไม่ออกจากสนาม =====
@@ -1823,7 +1823,7 @@ function scout(r, i, n, o) {
     o.then(got, seen);
   };
   if (!ok.length) return fin(null);
-  ask(r, i, { text: o.text, opts: ok, n: 1, min: 1, cb: us => fin(us[0]) });
+  ask(r, i, { text: o.text, opts: ok, show: seen.map(c => c.u), pool: seen, n: 1, min: 1, cb: us => fin(us[0]) });   // show = โชว์ทุกใบที่สอดแนมเจอ ใบที่เลือกไม่ได้จะจาง
 }
 function startUse(r, i, card, def) {
   const ctx = { pick: {}, card }, steps = bt8CampF(r, i, card, def.steps || []);
