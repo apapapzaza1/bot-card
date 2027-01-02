@@ -4859,11 +4859,11 @@ function kdMill(r, i, cs, src) {
 }
 /* ===== ชายจากอนาคต / อย่าให้มีครั้งที่ 2 — ระบบตอบโต้ต่อเนื่อง =====
    • ชายจากอนาคต (SD05-020 / BT01-041 และฉบับพิมพ์ซ้ำทุกใบ): ยกเลิก React Magic (รวมชายใบอื่น) / สกิลสั่งใช้ของ Magic บนสนาม / ผลอัตโนมัติตอนประกาศโจมตี — กัน 100%
-   • อย่าให้มีครั้งที่ 2 (KD02-017 และฉบับพิมพ์ซ้ำ): ยกเลิกผลของ React Magic ทุกใบของอีกฝ่าย รวมถึงอย่าให้มีครั้งที่ 2 ของเขา (ใบละ 1 ต่อเทิร์นต่อคน ใช้ได้แม้ใช้ React แล้วในเทิร์นนี้)
+   • อย่าให้มีครั้งที่ 2 (KD02-017 และฉบับพิมพ์ซ้ำ): ยกเลิกผลของ React Magic ทุกใบของอีกฝ่าย รวมถึงอย่าให้มีครั้งที่ 2 ของเขา (ใบละ 1 ต่อเทิร์นต่อคน ใช้ได้แม้ใช้ React แล้วในเทิร์นนี้ แต่ใช้แล้วจะใช้ React อื่นต่อไม่ได้)
    • ถ้ามีทั้งสองใบ: ถามชายก่อน ถ้ากดไม่ใช้ ค่อยถามครั้งที่ 2 ต่อ — และสองฝ่ายตอบโต้กันต่อเนื่องได้จนกว่าจะไม่มีใครใช้ */
 const FUTQ = 'ตอบโต้ด้วยการ์ดยกเลิก:';
 const isFut = c => !c.tk && (isId(c, 'SD05-020') || isId(c, 'BT01-041'));
-const futCard = (r, w, vsFut) => { const g = r.g; if (!g || g.over || (g.used[w].React && !vsFut) || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(isFut) || null; };
+const futCard = (r, w, vsFut) => { const g = r.g; if (!g || g.over || g.used[w].React || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(isFut) || null; };
 const kd17Card = (r, w) => { const g = r.g; if (!g || g.over || g.used[w].kd17 || (g.noReact && g.noReact.who === w) || cc2ODLock(r, w)) return null; return r.p[w].hand.find(h => !h.tk && isId(h, 'KD02-017')) || null; };
 // actor = ฝ่ายที่ทำสิ่งนั้น (ร่าย React / สั่งใช้สกิล Magic / ผลอัตโนมัติ) ; ฝ่ายตรงข้ามของ actor เป็นผู้ตัดสินใจ
 // what = { text, name, react } (react=true → เป็น React Magic จึงใช้ อย่าให้มีครั้งที่ 2 ได้) ; done(cancelled)
@@ -4873,13 +4873,13 @@ function futChain(r, actor, what, done) {
   if (g.pend && g.pend.until) g.pend.until = Math.max(g.pend.until, Date.now() + 120000);   // กัน timer React หมดระหว่างรอตอบ
   const spend = (card, key) => {
     if (!me.hand.includes(card)) return false;
-    take(r, card.u); me.hell.push(card); if (key === 'fut') g.used[w].React = 1; else if (key === 'kd17') g.used[w].kd17 = 1;
+    take(r, card.u); me.hell.push(card); if (key === 'fut') g.used[w].React = 1; else if (key === 'kd17') g.used[w].kd17 = g.used[w].React = 1;   // นับเป็น React ของเทิร์นนั้นด้วย → ใช้ หมอมาแล้วววว / React อื่นต่อไม่ได้
     ev(r, card.kd || card.id, card.ar); fx({ k: 'say', id: card.kd || card.id, t: key === 'fut' ? 'ยกเลิก!' : 'ยกเลิกผล React!' });
     log(r, (key === 'fut' ? '⛔ ' : '🚫 ') + me.name + ' ใช้ ' + B[card.id].n + ': ยกเลิก ' + what.name);
     return true;
   };
   const counter = (card, key) => futChain(r, w, { text: 'ใช้ React Magic "' + B[card.id].n + '"', name: B[card.id].n, react: true, fut: key === 'fut' }, c => done(!c));   // ฝ่าย actor ตอบโต้กลับได้
-  const f = futCard(r, w, what.fut), k = what.react ? kd17Card(r, w) : null;   // what.fut: ชายจากอนาคตกันชายจากอนาคตได้เสมอ แม้ใช้ React ไปแล้วในเทิร์นนี้
+  const f = futCard(r, w, what.fut), k = what.react ? kd17Card(r, w) : null;   // ใช้ React ไปแล้วในเทิร์นนี้ → ใช้ชายจากอนาคตไม่ได้ทุกกรณี
   const v = what.react && hasVods(r, w) ? me.hand.find(h => isId(h, 'KTBT01-007')) : null;
   if (!f && !k && !v) return done(false);
   const opts = [f, k, v].filter(Boolean).map(c => c.u);   // หน้าต่างเลือกการ์ด: ชายจากอนาคต / อย่าให้มีครั้งที่ 2 (ถ้ามีในมือ)
