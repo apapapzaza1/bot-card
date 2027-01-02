@@ -1633,7 +1633,7 @@ const RKSVG=["<svg width=\"256\" height=\"256\" viewBox=\"-30 -30 160 160\" xmln
 /* ===== ตราแรงค์ + VFX: ประกาย/ไฟ/สายฟ้าเกิดจากขอบตราจริง ความแรงไล่ตามขั้น ===== */
 const rkIc=(t,px)=>`<canvas class="rkfx" data-t="${t}" role="img" aria-label="แรงค์ ${RKN[t-1]}" style="${px?`width:${px}px;height:${px}px;`:''}vertical-align:middle"></canvas>`;
 (()=>{
-const T=[],W=256,mk=()=>{const c=document.createElement('canvas');c.width=c.height=W;return c},tmp=mk(),spr={},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=[],W=256,mk=()=>{const c=document.createElement('canvas');c.width=c.height=W;return c},spr={},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const dot=col=>{if(!spr[col]){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,col);r.addColorStop(1,col+'00');g.fillStyle=r;g.fillRect(0,0,64,64);spr[col]=c}return spr[col]};
 //          จำนวนอนุภาค, สี
@@ -1661,7 +1661,7 @@ function parts(g,o,i,t,front){
 }
 function draw(c,now){
   const i=c.dataset.t-1,o=T[i]||load(i),css=c.clientWidth;if(!o.ok||!css)return;
-  const px=Math.round(css*Math.min(2,devicePixelRatio||1));if(c.width!==px)c.width=c.height=px;
+  const px=Math.round(css*Math.min(3,devicePixelRatio||1));if(c.width!==px)c.width=c.height=px;
   const g=c.getContext('2d'),t=still?1.3:now/1000,small=css<60,hero=c.parentNode.classList.contains('rkhx'),fit=small||hero,z=fit?px/(o.box[2]*(hero?1.25:1)):px/W*.88,mx=fit?o.box[0]:128,my=fit?o.box[1]:128;   // ไอคอนเล็ก: ครอปชิดตราให้เห็นชัด
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,px,px);g.setTransform(z,0,0,z,px/2-mx*z,px/2-my*z);
   if(i==12){g.globalCompositeOperation='lighter';g.save();g.translate(128,132);g.rotate(t*.18);for(let k=0;k<14;k++){g.rotate(6.283/14);const r=g.createLinearGradient(0,0,0,-128);r.addColorStop(0,'#ffd24a');r.addColorStop(1,'#ffd24a00');g.fillStyle=r;g.globalAlpha=k%2?.5:.28;g.beginPath();g.moveTo(0,0);g.lineTo(-9,-128);g.lineTo(9,-128);g.fill()}g.restore()}
@@ -1671,8 +1671,9 @@ function draw(c,now){
   if(i>=10)for(let k=0;k<(i==10?3:2);k++){const f=(t*.6+k/3)%1;g.globalAlpha=(1-f)*.55;g.strokeStyle=COL[i][1];g.lineWidth=4*(1-f)+1;g.beginPath();g.ellipse(128,196,40+f*80,10+f*20,0,0,7);g.stroke()}   // คลื่นพลังใต้ตรา
   if(N[i])parts(g,o,i,t,0);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
-  if(i>=2){const h=tmp.getContext('2d');h.globalCompositeOperation='source-over';h.clearRect(0,0,W,W);h.drawImage(o.im,0,0,W,W);
-    const f=(t/3.4)%1*2.6-.8,s=h.createLinearGradient(f*W,0,f*W+70,40);s.addColorStop(0,'#fff0');s.addColorStop(.5,'#fffc');s.addColorStop(1,'#fff0');h.globalCompositeOperation='source-atop';h.fillStyle=s;h.fillRect(0,0,W,W);g.drawImage(tmp,0,0)}
+  if(i>=2){const u=c._t||(c._t=document.createElement('canvas'));if(u.width!==px)u.width=u.height=px;const h=u.getContext('2d');h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-over';h.clearRect(0,0,px,px);h.setTransform(g.getTransform());h.drawImage(o.im,0,0,W,W);   // วาดจาก SVG ที่ความละเอียดจอจริง (ไม่ขยายจากบิตแมป 256px)
+    
+    const f=(t/3.4)%1*2.6-.8,s=h.createLinearGradient(f*W,0,f*W+70,40);s.addColorStop(0,'#fff0');s.addColorStop(.5,'#fffc');s.addColorStop(1,'#fff0');h.globalCompositeOperation='source-atop';h.fillStyle=s;h.fillRect(0,0,W,W);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(u,0,0);g.restore()}
   else g.drawImage(o.im,0,0,W,W);
   g.globalCompositeOperation='lighter';
   if(N[i])parts(g,o,i,t,1);
